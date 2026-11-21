@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { App, Input } from "antd";
@@ -32,24 +33,24 @@ export function EpisodeDeleteModal({
 function DeleteEpisodeDialog({ projectId, episode, blockedReason, onClose, onDeleted }: { projectId: string; episode: DramaEpisodeRow; blockedReason?: string; onClose: () => void; onDeleted: (episodeId: string) => void }) {
     const { message } = App.useApp();
     const videos = episode.stats.videoGenerated;
-    const [confirmText, setConfirmText] = useState<string | null>(videos > 0 || episode.finalResourceId ? `第 ${episode.number} 集` : null);
+    const [confirmText, setConfirmText] = useState<string | null>(videos > 0 || episode.finalResourceId ? translateStudio("studioCopy.s0b19929d3fd2", { p0: episode.number }) : null);
     const [typed, setTyped] = useState("");
     const matches = confirmText !== null && compact(typed) === compact(confirmText);
     const remove = useMutation({
         mutationFn: () => deleteDramaEpisode(projectId, episode.id, confirmText !== null ? typed.trim() : undefined),
         onSuccess: () => {
-            message.success(`已删除第 ${episode.number} 集`);
+            message.success(translateStudio("studioCopy.s12bb65994f91", { p0: episode.number }));
             onDeleted(episode.id);
         },
         onError: (error) => {
             if (error instanceof ApiError && error.reason === DRAMA_ERROR_REASON.episodeConfirmRequired) {
                 const text = error.details?.confirmText;
-                setConfirmText(typeof text === "string" && text ? text : `第 ${episode.number} 集`);
+                setConfirmText(typeof text === "string" && text ? text : translateStudio("studioCopy.s0b19929d3fd2", { p0: episode.number }));
                 setTyped("");
                 message.warning(error.message);
                 return;
             }
-            message.error(error instanceof Error ? error.message : "删除失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.sc228558cf257"));
         },
     });
     const canSubmit = !blockedReason && (confirmText === null || matches);
@@ -62,30 +63,45 @@ function DeleteEpisodeDialog({ projectId, episode, blockedReason, onClose, onDel
             centered
             width={480}
             rootClassName="drama-root"
-            title={`删除第 ${episode.number} 集？`}
-            okText="删除本集"
-            cancelText="取消"
+            title={translateStudio("studioCopy.s4f86df3ebb3c", { p0: episode.number })}
+            okText={translateStudio("studioCopy.s8bbbf2450b0d")}
+            cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
             okButtonProps={{ danger: true, disabled: !canSubmit }}
             confirmLoading={remove.isPending}
             onOk={submit}
             onCancel={onClose}
         >
             <div className="drama-episode-delete">
-                <p>「{episode.title}」的剧本、分镜与剧情段会一并删除，后面各集的集号前移一位。本集原文退回「原著章节」，之后可以重新加入制作。</p>
+                <p>
+                    「{episode.title}
+                    {translateStudio("studioCopy.s81cf9c57a6ec")}
+                </p>
                 {confirmText !== null ? (
                     <>
                         <div className="drama-episode-delete-warn" role="alert">
                             <AlertTriangle className="size-4 shrink-0" />
                             <span>
-                                本集已生成过分镜视频{videos > 0 ? `（${videos} 段）` : ""}
-                                {episode.finalResourceId ? "和成片" : ""}。删除后这些视频、成片与历史版本都无法恢复，已花费的积分不会退回。
+                                {translateStudio("studioCopy.s4e4551579a29")}
+                                {videos > 0 ? translateStudio("studioCopy.s55e5ac1903b3", { p0: videos }) : ""}
+                                {episode.finalResourceId ? translateStudio("studioCopy.s5f507b0d68f5") : ""}
+                                {translateStudio("studioCopy.sfb02202e2d5b")}
                             </span>
                         </div>
                         <label className="drama-episode-delete-field">
                             <span>
-                                请输入 <b>{confirmText}</b> 确认删除
+                                {translateStudio("studioCopy.s60120ff05f5c")}
+                                <b>{confirmText}</b>
+                                {translateStudio("account.ui.delete.confirm")}
                             </span>
-                            <Input autoFocus value={typed} placeholder={confirmText} aria-label={`输入“${confirmText}”确认删除`} disabled={Boolean(blockedReason)} onChange={(event) => setTyped(event.target.value)} onPressEnter={submit} />
+                            <Input
+                                autoFocus
+                                value={typed}
+                                placeholder={confirmText}
+                                aria-label={translateStudio("studioCopy.s26738fdca991", { p0: confirmText })}
+                                disabled={Boolean(blockedReason)}
+                                onChange={(event) => setTyped(event.target.value)}
+                                onPressEnter={submit}
+                            />
                         </label>
                     </>
                 ) : null}

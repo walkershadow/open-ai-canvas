@@ -58,6 +58,10 @@ docs/public/images/*
 .env*
 !.env.example
 data/
+!/web/scripts/data/
+!/web/scripts/data/inspiration-prompts-en.json
+!/backend/internal/inspirations/data/
+!/backend/internal/inspirations/data/english.json
 # Versioned commerce classification dictionary, not runtime application data.
 !/backend/internal/ecommercecatalog/data/
 !/backend/internal/ecommercecatalog/data/*

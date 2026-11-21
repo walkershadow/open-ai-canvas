@@ -194,7 +194,7 @@ SQLite 写事务与 PostgreSQL 行锁串行化同一对话的修订检查；读�
 
 ## 灵感上新（Schema 87）
 
-版本 87 `inspiration_feed` 只建一张新表 `inspiration_feed_entries`，不改写既有数据。表中是后端定时从 GitHub 上的 YouMind 提示词库和 awesome-seedance 同步的灵感条目，只收正文已是中文的条目。
+版本 87 `inspiration_feed` 建立 `inspiration_feed_entries`；版本 110 `inspiration_languages` 增加 `original_prompt`（原文，text）和 `english`（JSON 文本，可空）。原有记录保留，下一次同步补齐语言字段。同步接收中英文来源，英文版本包含 `title`、`description`、`prompt`、`provenance`（`upstream` 或 `translated`）；内容摘要包含这些字段，英文变更也会触发更新。
 
 | 字段 | 说明 |
 | --- | --- |

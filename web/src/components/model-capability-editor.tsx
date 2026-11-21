@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { ImageSizePresetsEditor } from "./image-size-presets-editor";
 import { imageSizeConfigWithPresets, imageSizePresets } from "@/lib/image-size-presets";
 import { Input, InputNumber } from "antd";
@@ -42,7 +43,7 @@ import { ImageProfileControls } from "./image-settings-panel";
 import { Select } from "@/components/ui/base/select";
 
 function ImageSizeHelp() {
-    return <p className="text-[var(--fs-label)] leading-relaxed text-foreground/60">按分辨率配置支持的比例，尺寸自动换算。size 发送像素，aspect_ratio 发送比例；独立分辨率由模型协议适配。实际输出尺寸以上游为准。</p>;
+    return <p className="text-[var(--fs-label)] leading-relaxed text-foreground/60">{translateStudio("studioCopy.sc2cbbf8cb4d5")}</p>;
 }
 
 type Props = {
@@ -84,7 +85,7 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
     const applyPreset =
         preset && !disabled ? (
             <button type="button" className="text-xs font-medium underline underline-offset-2 focus-visible:ring-2" onClick={() => onChange?.({ ...value, version: 1, video: preset })}>
-                应用 {model} 视频预设
+                {translateStudio("studioCopy.s63c73c4730f4")} {model} {translateStudio("studioCopy.s169564264418")}
             </button>
         ) : null;
     const autoDLSpecFields = <AutoDLScreenSpecFields profile={profile} workflow={workflow} disabled={disabled} onChange={(video) => onChange?.({ version: 1, video })} />;
@@ -92,11 +93,16 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
     const outputFields = (
         <div className="grid gap-3 sm:grid-cols-2">
             {output?.generateAudio !== false || profile.generateAudio.supported ? (
-                <BooleanField label={output?.generateAudio === false ? "生成声音（当前版本不支持）" : "生成声音"} value={profile.generateAudio} disabled={disabled} onChange={(generateAudio) => update({ generateAudio })} />
+                <BooleanField
+                    label={output?.generateAudio === false ? translateStudio("studioCopy.s4d75dd2d837a") : translateStudio("studioCopy.sf1037c591a9e")}
+                    value={profile.generateAudio}
+                    disabled={disabled}
+                    onChange={(generateAudio) => update({ generateAudio })}
+                />
             ) : (
-                <p className="self-center text-sm text-muted-foreground">输出声音由上游处理</p>
+                <p className="self-center text-sm text-muted-foreground">{translateStudio("studioCopy.s40e93864aa08")}</p>
             )}
-            <BooleanField label="水印" value={profile.watermark} disabled={disabled} onChange={(watermark) => update({ watermark })} />
+            <BooleanField label={translateStudio("studioCopy.saa9f217c8186")} value={profile.watermark} disabled={disabled} onChange={(watermark) => update({ watermark })} />
         </div>
     );
     // 视频处理模型（画质增强等）：帧率策略与源视频时长上限；生成模型不显示。
@@ -106,16 +112,16 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
     const processingFields = processing ? (
         <div className="grid gap-3 sm:grid-cols-2">
             {depthProcessing ? (
-                <p className="text-sm text-muted-foreground">固定 standard 档，不提供输出分辨率、帧率或码率选项。</p>
+                <p className="text-sm text-muted-foreground">{translateStudio("studioCopy.s76fd5c948419")}</p>
             ) : (
-                <Field label="帧率策略">
+                <Field label={translateStudio("studioCopy.s00768bad63b0")}>
                     <Select
                         className="w-full"
                         disabled={disabled}
                         value={processing.fpsPolicy}
                         options={[
-                            { label: "保持原帧率（按 ≤30fps 档预扣）", value: "keep_source" },
-                            { label: "用户选择帧率", value: "user_select" },
+                            { label: translateStudio("studioCopy.s14f81833552d"), value: "keep_source" },
+                            { label: translateStudio("studioCopy.sb685f95e4e83"), value: "user_select" },
                         ]}
                         onChange={(fpsPolicy) =>
                             update({ processing: fpsPolicy === "user_select" ? { ...processing, fpsPolicy, fpsOptions: processing.fpsOptions?.length ? processing.fpsOptions : [30, 60] } : { fpsPolicy, maxSourceSeconds: processing.maxSourceSeconds } })
@@ -124,12 +130,17 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                 </Field>
             )}
             {processing.fpsPolicy === "user_select" ? (
-                <Field label="可选帧率（15–120，逗号分隔）">
-                    <Input disabled={disabled} value={(processing.fpsOptions || []).join(",")} placeholder="例如：30,60" onChange={(event) => update({ processing: { ...processing, fpsOptions: parseIntegerList(event.target.value) } })} />
+                <Field label={translateStudio("studioCopy.s041b946febac")}>
+                    <Input
+                        disabled={disabled}
+                        value={(processing.fpsOptions || []).join(",")}
+                        placeholder={translateStudio("studioCopy.s13a1888d60b6")}
+                        onChange={(event) => update({ processing: { ...processing, fpsOptions: parseIntegerList(event.target.value) } })}
+                    />
                 </Field>
             ) : null}
             <NumberField
-                label={`源视频最长秒数（≤${maxProcessingSeconds}）`}
+                label={translateStudio("studioCopy.sb2680c36807a", { p0: maxProcessingSeconds })}
                 value={processing.maxSourceSeconds || maxProcessingSeconds}
                 min={1}
                 max={maxProcessingSeconds}
@@ -143,10 +154,17 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
         return (
             <div className="admin-capability-reference-editor">
                 <div className="admin-capability-reference-grid">
-                    <ReferenceCard title="图片引用" description="首帧、参考图与多图输入限制">
-                        <NumberField label="最少图片引用" value={profile.references.minImages} min={0} max={profile.references.maxImages} disabled={disabled} onChange={(value) => updateReferences({ minImages: value || 0 })} />
+                    <ReferenceCard title={translateStudio("studioCopy.s90a1cb9a0997")} description={translateStudio("studioCopy.s3d0958169670")}>
                         <NumberField
-                            label="最大图片引用"
+                            label={translateStudio("studioCopy.sbf766d7a017c")}
+                            value={profile.references.minImages}
+                            min={0}
+                            max={profile.references.maxImages}
+                            disabled={disabled}
+                            onChange={(value) => updateReferences({ minImages: value || 0 })}
+                        />
+                        <NumberField
+                            label={translateStudio("studioCopy.s0767b5e62011")}
                             value={profile.references.maxImages}
                             min={0}
                             disabled={disabled}
@@ -155,9 +173,12 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                                 updateReferences({ maxImages, minImages: Math.min(profile.references.minImages, maxImages) });
                             }}
                         />
-                        <NumberField label="单张图片上限 MB" value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxImageBytes: mbToBytes(value) })} />
+                        <NumberField label={translateStudio("studioCopy.s5bfbbddabcd4")} value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxImageBytes: mbToBytes(value) })} />
                     </ReferenceCard>
-                    <ReferenceCard title="音频引用" description={supportsAudioInput ? "输入音频的数量、大小与时长限制" : modes.some((mode) => mode.inputRoles?.includes("voice")) ? "全能参考接受音色 ID，音频文件不可用" : "当前型号不接受音频文件"}>
+                    <ReferenceCard
+                        title={translateStudio("studioCopy.s7f8063736cf4")}
+                        description={supportsAudioInput ? translateStudio("studioCopy.sb449046d5f4f") : modes.some((mode) => mode.inputRoles?.includes("voice")) ? translateStudio("studioCopy.s85a69e99e019") : translateStudio("studioCopy.s02cb8f56ecef")}
+                    >
                         {supportsAudioInput || profile.references.maxAudios > 0 ? (
                             <>
                                 <NumberField label="参考音频最多段数" value={profile.references.maxAudios} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudios: value || 0 })} />
@@ -183,8 +204,8 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                             onChange={(value) => updateReferences({ maxTotalVideoDurationSeconds: value ?? 0 })}
                         />
                     </ReferenceCard>
-                    <ReferenceCard title="通用限制" description="所有视频请求共用的基础约束">
-                        <NumberField label="提示词最大字符数" value={profile.references.promptMaxChars} min={1} disabled={disabled} onChange={(value) => updateReferences({ promptMaxChars: value || 1 })} />
+                    <ReferenceCard title={translateStudio("studioCopy.sbaba2dff96dd")} description={translateStudio("studioCopy.s2a6c7568baa2")}>
+                        <NumberField label={translateStudio("studioCopy.sd2d4b0d990d2")} value={profile.references.promptMaxChars} min={1} disabled={disabled} onChange={(value) => updateReferences({ promptMaxChars: value || 1 })} />
                     </ReferenceCard>
                 </div>
             </div>
@@ -196,24 +217,24 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
             <div className={!autoDL && !processing ? "grid min-w-0 items-start gap-5 md:grid-cols-[minmax(0,3fr)_minmax(260px,2fr)]" : "min-w-0"}>
                 <div className="grid min-w-0 gap-4">
                     {operationFields}
-                    <section aria-label="画面规格" className="min-w-0 space-y-3 border-t border-border pt-4">
+                    <section aria-label={translateStudio("studioCopy.sa4dfb67e0246")} className="min-w-0 space-y-3 border-t border-border pt-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="text-sm font-semibold">画面规格</h3>
+                            <h3 className="text-sm font-semibold">{translateStudio("studioCopy.sa4dfb67e0246")}</h3>
                             {applyPreset}
                         </div>
                         {screenFields}
                     </section>
-                    <section className="grid min-w-0 gap-3 border-t border-border pt-4" aria-label="视频时长">
+                    <section className="grid min-w-0 gap-3 border-t border-border pt-4" aria-label={translateStudio("studioCopy.s271665640dc3")}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h3 className="text-sm font-semibold">
-                                视频时长 <code className="ml-1 font-normal text-foreground/55">duration</code>
+                                {translateStudio("studioCopy.s271665640dc3")} <code className="ml-1 font-normal text-foreground/55">duration</code>
                             </h3>
                             <SegmentedControl
                                 disabled={disabled}
                                 value={profile.duration.selection}
                                 options={[
-                                    { label: "范围", value: "range" },
-                                    { label: "固定值", value: "enum" },
+                                    { label: translateStudio("studioCopy.sae72b532f4b8"), value: "range" },
+                                    { label: translateStudio("studioCopy.sa92a585d1fbf"), value: "enum" },
                                 ]}
                                 onChange={(value) =>
                                     updateDuration(
@@ -228,11 +249,18 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                             fixedDurationFields
                         ) : (
                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                <NumberField label="最短（秒）" value={profile.duration.min} min={minSeconds} max={maxSeconds} disabled={disabled} onChange={(value) => updateDuration({ min: value ?? minSeconds })} />
-                                <NumberField label="最长（秒）" value={profile.duration.max} min={minSeconds} max={maxSeconds} disabled={disabled} onChange={(value) => updateDuration({ max: value ?? maxSeconds ?? minSeconds })} />
-                                <NumberField label="步长（秒）" value={profile.duration.step} min={1} disabled={disabled} onChange={(value) => updateDuration({ step: value || 1 })} />
+                                <NumberField label={translateStudio("studioCopy.s1b1374381a20")} value={profile.duration.min} min={minSeconds} max={maxSeconds} disabled={disabled} onChange={(value) => updateDuration({ min: value ?? minSeconds })} />
                                 <NumberField
-                                    label="默认（秒）"
+                                    label={translateStudio("studioCopy.sbabdf49fdc28")}
+                                    value={profile.duration.max}
+                                    min={minSeconds}
+                                    max={maxSeconds}
+                                    disabled={disabled}
+                                    onChange={(value) => updateDuration({ max: value ?? maxSeconds ?? minSeconds })}
+                                />
+                                <NumberField label={translateStudio("studioCopy.sdc2d1f25aeec")} value={profile.duration.step} min={1} disabled={disabled} onChange={(value) => updateDuration({ step: value || 1 })} />
+                                <NumberField
+                                    label={translateStudio("studioCopy.s8194818514de")}
                                     value={profile.duration.default}
                                     min={profile.duration.min ?? minSeconds}
                                     max={profile.duration.max ?? maxSeconds}
@@ -242,13 +270,13 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                             </div>
                         )}
                     </section>
-                    <section className="space-y-3 border-t border-border pt-4" aria-label="输出选项">
-                        <h3 className="text-sm font-semibold">输出选项</h3>
+                    <section className="space-y-3 border-t border-border pt-4" aria-label={translateStudio("studioCopy.s40658ba37204")}>
+                        <h3 className="text-sm font-semibold">{translateStudio("studioCopy.s40658ba37204")}</h3>
                         {outputFields}
                     </section>
                     {processingFields ? (
-                        <section className="space-y-3 border-t border-border pt-4" aria-label="视频处理">
-                            <h3 className="text-sm font-semibold">视频处理</h3>
+                        <section className="space-y-3 border-t border-border pt-4" aria-label={translateStudio("studioCopy.s72552773cb5d")}>
+                            <h3 className="text-sm font-semibold">{translateStudio("studioCopy.s72552773cb5d")}</h3>
                             {processingFields}
                         </section>
                     ) : null}
@@ -262,22 +290,22 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
         <div className="admin-capability-editor space-y-3 rounded-md bg-muted/10 p-3">
             <div className="admin-capability-editor-heading flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <div className="text-sm font-medium">视频能力参数</div>
-                    <div className="mt-0.5 text-[var(--fs-tiny)] text-foreground/48">这些参数会同步到创造页、画布和生成校验</div>
+                    <div className="text-sm font-medium">{translateStudio("studioCopy.s4e51e4903cae")}</div>
+                    <div className="mt-0.5 text-[var(--fs-tiny)] text-foreground/48">{translateStudio("studioCopy.s96dddf2ea202")}</div>
                 </div>
                 {applyPreset}
             </div>
 
-            <CapabilityGroup title="视频" description="生成方式、输出规格与视频引用约束">
-                <CapabilityBlock title="生成方式">{operationFields}</CapabilityBlock>
-                <CapabilityBlock title="输出时长">
+            <CapabilityGroup title={translateStudio("studioCopy.sc20f7618d330")} description={translateStudio("studioCopy.sc9586ae49b74")}>
+                <CapabilityBlock title={translateStudio("studioCopy.saf40652cd54b")}>{operationFields}</CapabilityBlock>
+                <CapabilityBlock title={translateStudio("studioCopy.s4495e672ff5d")}>
                     <SegmentedControl
                         block
                         disabled={disabled}
                         value={profile.duration.selection}
                         options={[
-                            { label: "范围", value: "range" },
-                            { label: "固定值", value: "enum" },
+                            { label: translateStudio("studioCopy.sae72b532f4b8"), value: "range" },
+                            { label: translateStudio("studioCopy.sa92a585d1fbf"), value: "enum" },
                         ]}
                         onChange={(value) =>
                             updateDuration(
@@ -291,20 +319,20 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                         fixedDurationFields
                     ) : (
                         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                            <NumberField label="最短" value={profile.duration.min} min={1} disabled={disabled} onChange={(value) => updateDuration({ min: value || 1 })} />
-                            <NumberField label="最长" value={profile.duration.max} min={1} disabled={disabled} onChange={(value) => updateDuration({ max: value || 1 })} />
-                            <NumberField label="步长" value={profile.duration.step} min={1} disabled={disabled} onChange={(value) => updateDuration({ step: value || 1 })} />
-                            <NumberField label="默认" value={profile.duration.default} min={1} disabled={disabled} onChange={(value) => updateDuration({ default: value || 1 })} />
+                            <NumberField label={translateStudio("studioCopy.s4f36c06802ea")} value={profile.duration.min} min={1} disabled={disabled} onChange={(value) => updateDuration({ min: value || 1 })} />
+                            <NumberField label={translateStudio("studioCopy.s31456eced9b6")} value={profile.duration.max} min={1} disabled={disabled} onChange={(value) => updateDuration({ max: value || 1 })} />
+                            <NumberField label={translateStudio("studioCopy.s362b2d5a104a")} value={profile.duration.step} min={1} disabled={disabled} onChange={(value) => updateDuration({ step: value || 1 })} />
+                            <NumberField label={translateStudio("studioCopy.s844b8cc8dff7")} value={profile.duration.default} min={1} disabled={disabled} onChange={(value) => updateDuration({ default: value || 1 })} />
                         </div>
                     )}
                 </CapabilityBlock>
-                <CapabilityBlock title="画面规格">
+                <CapabilityBlock title={translateStudio("studioCopy.sa4dfb67e0246")}>
                     {screenFields}
                     {outputFields}
                 </CapabilityBlock>
-                {processingFields ? <CapabilityBlock title="视频处理">{processingFields}</CapabilityBlock> : null}
+                {processingFields ? <CapabilityBlock title={translateStudio("studioCopy.s72552773cb5d")}>{processingFields}</CapabilityBlock> : null}
                 {section === "all" ? (
-                    <CapabilityBlock title="视频引用">
+                    <CapabilityBlock title={translateStudio("studioCopy.sf41a0fc8cb79")}>
                         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                             <NumberField label="参考视频最多段数" value={profile.references.maxVideos} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideos: value || 0 })} />
                             <NumberField label="单个视频上限 MB" value={bytesToMB(profile.references.maxVideoBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideoBytes: mbToBytes(value) })} />
@@ -322,11 +350,18 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
 
             {section === "all" ? (
                 <>
-                    <CapabilityGroup title="图片" description="首帧、参考图与多图输入约束">
+                    <CapabilityGroup title={translateStudio("studioCopy.sd24c10d37db0")} description={translateStudio("studioCopy.s3ded13c237db")}>
                         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                            <NumberField label="最少图片引用" value={profile.references.minImages} min={0} max={profile.references.maxImages} disabled={disabled} onChange={(value) => updateReferences({ minImages: value || 0 })} />
                             <NumberField
-                                label="最大图片引用"
+                                label={translateStudio("studioCopy.sbf766d7a017c")}
+                                value={profile.references.minImages}
+                                min={0}
+                                max={profile.references.maxImages}
+                                disabled={disabled}
+                                onChange={(value) => updateReferences({ minImages: value || 0 })}
+                            />
+                            <NumberField
+                                label={translateStudio("studioCopy.s0767b5e62011")}
                                 value={profile.references.maxImages}
                                 min={0}
                                 disabled={disabled}
@@ -335,11 +370,11 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                                     updateReferences({ maxImages, minImages: Math.min(profile.references.minImages, maxImages) });
                                 }}
                             />
-                            <NumberField label="单张图片上限 MB" value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxImageBytes: mbToBytes(value) })} />
+                            <NumberField label={translateStudio("studioCopy.s5bfbbddabcd4")} value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxImageBytes: mbToBytes(value) })} />
                         </div>
                     </CapabilityGroup>
 
-                    <CapabilityGroup title="音频" description="输入音频的数量、大小与时长限制">
+                    <CapabilityGroup title={translateStudio("studioCopy.s296c632ec857")} description={translateStudio("studioCopy.sb449046d5f4f")}>
                         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                             <NumberField label="参考音频最多段数" value={profile.references.maxAudios} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudios: value || 0 })} />
                             <NumberField label="单个音频上限 MB" value={bytesToMB(profile.references.maxAudioBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudioBytes: mbToBytes(value) })} />
@@ -353,9 +388,9 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                         </div>
                     </CapabilityGroup>
 
-                    <CapabilityGroup title="通用限制" description="不属于单一媒体类型的请求与输出约束">
+                    <CapabilityGroup title={translateStudio("studioCopy.sbaba2dff96dd")} description={translateStudio("studioCopy.scadebb0e2750")}>
                         <div className="grid gap-3 sm:grid-cols-2">
-                            <NumberField label="提示词最大字符数" value={profile.references.promptMaxChars} min={1} disabled={disabled} onChange={(value) => updateReferences({ promptMaxChars: value || 1 })} />
+                            <NumberField label={translateStudio("studioCopy.sd2d4b0d990d2")} value={profile.references.promptMaxChars} min={1} disabled={disabled} onChange={(value) => updateReferences({ promptMaxChars: value || 1 })} />
                         </div>
                     </CapabilityGroup>
                 </>
@@ -383,14 +418,14 @@ function TextCapabilityEditor({ value, onChange, protocol, disabled, section }: 
                 onChange={(event) => updateReferences({ maxVideos: event.target.checked ? Math.max(1, profile.references.maxVideos) : 0 })}
             >
                 <span className="grid gap-0.5">
-                    <span className="text-xs font-medium">支持视频识别</span>
-                    <span className="text-[var(--fs-tiny)] leading-5 text-foreground/45">勾选后该模型可接收参考视频（例如 Qwen3.8-Max-0902）；不勾选时不会把视频发给该模型。</span>
+                    <span className="text-xs font-medium">{translateStudio("studioCopy.s469ac6c48004")}</span>
+                    <span className="text-[var(--fs-tiny)] leading-5 text-foreground/45">{translateStudio("studioCopy.sbefd3564fc11")}</span>
                 </span>
             </Checkbox>
             {videoUnderstanding ? (
                 <>
-                    <NumberField label="最多识别视频数" value={profile.references.maxVideos} min={1} max={100} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxVideos: Math.max(1, next || 1) })} />
-                    <NumberField label="单个视频上限 MB" value={bytesToMB(profile.references.maxVideoBytes)} min={0} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxVideoBytes: mbToBytes(next) })} />
+                    <NumberField label={translateStudio("studioCopy.s34404b125716")} value={profile.references.maxVideos} min={1} max={100} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxVideos: Math.max(1, next || 1) })} />
+                    <NumberField label={translateStudio("studioCopy.s9d43d70bd28d")} value={bytesToMB(profile.references.maxVideoBytes)} min={0} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxVideoBytes: mbToBytes(next) })} />
                 </>
             ) : null}
         </>
@@ -399,10 +434,10 @@ function TextCapabilityEditor({ value, onChange, protocol, disabled, section }: 
     if (section === "protocol") {
         return (
             <div className="admin-capability-editor space-y-3 rounded-md bg-muted/20 p-3">
-                <CapabilityGroup title="输出方式" description="控制向上游文本模型请求的响应方式。">
+                <CapabilityGroup title={translateStudio("studioCopy.se32e26e1a3aa")} description={translateStudio("studioCopy.s3102cf6d5373")}>
                     <ParameterField
-                        label="SSE 流式输出"
-                        description="启用后发送 stream=true，并实时推送文本增量；关闭时等待完整 JSON 响应。"
+                        label={translateStudio("studioCopy.s56062030e374")}
+                        description={translateStudio("studioCopy.s01d979f52e8f")}
                         supported={profile.streaming !== false}
                         disabled={Boolean(disabled)}
                         onChange={(streaming) => update({ streaming })}
@@ -415,10 +450,10 @@ function TextCapabilityEditor({ value, onChange, protocol, disabled, section }: 
 
     if (section === "references") {
         const contextWindowFields = (
-            <CapabilityGroup title="上下文能力" description="这是上游文本模型的能力合同，决定 Agent 本轮可保留的输入预算；不会改变运行时 checkpoint 的持久化上限。">
+            <CapabilityGroup title={translateStudio("studioCopy.s5c4ed9e89f9b")} description={translateStudio("studioCopy.sf3baef43107d")}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <NumberField label="上下文窗口 Token" value={profile.contextWindowTokens} min={4_096} max={10_000_000} disabled={Boolean(disabled)} onChange={(next) => update({ contextWindowTokens: next || 4_096 })} />
-                    <NumberField label="最大输出 Token" value={profile.maxOutputTokens} min={256} max={1_000_000} disabled={Boolean(disabled)} onChange={(next) => update({ maxOutputTokens: next || 256 })} />
+                    <NumberField label={translateStudio("studioCopy.s499c729eb09a")} value={profile.contextWindowTokens} min={4_096} max={10_000_000} disabled={Boolean(disabled)} onChange={(next) => update({ contextWindowTokens: next || 4_096 })} />
+                    <NumberField label={translateStudio("studioCopy.s56627c94a9de")} value={profile.maxOutputTokens} min={256} max={1_000_000} disabled={Boolean(disabled)} onChange={(next) => update({ maxOutputTokens: next || 256 })} />
                 </div>
             </CapabilityGroup>
         );
@@ -426,15 +461,15 @@ function TextCapabilityEditor({ value, onChange, protocol, disabled, section }: 
             <div className="admin-capability-reference-editor">
                 {contextWindowFields}
                 <div className="admin-capability-reference-grid is-three">
-                    <ReferenceCard title="图片识别" description="0 表示不支持识图；大于 0 时模型列表显示「图×N」">
-                        <NumberField label="最多识别图片数" value={profile.references.maxImages} min={0} max={100} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxImages: next || 0 })} />
-                        <NumberField label="单张图片上限 MB" value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxImageBytes: mbToBytes(next) })} />
+                    <ReferenceCard title={translateStudio("studioCopy.se6bcfb3bc67d")} description={translateStudio("studioCopy.sf5460795df29")}>
+                        <NumberField label={translateStudio("studioCopy.saa0985f27aed")} value={profile.references.maxImages} min={0} max={100} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxImages: next || 0 })} />
+                        <NumberField label={translateStudio("studioCopy.s5bfbbddabcd4")} value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxImageBytes: mbToBytes(next) })} />
                     </ReferenceCard>
-                    <ReferenceCard title="视频识别" description="默认关闭；开启后模型列表显示「视×N」">
+                    <ReferenceCard title={translateStudio("studioCopy.s8a453e4bc918")} description={translateStudio("studioCopy.sdc8bab108dc1")}>
                         {videoFields}
                     </ReferenceCard>
-                    <ReferenceCard title="通用限制" description="所有文本请求共用的基础约束">
-                        <NumberField label="提示词最大字符数" value={profile.references.promptMaxChars} min={1} max={1_000_000} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ promptMaxChars: next || 1 })} />
+                    <ReferenceCard title={translateStudio("studioCopy.sbaba2dff96dd")} description={translateStudio("studioCopy.s93cc55474c27")}>
+                        <NumberField label={translateStudio("studioCopy.sd2d4b0d990d2")} value={profile.references.promptMaxChars} min={1} max={1_000_000} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ promptMaxChars: next || 1 })} />
                     </ReferenceCard>
                 </div>
             </div>
@@ -444,26 +479,26 @@ function TextCapabilityEditor({ value, onChange, protocol, disabled, section }: 
     return (
         <div className="admin-capability-editor space-y-3 rounded-md bg-muted/20 p-3">
             <div>
-                <div className="text-sm font-medium">文本理解能力</div>
-                <div className="mt-0.5 text-[var(--fs-tiny)] text-foreground/48">默认不假设支持图片或视频，只有明确配置后相关请求才会进入该模型。</div>
+                <div className="text-sm font-medium">{translateStudio("studioCopy.s28be2cc909af")}</div>
+                <div className="mt-0.5 text-[var(--fs-tiny)] text-foreground/48">{translateStudio("studioCopy.sfa26e4ab86af")}</div>
             </div>
-            <CapabilityGroup title="上下文能力" description="这是上游文本模型的能力合同，决定 Agent 本轮可保留的输入预算；不会改变运行时 checkpoint 的持久化上限。">
+            <CapabilityGroup title={translateStudio("studioCopy.s5c4ed9e89f9b")} description={translateStudio("studioCopy.sf3baef43107d")}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <NumberField label="上下文窗口 Token" value={profile.contextWindowTokens} min={4_096} max={10_000_000} disabled={Boolean(disabled)} onChange={(next) => update({ contextWindowTokens: next || 4_096 })} />
-                    <NumberField label="最大输出 Token" value={profile.maxOutputTokens} min={256} max={1_000_000} disabled={Boolean(disabled)} onChange={(next) => update({ maxOutputTokens: next || 256 })} />
+                    <NumberField label={translateStudio("studioCopy.s499c729eb09a")} value={profile.contextWindowTokens} min={4_096} max={10_000_000} disabled={Boolean(disabled)} onChange={(next) => update({ contextWindowTokens: next || 4_096 })} />
+                    <NumberField label={translateStudio("studioCopy.s56627c94a9de")} value={profile.maxOutputTokens} min={256} max={1_000_000} disabled={Boolean(disabled)} onChange={(next) => update({ maxOutputTokens: next || 256 })} />
                 </div>
             </CapabilityGroup>
-            <CapabilityGroup title="图片识别" description="0 表示不支持识图；大于 0 时模型列表显示「图×N」">
+            <CapabilityGroup title={translateStudio("studioCopy.se6bcfb3bc67d")} description={translateStudio("studioCopy.sf5460795df29")}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <NumberField label="最多识别图片数" value={profile.references.maxImages} min={0} max={100} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxImages: next || 0 })} />
-                    <NumberField label="单张图片上限 MB" value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxImageBytes: mbToBytes(next) })} />
+                    <NumberField label={translateStudio("studioCopy.saa0985f27aed")} value={profile.references.maxImages} min={0} max={100} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxImages: next || 0 })} />
+                    <NumberField label={translateStudio("studioCopy.s5bfbbddabcd4")} value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ maxImageBytes: mbToBytes(next) })} />
                 </div>
             </CapabilityGroup>
-            <CapabilityGroup title="视频识别" description="默认关闭；开启后模型列表显示「视×N」">
+            <CapabilityGroup title={translateStudio("studioCopy.s8a453e4bc918")} description={translateStudio("studioCopy.sdc8bab108dc1")}>
                 <div className="grid gap-3 sm:grid-cols-2">{videoFields}</div>
             </CapabilityGroup>
-            <CapabilityGroup title="通用限制" description="所有文本请求共用的基础约束">
-                <NumberField label="提示词最大字符数" value={profile.references.promptMaxChars} min={1} max={1_000_000} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ promptMaxChars: next || 1 })} />
+            <CapabilityGroup title={translateStudio("studioCopy.sbaba2dff96dd")} description={translateStudio("studioCopy.s93cc55474c27")}>
+                <NumberField label={translateStudio("studioCopy.sd2d4b0d990d2")} value={profile.references.promptMaxChars} min={1} max={1_000_000} disabled={Boolean(disabled)} onChange={(next) => updateReferences({ promptMaxChars: next || 1 })} />
             </CapabilityGroup>
         </div>
     );
@@ -485,7 +520,7 @@ function ImageCapabilityEditor({
     const updateReferences = (patch: Partial<ImageCapabilityConfig["references"]>) => update({ references: { ...profile.references, ...patch } });
     const updateSize = (patch: Partial<ImageCapabilityConfig["size"]>) => update({ size: { ...profile.size, ...patch } });
     const updateQuality = (patch: Partial<ImageCapabilityConfig["quality"]>) => update({ quality: { ...profile.quality, ...patch } });
-    const qualityDefinition: ImageParameter = { name: "quality", label: "图片质量", type: "string", required: true };
+    const qualityDefinition: ImageParameter = { name: "quality", label: translateStudio("studioCopy.s0ab5629be565"), type: "string", required: true };
     const qualityChoices = profile.quality.supported && (
         <ImageParameterChoices
             field={{ ...qualityDefinition, values: profile.quality.values, default: profile.quality.default }}
@@ -522,16 +557,16 @@ function ImageCapabilityEditor({
         return withPreview(
             <div className="grid min-w-0 gap-4">
                 {(specs.length > 0 || size) && (
-                    <section aria-label="画面规格" className="min-w-0 space-y-3">
-                        <h3 className="text-sm font-semibold">画面规格</h3>
-                        <p className="text-xs text-muted-foreground">点选支持值，星标设为默认。</p>
+                    <section aria-label={translateStudio("studioCopy.sa4dfb67e0246")} className="min-w-0 space-y-3">
+                        <h3 className="text-sm font-semibold">{translateStudio("studioCopy.sa4dfb67e0246")}</h3>
+                        <p className="text-xs text-muted-foreground">{translateStudio("studioCopy.sa52d2bf1307e")}</p>
                         <ImageParameterSchemaEditor definitions={definitions} parameters={specs} disabled={disabled} onChange={changeParameters} />
                         {size && <ImageParameterSizeEditor profile={profile} protocol={protocol} definition={definitions.find((field) => field.name === "size") || size} disabled={disabled} onChange={(image) => onChange?.({ version: 1, image })} />}
                     </section>
                 )}
                 {outputs.length > 0 && (
-                    <section aria-label="输出与扩展" className="space-y-3">
-                        <h3 className="text-sm font-semibold">输出与扩展</h3>
+                    <section aria-label={translateStudio("studioCopy.sa43956d66add")} className="space-y-3">
+                        <h3 className="text-sm font-semibold">{translateStudio("studioCopy.sa43956d66add")}</h3>
                         <ImageParameterSchemaEditor definitions={definitions} parameters={outputs} disabled={disabled} onChange={changeParameters} />
                     </section>
                 )}
@@ -544,13 +579,25 @@ function ImageCapabilityEditor({
         return (
             <div className="admin-capability-reference-editor">
                 <div className="admin-capability-reference-grid is-two">
-                    <ReferenceCard title="图片引用" description="参考图、文件大小与蒙版能力">
-                        <NumberField label="最大参考图" value={profile.references.maxImages} min={0} disabled={disabled} onChange={(maxImages) => updateReferences({ maxImages: maxImages || 0 })} />
-                        <NumberField label="单图上限 MB" value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={disabled} onChange={(maxImageBytes) => updateReferences({ maxImageBytes: mbToBytes(maxImageBytes) })} />
-                        <ParameterField label="蒙版编辑" description="允许图片编辑接口提交 mask" supported={profile.references.maskSupported} disabled={disabled} onChange={(maskSupported) => updateReferences({ maskSupported })} />
+                    <ReferenceCard title={translateStudio("studioCopy.s90a1cb9a0997")} description={translateStudio("studioCopy.sc50de5618eba")}>
+                        <NumberField label={translateStudio("studioCopy.s7ed9a435489c")} value={profile.references.maxImages} min={0} disabled={disabled} onChange={(maxImages) => updateReferences({ maxImages: maxImages || 0 })} />
+                        <NumberField
+                            label={translateStudio("studioCopy.s7f87208e522d")}
+                            value={bytesToMB(profile.references.maxImageBytes)}
+                            min={0}
+                            disabled={disabled}
+                            onChange={(maxImageBytes) => updateReferences({ maxImageBytes: mbToBytes(maxImageBytes) })}
+                        />
+                        <ParameterField
+                            label={translateStudio("studioCopy.s446cd3a8c944")}
+                            description={translateStudio("studioCopy.s861d82525c2c")}
+                            supported={profile.references.maskSupported}
+                            disabled={disabled}
+                            onChange={(maskSupported) => updateReferences({ maskSupported })}
+                        />
                     </ReferenceCard>
-                    <ReferenceCard title="通用限制" description="所有图片请求共用的基础约束">
-                        <NumberField label="提示词最大字符数" value={profile.references.promptMaxChars} min={1} disabled={disabled} onChange={(promptMaxChars) => updateReferences({ promptMaxChars: promptMaxChars || 1 })} />
+                    <ReferenceCard title={translateStudio("studioCopy.sbaba2dff96dd")} description={translateStudio("studioCopy.s7ece2193660a")}>
+                        <NumberField label={translateStudio("studioCopy.sd2d4b0d990d2")} value={profile.references.promptMaxChars} min={1} disabled={disabled} onChange={(promptMaxChars) => updateReferences({ promptMaxChars: promptMaxChars || 1 })} />
                     </ReferenceCard>
                 </div>
             </div>
@@ -561,14 +608,14 @@ function ImageCapabilityEditor({
         return withPreview(
             <div className="admin-capability-protocol-editor admin-image-protocol-editor">
                 <div className="admin-capability-protocol-grid admin-image-protocol-grid">
-                    <ProtocolParameterCard step="01" title="尺寸参数" description="按分辨率配置可用画幅，直接点选或输入比例" className="admin-image-size-card">
+                    <ProtocolParameterCard step="01" title={translateStudio("studioCopy.s61047278399b")} description={translateStudio("studioCopy.sa5e949214eeb")} className="admin-image-size-card">
                         <div className="admin-image-size-intro">
                             <SegmentedControl
                                 block
                                 disabled={disabled}
                                 value={profile.size.parameter}
                                 options={[
-                                    { label: "不发送", value: "none" },
+                                    { label: translateStudio("studioCopy.sb7321d609dcf"), value: "none" },
                                     { label: "size", value: "size" },
                                     { label: "aspect_ratio", value: "aspect_ratio" },
                                 ]}
@@ -586,19 +633,31 @@ function ImageCapabilityEditor({
                         {profile.size.parameter !== "none" ? (
                             <>
                                 <ImageSizePresetsEditor profile={profile} disabled={disabled} onChange={updateSize} />
-                                <ParameterField label="允许自定义" description="允许支持值之外的尺寸" supported={profile.size.allowCustom} disabled={disabled} onChange={(allowCustom) => updateSize({ allowCustom })} />
+                                <ParameterField
+                                    label={translateStudio("studioCopy.s07798bfd5280")}
+                                    description={translateStudio("studioCopy.sa506055f0463")}
+                                    supported={profile.size.allowCustom}
+                                    disabled={disabled}
+                                    onChange={(allowCustom) => updateSize({ allowCustom })}
+                                />
                             </>
                         ) : null}
                     </ProtocolParameterCard>
-                    <ProtocolParameterCard step="02" title="输出数量" description="设置单次生成图片数量">
-                        <NumberField label="单次生成张数" value={profile.maxOutputs} min={1} disabled={disabled} onChange={(maxOutputs) => update({ maxOutputs: maxOutputs || 1 })} />
+                    <ProtocolParameterCard step="02" title={translateStudio("studioCopy.sf7cef5f3b8b5")} description={translateStudio("studioCopy.sc2b51adcf26f")}>
+                        <NumberField label={translateStudio("studioCopy.sb910c4a05df6")} value={profile.maxOutputs} min={1} disabled={disabled} onChange={(maxOutputs) => update({ maxOutputs: maxOutputs || 1 })} />
                     </ProtocolParameterCard>
-                    <ProtocolParameterCard step="03" title="可选参数" description="控制质量、背景与响应格式">
-                        <ParameterField label="图片质量" description="发送 quality 参数" supported={profile.quality.supported} disabled={disabled} onChange={(supported) => updateQuality({ supported })} />
+                    <ProtocolParameterCard step="03" title={translateStudio("studioCopy.s79d058197c11")} description={translateStudio("studioCopy.s5a5933e1d7b4")}>
+                        <ParameterField
+                            label={translateStudio("studioCopy.s0ab5629be565")}
+                            description={translateStudio("studioCopy.s119d3f417026")}
+                            supported={profile.quality.supported}
+                            disabled={disabled}
+                            onChange={(supported) => updateQuality({ supported })}
+                        />
                         {qualityChoices}
-                        <BooleanField label="透明背景" value={profile.transparentBackground} disabled={disabled} onChange={(transparentBackground) => update({ transparentBackground })} />
+                        <BooleanField label={translateStudio("studioCopy.sccaf5558456e")} value={profile.transparentBackground} disabled={disabled} onChange={(transparentBackground) => update({ transparentBackground })} />
                         <ImageResponseFormatEditor value={profile.responseFormat} disabled={disabled} onChange={(responseFormat) => update({ responseFormat })} />
-                        <ParameterField label="output_format" description="发送 PNG 输出格式" supported={profile.outputFormat.supported} disabled={disabled} onChange={(supported) => update({ outputFormat: { supported } })} />
+                        <ParameterField label="output_format" description={translateStudio("studioCopy.s71ccedb275f6")} supported={profile.outputFormat.supported} disabled={disabled} onChange={(supported) => update({ outputFormat: { supported } })} />
                     </ProtocolParameterCard>
                 </div>
             </div>,
@@ -609,32 +668,44 @@ function ImageCapabilityEditor({
         <div className="admin-capability-editor space-y-3 rounded-md bg-muted/10 p-3">
             <div className="admin-capability-editor-heading flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <div className="text-sm font-medium">图片能力参数</div>
-                    <div className="mt-0.5 text-[var(--fs-tiny)] text-foreground/48">生成界面和后端请求都会按此处裁剪参数</div>
+                    <div className="text-sm font-medium">{translateStudio("studioCopy.sdbfe005d7cce")}</div>
+                    <div className="mt-0.5 text-[var(--fs-tiny)] text-foreground/48">{translateStudio("studioCopy.s49341fbc0e36")}</div>
                 </div>
-                <span className="text-[var(--fs-tiny)] text-foreground/40">当前模型独立生效</span>
+                <span className="text-[var(--fs-tiny)] text-foreground/40">{translateStudio("studioCopy.sd7ba5577a770")}</span>
             </div>
 
-            <CapabilityGroup title="图片" description="参考图、蒙版与图片输入约束">
+            <CapabilityGroup title={translateStudio("studioCopy.sd24c10d37db0")} description={translateStudio("studioCopy.s99f45625b553")}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <NumberField label="最大参考图" value={profile.references.maxImages} min={0} disabled={disabled} onChange={(maxImages) => updateReferences({ maxImages: maxImages || 0 })} />
-                    <NumberField label="单图上限 MB" value={bytesToMB(profile.references.maxImageBytes)} min={0} disabled={disabled} onChange={(maxImageBytes) => updateReferences({ maxImageBytes: mbToBytes(maxImageBytes) })} />
+                    <NumberField label={translateStudio("studioCopy.s7ed9a435489c")} value={profile.references.maxImages} min={0} disabled={disabled} onChange={(maxImages) => updateReferences({ maxImages: maxImages || 0 })} />
+                    <NumberField
+                        label={translateStudio("studioCopy.s7f87208e522d")}
+                        value={bytesToMB(profile.references.maxImageBytes)}
+                        min={0}
+                        disabled={disabled}
+                        onChange={(maxImageBytes) => updateReferences({ maxImageBytes: mbToBytes(maxImageBytes) })}
+                    />
                 </div>
-                <ParameterField label="蒙版编辑" description="允许调用图片编辑接口并提交 mask" supported={profile.references.maskSupported} disabled={disabled} onChange={(maskSupported) => updateReferences({ maskSupported })} />
+                <ParameterField
+                    label={translateStudio("studioCopy.s446cd3a8c944")}
+                    description={translateStudio("studioCopy.sfe82a524f346")}
+                    supported={profile.references.maskSupported}
+                    disabled={disabled}
+                    onChange={(maskSupported) => updateReferences({ maskSupported })}
+                />
             </CapabilityGroup>
 
-            <CapabilityGroup title="输出规格" description="单次生成数量、尺寸参数与默认值">
-                <CapabilityBlock title="生成数量">
-                    <NumberField label="单次生成张数" value={profile.maxOutputs} min={1} disabled={disabled} onChange={(maxOutputs) => update({ maxOutputs: maxOutputs || 1 })} />
+            <CapabilityGroup title={translateStudio("studioCopy.sf07b079a2d55")} description={translateStudio("studioCopy.sf59da95d67a7")}>
+                <CapabilityBlock title={translateStudio("studioCopy.s1e3c56a9a4ca")}>
+                    <NumberField label={translateStudio("studioCopy.sb910c4a05df6")} value={profile.maxOutputs} min={1} disabled={disabled} onChange={(maxOutputs) => update({ maxOutputs: maxOutputs || 1 })} />
                 </CapabilityBlock>
-                <CapabilityBlock title="尺寸参数">
+                <CapabilityBlock title={translateStudio("studioCopy.s61047278399b")}>
                     <ImageSizeHelp />
                     <SegmentedControl
                         block
                         disabled={disabled}
                         value={profile.size.parameter}
                         options={[
-                            { label: "不发送", value: "none" },
+                            { label: translateStudio("studioCopy.sb7321d609dcf"), value: "none" },
                             { label: "size", value: "size" },
                             { label: "aspect_ratio", value: "aspect_ratio" },
                         ]}
@@ -648,50 +719,62 @@ function ImageCapabilityEditor({
                     {profile.size.parameter !== "none" ? (
                         <>
                             <ImageSizePresetsEditor profile={profile} disabled={disabled} onChange={updateSize} />
-                            <ParameterField label="允许自定义" description="允许用户输入支持值之外的尺寸" supported={profile.size.allowCustom} disabled={disabled} onChange={(allowCustom) => updateSize({ allowCustom })} />
+                            <ParameterField
+                                label={translateStudio("studioCopy.s07798bfd5280")}
+                                description={translateStudio("studioCopy.sadfbf0cf2773")}
+                                supported={profile.size.allowCustom}
+                                disabled={disabled}
+                                onChange={(allowCustom) => updateSize({ allowCustom })}
+                            />
                         </>
                     ) : null}
                 </CapabilityBlock>
             </CapabilityGroup>
 
-            <CapabilityGroup title="可选参数" description="质量、背景与响应格式等非必填能力">
-                <ParameterField label="图片质量" description="发送 quality 参数" supported={profile.quality.supported} disabled={disabled} onChange={(supported) => updateQuality({ supported })} />
+            <CapabilityGroup title={translateStudio("studioCopy.s79d058197c11")} description={translateStudio("studioCopy.s30a2e915b60f")}>
+                <ParameterField
+                    label={translateStudio("studioCopy.s0ab5629be565")}
+                    description={translateStudio("studioCopy.s119d3f417026")}
+                    supported={profile.quality.supported}
+                    disabled={disabled}
+                    onChange={(supported) => updateQuality({ supported })}
+                />
                 {qualityChoices}
-                <BooleanField label="透明背景" value={profile.transparentBackground} disabled={disabled} onChange={(transparentBackground) => update({ transparentBackground })} />
+                <BooleanField label={translateStudio("studioCopy.sccaf5558456e")} value={profile.transparentBackground} disabled={disabled} onChange={(transparentBackground) => update({ transparentBackground })} />
                 <div className="grid gap-3 sm:grid-cols-2">
                     <ImageResponseFormatEditor value={profile.responseFormat} disabled={disabled} onChange={(responseFormat) => update({ responseFormat })} />
-                    <ParameterField label="output_format" description="发送 PNG 输出格式" supported={profile.outputFormat.supported} disabled={disabled} onChange={(supported) => update({ outputFormat: { supported } })} />
+                    <ParameterField label="output_format" description={translateStudio("studioCopy.s71ccedb275f6")} supported={profile.outputFormat.supported} disabled={disabled} onChange={(supported) => update({ outputFormat: { supported } })} />
                 </div>
             </CapabilityGroup>
 
-            <CapabilityGroup title="通用限制" description="所有图片请求共用的基础约束">
-                <NumberField label="提示词最大字符数" value={profile.references.promptMaxChars} min={1} disabled={disabled} onChange={(promptMaxChars) => updateReferences({ promptMaxChars: promptMaxChars || 1 })} />
+            <CapabilityGroup title={translateStudio("studioCopy.sbaba2dff96dd")} description={translateStudio("studioCopy.s7ece2193660a")}>
+                <NumberField label={translateStudio("studioCopy.sd2d4b0d990d2")} value={profile.references.promptMaxChars} min={1} disabled={disabled} onChange={(promptMaxChars) => updateReferences({ promptMaxChars: promptMaxChars || 1 })} />
             </CapabilityGroup>
         </div>
     );
 }
 
 const thinkingModeOptions: Array<{ label: string; value: ThinkingMode }> = [
-    { label: "不支持", value: "none" },
-    { label: "开关", value: "toggle" },
-    { label: "分档", value: "levels" },
-    { label: "必须思考", value: "always" },
+    { label: translateStudio("studioCopy.s7c5378606570"), value: "none" },
+    { label: translateStudio("studioCopy.s92d9be0a0e94"), value: "toggle" },
+    { label: translateStudio("studioCopy.s751b037a1e6b"), value: "levels" },
+    { label: translateStudio("studioCopy.s887894e0006c"), value: "always" },
 ];
 
 const thinkingSwitchOptions: Array<{ label: string; value: ThinkingSwitchKind }> = [
-    { label: "不能关闭（不写开关）", value: "none" },
-    { label: "关闭时省略思考字段", value: "omit" },
+    { label: translateStudio("studioCopy.s0a378ad8e142"), value: "none" },
+    { label: translateStudio("studioCopy.s36fdb34cc202"), value: "omit" },
     { label: "effort = none", value: "effort-none" },
     { label: "enable_thinking = true / false", value: "enable-flag" },
-    { label: "thinking.type = 开启值 / disabled", value: "thinking-type" },
-    { label: "预算 = 0", value: "budget-zero" },
+    { label: translateStudio("studioCopy.sdf077de0d6e6"), value: "thinking-type" },
+    { label: translateStudio("studioCopy.sf3685aa599a7"), value: "budget-zero" },
 ];
 const thinkingIntensityOptions: Array<{ label: string; value: ThinkingIntensityKind }> = [
-    { label: "只发开关（不发强度）", value: "none" },
-    { label: "effort 枚举", value: "effort" },
-    { label: "Token 预算", value: "budget" },
+    { label: translateStudio("studioCopy.s156cd1c7eccb"), value: "none" },
+    { label: translateStudio("studioCopy.s9b9e33740f6a"), value: "effort" },
+    { label: translateStudio("studioCopy.sb58dd4cadc54"), value: "budget" },
     { label: "Gemini thinkingLevel", value: "gemini-level" },
-    { label: "模型名后缀", value: "model-suffix" },
+    { label: translateStudio("studioCopy.s823646b0b7f2"), value: "model-suffix" },
 ];
 const thinkingIntensityFields = {
     effort: ["reasoning_effort", "reasoning.effort", "output_config.effort"],
@@ -709,15 +792,15 @@ function TextThinkingEditor({ value, disabled, onChange }: { value?: TextThinkin
         onChange(withThinkingLevels(value, next));
     };
     return (
-        <CapabilityGroup title="思考等级" description="未配置时沿用旧的开关行为（开启 = 标准档，Gemini 与插件自定义接口不发送思考参数）。">
-            <Field label="预设">
+        <CapabilityGroup title={translateStudio("studioCopy.sa431bcd0ae89")} description={translateStudio("studioCopy.s72428a49200f")}>
+            <Field label={translateStudio("studioCopy.sf1de1e2621de")}>
                 <Select
                     className="w-full"
                     allowClear
-                    placeholder="未配置（沿用旧行为）"
+                    placeholder={translateStudio("studioCopy.saa8fcb70cd1e")}
                     disabled={disabled}
                     value={value?.preset || (value ? "custom" : undefined)}
-                    options={[...THINKING_PRESETS.map((item) => ({ label: item.label, value: item.id })), { label: "自定义", value: "custom" }]}
+                    options={[...THINKING_PRESETS.map((item) => ({ label: item.label, value: item.id })), { label: translateStudio("studioCopy.s4eafa9e925b3"), value: "custom" }]}
                     onChange={(id?: string) =>
                         onChange(!id ? undefined : id === "custom" ? { ...(value || { mode: "levels", levels: ["off", "low", "medium", "high"], switch: { kind: "omit" }, intensity: { kind: "effort" } }), preset: undefined } : thinkingPresetConfig(id))
                     }
@@ -726,7 +809,7 @@ function TextThinkingEditor({ value, disabled, onChange }: { value?: TextThinkin
             {preset ? <p className="text-[var(--fs-tiny)] leading-5 text-foreground/45">{preset.hint}</p> : null}
             {value ? (
                 <>
-                    <Field label="思考模式">
+                    <Field label={translateStudio("studioCopy.s5e79904c5324")}>
                         <SegmentedControl
                             block
                             disabled={disabled}
@@ -740,7 +823,7 @@ function TextThinkingEditor({ value, disabled, onChange }: { value?: TextThinkin
                     </Field>
                     {value.mode !== "none" ? (
                         <>
-                            <Field label="支持的档位">
+                            <Field label={translateStudio("studioCopy.s80d64b042fde")}>
                                 <Select
                                     mode="multiple"
                                     className="w-full"
@@ -750,23 +833,23 @@ function TextThinkingEditor({ value, disabled, onChange }: { value?: TextThinkin
                                     onChange={(next: ThinkingLevel[]) => setLevels(next)}
                                 />
                             </Field>
-                            <Field label="默认档位">
+                            <Field label={translateStudio("studioCopy.s917d3b5982ed")}>
                                 <Select
                                     className="w-full"
                                     disabled={disabled}
                                     value={value.default || ""}
-                                    options={[{ label: "不发送（交给上游默认）", value: "" }, ...levels.map((level) => ({ label: THINKING_LEVEL_LABELS[level], value: level }))]}
+                                    options={[{ label: translateStudio("studioCopy.sc022b81cb179"), value: "" }, ...levels.map((level) => ({ label: THINKING_LEVEL_LABELS[level], value: level }))]}
                                     onChange={(next: ThinkingLevel | "") => onChange({ ...value, default: next })}
                                 />
                             </Field>
                             <details className="space-y-3">
-                                <summary className="cursor-pointer text-xs text-foreground/60">高级协议映射</summary>
-                                <p className="text-[var(--fs-tiny)] leading-5 text-foreground/45">按上游实际能力配置，保存时校验协议字段。仅配置该型号支持的档位；第三方渠道不保证支持整个系列的参数。</p>
-                                <Field label="开关写法">
+                                <summary className="cursor-pointer text-xs text-foreground/60">{translateStudio("studioCopy.s8e76c0cb1459")}</summary>
+                                <p className="text-[var(--fs-tiny)] leading-5 text-foreground/45">{translateStudio("studioCopy.sba61376cf9b3")}</p>
+                                <Field label={translateStudio("studioCopy.sbcfd55f5e062")}>
                                     <Select className="w-full" disabled={disabled} value={value.switch.kind} options={thinkingSwitchOptions} onChange={(kind: ThinkingSwitchKind) => onChange({ ...value, switch: { kind } })} />
                                 </Field>
                                 {value.switch.kind === "thinking-type" ? (
-                                    <Field label="开启时 thinking.type">
+                                    <Field label={translateStudio("studioCopy.s3a39b651f54e")}>
                                         <Select
                                             className="w-full"
                                             disabled={disabled}
@@ -776,16 +859,16 @@ function TextThinkingEditor({ value, disabled, onChange }: { value?: TextThinkin
                                         />
                                     </Field>
                                 ) : null}
-                                <Field label="强度写法">
+                                <Field label={translateStudio("studioCopy.s13aff354e154")}>
                                     <Select className="w-full" disabled={disabled} value={value.intensity.kind} options={thinkingIntensityOptions} onChange={(kind: ThinkingIntensityKind) => onChange({ ...value, intensity: { kind } })} />
                                 </Field>
                                 {value.intensity.kind === "effort" || value.intensity.kind === "budget" ? (
-                                    <Field label="写入字段">
+                                    <Field label={translateStudio("studioCopy.saeb664a55a81")}>
                                         <Select
                                             className="w-full"
                                             disabled={disabled}
                                             value={value.intensity.field || ""}
-                                            options={[{ label: "按接口格式自动选择", value: "" }, ...thinkingIntensityFields[value.intensity.kind].map((field) => ({ label: field, value: field }))]}
+                                            options={[{ label: translateStudio("studioCopy.s81e9fbf7ba00"), value: "" }, ...thinkingIntensityFields[value.intensity.kind].map((field) => ({ label: field, value: field }))]}
                                             onChange={(field: string) => onChange({ ...value, intensity: { ...value.intensity, field } })}
                                         />
                                     </Field>
@@ -795,14 +878,17 @@ function TextThinkingEditor({ value, disabled, onChange }: { value?: TextThinkin
                                     : levels
                                           .filter((level) => level !== "off")
                                           .map((level) => (
-                                              <Field key={level} label={`${THINKING_LEVEL_LABELS[level]} · ${value.intensity.kind === "budget" ? "Token 预算" : value.intensity.kind === "model-suffix" ? "模型名后缀" : "上游取值"}`}>
+                                              <Field
+                                                  key={level}
+                                                  label={`${THINKING_LEVEL_LABELS[level]} · ${value.intensity.kind === "budget" ? translateStudio("studioCopy.sb58dd4cadc54") : value.intensity.kind === "model-suffix" ? translateStudio("studioCopy.s823646b0b7f2") : translateStudio("studioCopy.s23adc0bc5816")}`}
+                                              >
                                                   {value.intensity.kind === "budget" ? (
                                                       <InputNumber
                                                           className="w-full"
                                                           disabled={disabled}
                                                           min={1024}
                                                           precision={0}
-                                                          placeholder="留空按本次输出上限比例计算"
+                                                          placeholder={translateStudio("studioCopy.sb0de051942d0")}
                                                           value={value.intensity.budgets?.[level]}
                                                           onChange={(budget: number | null) => {
                                                               const budgets = { ...value.intensity.budgets };
@@ -814,7 +900,7 @@ function TextThinkingEditor({ value, disabled, onChange }: { value?: TextThinkin
                                                   ) : (
                                                       <Input
                                                           disabled={disabled}
-                                                          placeholder={value.intensity.kind === "model-suffix" ? "如 -thinking（必填）" : level}
+                                                          placeholder={value.intensity.kind === "model-suffix" ? translateStudio("studioCopy.s3dfad69d96c6") : level}
                                                           value={value.intensity.values?.[level] || ""}
                                                           onChange={(event) => {
                                                               const values = { ...value.intensity.values };
@@ -886,20 +972,20 @@ function ProtocolParameterCard({ step, title, description, children, className =
 
 function AutoDLScreenSpecFields({ profile, workflow, disabled, onChange }: { profile: VideoCapabilityConfig; workflow?: ModelProtocolWorkflow; disabled: boolean; onChange: (profile: VideoCapabilityConfig) => void }) {
     if (!profile.fixedScreenSpec?.resolutions.length) {
-        return <p className="text-[var(--fs-label)] text-foreground/60">未读取到 AutoDL 插件的分辨率预设，请刷新页面重新加载协议目录；仍出现时请更新 AutoDL 插件到 2.4.0 及以上。</p>;
+        return <p className="text-[var(--fs-label)] text-foreground/60">{translateStudio("studioCopy.s2ba7f7b500ca")}</p>;
     }
     // 预设来自插件；管理员可输入上游工作流支持的其他分辨率标签。
     const options = cleanVideoScreenSpecValues([...profile.fixedScreenSpec.resolutions, ...profile.resolutions]);
     return (
         <div className="admin-capability-spec-grid">
-            <Field label="输出分辨率">
+            <Field label={translateStudio("studioCopy.s248a33b7b353")}>
                 <Select
-                    ariaLabel="输出分辨率"
+                    ariaLabel={translateStudio("studioCopy.s248a33b7b353")}
                     mode="tags"
                     className="admin-capability-tags w-full"
                     disabled={disabled}
                     value={profile.resolutions}
-                    placeholder="选择预设或输入分辨率后回车"
+                    placeholder={translateStudio("studioCopy.s10de3cd1e5cd")}
                     tokenSeparators={[",", "，"]}
                     options={options.map((item) => ({ label: item, value: item }))}
                     onChange={(values: string[]) => {
@@ -909,9 +995,9 @@ function AutoDLScreenSpecFields({ profile, workflow, disabled, onChange }: { pro
                     }}
                 />
             </Field>
-            <Field label="默认分辨率">
+            <Field label={translateStudio("studioCopy.s459fdf6b4664")}>
                 <Select
-                    ariaLabel="默认分辨率"
+                    ariaLabel={translateStudio("studioCopy.s459fdf6b4664")}
                     className="w-full"
                     disabled={disabled}
                     value={profile.defaultResolution || undefined}
@@ -946,16 +1032,16 @@ function BooleanField({ label, value, disabled, onChange }: { label: string; val
         <div className="admin-capability-boolean-field flex items-center justify-between gap-3 rounded-md border border-border/60 px-3 py-2">
             <div className="min-w-0">
                 <div className="text-xs font-medium">{label}</div>
-                <div className="text-[var(--fs-tiny)] text-foreground/45">可发送参数与默认值</div>
+                <div className="text-[var(--fs-tiny)] text-foreground/45">{translateStudio("studioCopy.sa174a08e2248")}</div>
             </div>
             <div className="flex shrink-0 items-center gap-3">
                 <label className="grid justify-items-center gap-1 text-[var(--fs-tiny)] text-foreground/45">
-                    <span>支持</span>
-                    <Switch aria-label={`${label}支持`} size="sm" disabled={disabled} checked={value.supported} onChange={(supported) => onChange({ ...value, supported })} />
+                    <span>{translateStudio("studioCopy.sd93373f81363")}</span>
+                    <Switch aria-label={translateStudio("studioCopy.s833ef2a0abad", { p0: label })} size="sm" disabled={disabled} checked={value.supported} onChange={(supported) => onChange({ ...value, supported })} />
                 </label>
                 <label className="grid justify-items-center gap-1 text-[var(--fs-tiny)] text-foreground/45">
-                    <span>默认</span>
-                    <Switch aria-label={`${label}默认值`} size="sm" disabled={disabled || !value.supported} checked={value.default} onChange={(defaultValue) => onChange({ ...value, default: defaultValue })} />
+                    <span>{translateStudio("studioCopy.s844b8cc8dff7")}</span>
+                    <Switch aria-label={translateStudio("studioCopy.s0e00bd88eb9a", { p0: label })} size="sm" disabled={disabled || !value.supported} checked={value.default} onChange={(defaultValue) => onChange({ ...value, default: defaultValue })} />
                 </label>
             </div>
         </div>
@@ -970,8 +1056,8 @@ function ParameterField({ label, description, supported, disabled, onChange }: {
                 <div className="mt-0.5 text-[var(--fs-tiny)] leading-5 text-foreground/45">{description}</div>
             </div>
             <label className="grid shrink-0 justify-items-center gap-1 text-[var(--fs-tiny)] text-foreground/45">
-                <span>支持</span>
-                <Switch aria-label={`${label}支持`} size="sm" disabled={disabled} checked={supported} onChange={onChange} />
+                <span>{translateStudio("studioCopy.sd93373f81363")}</span>
+                <Switch aria-label={translateStudio("studioCopy.s833ef2a0abad", { p0: label })} size="sm" disabled={disabled} checked={supported} onChange={onChange} />
             </label>
         </div>
     );
@@ -981,15 +1067,15 @@ function ImageResponseFormatEditor({ value, disabled, onChange }: { value: Image
     const defaultValue: ImageResponseFormat = value.default || "auto";
     return (
         <div className="admin-image-response-format-editor space-y-2">
-            <ParameterField label="response_format" description="是否向上游发送响应格式；关闭后由上游自动决定" supported={value.supported} disabled={disabled} onChange={(supported) => onChange({ supported, default: supported ? defaultValue : "auto" })} />
+            <ParameterField label="response_format" description={translateStudio("studioCopy.s7bfa6522e655")} supported={value.supported} disabled={disabled} onChange={(supported) => onChange({ supported, default: supported ? defaultValue : "auto" })} />
             {value.supported ? (
-                <Field label="默认响应格式">
+                <Field label={translateStudio("studioCopy.s1625b580947a")}>
                     <SegmentedControl
                         block
                         disabled={disabled}
                         value={defaultValue}
                         options={[
-                            { label: "自动", value: "auto" },
+                            { label: translateStudio("studioCopy.s7eb336e42cb5"), value: "auto" },
                             { label: "Base64", value: "b64_json" },
                             { label: "URL", value: "url" },
                         ]}

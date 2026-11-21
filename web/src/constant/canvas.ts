@@ -1,4 +1,5 @@
 import { CanvasNodeType } from "@/types/canvas";
+import { currentLocale, translate } from "@/i18n";
 import type { CanvasNodeMetadata } from "@/types/canvas";
 
 type CanvasNodeSpec = {
@@ -100,4 +101,23 @@ export const NODE_SPECS = {
 
 export function getNodeSpec(type: CanvasNodeType) {
     return NODE_SPECS[type];
+}
+
+export function getNodeDefaultTitle(type: CanvasNodeType, locale = currentLocale()) {
+    const keys = {
+        [CanvasNodeType.Image]: "image",
+        [CanvasNodeType.Text]: "text",
+        [CanvasNodeType.Drawing]: "drawing",
+        [CanvasNodeType.Script]: "script",
+        [CanvasNodeType.Skill]: "skill",
+        [CanvasNodeType.Config]: "config",
+        [CanvasNodeType.Video]: "video",
+        [CanvasNodeType.Audio]: "audio",
+        [CanvasNodeType.Frame]: "frame",
+        [CanvasNodeType.Panorama]: "panorama",
+        [CanvasNodeType.ColorGrade]: "colorGrade",
+        [CanvasNodeType.MediaConversion]: "mediaConversion",
+        [CanvasNodeType.BatchTable]: "batchTable",
+    };
+    return translate(`studio.nodeTitles.${keys[type]}`, { lng: locale });
 }

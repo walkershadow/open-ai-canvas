@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Grid, Html, Line, OrbitControls, TransformControls } from "@react-three/drei";
 import { Component, forwardRef, memo, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useReducer, useRef, useState, type ComponentRef, type ReactNode } from "react";
@@ -343,13 +344,13 @@ export const PrevisViewport = forwardRef<PrevisViewportHandle, PrevisViewportPro
             {onViewModeChange ? <PrevisViewToolbar viewMode={props.viewMode ?? PREVIS_DEFAULT_VIEW_MODE} onViewModeChange={onViewModeChange} /> : null}
             {props.viewMode === "camera" ? <PrevisSafeFrameOverlay aspectRatio={resolvePrevisActiveShot(props.scene)?.aspectRatio} /> : null}
             {showNavigation ? <PrevisNavigationToolbar navigation={navigation} /> : null}
-            {capture.contextLost ? <PrevisViewportNotice title="3D 显示上下文已丢失" description="浏览器回收了 WebGL 上下文。等待自动恢复，或立即重建视口。" actionLabel="重建 3D 视口" onAction={retry} /> : null}
+            {capture.contextLost ? <PrevisViewportNotice title={translateStudio("studioCopy.s9ef2e8d8d9a5")} description={translateStudio("studioCopy.s25a88ad3face")} actionLabel={translateStudio("studioCopy.sf1fcaa5d05b4")} onAction={retry} /> : null}
             {!capture.contextLost && showModelLoadNotice && failedIds.length ? (
                 <PrevisViewportNotice
                     variant="corner"
-                    title={`${failedIds.length} 个 3D 模型加载失败`}
-                    description="已用占位人偶继续显示场景。可能是网络或模型地址不可用，重试将重新加载。"
-                    actionLabel="重试加载"
+                    title={translateStudio("studioCopy.sb59ccff1b4f4", { p0: failedIds.length })}
+                    description={translateStudio("studioCopy.s34150355dfd7")}
+                    actionLabel={translateStudio("studioCopy.s8924c7887461")}
                     onAction={() => {
                         // 重试触发新的 load generation，旧的晚到回调会被忽略并释放资源。
                         Object.values(failedLoads).forEach((retryLoad) => retryLoad());
@@ -454,9 +455,9 @@ class PrevisViewportErrorBoundary extends Component<{ children: ReactNode; onRel
         if (!this.state.failed) return this.props.children;
         return (
             <PrevisViewportNotice
-                title="3D 视口渲染失败"
-                description="世界引擎其余面板仍可使用。可重试重建视口；若持续失败请检查显卡驱动或浏览器 WebGL 支持。"
-                actionLabel="重试 3D 视口"
+                title={translateStudio("studioCopy.s2982c24b5049")}
+                description={translateStudio("studioCopy.sf91b1a4cb9f7")}
+                actionLabel={translateStudio("studioCopy.s0d7a9d7dd8f8")}
                 onAction={() => {
                     this.setState({ failed: false });
                     this.props.onRetry();
@@ -471,21 +472,21 @@ function PrevisNavigationToolbar({ navigation }: { navigation: Pick<PrevisViewpo
         run();
     };
     return (
-        <div className="previs-viewport-navigation" aria-label="视口导航工具">
-            <button type="button" aria-label="聚焦选中对象" title="聚焦选中对象" disabled={!navigation} onClick={() => navigation && action(navigation.focusSelected)}>
-                聚焦
+        <div className="previs-viewport-navigation" aria-label={translateStudio("studioCopy.s40674832d262")}>
+            <button type="button" aria-label={translateStudio("studioCopy.s35dc04c679b2")} title={translateStudio("studioCopy.s35dc04c679b2")} disabled={!navigation} onClick={() => navigation && action(navigation.focusSelected)}>
+                {translateStudio("studioCopy.sed19bd5e2620")}
             </button>
-            <button type="button" aria-label="适配全部对象" title="适配全部对象" disabled={!navigation} onClick={() => navigation && action(navigation.frameScene)}>
-                全景
+            <button type="button" aria-label={translateStudio("studioCopy.s5ace3f93ce9f")} title={translateStudio("studioCopy.s5ace3f93ce9f")} disabled={!navigation} onClick={() => navigation && action(navigation.frameScene)}>
+                {translateStudio("studioCopy.s3daa593fc128")}
             </button>
-            <button type="button" aria-label="重置视角" title="重置视角" disabled={!navigation} onClick={() => navigation && action(navigation.resetCamera)}>
-                重置
+            <button type="button" aria-label={translateStudio("studioCopy.sd26785da990e")} title={translateStudio("studioCopy.sd26785da990e")} disabled={!navigation} onClick={() => navigation && action(navigation.resetCamera)}>
+                {translateStudio("studioCopy.scb5d682bac3d")}
             </button>
             <span className="previs-viewport-navigation-divider" />
-            <button type="button" aria-label="拉近视角" title="拉近视角" disabled={!navigation} onClick={() => navigation && action(() => navigation.zoom(0.72))}>
+            <button type="button" aria-label={translateStudio("studioCopy.sb3f72846015a")} title={translateStudio("studioCopy.sb3f72846015a")} disabled={!navigation} onClick={() => navigation && action(() => navigation.zoom(0.72))}>
                 ＋
             </button>
-            <button type="button" aria-label="拉远视角" title="拉远视角" disabled={!navigation} onClick={() => navigation && action(() => navigation.zoom(1.38))}>
+            <button type="button" aria-label={translateStudio("studioCopy.s10d2251fe8d6")} title={translateStudio("studioCopy.s10d2251fe8d6")} disabled={!navigation} onClick={() => navigation && action(() => navigation.zoom(1.38))}>
                 −
             </button>
         </div>
@@ -1833,7 +1834,7 @@ function PrevisCameraView({
     }, [gl, invalidate, target, viewCamera]);
 
     const palette = useMemo(() => resolvePrevisCameraPalette(camera), [camera.id, camera.name]);
-    const label = camera.name.trim() || "摄影机";
+    const label = camera.name.trim() || translateStudio("studioCopy.sa4cfa40611ee");
     const lineColor = selected ? palette.bright : palette.accent;
     const bodyColor = selected ? "#1f3343" : "#182534";
     const bodyEdgeColor = selected ? palette.bright : "#3d5064";

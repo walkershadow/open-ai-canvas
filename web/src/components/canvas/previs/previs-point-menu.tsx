@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { InputNumber } from "antd";
 import { Copy, MapPin, MoveRight, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -62,37 +63,44 @@ export function PrevisPointMenu({
     const left = Math.min(Math.max(8, screen.x + 8), window.innerWidth - width - 8);
     const top = Math.min(Math.max(8, screen.y + 8), window.innerHeight - (actorName ? 360 : 200));
     return (
-        <div ref={rootRef} className="pv-point-menu" role="menu" aria-label="坐标点" style={{ left, top, width }} data-canvas-no-zoom onContextMenu={(event) => event.preventDefault()}>
+        <div ref={rootRef} className="pv-point-menu" role="menu" aria-label={translateStudio("studioCopy.s3582fd89f802")} style={{ left, top, width }} data-canvas-no-zoom onContextMenu={(event) => event.preventDefault()}>
             <div className="pv-point-menu__head">
                 <MapPin className="size-3.5" aria-hidden />
                 <span className="pv-point-menu__coord">
                     X {point.x.toFixed(2)} · Z {point.z.toFixed(2)}
                 </span>
-                <button type="button" className="pv-point-menu__close" aria-label="关闭" onClick={onClose}>
+                <button type="button" className="pv-point-menu__close" aria-label={translateStudio("studioCopy.s3fd47edce45b")} onClick={onClose}>
                     <X className="size-3.5" />
                 </button>
             </div>
             <button type="button" role="menuitem" className="pv-point-menu__item" onClick={onAddMarker}>
                 <span className="pv-point-menu__badge">{nextLabel}</span>
-                标记为点 {nextLabel}
-                <small>Agent 可直接说「从 A 到 B」</small>
+                {translateStudio("studioCopy.s2f7a89bf1d33")}
+                {nextLabel}
+                <small>{translateStudio("studioCopy.sb41b8e0d0eb6")}</small>
             </button>
             <button type="button" role="menuitem" className="pv-point-menu__item" onClick={onCopy}>
                 <Copy className="size-3.5" aria-hidden />
-                复制坐标
+                {translateStudio("studioCopy.s57078e009e43")}
             </button>
             {actorName || cameraName ? (
                 <button type="button" role="menuitem" className="pv-point-menu__item" onClick={onPlaceSelected}>
                     <MoveRight className="size-3.5" aria-hidden />
-                    把「{actorName || cameraName}」放到这里
+                    {translateStudio("studioCopy.sbf97c2651889")}
+                    {actorName || cameraName}
+                    {translateStudio("studioCopy.s6fce0b3490a1")}
                 </button>
             ) : null}
             {actorName ? (
                 <div className="pv-point-menu__travel">
                     <div className="pv-point-menu__label">
-                        让「{actorName}」从 {playhead.toFixed(1)}s 起移动到这里
+                        {translateStudio("studioCopy.sff4047a42830")}
+                        {actorName}
+                        {translateStudio("studioCopy.s8a7e9765bde6")}
+                        {playhead.toFixed(1)}
+                        {translateStudio("studioCopy.sae3183e4db47")}
                     </div>
-                    <div className="pv-point-menu__styles" role="group" aria-label="移动方式">
+                    <div className="pv-point-menu__styles" role="group" aria-label={translateStudio("studioCopy.s27e70500f5c8")}>
                         {PREVIS_TRAVEL_STYLES.map((item) => (
                             <button key={item.value} type="button" aria-pressed={style === item.value} className={style === item.value ? "is-active" : ""} onClick={() => setStyle(item.value)}>
                                 {item.label}
@@ -100,20 +108,21 @@ export function PrevisPointMenu({
                         ))}
                     </div>
                     <div className="pv-point-menu__row">
-                        <span>用时</span>
-                        <InputNumber size="small" min={0.1} max={remaining} step={0.5} value={duration} suffix="秒" onChange={(value) => value !== null && setDuration(value)} />
+                        <span>{translateStudio("studioCopy.s8d6d315ea308")}</span>
+                        <InputNumber size="small" min={0.1} max={remaining} step={0.5} value={duration} suffix={translateStudio("studioCopy.s9dcdc2b289b9")} onChange={(value) => value !== null && setDuration(value)} />
                         <button type="button" className="pv-point-menu__go" onClick={() => onTravel(style, Math.min(duration, remaining))}>
-                            生成移动
+                            {translateStudio("studioCopy.sa9f7224e7b6b")}
                         </button>
                     </div>
                 </div>
             ) : (
-                <div className="pv-point-menu__hint">先选中一个演员，就能让他从当前位置走 / 跑 / 飞到这里。</div>
+                <div className="pv-point-menu__hint">{translateStudio("studioCopy.sa34f8005e107")}</div>
             )}
             {markers.length ? (
                 <button type="button" role="menuitem" className="pv-point-menu__item is-danger" onClick={onClearMarkers}>
                     <Trash2 className="size-3.5" aria-hidden />
-                    清除全部标记点（{markers.map((marker) => marker.label).join("、")}）
+                    {translateStudio("studioCopy.s415ba9d2fe19")}
+                    {markers.map((marker) => marker.label).join("、")}）
                 </button>
             ) : null}
         </div>

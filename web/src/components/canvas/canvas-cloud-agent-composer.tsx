@@ -1,3 +1,5 @@
+import { skillDisplayText, studioDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 // 画布 Agent 输入区：场景胶囊、输入框（附件、@ 引用、/ 技能）、发送/排队/停止按钮与图片预览。
 //
 // 运行中输入框保持可用（产品约定，勿收紧）：Enter 默认排队，⌘/Ctrl+Enter 插进当前轮；
@@ -65,12 +67,12 @@ export type AgentSceneBucket = {
 
 /** 场景分类：与 presets.json 的 scene 字段、技能的 tag 字段共用同一套 key。 */
 export const AGENT_SCENE_DEFS: Array<{ key: string; label: string; icon: typeof Blocks }> = [
-    { key: "frequent", label: "我的常用", icon: Bookmark },
-    { key: "drama", label: "短剧故事", icon: Clapperboard },
-    { key: "ecommerce", label: "广告电商", icon: ShoppingBag },
-    { key: "creative", label: "视觉创意", icon: Palette },
-    { key: "social", label: "传播社媒", icon: Share2 },
-    { key: "others", label: "其他", icon: Shapes },
+    { key: "frequent", label: translateStudio("studioCopy.s6969fd5804ae"), icon: Bookmark },
+    { key: "drama", label: translateStudio("studioCopy.s1188c9dcb98b"), icon: Clapperboard },
+    { key: "ecommerce", label: translateStudio("studioCopy.s13c5dbec00ed"), icon: ShoppingBag },
+    { key: "creative", label: translateStudio("studioCopy.s0c1599198d4b"), icon: Palette },
+    { key: "social", label: translateStudio("studioCopy.se9d2f388ab0c"), icon: Share2 },
+    { key: "others", label: translateStudio("studioCopy.sd2909f1647e7"), icon: Shapes },
 ];
 
 export function AgentSceneCapsules({
@@ -102,7 +104,7 @@ export function AgentSceneCapsules({
         <div className="agent-scene-capsules mx-3 mb-2 min-w-0" style={{ color: theme.node.text }}>
             <div className="agent-scene-capsules-heading">
                 <Blocks aria-hidden="true" />
-                <span>{active ? active.label : "技能组合推荐"}</span>
+                <span>{active ? active.label : translateStudio("studioCopy.s0b8188f4b692")}</span>
             </div>
             <div className="agent-scene-capsules-scroll thin-scrollbar flex gap-2 overflow-x-auto px-1 py-2">
                 {active ? (
@@ -110,7 +112,7 @@ export function AgentSceneCapsules({
                         <button
                             type="button"
                             disabled={disabled}
-                            title="返回全部场景"
+                            title={translateStudio("studioCopy.s7ffab613962e")}
                             className={capsuleClass}
                             data-scene="back"
                             {...stop}
@@ -120,7 +122,7 @@ export function AgentSceneCapsules({
                             }}
                         >
                             <ArrowLeft aria-hidden="true" />
-                            <span>全部场景</span>
+                            <span>{translateStudio("studioCopy.s17d6876cdbc4")}</span>
                         </button>
                         {active.presets.map((preset) => {
                             const missing = preset.skillIds.filter((id) => !installedIds.has(id)).length;
@@ -129,7 +131,7 @@ export function AgentSceneCapsules({
                                     key={preset.presetId}
                                     type="button"
                                     disabled={disabled}
-                                    title={preset.rationale}
+                                    title={studioDisplayText(preset.rationale)}
                                     className={capsuleClass}
                                     data-scene={active.key}
                                     {...stop}
@@ -139,19 +141,27 @@ export function AgentSceneCapsules({
                                     }}
                                 >
                                     <Layers3 aria-hidden="true" />
-                                    <span className="agent-scene-capsule-label">{preset.name}</span>
-                                    <span className="agent-scene-capsule-meta">{missing > 0 ? `${preset.skillIds.length} 技能 · ${missing} 待装` : `${preset.skillIds.length} 技能`}</span>
+                                    <span className="agent-scene-capsule-label">{studioDisplayText(preset.name)}</span>
+                                    <span className="agent-scene-capsule-meta">
+                                        {missing > 0 ? translateStudio("studioCopy.s0d8905007d07", { p0: preset.skillIds.length, p1: missing }) : translateStudio("studioCopy.s5b3609dd7f9e", { p0: preset.skillIds.length })}
+                                    </span>
                                 </button>
                             );
                         })}
                         {active.skills.map((skill) => {
-                            const owned = skill.isOwner ? "自建" : skill.isLike ? "已收藏" : installedIds.has(skill.skillId) ? "已装" : "待装";
+                            const owned = skill.isOwner
+                                ? translateStudio("studioCopy.scff953e275a8")
+                                : skill.isLike
+                                  ? translateStudio("studioCopy.s471dd4d7f869")
+                                  : installedIds.has(skill.skillId)
+                                    ? translateStudio("studioCopy.sac7f2437c01d")
+                                    : translateStudio("studioCopy.s282f397efa6a");
                             return (
                                 <button
                                     key={skill.skillId}
                                     type="button"
                                     disabled={disabled}
-                                    title={skill.description}
+                                    title={skillDisplayText(skill, "description")}
                                     className={capsuleClass}
                                     data-scene={active.key}
                                     {...stop}
@@ -161,7 +171,7 @@ export function AgentSceneCapsules({
                                     }}
                                 >
                                     <Blocks aria-hidden="true" />
-                                    <span className="agent-scene-capsule-label">{skill.skillName}</span>
+                                    <span className="agent-scene-capsule-label">{skillDisplayText(skill)}</span>
                                     <span className="agent-scene-capsule-meta">{owned}</span>
                                 </button>
                             );
@@ -176,7 +186,7 @@ export function AgentSceneCapsules({
                                 key={bucket.key}
                                 type="button"
                                 disabled={disabled}
-                                title={`查看「${bucket.label}」下的技能组合`}
+                                title={translateStudio("studioCopy.s9a1be16b0c25", { p0: bucket.label })}
                                 className={capsuleClass}
                                 data-scene={bucket.key}
                                 {...stop}
@@ -187,13 +197,16 @@ export function AgentSceneCapsules({
                             >
                                 <Icon aria-hidden="true" />
                                 <span className="agent-scene-capsule-label">{bucket.label}</span>
-                                <span className="agent-scene-capsule-meta">{count} 项</span>
+                                <span className="agent-scene-capsule-meta">
+                                    {count}
+                                    {translateStudio("studioCopy.s49ccde43a154")}
+                                </span>
                             </button>
                         );
                     })
                 )}
             </div>
-            <p className="agent-scene-capsules-note">仅本会话生效 · 缺失技能将加入技能库 · Agent 按任务调用</p>
+            <p className="agent-scene-capsules-note">{translateStudio("studioCopy.s526afdc1cc44")}</p>
         </div>
     );
 }
@@ -303,7 +316,7 @@ export function AgentChatComposer({
     const slashCandidates = useMemo(() => {
         const query = slash?.query.trim().toLocaleLowerCase() || "";
         if (!query) return availableSlashSkills;
-        return availableSlashSkills.filter((skill) => `${skill.skillName} ${skill.description || ""}`.toLocaleLowerCase().includes(query));
+        return availableSlashSkills.filter((skill) => `${skillDisplayText(skill)} ${skillDisplayText(skill, "description") || ""}`.toLocaleLowerCase().includes(query));
     }, [availableSlashSkills, slash?.query]);
     const attachmentReferences = useMemo(() => agentAttachmentReferences(attachments), [attachments]);
     const skillReferences = useMemo(() => buildSkillMentionReferences(availableSlashSkills), [availableSlashSkills]);
@@ -320,23 +333,24 @@ export function AgentChatComposer({
     const textLength = agentTextLength(prompt);
     const overLimit = Boolean(charLimit && textLength > charLimit);
     const showCount = Boolean(charLimit && textLength > charLimit * 0.8);
-    const blockedReason = overLimit ? `超过 ${charLimit!.toLocaleString()} 字，请删减${onLongTextPaste ? "，或把长文本转成画布文本节点" : ""}` : blockReason || null;
+    const blockedReason = overLimit ? translateStudio("studioCopy.s3d4631f73fde", { p0: charLimit!.toLocaleString(), p1: onLongTextPaste ? translateStudio("studioCopy.s9f97d84b1ba6") : "" }) : blockReason || null;
     // 请求在路上只拦「发送」：排队与保存不发请求，运行中照样可用。
     const canSubmit = !disabled && !submitDisabled && !blockedReason && !(sending && submitMode === "send") && Boolean(prompt.trim() || attachments.length);
     const canPrimary = canSubmit && !primaryDisabled;
     const modifierEnter = agentModifierShortcut("Enter");
     const reducedMotion = useReducedMotion();
     const submitState = submitMode === "send" && sending ? "sending" : submitMode;
-    const submitLabel = submitMode === "save" ? "保存" : submitMode === "queue" ? "排队" : sending ? "发送中" : "发送";
+    const submitLabel =
+        submitMode === "save" ? translateStudio("studioCopy.sa3030bf8f16d") : submitMode === "queue" ? translateStudio("studioCopy.s117c113c3b45") : sending ? translateStudio("studioCopy.s9eacfc58bf9f") : translateStudio("studioCopy.sedecf0ae6e51");
     const submitTitle =
         blockedReason ||
         (submitMode === "save"
-            ? "保存修改 · Enter（Esc 取消）"
+            ? translateStudio("studioCopy.scf360b706c85")
             : submitMode === "queue"
               ? primaryDisabled
-                  ? `排队已满，先移出一条；${modifierEnter} 仍可直接插话`
-                  : `排队：本轮结束后依次发送 · Enter；${modifierEnter} 直接插话`
-              : "发送：Enter 或 ⌘/Ctrl+Enter 发送，Shift+Enter 换行");
+                  ? translateStudio("studioCopy.sa2ca17140f92", { p0: modifierEnter })
+                  : translateStudio("studioCopy.sa00a5a980148", { p0: modifierEnter })
+              : translateStudio("studioCopy.s1b7742cff341"));
     const activeSlashIndex = Math.min(Math.max(slashIndex, 0), Math.max(slashCandidates.length - 1, 0));
 
     const handlePromptContentSizeChange = useCallback((naturalHeight: number) => {
@@ -454,9 +468,11 @@ export function AgentChatComposer({
     const addItems = addMenu?.disabledReason
         ? [{ key: "reason", disabled: true, label: addMenu.disabledReason }]
         : [
-              { key: "upload", icon: <ImagePlus className="size-3.5" />, label: "上传图片", onClick: () => fileInputRef.current?.click() },
-              ...(addMenu?.onPickAssets ? [{ key: "assets", icon: <FolderOpen className="size-3.5" />, label: "从素材库选择", onClick: addMenu.onPickAssets }] : []),
-              ...(addMenu?.onReferenceSelection && addMenu.selectionCount ? [{ key: "selection", icon: <SquareDashedMousePointer className="size-3.5" />, label: `引用选中的 ${addMenu.selectionCount} 个节点`, onClick: addMenu.onReferenceSelection }] : []),
+              { key: "upload", icon: <ImagePlus className="size-3.5" />, label: translateStudio("studioCopy.s9fbb4750bb39"), onClick: () => fileInputRef.current?.click() },
+              ...(addMenu?.onPickAssets ? [{ key: "assets", icon: <FolderOpen className="size-3.5" />, label: translateStudio("studioCopy.sc76d0fc89f48"), onClick: addMenu.onPickAssets }] : []),
+              ...(addMenu?.onReferenceSelection && addMenu.selectionCount
+                  ? [{ key: "selection", icon: <SquareDashedMousePointer className="size-3.5" />, label: translateStudio("studioCopy.sb68ee2f62a06", { p0: addMenu.selectionCount }), onClick: addMenu.onReferenceSelection }]
+                  : []),
           ];
 
     return (
@@ -488,7 +504,7 @@ export function AgentChatComposer({
                         type="button"
                         role="separator"
                         aria-orientation="horizontal"
-                        aria-label="调整提示词面板高度"
+                        aria-label={translateStudio("studioCopy.s76573bc06b80")}
                         aria-valuemin={MIN_AGENT_PROMPT_HEIGHT}
                         aria-valuemax={MAX_AGENT_PROMPT_HEIGHT}
                         aria-valuenow={promptHeight}
@@ -506,7 +522,7 @@ export function AgentChatComposer({
                         <div className="agent-composer-canvas-selection">
                             <AgentContextChip
                                 tone={!canvasSelection.count || canvasSelection.excluded ? "off" : "default"}
-                                title="发送时会把选中的节点作为重点交给 Agent"
+                                title={translateStudio("studioCopy.s69aa869b8110")}
                                 icon={<SquareDashedMousePointer className="size-3.5 shrink-0" aria-hidden="true" />}
                                 actions={
                                     canvasSelection.count > 0 ? (
@@ -514,51 +530,59 @@ export function AgentChatComposer({
                                             type="button"
                                             className="agent-context-chip-action"
                                             aria-pressed={canvasSelection.excluded}
-                                            aria-label={canvasSelection.excluded ? "这条消息带上选中的节点" : "这条消息不带选中的节点"}
+                                            aria-label={canvasSelection.excluded ? translateStudio("studioCopy.s2dbececb01c0") : translateStudio("studioCopy.s59126e1be722")}
                                             onClick={canvasSelection.onToggle}
                                         >
-                                            {canvasSelection.excluded ? "带上" : <X className="size-3" aria-hidden="true" />}
+                                            {canvasSelection.excluded ? translateStudio("studioCopy.se17c01000418") : <X className="size-3" aria-hidden="true" />}
                                         </button>
                                     ) : null
                                 }
                             >
                                 {!canvasSelection.count
-                                    ? "未选中节点"
+                                    ? translateStudio("studioCopy.s61c4eeec09fa")
                                     : canvasSelection.excluded
-                                      ? `这条不带选中的 ${canvasSelection.count} 个节点`
+                                      ? translateStudio("studioCopy.sc55db2981f1c", { p0: canvasSelection.count })
                                       : canvasSelection.count > AGENT_FOCUS_NODE_LIMIT
-                                        ? `已选 ${canvasSelection.count} 个节点，前 ${AGENT_FOCUS_NODE_LIMIT} 个作为重点`
-                                        : `已选 ${canvasSelection.count} 个节点`}
+                                        ? translateStudio("studioCopy.s4cdf6fa2c474", { p0: canvasSelection.count, p1: AGENT_FOCUS_NODE_LIMIT })
+                                        : translateStudio("studioCopy.s6101fab159c9", { p0: canvasSelection.count })}
                             </AgentContextChip>
                         </div>
                     ) : null}
                     {contextBar ? <div className="agent-composer-context">{contextBar}</div> : null}
                     {attachments.length ? (
-                        <div className="agent-attachments thin-scrollbar" role="list" aria-label={`附件 ${attachments.length} 个`}>
+                        <div className="agent-attachments thin-scrollbar" role="list" aria-label={translateStudio("studioCopy.s1ff3868016da", { p0: attachments.length })}>
                             {attachments.map((item, index) => {
                                 const status = item.status ?? "ready";
                                 const busy = status === "uploading" || status === "pending";
                                 const failed = status === "error" || status === "local_only" || status === "missing";
-                                const name = item.nodeId ? item.name || (item.kind === "text" ? "文本" : `图片${index + 1}`) : `图片${index + 1}`;
+                                const name = item.nodeId
+                                    ? item.name || (item.kind === "text" ? translateStudio("studioCopy.sdd81861811e5") : translateStudio("studioCopy.s7c102a31cc4f", { p0: index + 1 }))
+                                    : translateStudio("studioCopy.s7c102a31cc4f", { p0: index + 1 });
                                 // 卡片上只放名字主体；扩展名和完整名字在悬停提示里。
                                 const label = name.replace(/\.(png|jpe?g|webp|gif|heic|heif)$/iu, "") || name;
                                 const statusText =
                                     status === "uploading"
                                         ? item.progress !== undefined
                                             ? `${item.progress}%`
-                                            : "上传中"
+                                            : translateStudio("studioCopy.s403b055e56f5")
                                         : status === "pending"
-                                          ? "准备中"
+                                          ? translateStudio("studioCopy.sb53be09930f4")
                                           : status === "error"
-                                            ? item.error || "上传失败"
+                                            ? item.error || translateStudio("studioCopy.s219481a6dde7")
                                             : status === "local_only"
-                                              ? "只存在本机，Agent 看不到"
+                                              ? translateStudio("studioCopy.s9f7b5dc476b9")
                                               : status === "missing"
-                                                ? "已从画布删除"
+                                                ? translateStudio("studioCopy.s828d2573cc2e")
                                                 : "";
                                 return (
                                     <div key={item.id} role="listitem" className={`agent-attachment${failed ? " is-failed" : ""}`} aria-label={failed || busy ? `${name}：${statusText}` : name}>
-                                        <button type="button" className="agent-attachment-thumb" title={item.url ? `${name} · 点击放大预览` : name} aria-label={`预览 ${name}`} onClick={() => (item.url ? setPreviewAttachment(item) : undefined)}>
+                                        <button
+                                            type="button"
+                                            className="agent-attachment-thumb"
+                                            title={item.url ? translateStudio("studioCopy.sce0319c73845", { p0: name }) : name}
+                                            aria-label={translateStudio("studioCopy.s5c6b155b9669", { p0: name })}
+                                            onClick={() => (item.url ? setPreviewAttachment(item) : undefined)}
+                                        >
                                             {item.url ? (
                                                 <img src={item.url} alt="" className="size-full object-cover" />
                                             ) : (
@@ -579,13 +603,13 @@ export function AgentChatComposer({
                                                 type="button"
                                                 className="agent-attachment-remove"
                                                 onClick={() => onRemoveAttachment(item.id)}
-                                                aria-label={`移除 ${name}`}
-                                                title={item.nodeId ? "移除：这次放到画布、还没连线的节点会一起删除（可撤销）" : "移除"}
+                                                aria-label={translateStudio("studioCopy.sa02d3171f7fe", { p0: name })}
+                                                title={item.nodeId ? translateStudio("studioCopy.s3cd20998726f") : translateStudio("studioCopy.s6135d4159e89")}
                                             >
                                                 <X className="size-3" aria-hidden="true" />
                                             </button>
                                         ) : null}
-                                        <button type="button" className="agent-attachment-label" title={`在输入框里插入 @${name}`} onClick={() => insertAttachmentMention(item)}>
+                                        <button type="button" className="agent-attachment-label" title={translateStudio("studioCopy.s31300c16a040", { p0: name })} onClick={() => insertAttachmentMention(item)}>
                                             <AtSign className="size-2.5 shrink-0" aria-hidden="true" />
                                             <span className="truncate">{label}</span>
                                         </button>
@@ -594,7 +618,7 @@ export function AgentChatComposer({
                                                 <span>{statusText}</span>
                                                 {item.retryable && onRetryAttachment ? (
                                                     <button type="button" className="agent-attachment-retry" onClick={() => onRetryAttachment(item.id)}>
-                                                        重试
+                                                        {translateStudio("studioCopy.sb8784c8dd563")}
                                                     </button>
                                                 ) : null}
                                             </div>
@@ -626,7 +650,7 @@ export function AgentChatComposer({
                                 containerClassName="min-h-[60px] h-full"
                                 style={{ color: theme.node.text }}
                                 placeholder={placeholder}
-                                aria-label="Agent 输入"
+                                aria-label={translateStudio("studioCopy.s1b81b8d9ace9")}
                             />
                         </div>
                         {slash && slashCandidates.length ? (
@@ -646,15 +670,15 @@ export function AgentChatComposer({
                                         onClick={() => applySlashSkill(skill)}
                                     >
                                         <Blocks className="size-3.5 shrink-0 opacity-70" />
-                                        <span className="min-w-0 truncate font-medium">{skill.skillName}</span>
-                                        {skill.description ? <span className="min-w-0 flex-1 truncate opacity-50">{skill.description}</span> : null}
+                                        <span className="min-w-0 truncate font-medium">{skillDisplayText(skill)}</span>
+                                        {skillDisplayText(skill, "description") ? <span className="min-w-0 flex-1 truncate opacity-50">{skillDisplayText(skill, "description")}</span> : null}
                                     </button>
                                 ))}
                             </div>
                         ) : null}
                     </div>
                     {showCount ? (
-                        <div className={`agent-composer-count${overLimit ? " is-over" : ""}`} title={overLimit ? (blockedReason ?? undefined) : `单条消息最多 ${charLimit!.toLocaleString()} 字`}>
+                        <div className={`agent-composer-count${overLimit ? " is-over" : ""}`} title={overLimit ? (blockedReason ?? undefined) : translateStudio("studioCopy.s8ba5c3fe3729", { p0: charLimit!.toLocaleString() })}>
                             {textLength.toLocaleString()} / {charLimit!.toLocaleString()}
                         </div>
                     ) : null}
@@ -675,7 +699,7 @@ export function AgentChatComposer({
                                     />
                                     {/* 「+」固定在最左：上传图片、从素材库选择、引用选中节点。 */}
                                     <Dropdown trigger={["click"]} placement="topLeft" menu={{ items: addItems }}>
-                                        <button type="button" className="agent-composer-add" disabled={disabled} aria-label="添加图片、素材或引用" title={addMenu?.disabledReason || "添加：上传图片、从素材库选择、引用选中节点（也可以直接粘贴或拖入图片）"}>
+                                        <button type="button" className="agent-composer-add" disabled={disabled} aria-label={translateStudio("studioCopy.s971a2717c259")} title={addMenu?.disabledReason || translateStudio("studioCopy.s4b523a534fce")}>
                                             <Plus className="size-4" aria-hidden="true" />
                                         </button>
                                     </Dropdown>
@@ -691,8 +715,8 @@ export function AgentChatComposer({
                                         key="stop"
                                         type="button"
                                         disabled={stopping}
-                                        aria-label="停止本轮"
-                                        title={stopping ? "正在停止本轮" : "停止本轮（输入框里连按两次 Esc 也可以）：Agent 不再继续操作；已提交的生成任务会继续完成"}
+                                        aria-label={translateStudio("studioCopy.s2e44e7329f47")}
+                                        title={stopping ? translateStudio("studioCopy.sf2907d4808b1") : translateStudio("studioCopy.sa85c9eddb950")}
                                         onClick={() => void onStop?.()}
                                         data-icon-only
                                         className="agent-composer-stop grid size-7 shrink-0 place-items-center rounded-full p-0 disabled:cursor-not-allowed"
@@ -709,7 +733,7 @@ export function AgentChatComposer({
                                 type="button"
                                 data-submit-mode={submitMode}
                                 disabled={!canPrimary}
-                                aria-label={submitMode === "save" ? "保存修改" : submitLabel}
+                                aria-label={submitMode === "save" ? translateStudio("studioCopy.s991bb7cfe5a8") : submitLabel}
                                 aria-busy={submitState === "sending"}
                                 title={submitTitle}
                                 onClick={() => onSubmit({ alternate: false })}
@@ -748,7 +772,7 @@ export function AgentImagePreview({ attachment, onClose }: { attachment: CloudAg
     return (
         <div className="fixed inset-0 z-[var(--z-dialog-popover)] grid place-items-center bg-black/80 p-6" role="dialog" aria-label={attachment.name} onClick={onClose}>
             <img src={attachment.url} alt={attachment.name} className="max-h-[90vh] max-w-[92vw] rounded-xl object-contain shadow-2xl" onClick={(event) => event.stopPropagation()} />
-            <button type="button" className="absolute right-5 top-5 rounded-full bg-black/60 p-2 text-white" onClick={onClose} aria-label="关闭图片预览">
+            <button type="button" className="absolute right-5 top-5 rounded-full bg-black/60 p-2 text-white" onClick={onClose} aria-label={translateStudio("studioCopy.sb097f500ba2b")}>
                 <X className="size-5" />
             </button>
         </div>

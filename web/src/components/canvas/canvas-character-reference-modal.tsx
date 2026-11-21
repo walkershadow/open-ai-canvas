@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Button, Input } from "antd";
 import { AudioLines, IdCard, ImageIcon, Mic, Pause, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -84,9 +85,9 @@ function SharedCharacterStudio({ node }: { node: CanvasNodeData }) {
         <div className="grid h-[min(760px,calc(100dvh-48px))] min-h-0 grid-rows-[minmax(260px,40vh)_minmax(0,1fr)] overflow-hidden bg-background text-foreground md:grid-cols-[minmax(0,1fr)_minmax(420px,1.05fr)] md:grid-rows-1">
             <CharacterStage name={drafts.name} role={drafts.role} cover={cover} hasCover={Boolean(cover)} voiceName={node.metadata?.characterVoiceName || ""} voiceSampleId="" voiceSampleUrl={node.metadata?.characterVoiceSampleUrl} />
             <section className="flex min-h-0 flex-col">
-                <div className="border-b border-border px-7 py-5 font-semibold">角色资料</div>
+                <div className="border-b border-border px-7 py-5 font-semibold">{translateStudio("studioCopy.sd09365a73af4")}</div>
                 <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-7 py-6">
-                    <p className="mb-5 text-sm text-foreground/55">分享画布中的角色资料仅供查看。</p>
+                    <p className="mb-5 text-sm text-foreground/55">{translateStudio("studioCopy.s797f5af337c8")}</p>
                     <fieldset disabled>
                         <ProfileForm drafts={drafts} onChange={() => {}} />
                     </fieldset>
@@ -111,9 +112,9 @@ function OfficialCharacterStudio({ node }: { node: CanvasNodeData }) {
         <div className="grid h-[min(760px,calc(100dvh-48px))] min-h-0 grid-rows-[minmax(260px,40vh)_minmax(0,1fr)] overflow-hidden bg-background text-foreground md:grid-cols-[minmax(0,1fr)_minmax(420px,1.05fr)] md:grid-rows-1">
             <CharacterStage name={drafts.name || node.title} role={drafts.role} cover={cover} hasCover={Boolean(coverId)} voiceName={node.metadata?.characterVoiceName || reference.data?.character?.voice?.profile?.name || ""} voiceSampleId={sampleId} />
             <section className="flex min-h-0 flex-col">
-                <div className="border-b border-border px-7 py-5 font-semibold">角色资料</div>
+                <div className="border-b border-border px-7 py-5 font-semibold">{translateStudio("studioCopy.sd09365a73af4")}</div>
                 <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-7 py-6">
-                    <p className="mb-5 text-sm text-foreground/55">官方角色资料仅供查看。</p>
+                    <p className="mb-5 text-sm text-foreground/55">{translateStudio("studioCopy.sda2338c3fd4d")}</p>
                     <fieldset disabled>
                         <ProfileForm drafts={drafts} onChange={() => {}} />
                     </fieldset>
@@ -183,7 +184,7 @@ function CharacterStudio({ node, assetId, canvasTitles, onUpdated }: { node: Can
         const imageTitle = canvasTitles.get(resourceId)?.trim();
         if (addingNewOutfit || !outfits.length) {
             const id = `outfit-${Date.now().toString(36)}`;
-            const name = imageTitle || (outfits.length === 0 ? "默认造型" : `造型 ${outfits.length + 1}`);
+            const name = imageTitle || (outfits.length === 0 ? translateStudio("studioCopy.s8a4bb55a7609") : translateStudio("studioCopy.s1b45b840e3f5", { p0: outfits.length + 1 }));
             return saveOutfits([...outfits, { id, name, resourceId }], id, resourceId);
         }
         const currentId = activeOutfit?.id || outfits[0].id;
@@ -202,7 +203,7 @@ function CharacterStudio({ node, assetId, canvasTitles, onUpdated }: { node: Can
                     const cleanName = file.name.replace(/\.[^.]+$/, "").trim();
                     const nextOutfits =
                         addingNewOutfit || !outfits.length
-                            ? [...outfits, { id: newOutfitId, name: cleanName || (outfits.length === 0 ? "默认造型" : `造型 ${outfits.length + 1}`), resourceId: resource.id }]
+                            ? [...outfits, { id: newOutfitId, name: cleanName || (outfits.length === 0 ? translateStudio("studioCopy.s8a4bb55a7609") : translateStudio("studioCopy.s1b45b840e3f5", { p0: outfits.length + 1 })), resourceId: resource.id }]
                             : outfits.map((item) => (item.id === (activeOutfit?.id || outfits[0].id) ? { ...item, resourceId: resource.id } : item));
                     const payload = buildCharacterOutfitPersistence(definition, nextOutfits, targetOutfitId);
                     setAddingNewOutfit(false);

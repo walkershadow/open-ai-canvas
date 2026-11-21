@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Select } from "antd";
@@ -51,14 +52,14 @@ function useSamplePlayer(resourceId: string) {
             audio.onended = () => setPlaying(false);
             audio.onerror = () => {
                 setPlaying(false);
-                message.error("声音样本播放失败，请重试");
+                message.error(translateStudio("studioCopy.s5e721a7e6073"));
             };
             await audio.play();
             if (version !== requestRef.current) audio.pause();
         } catch (error) {
             if (version !== requestRef.current) return;
             setPlaying(false);
-            message.error(error instanceof Error ? error.message : "声音样本播放失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s308bdcc1a7f1"));
         }
     };
     return { playing, toggle };
@@ -72,14 +73,18 @@ export function CastVoicePreview({ resourceId, name }: { resourceId?: string; na
             type="button"
             className="drama-voice-preview"
             disabled={!resourceId}
-            aria-label={resourceId ? `${player.playing ? "暂停" : "试听"}${name}的音频` : `${name}未绑定音频`}
+            aria-label={
+                resourceId
+                    ? translateStudio("studioCopy.s56fef321ee41", { p0: player.playing ? translateStudio("canvasA.outbox.pause") : translateStudio("settings.preferences.previewSound"), p1: name })
+                    : translateStudio("studioCopy.sb0435f5a3c5f", { p0: name })
+            }
             onClick={(event) => {
                 event.stopPropagation();
                 void player.toggle();
             }}
         >
             {player.playing ? <Pause className="size-3.5" /> : resourceId ? <Play className="size-3.5" /> : <MicOff className="size-3.5" />}
-            {resourceId ? (player.playing ? "暂停试听" : "有音频 · 试听") : "无音频"}
+            {resourceId ? (player.playing ? translateStudio("studioCopy.s879f568f3b36") : translateStudio("studioCopy.se14f78a1604c")) : translateStudio("studioCopy.s32040fae72c0")}
         </button>
     );
 }
@@ -99,34 +104,34 @@ export function CastVoiceField({ projectId, cast, restyle, onChanged }: { projec
     const sampleId = cast.voiceSampleResourceId || "";
     const player = useSamplePlayer(sampleId);
     const done = (result: { affectedSegments: number }, text: string) => {
-        message.success(result.affectedSegments ? `${text}；${result.affectedSegments} 个剧情段的视频需重新生成` : text);
+        message.success(result.affectedSegments ? translateStudio("studioCopy.s76baa0f0a150", { p0: text, p1: result.affectedSegments }) : text);
         void queryClient.invalidateQueries({ queryKey: VOICE_PROFILES_KEY });
         onChanged();
     };
     const bind = useMutation({
         mutationFn: (input: { voiceProfileId?: string; sampleResourceId?: string; voiceName?: string }) => setDramaCastVoice(projectId, cast.id, { ...input, restyleSegments: restyle }),
-        onSuccess: (result) => done(result, "已指定角色声音"),
-        onError: (error) => message.error(error instanceof Error ? error.message : "指定声音失败"),
+        onSuccess: (result) => done(result, translateStudio("studioCopy.s01c8369f8f37")),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s4f2e8764f6a3")),
     });
     const upload = useMutation({
         mutationFn: async ({ file, name }: { file: Blob; name: string }) => {
             const resource = await uploadResourceFile(file, "audio", { fileName: name });
             return setDramaCastVoice(projectId, cast.id, { sampleResourceId: resource.id, voiceName: name.replace(/\.[^.]+$/, "").slice(0, 60), restyleSegments: restyle });
         },
-        onSuccess: (result) => done(result, "已上传并指定角色声音"),
-        onError: (error) => message.error(error instanceof Error ? error.message : "上传失败"),
+        onSuccess: (result) => done(result, translateStudio("studioCopy.s9208028c20f1")),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("library.assets.batch.uploadFailed")),
     });
     const clear = useMutation({
         mutationFn: () => clearDramaCastVoice(projectId, cast.id, restyle),
-        onSuccess: (result) => done(result, "已清除角色声音，按声线描述生成"),
-        onError: (error) => message.error(error instanceof Error ? error.message : "清除失败"),
+        onSuccess: (result) => done(result, translateStudio("studioCopy.s08a441380fe3")),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s2952f4853185")),
     });
     const busy = bind.isPending || upload.isPending || clear.isPending;
     const recorder = useVoiceRecording({
         maxDuration: MAX_RECORD_SECONDS,
         onComplete: (blob) => {
             const extension = blob.type.includes("ogg") ? "ogg" : blob.type.includes("mp4") ? "m4a" : "webm";
-            upload.mutate({ file: blob, name: `${cast.name}录音.${extension}` });
+            upload.mutate({ file: blob, name: translateStudio("studioCopy.s1a7985926c32", { p0: cast.name, p1: extension }) });
         },
     });
     useEffect(() => recorder.cancel, [projectId, cast.id, recorder.cancel]);
@@ -135,22 +140,34 @@ export function CastVoiceField({ projectId, cast, restyle, onChanged }: { projec
     return (
         <div className="drama-voice">
             <div className="drama-voice-current">
-                <button type="button" className="drama-voice-play" disabled={!sampleId} aria-label={sampleId ? `${player.playing ? "暂停" : "试听"}${cast.name}的声音` : "未指定声音样本"} onClick={() => void player.toggle()}>
+                <button
+                    type="button"
+                    className="drama-voice-play"
+                    disabled={!sampleId}
+                    aria-label={
+                        sampleId
+                            ? translateStudio("studioCopy.s2b4c0fe69d91", { p0: player.playing ? translateStudio("canvasA.outbox.pause") : translateStudio("settings.preferences.previewSound"), p1: cast.name })
+                            : translateStudio("studioCopy.s2e9c1c59a011")
+                    }
+                    onClick={() => void player.toggle()}
+                >
                     {player.playing ? <Pause className="size-3.5" /> : sampleId ? <Play className="size-3.5" /> : <Mic className="size-3.5" />}
                 </button>
-                <span className="min-w-0 flex-1 truncate">{sampleId ? current?.name || "已指定声音样本" : "未指定声音样本，按声线描述生成"}</span>
-                {sampleId ? <Button size="small" type="text" icon={<X className="size-3.5" />} loading={clear.isPending} disabled={busy && !clear.isPending} aria-label="清除角色声音" onClick={() => clear.mutate()} /> : null}
+                <span className="min-w-0 flex-1 truncate">{sampleId ? current?.name || translateStudio("studioCopy.s486393489a67") : translateStudio("studioCopy.sd5d118f45b2b")}</span>
+                {sampleId ? <Button size="small" type="text" icon={<X className="size-3.5" />} loading={clear.isPending} disabled={busy && !clear.isPending} aria-label={translateStudio("studioCopy.s14fae34ebb04")} onClick={() => clear.mutate()} /> : null}
             </div>
             {recording ? (
                 <div className="drama-voice-recording" role="status">
                     <span className="drama-voice-dot" aria-hidden="true" />
-                    正在录音 {Math.floor(recorder.duration)} / {MAX_RECORD_SECONDS} 秒
+                    {translateStudio("studioCopy.s5254d30be60f")}
+                    {Math.floor(recorder.duration)} / {MAX_RECORD_SECONDS}
+                    {translateStudio("studioCopy.s9dcdc2b289b9")}
                     <span className="flex-1" />
                     <Button size="small" onClick={() => recorder.cancel()}>
-                        取消
+                        {translateStudio("studioCopy.s2cd0f3be8738")}
                     </Button>
                     <Button size="small" type="primary" icon={<Square className="size-3" />} onClick={() => void finishRecording()}>
-                        完成
+                        {translateStudio("studioCopy.sc0b3fbff51cc")}
                     </Button>
                 </div>
             ) : (
@@ -159,18 +176,18 @@ export function CastVoiceField({ projectId, cast, restyle, onChanged }: { projec
                         size="small"
                         className="min-w-0 flex-1"
                         value={current?.id ?? null}
-                        placeholder={profilesQuery.isLoading ? "正在读取声音库…" : profiles.length ? "从声音库选择" : "声音库里还没有样本"}
+                        placeholder={profilesQuery.isLoading ? translateStudio("studioCopy.s4170a7cf9822") : profiles.length ? translateStudio("studioCopy.s18adb3e9a3ba") : translateStudio("studioCopy.s9a2281147703")}
                         options={profiles.map((profile) => ({ value: profile.id, label: profile.name }))}
                         disabled={busy || !profiles.length}
                         showSearch
                         optionFilterProp="label"
-                        aria-label="从声音库选择"
+                        aria-label={translateStudio("studioCopy.s18adb3e9a3ba")}
                         onChange={(id: string | null) => {
                             if (id && id !== cast.voiceProfileId) bind.mutate({ voiceProfileId: id });
                         }}
                     />
                     <Button size="small" icon={<Upload className="size-3.5" />} loading={upload.isPending} disabled={busy && !upload.isPending} onClick={() => fileRef.current?.click()}>
-                        上传
+                        {translateStudio("library.assets.form.upload")}
                     </Button>
                     <Button
                         size="small"
@@ -179,11 +196,11 @@ export function CastVoiceField({ projectId, cast, restyle, onChanged }: { projec
                         loading={recorder.starting}
                         onClick={() =>
                             void recorder.start().catch(() => {
-                                message.error("无法使用麦克风，请检查浏览器权限");
+                                message.error(translateStudio("studioCopy.s6b451de44065"));
                             })
                         }
                     >
-                        录制
+                        {translateStudio("studioCopy.s4b6ef790032f")}
                     </Button>
                 </div>
             )}
@@ -193,13 +210,13 @@ export function CastVoiceField({ projectId, cast, restyle, onChanged }: { projec
                 type="file"
                 accept={AUDIO_ACCEPT}
                 className="hidden"
-                aria-label={`上传${cast.name}的声音样本`}
+                aria-label={translateStudio("studioCopy.sbb7769920126", { p0: cast.name })}
                 onChange={(event) => {
                     const file = event.target.files?.[0];
                     event.target.value = "";
                     if (!file) return;
                     if (file.size > MAX_SAMPLE_BYTES) {
-                        message.warning("声音样本不超过 20MB，建议 5–15 秒");
+                        message.warning(translateStudio("studioCopy.s4264cd4d15f1"));
                         return;
                     }
                     upload.mutate({ file, name: file.name });

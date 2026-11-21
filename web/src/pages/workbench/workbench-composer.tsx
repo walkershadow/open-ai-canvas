@@ -1,3 +1,5 @@
+import { studioDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { Button, Dropdown, Progress, Select, Switch } from "antd";
 import { ArrowRight, ArrowUp, Check, ChevronDown, ChevronUp, Clapperboard, FolderOpen, ImagePlus, Images, LayoutGrid, Megaphone, Mic, Palette, PenLine, ScanSearch, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useState, type DragEvent, type ReactNode } from "react";
@@ -78,31 +80,31 @@ export function SceneSection({
     onChoose: (tool: WorkbenchTool | null) => void;
     onRetry: () => void;
 }) {
-    const subtitle = tool ? workbenchToolSubtitle(tool) : kind === "image" ? "不套用场景模板，直接描述想要的商品画面" : "不套用场景模板，直接描述镜头里发生什么";
+    const subtitle = tool ? workbenchToolSubtitle(tool) : kind === "image" ? translateStudio("studioCopy.sb6599df04dcd") : translateStudio("studioCopy.se5d0b157940f");
     return (
         <ComposerSection
-            title="出品场景"
-            hint={tool ? undefined : "自动套用模板与素材要求"}
+            title={translateStudio("studioCopy.sa6f0c7ec1072")}
+            hint={tool ? undefined : translateStudio("studioCopy.sd377f1acabe3")}
             aside={
                 <Button size="small" type="text" className="wb-text-action" onClick={onOpenLibrary}>
-                    全部场景
+                    {translateStudio("studioCopy.s17d6876cdbc4")}
                     <ArrowRight className="size-3.5" />
                 </Button>
             }
         >
-            <button type="button" className="wb-scene-current" onClick={onOpenLibrary} aria-haspopup="dialog" title={tool ? `${tool.name}\n${subtitle}` : "选择出品场景"}>
+            <button type="button" className="wb-scene-current" onClick={onOpenLibrary} aria-haspopup="dialog" title={tool ? `${studioDisplayText(tool.name)}\n${subtitle}` : translateStudio("studioCopy.s3136f874fa08")}>
                 <SceneGlyph tool={tool} kind={kind} size="lg" />
                 <span className="wb-scene-current-copy">
-                    <strong>{tool?.name || "自由创作"}</strong>
+                    <strong>{studioDisplayText(tool?.name) || translateStudio("studioCopy.s370ea69e2728")}</strong>
                     <small>{subtitle}</small>
                 </span>
-                <span className="wb-scene-current-switch">更换</span>
+                <span className="wb-scene-current-switch">{translateStudio("studioCopy.s916afcd85322")}</span>
             </button>
             {error ? (
                 <div className="wb-inline-error" role="alert">
                     <span>{error}</span>
                     <Button size="small" onClick={onRetry}>
-                        重试
+                        {translateStudio("studioCopy.sb8784c8dd563")}
                     </Button>
                 </div>
             ) : loading ? (
@@ -112,10 +114,10 @@ export function SceneSection({
                     ))}
                 </div>
             ) : quickTools.length ? (
-                <div className="wb-scene-chips" role="group" aria-label="常用场景">
+                <div className="wb-scene-chips" role="group" aria-label={translateStudio("studioCopy.s572529ddec9f")}>
                     {quickTools.map((item) => (
                         <button key={item.id} type="button" className="wb-chip" aria-pressed={item.id === tool?.id} title={workbenchToolSubtitle(item) || item.name} onClick={() => onChoose(item.id === tool?.id ? null : item)}>
-                            {item.name}
+                            {studioDisplayText(item.name)}
                         </button>
                     ))}
                 </div>
@@ -126,11 +128,11 @@ export function SceneSection({
 
 function slotRequirementText(slot: WorkbenchReferenceSlot) {
     const media = slot.mediaTypes.map(workbenchMediaLabel).join(" / ");
-    return slot.required || slot.minCount > 0 ? `${media} · 必填` : `${media} · 可选`;
+    return slot.required || slot.minCount > 0 ? translateStudio("studioCopy.s4961c300307a", { p0: media }) : translateStudio("studioCopy.s0c1e08c830bb", { p0: media });
 }
 
 function roleLabel(role: WorkbenchReference["role"]) {
-    return role === "first_frame" ? "首帧" : role === "last_frame" ? "尾帧" : "参考";
+    return role === "first_frame" ? translateStudio("studioCopy.s0eee51419641") : role === "last_frame" ? translateStudio("studioCopy.s8a07f2e0a84c") : translateStudio("studioCopy.sc6f305e9b180");
 }
 
 function ReferenceThumb({ reference, kind, onRemove, onRoleChange }: { reference: WorkbenchReference; kind: WorkbenchKind; onRemove: () => void; onRoleChange: (role: WorkbenchReference["role"]) => void }) {
@@ -156,9 +158,9 @@ function ReferenceThumb({ reference, kind, onRemove, onRoleChange }: { reference
                         <Progress type="circle" percent={Math.round(reference.progress)} size={30} strokeWidth={10} showInfo={false} />
                     </span>
                 ) : null}
-                {reference.error ? <span className="wb-ref-error">上传失败</span> : null}
+                {reference.error ? <span className="wb-ref-error">{translateStudio("studioCopy.s219481a6dde7")}</span> : null}
             </span>
-            <button type="button" className="wb-ref-remove" data-icon-only aria-label={`移除${reference.name}`} onClick={onRemove}>
+            <button type="button" className="wb-ref-remove" data-icon-only aria-label={translateStudio("studioCopy.s0d508490efdc", { p0: reference.name })} onClick={onRemove}>
                 <X />
             </button>
             {canChooseRole ? (
@@ -168,14 +170,14 @@ function ReferenceThumb({ reference, kind, onRemove, onRoleChange }: { reference
                         selectable: true,
                         selectedKeys: [reference.role],
                         items: [
-                            { key: "first_frame", label: "作为首帧" },
-                            { key: "last_frame", label: "作为尾帧" },
-                            { key: "reference", label: "作为参考图" },
+                            { key: "first_frame", label: translateStudio("studioCopy.s675db9911df6") },
+                            { key: "last_frame", label: translateStudio("studioCopy.sa0c63f5c38e9") },
+                            { key: "reference", label: translateStudio("studioCopy.sa0354ee24751") },
                         ],
                         onClick: ({ key }) => onRoleChange(key as WorkbenchReference["role"]),
                     }}
                 >
-                    <button type="button" className="wb-ref-role" aria-label={`素材用途：${roleLabel(reference.role)}，点击更改`}>
+                    <button type="button" className="wb-ref-role" aria-label={translateStudio("studioCopy.s44a29230cdb7", { p0: roleLabel(reference.role) })}>
                         {roleLabel(reference.role)}
                         <ChevronDown />
                     </button>
@@ -253,9 +255,16 @@ function ReferenceGroup({
                     </span>
                 </button>
             )}
-            <button type="button" className="wb-ref-library" aria-label="从素材库选择" title={full ? "已达到数量上限" : "从素材库选择"} disabled={full} onClick={onOpenLibrary}>
+            <button
+                type="button"
+                className="wb-ref-library"
+                aria-label={translateStudio("studioCopy.sc76d0fc89f48")}
+                title={full ? translateStudio("studioCopy.s0b41595b5348") : translateStudio("studioCopy.sc76d0fc89f48")}
+                disabled={full}
+                onClick={onOpenLibrary}
+            >
                 <FolderOpen />
-                <small>素材库</small>
+                <small>{translateStudio("studioCopy.s89e906481e9f")}</small>
             </button>
         </div>
     );
@@ -285,10 +294,10 @@ export function ReferenceSection({
     onClear: () => void;
 }) {
     const slots = tool?.inputContract?.slots || [];
-    const mediaHint = kind === "image" ? "支持拖拽、粘贴截图" : "图片 / 视频 / 音频，支持拖拽";
+    const mediaHint = kind === "image" ? translateStudio("studioCopy.sbfd3dfb180eb") : translateStudio("studioCopy.s262d1205e7b7");
     const clearAction = references.length ? (
         <Button size="small" type="text" className="wb-text-action" onClick={onClear}>
-            清空
+            {translateStudio("studioCopy.s1ef3de06b32e")}
         </Button>
     ) : null;
     const renderGroup = (items: WorkbenchReference[], options: { slotKey?: string; limit: number; label: string; detail: string }) => (
@@ -308,19 +317,23 @@ export function ReferenceSection({
     if (!slots.length) {
         if (unslottedLimit <= 0) {
             return (
-                <ComposerSection title={kind === "image" ? "商品素材" : "参考素材"} hint="当前模型不接受参考素材">
-                    <p className="wb-muted-note">换一个支持参考图的模型后，可以上传商品原图保持外观一致。</p>
+                <ComposerSection title={kind === "image" ? translateStudio("studioCopy.s95ac7db7cd68") : translateStudio("studioCopy.s2ce6edaf49f2")} hint={translateStudio("studioCopy.s1b0a857916de")}>
+                    <p className="wb-muted-note">{translateStudio("studioCopy.s22e5090f8aa5")}</p>
                 </ComposerSection>
             );
         }
         return (
-            <ComposerSection title={kind === "image" ? "商品素材" : "参考素材"} hint={`${references.length} / ${unslottedLimit} · ${mediaHint}`} aside={clearAction}>
-                {renderGroup(references, { limit: unslottedLimit, label: kind === "image" ? "上传商品图" : "上传参考素材", detail: kind === "image" ? "白底或实拍图，外观越清晰越好" : "图片可设为首帧或尾帧" })}
+            <ComposerSection title={kind === "image" ? translateStudio("studioCopy.s95ac7db7cd68") : translateStudio("studioCopy.s2ce6edaf49f2")} hint={`${references.length} / ${unslottedLimit} · ${mediaHint}`} aside={clearAction}>
+                {renderGroup(references, {
+                    limit: unslottedLimit,
+                    label: kind === "image" ? translateStudio("studioCopy.s1c8aa376972e") : translateStudio("studioCopy.s92d1ce77d724"),
+                    detail: kind === "image" ? translateStudio("studioCopy.s548e1cb5f297") : translateStudio("studioCopy.s9089647f1d3d"),
+                })}
             </ComposerSection>
         );
     }
     return (
-        <ComposerSection title="商品素材" hint={mediaHint} aside={clearAction}>
+        <ComposerSection title={translateStudio("studioCopy.s95ac7db7cd68")} hint={mediaHint} aside={clearAction}>
             <div className="wb-slot-list">
                 {slots.map((slot) => {
                     const items = references.filter((reference) => reference.slotKey === slot.key);
@@ -329,13 +342,18 @@ export function ReferenceSection({
                     return (
                         <div key={slot.key} className={cn("wb-slot", missing && "is-missing")}>
                             <div className="wb-slot-head">
-                                <strong>{slot.name || "参考素材"}</strong>
-                                <span className={cn("wb-badge", required && "is-required")}>{required ? "必填" : "可选"}</span>
+                                <strong>{studioDisplayText(slot.name) || translateStudio("studioCopy.s2ce6edaf49f2")}</strong>
+                                <span className={cn("wb-badge", required && "is-required")}>{required ? translateStudio("studioCopy.s11da9dc44285") : translateStudio("studioCopy.s537352400c49")}</span>
                                 <small>
                                     {items.length} / {slot.maxCount}
                                 </small>
                             </div>
-                            {renderGroup(items, { slotKey: slot.key, limit: slot.maxCount, label: `上传${slot.name || "素材"}`, detail: slotRequirementText(slot) })}
+                            {renderGroup(items, {
+                                slotKey: slot.key,
+                                limit: slot.maxCount,
+                                label: translateStudio("studioCopy.se8cade180dc9", { p0: studioDisplayText(slot.name) || translateStudio("studioCopy.s9af69965f173") }),
+                                detail: slotRequirementText(slot),
+                            })}
                         </div>
                     );
                 })}
@@ -371,22 +389,22 @@ export function PromptSection({
     const activeGroup = inspirations.find((item) => item.key === group) || inspirations[0];
     return (
         <ComposerSection
-            title="画面描述"
-            hint={kind === "image" ? "写清商品、场景、光线和需要保留的细节" : "写清主体动作、运镜、节奏和结尾画面"}
+            title={translateStudio("studioCopy.se85f0c1ba153")}
+            hint={kind === "image" ? translateStudio("studioCopy.safdaf634ce36") : translateStudio("studioCopy.s4cb44f986814")}
             aside={
                 prompt ? (
                     <Button size="small" type="text" className="wb-text-action" onClick={onClear}>
-                        清空
+                        {translateStudio("studioCopy.s1ef3de06b32e")}
                     </Button>
                 ) : null
             }
         >
             {tool?.presets.length ? (
-                <div className="wb-preset-row" role="group" aria-label="场景提示词模板">
+                <div className="wb-preset-row" role="group" aria-label={translateStudio("studioCopy.sdd8f72a04403")}>
                     {tool.presets.slice(0, 5).map((item) => (
-                        <button key={item.id} type="button" className="wb-preset" aria-pressed={preset?.id === item.id} title={item.summary || item.name} onClick={() => onChoosePreset(item)}>
+                        <button key={item.id} type="button" className="wb-preset" aria-pressed={preset?.id === item.id} title={studioDisplayText(item.summary || item.name)} onClick={() => onChoosePreset(item)}>
                             {preset?.id === item.id ? <Check /> : null}
-                            <span>{item.name}</span>
+                            <span>{studioDisplayText(item.name)}</span>
                         </button>
                     ))}
                 </div>
@@ -397,25 +415,25 @@ export function PromptSection({
                     <span className={cn(prompt.length > maxChars * 0.9 && "is-warning")}>
                         {prompt.length.toLocaleString("zh-CN")} / {maxChars.toLocaleString("zh-CN")}
                     </span>
-                    <span>输入 @ 引用素材 · ⌘ / Ctrl + Enter 生成</span>
+                    <span>{translateStudio("studioCopy.se7010dd88b67")}</span>
                 </div>
             </div>
             {activeGroup ? (
                 <div className="wb-inspire">
-                    <div className="wb-inspire-tabs" role="tablist" aria-label="灵感词分类">
+                    <div className="wb-inspire-tabs" role="tablist" aria-label={translateStudio("studioCopy.sf4d9a9a73034")}>
                         {inspirations.map((item) => (
                             <button key={item.key} type="button" role="tab" aria-selected={item.key === activeGroup.key} className={item.key === activeGroup.key ? "is-active" : ""} onClick={() => setGroup(item.key)}>
-                                {item.label}
+                                {studioDisplayText(item.label)}
                             </button>
                         ))}
                     </div>
-                    <div className="wb-inspire-chips" role="group" aria-label={`${activeGroup.label}灵感词，点击加入或移出描述`}>
+                    <div className="wb-inspire-chips" role="group" aria-label={translateStudio("studioCopy.s31c011ab5b21", { p0: studioDisplayText(activeGroup.label) })}>
                         {activeGroup.phrases.map((phrase) => {
-                            const active = promptHasPhrase(prompt, phrase);
+                            const active = promptHasPhrase(prompt, studioDisplayText(phrase));
                             return (
-                                <button key={phrase} type="button" className="wb-chip is-soft" aria-pressed={active} onClick={() => onTogglePhrase(phrase)}>
+                                <button key={phrase} type="button" className="wb-chip is-soft" aria-pressed={active} onClick={() => onTogglePhrase(studioDisplayText(phrase))}>
                                     {active ? <Check /> : null}
-                                    {phrase}
+                                    {studioDisplayText(phrase)}
                                 </button>
                             );
                         })}
@@ -473,7 +491,12 @@ export function videoRatioOptions(ratios: string[]) {
     return ratios.map((value) => {
         const usage = workbenchRatioUsage("video", value);
         const match = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(value.trim());
-        return { value, label: value === "adaptive" ? "自适应" : value, ...(usage ? { caption: usage.label, title: usage.title } : {}), ...(match ? { ratio: Number(match[1]) / Number(match[2]) } : {}) };
+        return {
+            value,
+            label: value === "adaptive" ? translateStudio("studioCopy.s8f1f75950e38") : value,
+            ...(usage ? { caption: studioDisplayText(usage.label), title: studioDisplayText(usage.title) } : {}),
+            ...(match ? { ratio: Number(match[1]) / Number(match[2]) } : {}),
+        };
     });
 }
 
@@ -484,7 +507,7 @@ export function SwitchRow({ items }: { items: Array<{ key: string; label: string
             {items.map((item) => (
                 <label key={item.key} className="wb-switch">
                     <span>
-                        <strong>{item.label}</strong>
+                        <strong>{studioDisplayText(item.label)}</strong>
                         {item.detail ? <small>{item.detail}</small> : null}
                     </span>
                     <Switch size="small" checked={item.checked} onChange={item.onChange} />
@@ -498,7 +521,7 @@ export function SwitchRow({ items }: { items: Array<{ key: string; label: string
 export function CountStepper({ kind, value, max, onChange }: { kind: WorkbenchKind; value: number; max: number; onChange: (value: number) => void }) {
     const limit = Math.max(1, max);
     const current = Math.min(limit, Math.max(1, Math.floor(value) || 1));
-    const unit = kind === "image" ? "张" : "条";
+    const unit = kind === "image" ? translateStudio("studioCopy.sf56a049fcc23") : translateStudio("studio.videoUnit");
     const stepperActive = current >= 4;
     const [draft, setDraft] = useState(String(Math.max(4, current)));
     useEffect(() => {
@@ -511,7 +534,7 @@ export function CountStepper({ kind, value, max, onChange }: { kind: WorkbenchKi
     };
     const base = stepperActive ? current : Number(draft) || 4;
     return (
-        <div className="wb-count" role="group" aria-label={`生成数量，最多 ${limit} ${unit}`}>
+        <div className="wb-count" role="group" aria-label={translateStudio("studioCopy.sadcba0535ac1", { p0: limit, p1: unit })}>
             {Array.from({ length: Math.min(3, limit) }, (_, index) => index + 1).map((item) => (
                 <button key={item} type="button" className={cn("wb-count-cell", current === item && "is-active")} aria-pressed={current === item} onClick={() => onChange(item)}>
                     {item}
@@ -522,7 +545,7 @@ export function CountStepper({ kind, value, max, onChange }: { kind: WorkbenchKi
                     <input
                         type="text"
                         inputMode="numeric"
-                        aria-label={`自定义数量（4 到 ${limit} ${unit}）`}
+                        aria-label={translateStudio("studioCopy.sdff816e363fb", { p0: limit, p1: unit })}
                         value={draft}
                         onChange={(event) => setDraft(event.target.value.replace(/\D/g, "").slice(0, 2))}
                         onFocus={(event) => {
@@ -542,7 +565,7 @@ export function CountStepper({ kind, value, max, onChange }: { kind: WorkbenchKi
                         <button
                             type="button"
                             tabIndex={-1}
-                            aria-label={`增加 1 ${unit}`}
+                            aria-label={translateStudio("studio.addOutput")}
                             disabled={stepperActive && current >= limit}
                             onClick={(event) => {
                                 event.stopPropagation();
@@ -554,7 +577,7 @@ export function CountStepper({ kind, value, max, onChange }: { kind: WorkbenchKi
                         <button
                             type="button"
                             tabIndex={-1}
-                            aria-label={`减少 1 ${unit}`}
+                            aria-label={translateStudio("studio.removeOutput")}
                             disabled={stepperActive && current <= 1}
                             onClick={(event) => {
                                 event.stopPropagation();
@@ -589,8 +612,8 @@ export function ComposerFooter({
     disabledReason?: string;
     onSubmit: () => void;
 }) {
-    const unit = kind === "image" ? "张" : "条";
-    const label = count > 1 ? `生成 ${count} ${unit}` : kind === "image" ? "生成图片" : "生成视频";
+    const unit = kind === "image" ? translateStudio("studioCopy.sf56a049fcc23") : translateStudio("studio.videoUnit");
+    const label = count > 1 ? translateStudio("studioCopy.sf07a0154a6e8", { p0: count, p1: unit }) : kind === "image" ? translateStudio("studioCopy.s71c9cf3da9ea") : translateStudio("studioCopy.s56e56614fed0");
     const button = (
         <Button className="wb-submit" type="primary" size="large" loading={busy} disabled={Boolean(disabledReason)} onClick={onSubmit}>
             <ArrowUp />
@@ -603,8 +626,9 @@ export function ComposerFooter({
                 <strong>{estimate || `${count} ${unit}`}</strong>
                 <span>
                     <LayoutGrid />
-                    {estimate ? `${count} ${unit} · ` : ""}
-                    {taskCount} 个任务{estimateDetail ? ` · ${estimateDetail}` : ""}
+                    {estimate ? `${translateStudio(kind === "image" ? "studio.imageCount" : "studio.videoCount", { count })} · ` : ""}
+                    {translateStudio("studio.workbenchTaskCount", { count: taskCount })}
+                    {estimateDetail ? ` · ${estimateDetail}` : ""}
                 </span>
             </div>
             {disabledReason ? (

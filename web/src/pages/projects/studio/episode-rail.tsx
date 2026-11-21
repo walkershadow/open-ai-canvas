@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Dropdown } from "antd";
@@ -11,11 +12,11 @@ import { episodeStatusText, episodeTone, StagePips, STAGE_LABEL } from "../drama
 type Filter = "all" | "ready" | "attention" | "active" | "done";
 
 const FILTERS: Array<{ key: Filter; label: string }> = [
-    { key: "all", label: "全部" },
-    { key: "ready", label: "待生成" },
-    { key: "attention", label: "待处理" },
-    { key: "active", label: "制作中" },
-    { key: "done", label: "已完成" },
+    { key: "all", label: translateStudio("studioCopy.s5c55a67935af") },
+    { key: "ready", label: translateStudio("studioCopy.s49933a195350") },
+    { key: "attention", label: translateStudio("create.historySync.unresolved") },
+    { key: "active", label: translateStudio("studioCopy.s3af7842f0a65") },
+    { key: "done", label: translateStudio("studioCopy.sf28461bb49c8") },
 ];
 
 function matchesFilter(episode: DramaEpisodeRow, filter: Filter) {
@@ -40,19 +41,19 @@ function EpisodeMenu({
     onDelete?: (episode: DramaEpisodeRow) => void;
 }) {
     const items = [
-        ...(onRename ? [{ key: "rename", icon: <Pencil className="size-3.5" />, label: "修改名称", onClick: () => onRename(episode) }] : []),
+        ...(onRename ? [{ key: "rename", icon: <Pencil className="size-3.5" />, label: translateStudio("library.ark.group.rename"), onClick: () => onRename(episode) }] : []),
         ...(onInsert
             ? [
-                  { key: "before", icon: <ArrowUpToLine className="size-3.5" />, label: "在前面插入一集", onClick: () => onInsert(episode, "before") },
-                  { key: "after", icon: <ArrowDownToLine className="size-3.5" />, label: "在后面插入一集", onClick: () => onInsert(episode, "after") },
+                  { key: "before", icon: <ArrowUpToLine className="size-3.5" />, label: translateStudio("studioCopy.s603d3fc05732"), onClick: () => onInsert(episode, "before") },
+                  { key: "after", icon: <ArrowDownToLine className="size-3.5" />, label: translateStudio("studioCopy.s3a829b43688b"), onClick: () => onInsert(episode, "after") },
               ]
             : []),
         ...((onRename || onInsert) && onDelete ? [{ type: "divider" as const }] : []),
-        ...(onDelete ? [{ key: "delete", danger: true, icon: <Trash2 className="size-3.5" />, label: "删除本集", onClick: () => onDelete(episode) }] : []),
+        ...(onDelete ? [{ key: "delete", danger: true, icon: <Trash2 className="size-3.5" />, label: translateStudio("studioCopy.s8bbbf2450b0d"), onClick: () => onDelete(episode) }] : []),
     ];
     return (
         <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items }}>
-            <button type="button" className="drama-ep-more" aria-label={`第 ${episode.number} 集更多操作`}>
+            <button type="button" className="drama-ep-more" aria-label={translateStudio("studioCopy.s62f0b86fed90", { p0: episode.number })}>
                 <MoreHorizontal className="size-4" />
             </button>
         </Dropdown>
@@ -113,7 +114,7 @@ export function EpisodeRail({
     }, [currentId, matrix, virtualizer, visible]);
 
     return (
-        <aside className="drama-rail" aria-label="分集">
+        <aside className="drama-rail" aria-label={translateStudio("canvasA.dramaAdopt.episode")}>
             <div className="drama-rail-head">
                 <div className="flex items-center gap-2">
                     <label className="drama-search flex-1">
@@ -124,34 +125,34 @@ export function EpisodeRail({
                             onKeyDown={(event) => {
                                 if (event.key === "Enter" && visible[0]) onSelect(visible[0].id);
                             }}
-                            placeholder="集号或标题"
-                            aria-label="搜索分集"
+                            placeholder={translateStudio("studioCopy.s0ac28e1a289c")}
+                            aria-label={translateStudio("studioCopy.s339375e61da5")}
                         />
                         {query ? (
-                            <button type="button" onClick={() => setQuery("")} aria-label="清空搜索">
+                            <button type="button" onClick={() => setQuery("")} aria-label={translateStudio("canvasPage.shortcuts.clearSearch")}>
                                 <X className="size-3.5 opacity-40" />
                             </button>
                         ) : null}
                     </label>
-                    <Tooltip title={`添加第 ${nextNumber} 集：粘贴或导入下一集的原文、剧本或分镜`}>
-                        <button type="button" className="drama-title-edit !h-8 !w-8" aria-label={`添加第 ${nextNumber} 集`} onClick={onAdd}>
+                    <Tooltip title={translateStudio("studioCopy.sf04e7d431310", { p0: nextNumber })}>
+                        <button type="button" className="drama-title-edit !h-8 !w-8" aria-label={translateStudio("studioCopy.s8cde2c3311a3", { p0: nextNumber })} onClick={onAdd}>
                             <Plus className="size-4" />
                         </button>
                     </Tooltip>
                     {onPickChapters ? (
-                        <Tooltip title={reservedChapters > 0 ? `原著章节：还有 ${reservedChapters} 章未加入制作，勾选后建成新的集` : "原著章节：查看全部章节与所在集"}>
-                            <button type="button" className="drama-title-edit !h-8 !w-8" aria-label="原著章节" onClick={onPickChapters}>
+                        <Tooltip title={reservedChapters > 0 ? translateStudio("studioCopy.s032a37847574", { p0: reservedChapters }) : translateStudio("studioCopy.s5e938948885d")}>
+                            <button type="button" className="drama-title-edit !h-8 !w-8" aria-label={translateStudio("studioCopy.s5b050d133cce")} onClick={onPickChapters}>
                                 <BookOpenText className="size-4" />
                             </button>
                         </Tooltip>
                     ) : null}
-                    <Tooltip title={matrix ? "列表视图" : "矩阵视图：一屏看清全剧进度"}>
-                        <button type="button" className="drama-title-edit !h-8 !w-8" aria-pressed={matrix} aria-label="切换矩阵视图" onClick={() => setMatrix((value) => !value)}>
+                    <Tooltip title={matrix ? translateStudio("library.tasks.page.listView") : translateStudio("studioCopy.sfbf3ed4dde1e")}>
+                        <button type="button" className="drama-title-edit !h-8 !w-8" aria-pressed={matrix} aria-label={translateStudio("studioCopy.sd9846df13b29")} onClick={() => setMatrix((value) => !value)}>
                             {matrix ? <List className="size-4" /> : <Grid3x3 className="size-4" />}
                         </button>
                     </Tooltip>
                 </div>
-                <div className="drama-filters" role="group" aria-label="筛选分集">
+                <div className="drama-filters" role="group" aria-label={translateStudio("studioCopy.sa692d07dfab0")}>
                     {FILTERS.filter((item) => item.key !== "ready" || counts.ready || filter === "ready").map((item) => (
                         <button key={item.key} type="button" className={`drama-filter ${item.key === "attention" && counts.attention ? "is-alert" : ""}`} aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>
                             {item.label}
@@ -166,33 +167,33 @@ export function EpisodeRail({
                         <div className="drama-matrix-legend">
                             <span>
                                 <i style={{ background: "var(--status-success)" }} />
-                                完成
+                                {translateStudio("studioCopy.sc0b3fbff51cc")}
                             </span>
                             <span>
                                 <i style={{ background: "var(--workspace-accent)" }} />
-                                制作中
+                                {translateStudio("studioCopy.s3af7842f0a65")}
                             </span>
                             <span>
                                 <i className="is-ready" />
-                                待生成
+                                {translateStudio("studioCopy.s49933a195350")}
                             </span>
                             <span>
                                 <i style={{ background: "var(--status-warning)" }} />
-                                待审阅
+                                {translateStudio("studioCopy.sb92b1ce488db")}
                             </span>
                             <span>
                                 <i style={{ background: "var(--status-error)" }} />
-                                失败
+                                {translateStudio("library.assets.batch.failed")}
                             </span>
                         </div>
                         <div className="drama-matrix-grid">
                             {visible.map((episode) => (
-                                <Tooltip key={episode.id} title={`第 ${episode.number} 集 · ${episode.title} · ${episodeStatusText(episode)}`} mouseEnterDelay={0.25}>
+                                <Tooltip key={episode.id} title={translateStudio("studioCopy.sd4861fdacc4a", { p0: episode.number, p1: episode.title, p2: episodeStatusText(episode) })} mouseEnterDelay={0.25}>
                                     <button
                                         type="button"
                                         className={`drama-cell is-${episodeTone(episode)}`}
                                         aria-current={episode.id === currentId}
-                                        aria-label={`第 ${episode.number} 集 ${STAGE_LABEL[episode.stage]}`}
+                                        aria-label={translateStudio("studioCopy.s0d742d3e4803", { p0: episode.number, p1: STAGE_LABEL[episode.stage] })}
                                         onClick={() => onSelect(episode.id)}
                                     >
                                         {episode.number}
@@ -230,7 +231,13 @@ export function EpisodeRail({
                                         {onRename || onInsert || onDelete ? (
                                             <div className="drama-ep-actions">
                                                 {onRename ? (
-                                                    <button type="button" className="drama-ep-more" aria-label={`修改第 ${episode.number} 集名称`} title="修改名称" onClick={() => onRename(episode)}>
+                                                    <button
+                                                        type="button"
+                                                        className="drama-ep-more"
+                                                        aria-label={translateStudio("studioCopy.s0ee613199a65", { p0: episode.number })}
+                                                        title={translateStudio("library.ark.group.rename")}
+                                                        onClick={() => onRename(episode)}
+                                                    >
                                                         <Pencil className="size-3.5" />
                                                     </button>
                                                 ) : null}
@@ -242,19 +249,23 @@ export function EpisodeRail({
                             })}
                         </div>
                     ) : (
-                        <div className="px-3 py-10 text-center text-[var(--fs-tiny)] text-foreground/40">没有符合条件的分集</div>
+                        <div className="px-3 py-10 text-center text-[var(--fs-tiny)] text-foreground/40">{translateStudio("studioCopy.sf7e6d42698ee")}</div>
                     )}
-                    {planning ? <div className="px-3 py-3 text-center text-[var(--fs-micro)] text-foreground/40">后续章节正在分集…</div> : null}
+                    {planning ? <div className="px-3 py-3 text-center text-[var(--fs-micro)] text-foreground/40">{translateStudio("studioCopy.s558b5ee4d2af")}</div> : null}
                     {!planning && filter === "all" && !deferredQuery && reservedChapters > 0 && onPickChapters ? (
                         <button type="button" className="drama-rail-add is-accent" onClick={onPickChapters}>
                             <BookOpenText className="size-3.5" />
-                            原著还有 {reservedChapters} 章 · 继续选章
+                            {translateStudio("studioCopy.s3c850afd0401")}
+                            {reservedChapters}
+                            {translateStudio("studioCopy.s1fa359d2e60b")}
                         </button>
                     ) : null}
                     {!planning && filter === "all" && !deferredQuery ? (
                         <button type="button" className="drama-rail-add" onClick={onAdd}>
                             <Plus className="size-3.5" />
-                            添加第 {nextNumber} 集
+                            {translateStudio("studioCopy.se9ad46ccd1ad")}
+                            {nextNumber}
+                            {translateStudio("studioCopy.s5bbadd8f8c4f")}
                         </button>
                     ) : null}
                 </div>

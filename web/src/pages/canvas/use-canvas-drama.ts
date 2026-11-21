@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueries, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { App } from "antd";
@@ -92,7 +93,7 @@ function castRatio(kind: DramaCast["kind"], settings: DramaSettings | undefined)
 }
 
 function segmentLabel(episode: Pick<DramaEpisode, "number">, segment: Pick<DramaSegment, "index">) {
-    return `第 ${episode.number} 集 · 第 ${segment.index + 1} 段`;
+    return translateStudio("studioCopy.sa81889cb5d98", { p0: episode.number, p1: segment.index + 1 });
 }
 
 function segmentAssetItems(episode: Pick<DramaEpisode, "number">, segment: DramaSegment, takes: DramaTake[], castById: Map<string, DramaCast>): DramaCanvasAssetItem[] {
@@ -102,9 +103,10 @@ function segmentAssetItems(episode: Pick<DramaEpisode, "number">, segment: Drama
         title: reference.kind === "image" ? reference.name : castTitle({ kind: reference.kind, name: reference.name }),
         category: reference.kind === "image" ? "material" : dramaCastAssetCategory(reference.kind),
     }));
-    if (segment.request.firstFrameResourceId) items.push({ resourceId: segment.request.firstFrameResourceId, title: `${label} · ${segment.request.tailFrameAsReference ? "开场参考" : "首帧"}`, category: "material" });
+    if (segment.request.firstFrameResourceId)
+        items.push({ resourceId: segment.request.firstFrameResourceId, title: `${label} · ${segment.request.tailFrameAsReference ? translateStudio("studioCopy.seaff87f1167e") : translateStudio("studioCopy.s0eee51419641")}`, category: "material" });
     for (const resourceId of dramaSegmentResourceIds(segment, takes)) {
-        if (!items.some((item) => item.resourceId === resourceId)) items.push({ resourceId, title: `${label} · 视频`, category: "material" });
+        if (!items.some((item) => item.resourceId === resourceId)) items.push({ resourceId, title: translateStudio("studioCopy.sfd08b219a901", { p0: label }), category: "material" });
     }
     return items;
 }
@@ -221,7 +223,7 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
     const run = useCallback(
         async (key: string, failure: string, task: () => Promise<void>) => {
             if (busyRef.current) {
-                message.info("上一次投送还在进行，请稍候");
+                message.info(translateStudio("studioCopy.s33788763f97e"));
                 return;
             }
             busyRef.current = key;
@@ -249,7 +251,7 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
     const registerMedia = useCallback(
         async (items: DramaCanvasAssetItem[], required: string[]): Promise<DramaProjectionMedia> => {
             const assetIds = await ensureDramaCanvasAssets(dramaId, items);
-            if (required.some((resourceId) => !assetIds.has(resourceId))) throw new Error("部分参考图或视频已不可用（可能已删除），请在制作台检查后再投送");
+            if (required.some((resourceId) => !assetIds.has(resourceId))) throw new Error(translateStudio("studioCopy.sf40c07a5242d"));
             const sizes = new Map(useAssetStore.getState().assets.flatMap((asset) => (asset.kind === "image" && asset.data.width > 0 && asset.data.height > 0 ? [[asset.id, { width: asset.data.width, height: asset.data.height }] as const] : [])));
             return { assetIdOf: (resourceId) => assetIds.get(resourceId), urlOf: resourceFileUrl, imageSizeOf: (resourceId) => sizes.get(assetIds.get(resourceId) || "") };
         },
@@ -269,13 +271,13 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
         async (castId?: string) => {
             const placed = castId && dramaSettingNodes(nodesRef.current, dramaId).get(castId);
             if (placed) return focus([placed.id]);
-            await run(castId ? `cast:${castId}` : "settings", "设定投送失败", async () => {
+            await run(castId ? `cast:${castId}` : "settings", translateStudio("studioCopy.s2bdd469de3e2"), async () => {
                 const allCast = await fetchCast();
                 const stillOpen = () => activeCanvas.current === canvasId && latest.current.input.dramaId === dramaId;
                 if (!stillOpen()) return;
                 const settings = dramaSettingNodes(nodesRef.current, dramaId);
                 const selected = allCast.filter((cast) => (castId ? cast.id === castId : Boolean(cast.imageResourceId)));
-                if (castId && !selected.length) throw new Error("这个设定已被删除");
+                if (castId && !selected.length) throw new Error(translateStudio("studioCopy.seb3d726fd36d"));
                 const missing = selected.filter((cast) => !settings.has(cast.id));
                 if (!missing.length) {
                     const existing = castId && settings.get(castId);
@@ -307,7 +309,7 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
                 } else if (next !== before) {
                     focus([...new Set(available.map((cast) => onCanvas.get(cast.id)?.parentId).filter((id): id is string => Boolean(id)))]);
                 }
-                if (available.length < missing.length) message.warning(`${missing.length - available.length} 张设定参考图不可用，请在制作台检查后重试`);
+                if (available.length < missing.length) message.warning(translateStudio("studioCopy.s69cc02ce5b20", { p0: missing.length - available.length }));
             });
         },
         [canvasId, dramaId, fetchCast, fetchTakes, focus, message, nodesRef, registerMedia, run, setNodes],
@@ -362,21 +364,21 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
             if (working !== nodesRef.current) setNodes(working);
             if (connections !== connectionsRef.current) setConnections(connections);
             if (pending.some((segment) => dramaSegmentReferences(segment, castById).some((ref) => (!missingBySegment.has(segment.id) || missingBySegment.get(segment.id)?.has(dramaReferenceSlot(ref))) && !media.assetIdOf(ref.resourceId))))
-                message.warning("部分参考图已不可用，可在制作台检查后重新打开");
+                message.warning(translateStudio("studioCopy.s3a9abf504aed"));
         },
         [canvasId, connectionsRef, dramaId, fetchCast, fetchTakes, message, nodesRef, registerMedia, setConnections, setNodes],
     );
 
     const projectSegment = useCallback(
         (episodeId: string, segmentIndex: number, editor: DramaCanvasEditor = "canvas") =>
-            run(`${editor === "canvas" ? "segment" : editor}:${episodeId}:${segmentIndex}`, "剧情段投送失败", async () => {
+            run(`${editor === "canvas" ? "segment" : editor}:${episodeId}:${segmentIndex}`, translateStudio("studioCopy.sd471db6e5798"), async () => {
                 const ensureCurrentCanvas = () => {
-                    if (latest.current.input.canvasId !== canvasId || latest.current.input.dramaId !== dramaId) throw new Error("画布已切换，请重新打开剧情段");
+                    if (latest.current.input.canvasId !== canvasId || latest.current.input.dramaId !== dramaId) throw new Error(translateStudio("studioCopy.s928eb5f0795f"));
                 };
                 const detail = await fetchEpisode(episodeId);
                 ensureCurrentCanvas();
                 const segment = detail.segments.find((item) => item.index === segmentIndex);
-                if (!segment) throw new Error("这个剧情段不存在，可能已重新改编");
+                if (!segment) throw new Error(translateStudio("studioCopy.sc4831475bdf9"));
                 await projectSegments(detail, [segment]);
                 ensureCurrentCanvas();
                 const frameId = findDramaSegmentFrame(nodesRef.current, segment.id)?.id;
@@ -384,9 +386,9 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
                 focus([frameId]);
                 if (editor !== "canvas") {
                     const source = nodesRef.current.find((node) => node.type === CanvasNodeType.Video && node.metadata?.workflowKind !== "shot" && node.metadata?.dramaRef?.kind === "segment" && node.metadata.dramaRef.id === segment.id);
-                    if (!source) throw new Error("本段的画布视频节点已被删除，请先重新投送本段");
+                    if (!source) throw new Error(translateStudio("studioCopy.sa88ff698db6f"));
                     const aspectRatio = latest.current.summary?.production.settings.aspectRatio;
-                    if (!aspectRatio) throw new Error("作品画幅未就绪，请刷新制作台后重试");
+                    if (!aspectRatio) throw new Error(translateStudio("studioCopy.s5a02972fd914"));
                     await latest.current.input.openPrevis({ episode: detail.episode, segment, shots: detail.shots, aspectRatio, sourceNodeId: source.id }, editor);
                 }
             }),
@@ -395,9 +397,9 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
 
     const projectEpisode = useCallback(
         (episodeId: string) =>
-            run(`episode:${episodeId}`, "整集投送失败", async () => {
+            run(`episode:${episodeId}`, translateStudio("studioCopy.s131d16a6bb6c"), async () => {
                 const detail = await fetchEpisode(episodeId);
-                if (!detail.segments.length) throw new Error("这一集还没有剧情段，剧本和分镜完成后再投送");
+                if (!detail.segments.length) throw new Error(translateStudio("studioCopy.sf52b32f63270"));
                 const ordered = [...detail.segments].sort((left, right) => left.index - right.index);
                 await projectSegments(detail, ordered);
                 if (activeCanvas.current !== canvasId || latest.current.input.dramaId !== dramaId) return;
@@ -410,9 +412,9 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
     const buildFinal = useCallback(
         async (episodeId: string) => {
             const { episode } = await fetchEpisode(episodeId);
-            if (!episode.finalResourceId) throw new Error("这一集还没有成片");
+            if (!episode.finalResourceId) throw new Error(translateStudio("studioCopy.s6172867f2b30"));
             const takes = episode.finalResourceId ? await fetchTakes(episode.id, "final") : [];
-            const title = `第 ${episode.number} 集成片 · ${episode.title}`;
+            const title = translateStudio("studioCopy.s4e145966c8c8", { p0: episode.number, p1: episode.title });
             const media = await registerMedia(
                 dramaFinalResourceIds(episode, takes).map((resourceId) => ({ resourceId, title, category: "material" })),
                 episode.finalResourceId ? [episode.finalResourceId] : [],
@@ -427,7 +429,7 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
         async (episodeId: string) => {
             const placed = findDramaFinalNode(nodesRef.current, episodeId);
             if (placed) return focus([placed.id]);
-            await run(`final:${episodeId}`, "成片投送失败", async () => {
+            await run(`final:${episodeId}`, translateStudio("studioCopy.scacd8b04f40b"), async () => {
                 const node = await buildFinal(episodeId);
                 const existing = findDramaFinalNode(nodesRef.current, episodeId);
                 if (existing) return focus([existing.id]);
@@ -441,22 +443,22 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
     /** 短剧侧已更新：把节点换成短剧当前的媒体，画布上原来的版本留在版本历史里。 */
     const refreshNode = useCallback(
         (node: CanvasNodeData) =>
-            run(`refresh:${node.id}`, "同步短剧最新版本失败", async () => {
+            run(`refresh:${node.id}`, translateStudio("studioCopy.sfb01db900683"), async () => {
                 const ref = node.metadata?.dramaRef;
                 if (!ref) return;
                 const now = latest.current.current;
                 const resourceId = ref.kind === "cast" ? now.castImage(ref.id) : ref.kind === "segment" ? now.segmentVideo(ref.id) : now.finalVideo(ref.id);
-                if (!resourceId) throw new Error("短剧侧还没有可同步的媒体");
+                if (!resourceId) throw new Error(translateStudio("studioCopy.s1bf75e42e0b6"));
                 const block = mediaVersionAdoptBlock(nodesRef.current.find((item) => item.id === node.id));
                 if (block === "missing") return;
-                if (block === "locked") throw new Error("节点已锁定，解锁后再同步");
-                if (block === "loading") throw new Error("节点正在生成或上传，完成后再同步");
+                if (block === "locked") throw new Error(translateStudio("studioCopy.sa5be2af17442"));
+                if (block === "loading") throw new Error(translateStudio("studioCopy.sd5d5b4ee714a"));
                 const media = await registerMedia([{ resourceId, title: node.title, category: node.metadata?.assetCategory }], [resourceId]);
                 const target = nodesRef.current.find((item) => item.id === node.id);
                 if (!target) return;
                 const next = withDramaMedia(target, resourceId, media.assetIdOf(resourceId)!, { ...ref, baseResourceId: resourceId });
                 setNodes((items) => items.map((item) => (item.id === target.id ? next : item)));
-                message.success("已同步短剧最新版本，原来的画面保留在版本历史里");
+                message.success(translateStudio("studioCopy.sa0e89e7a6a4d"));
             }),
         [message, nodesRef, registerMedia, run, setNodes],
     );
@@ -519,17 +521,17 @@ export function useCanvasDrama(input: UseCanvasDramaInput) {
             { replace: true },
         );
         if (mismatch) {
-            message.warning("这张画布没有关联这部短剧，已打开画布本身");
+            message.warning(translateStudio("studioCopy.s29e8b57d8651"));
             return;
         }
         if (summaryFailed) {
-            message.warning("短剧数据读取失败，可稍后在左侧短剧侧栏重新投送");
+            message.warning(translateStudio("studioCopy.s9c04e4725124"));
             return;
         }
         const focusTarget = parseDramaCanvasFocus(focusParam);
         const editor = parseDramaCanvasEditor(editorParam);
         if (!editor || (focusParam !== null && !focusTarget) || (editor !== "canvas" && focusTarget?.kind !== "segment")) {
-            message.warning("精修入口无效，请从制作台选择剧情段后重试");
+            message.warning(translateStudio("studioCopy.s5d1b53d53252"));
             return;
         }
         if (focusTarget) void dispatchFocus(focusTarget, editor);

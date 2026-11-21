@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useRef, useState } from "react";
 import { App, Button } from "antd";
 import { Clapperboard, Download, Film } from "lucide-react";
@@ -45,7 +46,9 @@ export function FinalView({
     }, 0);
     const download = () => {
         if (!episode.finalResourceId) return;
-        void downloadResource(episode.finalResourceId, `${title}-第${episode.number}集.mp4`).catch((error) => message.error(error instanceof Error ? error.message : "下载失败"));
+        void downloadResource(episode.finalResourceId, translateStudio("studioCopy.s317d5e412067", { p0: title, p1: episode.number })).catch((error) =>
+            message.error(error instanceof Error ? error.message : translateStudio("library.assets.downloadFailed")),
+        );
     };
     return (
         <div className="drama-finalv">
@@ -57,7 +60,7 @@ export function FinalView({
                         <div className="drama-finalv-empty">
                             <Film className="size-6" aria-hidden />
                             <span>
-                                {STAGE_LABEL[episode.stage]} · {rendering ? "正在合成成片…" : "暂无成片"}
+                                {STAGE_LABEL[episode.stage]} · {rendering ? translateStudio("studioCopy.s62e4b6441564") : translateStudio("studioCopy.s7a381d9cec18")}
                             </span>
                         </div>
                     )}
@@ -76,7 +79,10 @@ export function FinalView({
                         >
                             <MediaThumb resourceId={segment.tailFrameResourceId} alt={segment.title} fallback={<span className="drama-filmstrip-empty" />} />
                             <span>
-                                第 {segment.index + 1} 段 · {secondsLabel(segment.durationMs)}
+                                {translateStudio("studioCopy.saf50a0fe2a50")}
+                                {segment.index + 1}
+                                {translateStudio("studioCopy.s5061056bb842")}
+                                {secondsLabel(segment.durationMs)}
                             </span>
                         </button>
                     ))}
@@ -84,48 +90,62 @@ export function FinalView({
             </div>
             <aside className="drama-finalv-side">
                 <h2>
-                    第 {episode.number} 集 · {episode.title}
+                    {translateStudio("studioCopy.saf50a0fe2a50")}
+                    {episode.number}
+                    {translateStudio("studioCopy.s09d680a34617")}
+                    {episode.title}
                 </h2>
                 <p>
-                    {formatDuration(episode.durationMs)} · {segments.length} 个剧情段 · 对白与音效来自视频模型
+                    {formatDuration(episode.durationMs)} · {segments.length}
+                    {translateStudio("studioCopy.s563dcc5b9079")}
                 </p>
                 {episode.finalResourceId && episode.finalStale ? (
                     <p className="drama-finalv-stale" role="status">
-                        当前成片未包含本集全部最新段视频。
+                        {translateStudio("studioCopy.sd757a1d8a56a")}
                     </p>
                 ) : null}
                 {available.length === 0 ? (
-                    <p className="drama-editor-note">还没有可合成的段视频。</p>
+                    <p className="drama-editor-note">{translateStudio("studioCopy.s40daf2c3452f")}</p>
                 ) : missing || stale ? (
                     <p className="drama-finalv-stale" role="status">
-                        本次按顺序合成 {available.length}/{segments.length} 段。{missing > 0 && `跳过 ${missing} 段未就绪视频。`}
-                        {stale > 0 && `${stale} 段沿用旧版视频，不会重新生成。`}
+                        {translateStudio("studioCopy.s487e5bf66bca")}
+                        {available.length}/{segments.length}
+                        {translateStudio("studioCopy.sc24939ad7105")}
+                        {missing > 0 && translateStudio("studioCopy.s4a37797ca94f", { p0: missing })}
+                        {stale > 0 && translateStudio("studioCopy.s7a9db507d2c1", { p0: stale })}
                     </p>
                 ) : null}
-                {detail.composeJob?.status === "failed" && !rendering ? <p role="alert">上次手动合成失败：{detail.composeJob.error}</p> : null}
+                {detail.composeJob?.status === "failed" && !rendering ? (
+                    <p role="alert">
+                        {translateStudio("studioCopy.s8389c09ae95f")}
+                        {detail.composeJob.error}
+                    </p>
+                ) : null}
                 <Button
                     type="primary"
                     icon={<Film className="size-4" />}
                     disabled={!available.length || composeBusy}
                     loading={composeBusy}
                     onClick={onCompose}
-                    title={available.length ? "按现有段视频的实际时长拼接，不重新生成视频" : "还没有可合成的段视频"}
+                    title={available.length ? translateStudio("studioCopy.sf043caaabc9c") : translateStudio("studioCopy.sa4da51564678")}
                 >
-                    合成成品
+                    {translateStudio("studioCopy.sa2b6fde16acf")}
                 </Button>
                 <Button icon={<Download className="size-4" />} disabled={!episode.finalResourceId} onClick={download}>
-                    下载成片
+                    {translateStudio("studioCopy.sa926ee400ac9")}
                 </Button>
-                <Button icon={<Clapperboard className="size-4" />} disabled={!segments.length} onClick={() => setExportingDraft(true)} title="检查可用剧情段、缺段与旧版本后，导出剪映草稿">
-                    导出剪映草稿
+                <Button icon={<Clapperboard className="size-4" />} disabled={!segments.length} onClick={() => setExportingDraft(true)} title={translateStudio("studioCopy.s45167bc7298c")}>
+                    {translateStudio("studioCopy.s5f1161330523")}
                 </Button>
                 {available.length ? (
                     <p className="drama-editor-note">
-                        当前 {available.length}/{segments.length} 段视频可供检查；导出前会核对缺段、旧版本与文件读取状态。
+                        {translateStudio("canvasB.mediaVersion.current")}
+                        {available.length}/{segments.length}
+                        {translateStudio("studioCopy.s3a3ac8e5759e")}
                     </p>
                 ) : null}
             </aside>
-            {exportingDraft ? <JianyingDraftModal open projectId={projectId} episodeId={episode.id} episodeLabel={`第 ${episode.number} 集`} onClose={() => setExportingDraft(false)} /> : null}
+            {exportingDraft ? <JianyingDraftModal open projectId={projectId} episodeId={episode.id} episodeLabel={translateStudio("studioCopy.s0b19929d3fd2", { p0: episode.number })} onClose={() => setExportingDraft(false)} /> : null}
         </div>
     );
 }

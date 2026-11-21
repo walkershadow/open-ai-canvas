@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Form, Input, Select } from "antd";
 
 import { AppModal } from "@/components/ui/product/app-modal";
@@ -75,7 +76,7 @@ export function InspirationEditorModal({
     return (
         <AppModal
             open={open}
-            title={item ? "编辑灵感" : "新建灵感"}
+            title={item ? translateStudio("studioCopy.s9e7d5a4fface") : translateStudio("studioCopy.se2acafcfee74")}
             width={720}
             onCancel={() => {
                 form.resetFields();
@@ -92,10 +93,10 @@ export function InspirationEditorModal({
                             onClose();
                         }}
                     >
-                        取消
+                        {translateStudio("studioCopy.s2cd0f3be8738")}
                     </Button>
                     <Button type="primary" onClick={() => void handleOk()}>
-                        {item ? "保存" : "创建"}
+                        {item ? translateStudio("common.save") : translateStudio("canvasA.characterLibrary.create")}
                     </Button>
                 </div>
             }
@@ -103,40 +104,40 @@ export function InspirationEditorModal({
             <Form form={form} layout="vertical" initialValues={toFormValues(item)} preserve={false}>
                 {/* 字段较多，不限高的话底部按钮会被顶出视口，提交就点不到了。 */}
                 <div className="max-h-[64vh] overflow-y-auto pr-1">
-                    <Form.Item name="title" label="标题" rules={[{ required: true, message: "请填写标题" }]}>
-                        <Input placeholder="例如：护肤品质感广告主视觉" maxLength={80} />
+                    <Form.Item name="title" label={translateStudio("library.assets.form.title")} rules={[{ required: true, message: translateStudio("studioCopy.s2f2c78314cc0") }]}>
+                        <Input placeholder={translateStudio("studioCopy.sa4a2d52eb4f2")} maxLength={80} />
                     </Form.Item>
-                    <Form.Item name="description" label="一句话描述">
-                        <Input placeholder="卡片上铺两行，说明这个提示词适合做什么" maxLength={120} />
+                    <Form.Item name="description" label={translateStudio("studioCopy.s1132b4812468")}>
+                        <Input placeholder={translateStudio("studioCopy.s26675307d956")} maxLength={120} />
                     </Form.Item>
-                    <Form.Item name="image" label="封面地址" rules={[{ required: true, message: "请填写封面图片地址" }]}>
-                        <Input placeholder="https:// 开头的图片地址，或 /public 下的本地路径" />
+                    <Form.Item name="image" label={translateStudio("studioCopy.sca6844ca55f8")} rules={[{ required: true, message: translateStudio("studioCopy.se33fe06ae5c1") }]}>
+                        <Input placeholder={translateStudio("studioCopy.s1d4c1392e446")} />
                     </Form.Item>
                     <div className="grid gap-x-4 sm:grid-cols-3">
-                        <Form.Item name="mode" label="创作类型" rules={[{ required: true }]}>
+                        <Form.Item name="mode" label={translateStudio("studioCopy.sd59befeb4f02")} rules={[{ required: true }]}>
                             <Select
                                 options={[
-                                    { label: "图片", value: "image" },
-                                    { label: "视频", value: "video" },
-                                    { label: "文本", value: "text" },
+                                    { label: translateStudio("studioCopy.sd24c10d37db0"), value: "image" },
+                                    { label: translateStudio("studioCopy.sc20f7618d330"), value: "video" },
+                                    { label: translateStudio("studioCopy.sdd81861811e5"), value: "text" },
                                 ]}
                             />
                         </Form.Item>
-                        <Form.Item name="category" label="分类">
-                            <Select allowClear showSearch placeholder="选一个或留空" options={categoryOptions} />
+                        <Form.Item name="category" label={translateStudio("studioCopy.s515559957fd3")}>
+                            <Select allowClear showSearch placeholder={translateStudio("studioCopy.s40f91a084288")} options={categoryOptions} />
                         </Form.Item>
-                        <Form.Item name="ratio" label="画面比例">
-                            <Input placeholder="例如 16:9" maxLength={12} />
+                        <Form.Item name="ratio" label={translateStudio("studioCopy.s5c6d39030a4a")}>
+                            <Input placeholder={translateStudio("studioCopy.s45aded70fe60")} maxLength={12} />
                         </Form.Item>
                     </div>
-                    <Form.Item name="tags" label="标签" extra="用逗号分隔，最多六个">
-                        <Input placeholder="电商产品，海报排版" maxLength={120} />
+                    <Form.Item name="tags" label={translateStudio("studioCopy.s1d0fd5f9336d")} extra={translateStudio("studioCopy.sf28170fb769a")}>
+                        <Input placeholder={translateStudio("studioCopy.s97f111fb4686")} maxLength={120} />
                     </Form.Item>
-                    <Form.Item name="prompt" label="提示词正文" rules={[{ required: true, message: "请填写提示词正文" }]}>
-                        <Input.TextArea rows={6} placeholder="粘贴完整提示词；外部英文提示词也可以直接放这里" />
+                    <Form.Item name="prompt" label={translateStudio("studioCopy.s8143f564e4ac")} rules={[{ required: true, message: translateStudio("studioCopy.s721b347a5be7") }]}>
+                        <Input.TextArea rows={6} placeholder={translateStudio("studioCopy.s5bc80eabeab7")} />
                     </Form.Item>
-                    <Form.Item name="promptZh" label="中文正文（可选）" extra="填了以后，卡片和「用这个创意创作」会优先用中文这版">
-                        <Input.TextArea rows={4} placeholder="中文改写版，留空则只用上面的正文" />
+                    <Form.Item name="promptZh" label={translateStudio("studioCopy.s838617f115d2")} extra={translateStudio("studioCopy.s2f9b83808fef")}>
+                        <Input.TextArea rows={4} placeholder={translateStudio("studioCopy.s04a61181f453")} />
                     </Form.Item>
                 </div>
             </Form>

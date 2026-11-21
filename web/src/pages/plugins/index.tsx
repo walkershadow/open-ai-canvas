@@ -1,3 +1,5 @@
+import { currentLocale, translate as translateStudio } from "@/i18n";
+import { studioDisplayText } from "@/lib/studio-display-text";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { App, Button, Input, Modal, Typography } from "antd";
 import { Switch } from "@/components/ui/base/switch";
@@ -26,46 +28,44 @@ import "./plugins.css";
 import { Select } from "@/components/ui/base/select";
 
 const categoryLabels: Record<string, string> = {
-    provider: "模型渠道",
-    "payment-provider": "支付协议",
-    "canvas-node": "画布节点",
-    workflow: "工作流",
-    transform: "媒体转换",
-    "asset-source": "素材来源",
-    "ai-capability": "AI 能力",
-    "usage-observer": "用量观察",
-    agent: "智能体",
-    "import-export": "导入导出",
+    provider: translateStudio("studioCopy.s8d77406d95bc"),
+    "payment-provider": translateStudio("studioCopy.s2ca956168fb3"),
+    "canvas-node": translateStudio("canvasB.mention.canvasNodes"),
+    workflow: translateStudio("library.tasks.model.workflow"),
+    transform: translateStudio("studioCopy.s2b657bf166f0"),
+    "asset-source": translateStudio("create.page.sourcesSummary"),
+    "ai-capability": translateStudio("studioCopy.s809d89459633"),
+    "usage-observer": translateStudio("studioCopy.s016805b38b57"),
+    agent: translateStudio("studioCopy.s2df7697dbb61"),
+    "import-export": translateStudio("studioCopy.s31a048a499dd"),
 };
 
 const surfaceLabels: Record<string, string> = {
-    node: "画布节点",
-    fullscreen: "全屏工作台",
-    hybrid: "混合接入",
-    "asset-source": "素材库",
+    node: translateStudio("canvasB.mention.canvasNodes"),
+    fullscreen: translateStudio("studioCopy.sed0a9740bc38"),
+    hybrid: translateStudio("studioCopy.s49d59091dd9f"),
+    "asset-source": translateStudio("library.assets.page.title"),
 };
 
 const permissionLabels: Record<string, string> = {
-    "canvas.read": "读取画布",
-    "canvas.write": "修改画布",
-    "asset.read": "读取素材",
-    "asset.search": "搜索素材",
-    "asset.import": "导入素材",
-    "asset.upload": "上传素材",
-    "generation.run": "调用生成",
-    "ai.text": "调用已配置的文本/视觉理解模型",
-    "media.read": "读取输入媒体",
-    "external.open": "打开外部详情",
+    "canvas.read": translateStudio("studioCopy.s43677fcc9314"),
+    "canvas.write": translateStudio("studioCopy.s90a3fa29afbe"),
+    "asset.read": translateStudio("studioCopy.s82af3e722543"),
+    "asset.search": translateStudio("library.picker.search"),
+    "asset.import": translateStudio("studioCopy.s31e6150da2b3"),
+    "asset.upload": translateStudio("studioCopy.s493ee58f81f5"),
+    "generation.run": translateStudio("studioCopy.s55fcc332aed6"),
+    "ai.text": translateStudio("studioCopy.sfb57673f5829"),
+    "media.read": translateStudio("studioCopy.s129b7df70fe5"),
+    "external.open": translateStudio("studioCopy.sf5740423f2e9"),
 };
 
-const pluginDateFormatter = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "short", day: "numeric" });
-
 const protocolSectionMeta = [
-    { key: "text", label: "文本协议", description: "对话、推理与流式响应", icon: MessageSquareText },
-    { key: "image", label: "图片协议", description: "生成、编辑与参考图", icon: ImageIcon },
-    { key: "video", label: "视频协议", description: "视频生成与媒体处理", icon: Film },
-    { key: "audio", label: "音频协议", description: "语音与异步音频任务", icon: AudioLines },
-    { key: "payment", label: "支付协议", description: "支付、查单、关单与对账", icon: CreditCard },
+    { key: "text", label: translateStudio("studioCopy.sb1c479571410"), description: translateStudio("studioCopy.s0c21a44a63c5"), icon: MessageSquareText },
+    { key: "image", label: translateStudio("studioCopy.sfcd7a825d317"), description: translateStudio("studioCopy.s8e4977471635"), icon: ImageIcon },
+    { key: "video", label: translateStudio("studioCopy.s3e1ed3d60591"), description: translateStudio("studioCopy.s6b48fb784257"), icon: Film },
+    { key: "audio", label: translateStudio("studioCopy.sfd5ed6b0125d"), description: translateStudio("studioCopy.s95dfede77e8e"), icon: AudioLines },
+    { key: "payment", label: translateStudio("studioCopy.s2ca956168fb3"), description: translateStudio("studioCopy.sc464b94b992e"), icon: CreditCard },
 ] as const;
 
 export default function PluginsPage() {
@@ -109,7 +109,7 @@ export default function PluginsPage() {
             setBackendPlugins(Array.isArray(result.plugins) ? result.plugins : []);
             setPluginStates(result.states || {});
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "读取插件中心失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s853593506473"));
             setBackendPlugins([]);
         } finally {
             setBackendPluginsLoading(false);
@@ -147,7 +147,7 @@ export default function PluginsPage() {
             const installation = installations.find((item) => item.manifest.id === plugin.manifest.id);
             const enabled = state?.effectiveEnabled ?? Boolean(installation?.enabled);
             const manifest = plugin.manifest;
-            if (!pluginMatchesSearch(manifest, search)) return false;
+            if (!pluginMatchesSearch(manifest, search) && ![studioDisplayText(manifest.name), studioDisplayText(manifest.description)].some((text) => text.toLowerCase().includes(search.trim().toLowerCase()))) return false;
             if (categoryFilter !== "all" && !pluginMatchesCategory(manifest, categoryFilter)) return false;
             if (trustFilter === "trusted" && !manifest.trusted) return false;
             if (statusFilter === "enabled" && !enabled) return false;
@@ -160,7 +160,7 @@ export default function PluginsPage() {
         () =>
             [
                 ...protocolSectionMeta.map((section) => ({ ...section, plugins: filteredPlugins.filter((plugin) => pluginMatchesCategory(plugin.manifest, section.key)) })),
-                { key: "other", label: "应用插件", description: "画布、素材与工作流扩展", icon: PlugZap, plugins: filteredPlugins.filter((plugin) => pluginMatchesCategory(plugin.manifest, "other")) },
+                { key: "other", label: translateStudio("studioCopy.sad04ac90bfb9"), description: translateStudio("studioCopy.s5c74b1b3dc92"), icon: PlugZap, plugins: filteredPlugins.filter((plugin) => pluginMatchesCategory(plugin.manifest, "other")) },
             ].filter((section) => categoryFilter === "all" || section.key === categoryFilter),
         [categoryFilter, filteredPlugins],
     );
@@ -204,9 +204,9 @@ export default function PluginsPage() {
             if (next.pluginId === RUNNINGHUB_PLUGIN_ID) {
                 setRuntimeStatuses({ ...usePluginStore.getState().runtimeStatuses, [next.pluginId]: next.effectiveEnabled ? "enabled" : "disabled" });
             }
-            message.success(`${plugin.manifest.name}${enabled ? "已启用" : "已停用"}`);
+            message.success(`${plugin.manifest.name}${enabled ? translateStudio("account.layout.oss.enabled") : translateStudio("studioCopy.sa8c3698b5b8c")}`);
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "更新插件状态失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s1681c5570d7b"));
         }
     };
 
@@ -217,7 +217,7 @@ export default function PluginsPage() {
             const result = await getEagleLibrary(url.trim().replace(/\/$/, ""));
             setEagleFolders(result.library.folders || []);
         } catch (reason) {
-            setEagleFoldersError(reason instanceof Error ? reason.message : "读取 Eagle 文件夹失败");
+            setEagleFoldersError(reason instanceof Error ? reason.message : translateStudio("studioCopy.s1d76f2b5b4cb"));
             setEagleFolders([]);
         } finally {
             setEagleFoldersLoading(false);
@@ -227,26 +227,26 @@ export default function PluginsPage() {
     const saveEagleConfig = () => {
         const baseUrl = eagleBaseUrl.trim().replace(/\/$/, "");
         if (!/^https?:\/\//i.test(baseUrl)) {
-            message.error("Eagle 地址必须以 http:// 或 https:// 开头");
+            message.error(translateStudio("studioCopy.sfbf0795e34cc"));
             return;
         }
         updateConfig(EAGLE_PLUGIN_ID, { baseUrl, autoUploadGenerated: eagleAutoUploadGenerated, generatedFolderId: eagleGeneratedFolderId });
-        message.success("Eagle 插件配置已保存");
+        message.success(translateStudio("studioCopy.sec7e0bed9028"));
     };
 
     return (
         <main className="app-workspace-page plugins-page flex h-full min-h-0 flex-col text-foreground">
             <div ref={scrollContainerRef} className="app-workspace-scroll min-h-0 flex-1 overflow-y-auto">
                 <div className="plugins-page-layout">
-                    <aside className="plugins-sidebar" aria-label="插件分类">
+                    <aside className="plugins-sidebar" aria-label={translateStudio("studioCopy.s0e280a6bf437")}>
                         <div className="plugins-sidebar-heading">
-                            <PageHeader title="插件中心" description="连接模型、素材与工作流，拓展你的创作工具。" />
+                            <PageHeader title={translateStudio("nav.tools.plugins")} description={translateStudio("studioCopy.sac50947809bf")} />
                         </div>
                         <nav className="plugins-sidebar-nav">
                             <button type="button" className={`plugins-sidebar-item${categoryFilter === "all" ? " is-active" : ""}`} aria-current={categoryFilter === "all" ? "page" : undefined} onClick={() => selectCategory("all")}>
                                 <span className="plugins-sidebar-item-label">
                                     <PlugZap className="size-4" />
-                                    全部插件
+                                    {translateStudio("studioCopy.s9f342a217c21")}
                                 </span>
                                 <span>{categoryCounts.all}</span>
                             </button>
@@ -271,7 +271,7 @@ export default function PluginsPage() {
                             <button type="button" className={`plugins-sidebar-item${categoryFilter === "other" ? " is-active" : ""}`} aria-current={categoryFilter === "other" ? "page" : undefined} onClick={() => selectCategory("other")}>
                                 <span className="plugins-sidebar-item-label">
                                     <PlugZap className="size-4" />
-                                    应用插件
+                                    {translateStudio("studioCopy.sad04ac90bfb9")}
                                 </span>
                                 <span>{categoryCounts.other}</span>
                             </button>
@@ -279,15 +279,15 @@ export default function PluginsPage() {
                     </aside>
                     <div className="plugins-page-content">
                         <CollectionToolbar
-                            label="插件筛选"
+                            label={translateStudio("studioCopy.sac2f20eeab93")}
                             trailing={
                                 <div className="plugins-toolbar-actions">
                                     <Button icon={<RefreshCw className="size-4" />} loading={backendPluginsLoading} onClick={() => void reloadBackendPlugins()}>
-                                        刷新插件
+                                        {translateStudio("studioCopy.s5ae1766d5e0f")}
                                     </Button>
                                     {user?.role === "admin" ? (
                                         <Button type="primary" onClick={() => navigate("/admin/plugins")}>
-                                            管理员插件管理
+                                            {translateStudio("studioCopy.s927d4fee3087")}
                                         </Button>
                                     ) : null}
                                 </div>
@@ -298,29 +298,29 @@ export default function PluginsPage() {
                                 prefix={<Search className="size-4 text-foreground/38" aria-hidden="true" />}
                                 value={search}
                                 allowClear
-                                placeholder="搜索名称、Provider ID 或协议（如 Seedance、火山视频、/api/v3）"
+                                placeholder={translateStudio("studioCopy.s21d5e64e4463")}
                                 onChange={(event) => setSearch(event.target.value)}
                             />
                             <Select
                                 className="plugins-filter"
                                 value={statusFilter}
                                 options={[
-                                    { value: "all", label: "全部状态" },
-                                    { value: "enabled", label: "已启用" },
-                                    { value: "disabled", label: "已停用" },
+                                    { value: "all", label: translateStudio("library.ark.expiry.all") },
+                                    { value: "enabled", label: translateStudio("account.layout.oss.enabled") },
+                                    { value: "disabled", label: translateStudio("studioCopy.sa8c3698b5b8c") },
                                 ]}
                                 onChange={(value) => setStatusFilter(value as "all" | "enabled" | "disabled")}
-                                aria-label="按状态筛选"
+                                aria-label={translateStudio("studioCopy.sdf92cab4c6f3")}
                             />
                             <Select
                                 className="plugins-filter"
                                 value={trustFilter}
                                 options={[
-                                    { value: "all", label: "全部来源" },
-                                    { value: "trusted", label: "可信插件" },
+                                    { value: "all", label: translateStudio("studioCopy.s9f357adb6100") },
+                                    { value: "trusted", label: translateStudio("studioCopy.sec9edbb2d975") },
                                 ]}
                                 onChange={(value) => setTrustFilter(value as "all" | "trusted")}
-                                aria-label="按来源筛选"
+                                aria-label={translateStudio("studioCopy.sbe09e1c4fe98")}
                             />
                         </CollectionToolbar>
 
@@ -360,7 +360,7 @@ export default function PluginsPage() {
                                                                 <button
                                                                     type="button"
                                                                     className="plugin-card-main"
-                                                                    aria-label={`查看${plugin.manifest.name}文档`}
+                                                                    aria-label={translateStudio("studioCopy.sa37e0ce5393f", { p0: studioDisplayText(plugin.manifest.name) })}
                                                                     onClick={(event) => {
                                                                         const openedByKeyboard = event.detail === 0;
                                                                         setDetailsRestoreFocus(openedByKeyboard);
@@ -374,15 +374,17 @@ export default function PluginsPage() {
                                                                         </span>
                                                                         <div className="min-w-0 flex-1">
                                                                             <div className="plugin-card-title-row">
-                                                                                <h3>{plugin.manifest.name}</h3>
+                                                                                <h3>{studioDisplayText(plugin.manifest.name)}</h3>
                                                                                 <span className="plugin-version">v{plugin.manifest.version}</span>
                                                                             </div>
                                                                             <div className="plugin-card-labels">
-                                                                                <span className={`plugin-source-label${sourceLabel === "系统插件" ? " is-system" : ""}`}>{sourceLabel}</span>
+                                                                                <span className={`plugin-source-label${plugin.source !== "uploaded" && !(state?.canToggle || isOfficialApplicationPluginId(plugin.manifest.id)) ? " is-system" : ""}`}>
+                                                                                    {sourceLabel}
+                                                                                </span>
                                                                                 {trusted ? (
                                                                                     <span className="plugin-trust-label">
                                                                                         <ShieldCheck className="size-3.5" />
-                                                                                        可信插件
+                                                                                        {translateStudio("studioCopy.sec9edbb2d975")}
                                                                                     </span>
                                                                                 ) : null}
                                                                                 <span className="plugin-category-label">
@@ -394,16 +396,16 @@ export default function PluginsPage() {
                                                                         </div>
                                                                     </div>
 
-                                                                    <p className="plugin-card-description">{plugin.manifest.description}</p>
+                                                                    <p className="plugin-card-description">{studioDisplayText(plugin.manifest.description)}</p>
 
                                                                     <div className="plugin-card-meta">
                                                                         <span>
                                                                             <CalendarDays className="size-3.5" />
-                                                                            发布 {formatPluginDate(plugin.manifest.publishedAt)}
+                                                                            {translateStudio("studioCopy.sb61f333b91b2")} {formatPluginDate(plugin.manifest.publishedAt)}
                                                                         </span>
                                                                         <span>
                                                                             <Clock3 className="size-3.5" />
-                                                                            更新 {formatPluginDate(plugin.manifest.updatedAt)}
+                                                                            {translateStudio("canvasA.assetView.updated")} {formatPluginDate(plugin.manifest.updatedAt)}
                                                                         </span>
                                                                     </div>
 
@@ -413,26 +415,35 @@ export default function PluginsPage() {
                                                                         ))}
                                                                         {(plugin.manifest.contributes?.providers || []).flatMap((provider) =>
                                                                             (provider.capabilities || []).map((capability) => (
-                                                                                <span key={`${provider.id}-${capability}`} title={`Provider：${provider.label}（${provider.id}）`}>
-                                                                                    {provider.kind === "processing" ? "处理工具" : "生成协议"} · {provider.kind === "processing" ? `${capabilityLabel(capability)}处理` : `${capabilityLabel(capability)}生成`}
+                                                                                <span key={`${provider.id}-${capability}`} title={`Provider: ${studioDisplayText(provider.label)} (${provider.id})`}>
+                                                                                    {provider.kind === "processing" ? translateStudio("studioCopy.s3aa1b1df8380") : translateStudio("studioCopy.s9a8f12925c5c")} ·{" "}
+                                                                                    {provider.kind === "processing"
+                                                                                        ? translateStudio("studioCopy.sf23971028a2f", { p0: capabilityLabel(capability) })
+                                                                                        : translateStudio("studioCopy.sc77b2580de6c", { p0: capabilityLabel(capability) })}
                                                                                 </span>
                                                                             )),
                                                                         )}
-                                                                        {plugin.manifest.contributes?.providers?.some((provider) => provider.poll) ? <span>异步轮询</span> : null}
-                                                                        <span>{(plugin.manifest.permissions || []).length} 项能力</span>
+                                                                        {plugin.manifest.contributes?.providers?.some((provider) => provider.poll) ? <span>{translateStudio("studioCopy.s5c073e7c7383")}</span> : null}
+                                                                        <span>
+                                                                            {(plugin.manifest.permissions || []).length}
+                                                                            {translateStudio("studioCopy.s1f6b99ff6cb9")}
+                                                                        </span>
                                                                     </div>
                                                                 </button>
 
                                                                 <div className="plugin-card-actions">
                                                                     <span role="status" className={`settings-channel-status ${enabled ? "is-ready" : ""}`}>
                                                                         <i aria-hidden="true" />
-                                                                        {!state?.platformAvailable && state?.blockedReason ? state.blockedReason : enabled ? "已启用" : "已停用"}
+                                                                        {!state?.platformAvailable && state?.blockedReason ? state.blockedReason : enabled ? translateStudio("account.layout.oss.enabled") : translateStudio("studioCopy.sa8c3698b5b8c")}
                                                                     </span>
                                                                     <Switch
                                                                         className="plugin-state-switch"
                                                                         disabled={!state?.canToggle}
                                                                         checked={enabled}
-                                                                        aria-label={`${plugin.manifest.name}，当前${enabled ? "已启用，点击停用" : "已停用，点击启用"}`}
+                                                                        aria-label={translateStudio("studioCopy.s87fb7d8ca105", {
+                                                                            p0: studioDisplayText(plugin.manifest.name),
+                                                                            p1: enabled ? translateStudio("studioCopy.sc9725274b12c") : translateStudio("studioCopy.sf432db2d1eba"),
+                                                                        })}
                                                                         title={state?.blockedReason}
                                                                         onChange={(checked) => void togglePlugin(plugin, checked)}
                                                                     />
@@ -444,7 +455,7 @@ export default function PluginsPage() {
                                                                             aria-haspopup="dialog"
                                                                             onClick={() => setSettingsPluginId(plugin.manifest.id)}
                                                                         >
-                                                                            设置
+                                                                            {translateStudio("nav.tools.settings")}
                                                                         </Button>
                                                                     ) : null}
                                                                 </div>
@@ -460,7 +471,7 @@ export default function PluginsPage() {
                                                 </div>
                                             ) : (
                                                 <div className="plugin-section-empty-hint">
-                                                    <span>暂无该类型的插件</span>
+                                                    <span>{translateStudio("studioCopy.s9eaf92ab2849")}</span>
                                                 </div>
                                             )}
                                         </section>
@@ -471,8 +482,8 @@ export default function PluginsPage() {
                             <EmptyState
                                 className="min-h-[260px] rounded-[var(--plugins-card-radius)] bg-foreground/[0.03]"
                                 icon={SlidersHorizontal}
-                                title="没有匹配的插件"
-                                description="试试清空搜索词，或放宽筛选条件。"
+                                title={translateStudio("studioCopy.s4daf11f43690")}
+                                description={translateStudio("studioCopy.saa110045e72d")}
                                 action={
                                     <Button
                                         onClick={() => {
@@ -482,7 +493,7 @@ export default function PluginsPage() {
                                             setTrustFilter("all");
                                         }}
                                     >
-                                        清除筛选
+                                        {translateStudio("studioCopy.s657d9cbf45ec")}
                                     </Button>
                                 }
                             />
@@ -490,7 +501,7 @@ export default function PluginsPage() {
 
                         <Modal
                             className="workspace-modal workspace-modal-wide plugin-settings-modal"
-                            title={settingsPlugin ? `${settingsPlugin.manifest.name} 设置` : null}
+                            title={settingsPlugin ? translateStudio("studioCopy.s2d0711a8ac6e", { p0: studioDisplayText(settingsPlugin.manifest.name) }) : null}
                             open={Boolean(settingsPlugin)}
                             centered
                             footer={null}
@@ -502,15 +513,15 @@ export default function PluginsPage() {
                                 <div className="plugin-settings-panel plugin-settings-modal-panel">
                                     <div className="plugin-settings-heading">
                                         <div>
-                                            <p>只展示这个插件实际支持的配置项。</p>
+                                            <p>{translateStudio("studioCopy.sdb14d9db6e2f")}</p>
                                         </div>
                                         {settingsPlugin.manifest.trusted ? (
                                             <span className="plugin-trust-label">
                                                 <ShieldCheck className="size-3.5" />
-                                                可信插件
+                                                {translateStudio("studioCopy.sec9edbb2d975")}
                                             </span>
                                         ) : (
-                                            <span className="plugin-category-label">第三方插件</span>
+                                            <span className="plugin-category-label">{translateStudio("studioCopy.se8c2f716daae")}</span>
                                         )}
                                     </div>
 
@@ -518,58 +529,66 @@ export default function PluginsPage() {
                                         <>
                                             <div className="plugin-settings-fields">
                                                 <div className="min-w-0">
-                                                    <label htmlFor="eagle-base-url">Eagle 本地 API 地址</label>
-                                                    <Input id="eagle-base-url" aria-label="Eagle 本地 API 地址" value={eagleBaseUrl} onChange={(event) => setEagleBaseUrl(event.target.value)} placeholder="http://localhost:41595" />
-                                                    <p>Eagle 必须在本机运行；{brandName}通过插件直接读取和写入 Eagle 原始文件。</p>
+                                                    <label htmlFor="eagle-base-url">{translateStudio("studioCopy.s730dd966be42")}</label>
+                                                    <Input id="eagle-base-url" aria-label={translateStudio("studioCopy.s730dd966be42")} value={eagleBaseUrl} onChange={(event) => setEagleBaseUrl(event.target.value)} placeholder="http://localhost:41595" />
+                                                    <p>
+                                                        {translateStudio("studioCopy.sf339e48b9064")}
+                                                        {brandName}
+                                                        {translateStudio("studioCopy.s34007f103ed1")}
+                                                    </p>
                                                 </div>
                                                 <div className="min-w-0">
                                                     <div className="plugin-setting-label-row">
-                                                        <label htmlFor="eagle-auto-upload-generated">自动归档生成结果</label>
-                                                        <Switch id="eagle-auto-upload-generated" checked={eagleAutoUploadGenerated} onChange={setEagleAutoUploadGenerated} aria-label="自动归档生成结果到 Eagle" />
+                                                        <label htmlFor="eagle-auto-upload-generated">{translateStudio("studioCopy.sb57283bee6f5")}</label>
+                                                        <Switch id="eagle-auto-upload-generated" checked={eagleAutoUploadGenerated} onChange={setEagleAutoUploadGenerated} aria-label={translateStudio("studioCopy.s856ddf2ad48f")} />
                                                     </div>
-                                                    <p>图片、视频和音频生成成功后，自动写入 Eagle；{brandName}本地素材仍会保留。</p>
+                                                    <p>
+                                                        {translateStudio("studioCopy.sc58cec87658c")}
+                                                        {brandName}
+                                                        {translateStudio("studioCopy.sc0c30c2a2adf")}
+                                                    </p>
                                                 </div>
                                                 <div className="min-w-0">
                                                     <div className="plugin-setting-label-row">
-                                                        <label htmlFor="eagle-generated-folder">生成结果写入文件夹</label>
+                                                        <label htmlFor="eagle-generated-folder">{translateStudio("studioCopy.s2ff884f9b852")}</label>
                                                         <Button type="link" size="small" loading={eagleFoldersLoading} onClick={() => void loadEagleFolders()}>
-                                                            读取文件夹
+                                                            {translateStudio("studioCopy.s496ecb90cc7e")}
                                                         </Button>
                                                     </div>
                                                     <Select
                                                         id="eagle-generated-folder"
-                                                        aria-label="生成结果写入文件夹"
+                                                        aria-label={translateStudio("studioCopy.s2ff884f9b852")}
                                                         showSearch
                                                         allowClear
                                                         value={eagleGeneratedFolderId || undefined}
-                                                        placeholder="Eagle 根目录"
+                                                        placeholder={translateStudio("studioCopy.sdf150f904860")}
                                                         optionFilterProp="label"
-                                                        options={[{ value: "__root__", label: "Eagle 根目录" }, ...eagleFolderOptions(eagleFolders)]}
+                                                        options={[{ value: "__root__", label: translateStudio("studioCopy.sdf150f904860") }, ...eagleFolderOptions(eagleFolders)]}
                                                         onChange={(value) => setEagleGeneratedFolderId(value === "__root__" || !value ? "" : value)}
                                                     />
-                                                    <p>{eagleFoldersError || "默认写入 Eagle 根目录；选择文件夹后按 Eagle 原始目录归档。"}</p>
+                                                    <p>{eagleFoldersError || translateStudio("studioCopy.s1708be7156c8")}</p>
                                                 </div>
                                             </div>
                                             <div className="plugin-settings-actions">
                                                 <Button type="primary" icon={<CheckCircle2 className="size-4" />} onClick={saveEagleConfig}>
-                                                    保存配置
+                                                    {translateStudio("studioCopy.s6e584e3d5ce6")}
                                                 </Button>
                                                 <Button icon={<FolderOpen className="size-4" />} disabled={!settingsEnabled} onClick={() => navigate("/plugins/eagle")}>
-                                                    打开 Eagle 素材库
+                                                    {translateStudio("studioCopy.s7138fd5f8720")}
                                                 </Button>
                                                 <Button icon={<ExternalLink className="size-4" />} href="https://api.eagle.cool/" target="_blank">
-                                                    查看 API
+                                                    {translateStudio("studioCopy.sf57318eb586a")}
                                                 </Button>
                                             </div>
                                         </>
                                     ) : settingsPlugin.manifest.id === PROMPT_OPTIMIZER_PLUGIN_ID ? (
                                         <div className="rounded-[var(--r-md)] border border-border/60 bg-muted/25 px-3 py-3 text-[var(--fs-body)] leading-6 text-foreground/70">
-                                            <p>在创作页或图片、视频节点的提示词编辑器中使用“优化”按钮，即可让当前文本模型整理提示词。</p>
-                                            <p className="mt-2 text-[var(--fs-micro)] text-foreground/50">插件不会自动覆盖原提示词，只有点击“采用”后才会回填到当前输入框。</p>
+                                            <p>{translateStudio("studioCopy.s3210c0aeecda")}</p>
+                                            <p className="mt-2 text-[var(--fs-micro)] text-foreground/50">{translateStudio("studioCopy.sae32b12afaf7")}</p>
                                         </div>
                                     ) : settingsPlugin.manifest.id === RUNNINGHUB_PLUGIN_ID ? (
                                         <div className="plugin-settings-empty">
-                                            <p>RunningHub 的 API Key、Workflow / App 和字段映射在宿主设置页维护。</p>
+                                            <p>{translateStudio("studioCopy.s30167557e6f5")}</p>
                                             <Button
                                                 type="primary"
                                                 icon={<ExternalLink className="size-4" />}
@@ -578,27 +597,28 @@ export default function PluginsPage() {
                                                     navigate("/settings?section=runninghub");
                                                 }}
                                             >
-                                                打开工作流设置
+                                                {translateStudio("studioCopy.s8a5ad701e7a2")}
                                             </Button>
                                         </div>
                                     ) : (
                                         <div className="plugin-settings-empty">
-                                            {`贡献能力：${
-                                                contributionKindsFor(settingsPlugin.manifest)
-                                                    .map((kind) => categoryLabels[kind] || kind)
-                                                    .join("、") || "未声明"
-                                            }。当前接入位置和权限会根据插件清单自动生效。`}
+                                            {translateStudio("studioCopy.sc7c56e5bb0d1", {
+                                                p0:
+                                                    contributionKindsFor(settingsPlugin.manifest)
+                                                        .map((kind) => categoryLabels[kind] || kind)
+                                                        .join("、") || translateStudio("studioCopy.s524a0bd8be90"),
+                                            })}
                                         </div>
                                     )}
 
                                     <div className="plugin-permissions">
                                         <div>
-                                            <span>接入位置</span>
-                                            {(settingsPlugin.manifest.surfaces || []).map((surface) => surfaceLabels[surface] ?? surface).join("、") || "由贡献点决定"}
+                                            <span>{translateStudio("studioCopy.s83958ac96362")}</span>
+                                            {(settingsPlugin.manifest.surfaces || []).map((surface) => surfaceLabels[surface] ?? surface).join("、") || translateStudio("studioCopy.s522d41097d0e")}
                                         </div>
                                         <div>
-                                            <span>插件能力</span>
-                                            {(settingsPlugin.manifest.permissions || []).map((permission) => permissionLabels[permission] ?? permission).join("、") || "未声明"}
+                                            <span>{translateStudio("studioCopy.s581db087b455")}</span>
+                                            {(settingsPlugin.manifest.permissions || []).map((permission) => permissionLabels[permission] ?? permission).join("、")}
                                         </div>
                                     </div>
                                 </div>
@@ -613,9 +633,9 @@ export default function PluginsPage() {
 }
 
 function formatPluginDate(value?: string) {
-    if (!value) return "未记录";
+    if (!value) return translateStudio("studioCopy.s7450cc5b16e2");
     const timestamp = Date.parse(value);
-    return Number.isFinite(timestamp) ? pluginDateFormatter.format(timestamp) : "未记录";
+    return Number.isFinite(timestamp) ? new Intl.DateTimeFormat(currentLocale(), { year: "numeric", month: "short", day: "numeric" }).format(timestamp) : translateStudio("studioCopy.s7450cc5b16e2");
 }
 
 function toRegisteredPlugin(plugin: BackendPlugin): RegisteredPlugin {
@@ -630,10 +650,10 @@ function toRegisteredPlugin(plugin: BackendPlugin): RegisteredPlugin {
 }
 
 function pluginSourceLabel(plugin: RegisteredPlugin, state?: PluginState) {
-    if (plugin.source === "uploaded") return "自定义插件";
-    if (plugin.source === "system") return "系统插件";
-    if (state?.canToggle || isOfficialApplicationPluginId(plugin.manifest.id)) return "官方插件";
-    return "系统插件";
+    if (plugin.source === "uploaded") return translateStudio("studioCopy.s441b1c3e757b");
+    if (plugin.source === "system") return translateStudio("studioCopy.sd0e313828295");
+    if (state?.canToggle || isOfficialApplicationPluginId(plugin.manifest.id)) return translateStudio("studioCopy.s59e5c012024c");
+    return translateStudio("studioCopy.sd0e313828295");
 }
 
 function contributionKindsFor(manifest: PluginManifest): string[] {
@@ -665,7 +685,10 @@ function pluginMatchesCategory(manifest: PluginManifest, category: string) {
 }
 
 function capabilityLabel(value: string) {
-    return ({ text: "文本", image: "图片", video: "视频", audio: "音频" } as Record<string, string>)[value] || value;
+    return (
+        ({ text: translateStudio("studioCopy.sdd81861811e5"), image: translateStudio("studioCopy.sd24c10d37db0"), video: translateStudio("studioCopy.sc20f7618d330"), audio: translateStudio("studioCopy.s296c632ec857") } as Record<string, string>)[value] ||
+        value
+    );
 }
 
 function eagleFolderOptions(folders: EagleFolder[]) {

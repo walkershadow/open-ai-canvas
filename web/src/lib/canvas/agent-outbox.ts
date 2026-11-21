@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // Agent 输入区的本机发送队列（排队 / 插话）：纯数据与判定，不碰存储、网络和界面。
 //
 // 运行中发出的消息默认进入队列，本轮正常结束后按顺序各自作为新一轮发送；队列项也可以随时插进当前轮。
@@ -183,7 +184,7 @@ export function restoreAgentOutbox(stored: AgentOutbox | null, at = new Date().t
     if (!stored?.items.length) return EMPTY_AGENT_OUTBOX;
     const items = stored.items.map((item) => {
         if (item.status === "queued" || item.status === "failed") return item;
-        return { ...item, status: "queued" as const, error: item.status === "interjecting" ? "上次插话结果未确认；如果它已出现在对话里，会自动从队列移出" : item.error };
+        return { ...item, status: "queued" as const, error: item.status === "interjecting" ? translateStudio("studioCopy.se6236eba530a") : item.error };
     });
     return { version: 1, items, paused: stored.paused ?? { reason: "reloaded", at } };
 }
@@ -246,18 +247,18 @@ export type AgentOutboxInterjectContext = {
 
 /** 这一条现在能不能插进当前轮；返回不能的原因，用于按钮提示。 */
 export function agentOutboxInterjectBlocker(item: Pick<AgentOutboxItem, "text" | "status" | "requiresVision"> & { canvasId?: string; pageContext?: AgentPageContext }, ctx: AgentOutboxInterjectContext): string | null {
-    if (ctx.stopping) return "正在停止本轮";
-    if (!agentRunAcceptsInterjection(ctx.run)) return "本轮已结束，可作为下一轮发送";
+    if (ctx.stopping) return translateStudio("studioCopy.sf2907d4808b1");
+    if (!agentRunAcceptsInterjection(ctx.run)) return translateStudio("studioCopy.s428982d3a03b");
     // 在画布 B 写的消息不能插进画布 A 正在运行的这一轮，否则会改动另一个画布（#881）。
-    if (item.canvasId && ctx.run?.canvasId && item.canvasId !== ctx.run.canvasId) return "这条写在另一个画布上，不能插进原画布正在运行的这一轮；回到原画布插话，或等本轮结束后在此页面发送";
-    if (agentPageContextKey(item.pageContext) !== agentPageContextKey(ctx.run?.pageContext)) return "这条消息针对的项目或分镜已变化，请等本轮结束后在当前页面发送";
-    if (ctx.canvasBusy) return "画布上有别的 Agent 在运行";
-    if (!ctx.connected) return "连接断开，恢复后才能插话";
-    if (ctx.requestPending) return "上一条提交结果待确认";
-    if (item.status === "editing") return "正在编辑";
-    if (item.status !== "queued" && item.status !== "failed") return "正在处理";
-    if (item.requiresVision) return "这条需要能看图的模型，只能作为下一轮发送";
-    if (agentTextLength(item.text) > AGENT_INTERJECTION_MAX_CHARS) return `超过 ${AGENT_INTERJECTION_MAX_CHARS} 字只能作为下一轮发送`;
+    if (item.canvasId && ctx.run?.canvasId && item.canvasId !== ctx.run.canvasId) return translateStudio("studioCopy.sa6acbc0b37c7");
+    if (agentPageContextKey(item.pageContext) !== agentPageContextKey(ctx.run?.pageContext)) return translateStudio("studioCopy.s9f0040c3ff9b");
+    if (ctx.canvasBusy) return translateStudio("studioCopy.s0650ea719494");
+    if (!ctx.connected) return translateStudio("studioCopy.s538648c25a35");
+    if (ctx.requestPending) return translateStudio("studioCopy.s090d6fb4a503");
+    if (item.status === "editing") return translateStudio("studioCopy.s37dadf4857a5");
+    if (item.status !== "queued" && item.status !== "failed") return translateStudio("studioCopy.s3b7e27cb4379");
+    if (item.requiresVision) return translateStudio("studioCopy.sae79e0868962");
+    if (agentTextLength(item.text) > AGENT_INTERJECTION_MAX_CHARS) return translateStudio("studioCopy.s2f8316903540", { p0: AGENT_INTERJECTION_MAX_CHARS });
     return null;
 }
 
@@ -277,21 +278,21 @@ export function agentComposerSubmitMode(ctx: { editing: boolean; retryingPending
 export function agentOutboxPauseLabel(paused: NonNullable<AgentOutbox["paused"]>, count: number) {
     switch (paused.reason) {
         case "stopped":
-            return "已暂停：你停止了本轮";
+            return translateStudio("studioCopy.s9e90cc2da57f");
         case "failed":
-            return "已暂停：上一轮没有完成";
+            return translateStudio("studioCopy.sba353c67b905");
         case "rejected":
-            return "已暂停：你拒绝了上一步操作";
+            return translateStudio("studioCopy.s9a552bb52b70");
         case "question":
-            return "已暂停：Agent 在等你回答";
+            return translateStudio("studioCopy.sd126674417b3");
         case "conflict":
-            return paused.detail ? `已暂停：${paused.detail}` : "已暂停：消息没有发出去";
+            return paused.detail ? translateStudio("studioCopy.s49ee08443f66", { p0: paused.detail }) : translateStudio("studioCopy.sc0add5bc1b9b");
         case "reloaded":
-            return `已暂停：上次有 ${count} 条排队消息没发出`;
+            return translateStudio("studioCopy.sec6717626705", { p0: count });
         case "sync":
-            return "已暂停：画布还没同步完成";
+            return translateStudio("studioCopy.s042797f390d1");
         case "user":
-            return "已暂停自动发送";
+            return translateStudio("studioCopy.s236567e3d196");
     }
 }
 
@@ -300,7 +301,7 @@ export function agentOutboxPreview(text: string, references: readonly CanvasReso
     let preview = text;
     for (const reference of references) {
         const token = canvasResourceMentionToken(reference);
-        if (token && preview.includes(token)) preview = preview.split(token).join(`@${reference.label || reference.title || "引用"}`);
+        if (token && preview.includes(token)) preview = preview.split(token).join(`@${reference.label || reference.title || translateStudio("studioCopy.se0ec651f0dae")}`);
     }
     return preview
         .replace(/@\[[^\]]+\]/gu, "@引用")

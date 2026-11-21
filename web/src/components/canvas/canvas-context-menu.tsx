@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { AnimatePresence } from "motion/react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
@@ -201,17 +202,21 @@ export function CanvasNodeContextMenu({
     const versionCount = listMediaVersions(node).length;
     const versionCurrent = currentMediaVersion(node);
     const canOpenVersions = Boolean(onOpenVersions && hasMediaVersionHistory(node));
-    const versionDetail = canOpenVersions ? (versionCurrent ? `当前 V${versionCurrent.number} · ${formatRelativeTime(versionCurrent.createdAt)}` : "当前内容未在历史中，可切回旧版本") : "重新生成或替换后保留旧版本";
+    const versionDetail = canOpenVersions
+        ? versionCurrent
+            ? translateStudio("studioCopy.s30fd2f9610f8", { p0: versionCurrent.number, p1: formatRelativeTime(versionCurrent.createdAt) })
+            : translateStudio("studioCopy.s028a9b4dd8c9")
+        : translateStudio("studioCopy.s70d122757635");
     const versionMenuButton = onOpenVersions ? (
-        <MenuButton icon={<History />} label="版本历史" badge={versionCount > 1 ? String(versionCount) : undefined} detail={versionDetail} disabled={!canOpenVersions} onClick={() => runAction(onOpenVersions)} />
+        <MenuButton icon={<History />} label={translateStudio("studioCopy.sbb58d709f19d")} badge={versionCount > 1 ? String(versionCount) : undefined} detail={versionDetail} disabled={!canOpenVersions} onClick={() => runAction(onOpenVersions)} />
     ) : null;
     const position = getContextMenuPosition(menu);
     const skippedDownloadCount = Math.max(0, selectedCount - downloadableSelectionCount);
     const downloadSelectionButton = hasMultiSelection ? (
         <MenuButton
             icon={<Download />}
-            label={downloadableSelectionCount ? `下载 ${downloadableSelectionCount} 个资源` : "下载资源"}
-            detail={!downloadableSelectionCount ? "选区内没有图片、视频或音频" : skippedDownloadCount ? `逐个下载，跳过 ${skippedDownloadCount} 个非媒体节点` : "逐个下载为独立文件"}
+            label={downloadableSelectionCount ? translateStudio("studioCopy.sbc6fba9ca38f", { p0: downloadableSelectionCount }) : translateStudio("studioCopy.s9ad240a510a4")}
+            detail={!downloadableSelectionCount ? translateStudio("studioCopy.s0c7a06c81459") : skippedDownloadCount ? translateStudio("studioCopy.s5c412925f7ad", { p0: skippedDownloadCount }) : translateStudio("studioCopy.sd1b0f7aa13d8")}
             disabled={!onDownloadSelection || !downloadableSelectionCount}
             onClick={() => onDownloadSelection && runAction(onDownloadSelection)}
         />
@@ -243,8 +248,8 @@ export function CanvasNodeContextMenu({
                 <div className="thin-scrollbar flex min-h-0 flex-col gap-1.5 overflow-y-auto overscroll-contain [&>*]:shrink-0">
                     {menu.type === "node" && isFrame && frameColorOpen ? (
                         <>
-                            <MenuHeader title="设置背板颜色" description={node?.title} onBack={() => setFrameColorOpen(false)} />
-                            <MenuSection label="颜色" />
+                            <MenuHeader title={translateStudio("studioCopy.sc322d876cf60")} description={node?.title} onBack={() => setFrameColorOpen(false)} />
+                            <MenuSection label={translateStudio("studioCopy.s070a8016fcc3")} />
                             <div className="grid grid-cols-4 gap-2 px-2 pb-2">
                                 {FRAME_COLOR_OPTIONS.map((option) => (
                                     <button
@@ -260,12 +265,12 @@ export function CanvasNodeContextMenu({
                                     </button>
                                 ))}
                             </div>
-                            <MenuButton icon={<PanelTop />} label="恢复默认颜色" onClick={() => runAction(() => onSetFrameColor(undefined))} />
+                            <MenuButton icon={<PanelTop />} label={translateStudio("studioCopy.s6a0ae6668795")} onClick={() => runAction(() => onSetFrameColor(undefined))} />
                         </>
                     ) : menu.type === "node" && isMedia && categoryOpen ? (
                         <>
-                            <MenuHeader title="设置资产分类" description={node?.title || nodeTypeLabel(node)} onBack={() => setCategoryOpen(false)} />
-                            <MenuSection label="项目用途" />
+                            <MenuHeader title={translateStudio("studioCopy.s4692f42816c0")} description={node?.title || nodeTypeLabel(node)} onBack={() => setCategoryOpen(false)} />
+                            <MenuSection label={translateStudio("studioCopy.sd9c7e7e51e73")} />
                             {assetCategoryOptions.map((option) => (
                                 <MenuButton key={option.value} icon={assetCategory === option.value ? <Check /> : <Tags />} label={option.label} active={assetCategory === option.value} onClick={() => runAction(() => onSetAssetCategory(option.value))} />
                             ))}
@@ -274,99 +279,146 @@ export function CanvasNodeContextMenu({
                         <>
                             {hasMultiSelection ? (
                                 <>
-                                    <MenuButton icon={<LayoutTemplate className="size-4" />} label="自适应整理画布" detail="保持相对布局并加大边距" disabled={!onSpreadSelection} onClick={() => onSpreadSelection && runAction(onSpreadSelection)} />
+                                    <MenuButton
+                                        icon={<LayoutTemplate className="size-4" />}
+                                        label={translateStudio("studioCopy.s52bf0a321621")}
+                                        detail={translateStudio("studioCopy.s854b51b0a620")}
+                                        disabled={!onSpreadSelection}
+                                        onClick={() => onSpreadSelection && runAction(onSpreadSelection)}
+                                    />
                                     {downloadSelectionButton}
                                     <MenuDivider />
                                 </>
                             ) : null}
-                            <MenuButton icon={<Plus className="size-4" />} label="添加节点" expanded={addOpen} onClick={() => setAddOpen((value) => !value)} />
-                            <MenuButton icon={<Upload className="size-4" />} label="上传到这里" onClick={() => runAction(onUpload)} />
-                            {!isProjectLinked ? <MenuButton icon={<FolderOpen className="size-4" />} label="从素材库插入" onClick={() => runAction(onOpenAssets)} /> : null}
+                            <MenuButton icon={<Plus className="size-4" />} label={translateStudio("studioCopy.s771b4e0346ae")} expanded={addOpen} onClick={() => setAddOpen((value) => !value)} />
+                            <MenuButton icon={<Upload className="size-4" />} label={translateStudio("studioCopy.sbad56e0276b4")} onClick={() => runAction(onUpload)} />
+                            {!isProjectLinked ? <MenuButton icon={<FolderOpen className="size-4" />} label={translateStudio("studioCopy.s982ead6c444f")} onClick={() => runAction(onOpenAssets)} /> : null}
                             <MenuDivider />
-                            <MenuButton icon={<Undo2 className="size-4" />} label="撤销" shortcut="⌘Z" disabled={!canUndo} onClick={() => runAction(onUndo)} />
-                            <MenuButton icon={<Redo2 className="size-4" />} label="重做" shortcut="⇧⌘Z" disabled={!canRedo} onClick={() => runAction(onRedo)} />
-                            <MenuButton icon={<Clipboard className="size-4" />} label="粘贴" shortcut="⌘V" disabled={!canPaste} onClick={() => runAction(onPaste)} />
+                            <MenuButton icon={<Undo2 className="size-4" />} label={translateStudio("studioCopy.s926a50b98ece")} shortcut="⌘Z" disabled={!canUndo} onClick={() => runAction(onUndo)} />
+                            <MenuButton icon={<Redo2 className="size-4" />} label={translateStudio("studioCopy.s03717b6f1070")} shortcut="⇧⌘Z" disabled={!canRedo} onClick={() => runAction(onRedo)} />
+                            <MenuButton icon={<Clipboard className="size-4" />} label={translateStudio("studioCopy.s335179267471")} shortcut="⌘V" disabled={!canPaste} onClick={() => runAction(onPaste)} />
                         </>
                     ) : menu.type === "node" && hasMultiSelection ? (
                         <>
-                            <MenuHeader title={`已选 ${selectedCount} 个节点`} />
-                            <MenuSection label="选区" />
-                            <MenuButton icon={<LayoutTemplate />} label="自适应整理画布" detail="保持相对布局并加大边距" disabled={!onSpreadSelection} onClick={() => onSpreadSelection && runAction(onSpreadSelection)} />
+                            <MenuHeader title={translateStudio("studioCopy.s6101fab159c9", { p0: selectedCount })} />
+                            <MenuSection label={translateStudio("studioCopy.sc44dca9aefa4")} />
+                            <MenuButton
+                                icon={<LayoutTemplate />}
+                                label={translateStudio("studioCopy.s52bf0a321621")}
+                                detail={translateStudio("studioCopy.s854b51b0a620")}
+                                disabled={!onSpreadSelection}
+                                onClick={() => onSpreadSelection && runAction(onSpreadSelection)}
+                            />
                             <MenuDivider />
-                            <MenuButton icon={<Copy />} label={`复制 ${selectedCount} 个节点`} shortcut="⌘C" disabled={!onCopySelection} onClick={() => onCopySelection && runAction(onCopySelection)} />
+                            <MenuButton icon={<Copy />} label={translateStudio("studioCopy.s50b320d801a5", { p0: selectedCount })} shortcut="⌘C" disabled={!onCopySelection} onClick={() => onCopySelection && runAction(onCopySelection)} />
                             {downloadSelectionButton}
-                            <MenuButton icon={<AtSign />} label="发送到 Agent" disabled={!onSendToAgent} onClick={() => onSendToAgent && runAction(onSendToAgent)} />
-                            <MenuButton icon={<Trash2 />} label={`删除 ${selectedCount} 个节点`} danger disabled={!onDeleteSelection} onClick={() => onDeleteSelection && runAction(onDeleteSelection)} />
+                            <MenuButton icon={<AtSign />} label={translateStudio("studioCopy.s8266447aed12")} disabled={!onSendToAgent} onClick={() => onSendToAgent && runAction(onSendToAgent)} />
+                            <MenuButton icon={<Trash2 />} label={translateStudio("studioCopy.s60fd860a2766", { p0: selectedCount })} danger disabled={!onDeleteSelection} onClick={() => onDeleteSelection && runAction(onDeleteSelection)} />
                         </>
                     ) : menu.type === "node" ? (
                         <>
                             {isCharacterReference ? (
                                 <>
-                                    <MenuHeader title="角色卡" description={node?.metadata?.characterName || node?.title} />
-                                    <MenuSection label="角色引用" />
-                                    <MenuButton icon={<UserRound />} label="查看角色详情" onClick={() => runAction(onEditText)} />
+                                    <MenuHeader title={translateStudio("studioCopy.sb2fc88ef97b3")} description={node?.metadata?.characterName || node?.title} />
+                                    <MenuSection label={translateStudio("studioCopy.s7898a8df70b4")} />
+                                    <MenuButton icon={<UserRound />} label={translateStudio("studioCopy.s6c62653cc101")} onClick={() => runAction(onEditText)} />
                                     <MenuDivider />
-                                    <MenuSection label="节点" />
-                                    <MenuButton icon={<AtSign />} label="发送到 Agent" disabled={!onSendToAgent} onClick={() => onSendToAgent && runAction(onSendToAgent)} />
-                                    <MenuButton icon={<Copy />} label="复制角色引用" shortcut="⌘C" onClick={() => runAction(onCopyNode)} />
-                                    <MenuButton icon={<Layers3 />} label="创建引用副本" shortcut="⌘D" onClick={() => runAction(onDuplicate)} />
-                                    <MenuButton icon={<Trash2 />} label="删除节点" danger onClick={() => runAction(onDelete)} />
+                                    <MenuSection label={translateStudio("studioCopy.s2410d860f093")} />
+                                    <MenuButton icon={<AtSign />} label={translateStudio("studioCopy.s8266447aed12")} disabled={!onSendToAgent} onClick={() => onSendToAgent && runAction(onSendToAgent)} />
+                                    <MenuButton icon={<Copy />} label={translateStudio("studioCopy.sbeeb7e259804")} shortcut="⌘C" onClick={() => runAction(onCopyNode)} />
+                                    <MenuButton icon={<Layers3 />} label={translateStudio("studioCopy.s862389622a71")} shortcut="⌘D" onClick={() => runAction(onDuplicate)} />
+                                    <MenuButton icon={<Trash2 />} label={translateStudio("studioCopy.s685e2d0bf82f")} danger onClick={() => runAction(onDelete)} />
                                 </>
                             ) : isMedia ? (
                                 <>
-                                    <MenuHeader title={isImage ? "图片" : "视频"} description={node?.title || nodeTypeLabel(node)} />
-                                    <MenuSection label="查看与归档" />
-                                    <MenuButton icon={<Maximize2 />} label="进入全景预览" disabled={!canOpenPreview} onClick={() => runAction(onViewMedia)} />
-                                    {onAdoptToDrama ? <MenuButton icon={<CircleCheckBig />} label="采用到短剧" detail={isImage ? "设为设定参考图" : "设为剧情段视频"} disabled={!hasNodeContent} onClick={() => runAction(onAdoptToDrama)} /> : null}
+                                    <MenuHeader title={isImage ? translateStudio("studioCopy.sd24c10d37db0") : translateStudio("studioCopy.sc20f7618d330")} description={node?.title || nodeTypeLabel(node)} />
+                                    <MenuSection label={translateStudio("studioCopy.seb76467f7f98")} />
+                                    <MenuButton icon={<Maximize2 />} label={translateStudio("studioCopy.sf25168709a0c")} disabled={!canOpenPreview} onClick={() => runAction(onViewMedia)} />
+                                    {onAdoptToDrama ? (
+                                        <MenuButton
+                                            icon={<CircleCheckBig />}
+                                            label={translateStudio("studioCopy.sbdcf0bb29e59")}
+                                            detail={isImage ? translateStudio("studioCopy.sf9851d19f7ad") : translateStudio("studioCopy.s664b138f00c4")}
+                                            disabled={!hasNodeContent}
+                                            onClick={() => runAction(onAdoptToDrama)}
+                                        />
+                                    ) : null}
                                     {versionMenuButton}
-                                    <MenuButton icon={<Tags />} label="设置资产分类" chevron onClick={() => setCategoryOpen(true)} />
-                                    {isImage ? <MenuButton icon={<CloudUpload />} label="上传到方舟素材库" onClick={() => runAction(onUploadToArkPrivateAsset)} /> : null}
+                                    <MenuButton icon={<Tags />} label={translateStudio("studioCopy.s4692f42816c0")} chevron onClick={() => setCategoryOpen(true)} />
+                                    {isImage ? <MenuButton icon={<CloudUpload />} label={translateStudio("studioCopy.s425849d675fb")} onClick={() => runAction(onUploadToArkPrivateAsset)} /> : null}
                                     <MenuDivider />
-                                    <MenuSection label="节点" />
-                                    <MenuButton icon={<AtSign />} label="发送到 Agent" disabled={!onSendToAgent} onClick={() => onSendToAgent && runAction(onSendToAgent)} />
-                                    <MenuButton icon={<Copy />} label="复制节点" shortcut="⌘C" onClick={() => runAction(onCopyNode)} />
-                                    {isImage ? <MenuButton icon={<Clipboard />} label="复制图片" disabled={!hasNodeContent} onClick={() => runAction(onCopyContent)} /> : null}
-                                    <MenuButton icon={<Link2 />} label={isImage ? "复制图片地址" : "复制视频地址"} disabled={!canCopyMediaUrl} onClick={() => runAction(onCopyMediaUrl)} />
-                                    <MenuButton icon={<Copy />} label="创建生成副本" onClick={() => runAction(onCreateGenerationCopy)} />
-                                    <MenuButton icon={<Layers3 />} label="创建参数变体" shortcut="⌘D" onClick={() => runAction(onDuplicate)} />
-                                    <MenuButton icon={<Trash2 />} label="删除节点" danger onClick={() => runAction(onDelete)} />
+                                    <MenuSection label={translateStudio("studioCopy.s2410d860f093")} />
+                                    <MenuButton icon={<AtSign />} label={translateStudio("studioCopy.s8266447aed12")} disabled={!onSendToAgent} onClick={() => onSendToAgent && runAction(onSendToAgent)} />
+                                    <MenuButton icon={<Copy />} label={translateStudio("studioCopy.sf352dbc5b84e")} shortcut="⌘C" onClick={() => runAction(onCopyNode)} />
+                                    {isImage ? <MenuButton icon={<Clipboard />} label={translateStudio("studioCopy.s4c2b82e6b7ea")} disabled={!hasNodeContent} onClick={() => runAction(onCopyContent)} /> : null}
+                                    <MenuButton icon={<Link2 />} label={isImage ? translateStudio("studioCopy.s81d0d0bff6fd") : translateStudio("studioCopy.s2c2beb676c5f")} disabled={!canCopyMediaUrl} onClick={() => runAction(onCopyMediaUrl)} />
+                                    <MenuButton icon={<Copy />} label={translateStudio("studioCopy.s943945f5e77f")} onClick={() => runAction(onCreateGenerationCopy)} />
+                                    <MenuButton icon={<Layers3 />} label={translateStudio("studioCopy.s466cced9c814")} shortcut="⌘D" onClick={() => runAction(onDuplicate)} />
+                                    <MenuButton icon={<Trash2 />} label={translateStudio("studioCopy.s685e2d0bf82f")} danger onClick={() => runAction(onDelete)} />
                                 </>
                             ) : (
                                 <>
                                     <MenuHeader title={node?.title || nodeTypeLabel(node)} />
-                                    <MenuSection label="节点操作" />
+                                    <MenuSection label={translateStudio("studioCopy.s48505db2f27d")} />
                                     {isFrame ? (
                                         <>
                                             <MenuButton
                                                 icon={isFolder ? <FolderOpen /> : <PanelTop />}
-                                                label={node?.metadata?.frame?.collapsed ? `展开${isFolder ? "文件夹" : "背板"}` : `折叠${isFolder ? "文件夹" : "背板"}`}
+                                                label={
+                                                    node?.metadata?.frame?.collapsed
+                                                        ? translateStudio("studioCopy.sf37b8e7538b1", { p0: isFolder ? translateStudio("studioCopy.s7c7802d8adae") : translateStudio("studioCopy.s165ef1ff9181") })
+                                                        : translateStudio("studioCopy.sffa997cb0554", { p0: isFolder ? translateStudio("studioCopy.s7c7802d8adae") : translateStudio("studioCopy.s165ef1ff9181") })
+                                                }
                                                 onClick={() => runAction(onToggleFrame)}
                                             />
-                                            {!isFolder ? <MenuButton icon={<PanelTop />} label="设置背板颜色" chevron onClick={() => setFrameColorOpen(true)} /> : null}
+                                            {!isFolder ? <MenuButton icon={<PanelTop />} label={translateStudio("studioCopy.sc322d876cf60")} chevron onClick={() => setFrameColorOpen(true)} /> : null}
                                         </>
                                     ) : (
-                                        <MenuButton icon={<FolderPlus />} label="保存到我的素材" disabled={!canSaveAsset} onClick={() => runAction(onSaveAsset)} />
+                                        <MenuButton icon={<FolderPlus />} label={translateStudio("studioCopy.s2048c3b0e524")} disabled={!canSaveAsset} onClick={() => runAction(onSaveAsset)} />
                                     )}
-                                    {isText ? <MenuButton icon={<Maximize2 />} label="放大编辑" onClick={() => runAction(onEditText)} /> : null}
-                                    {isDrawing ? <MenuButton icon={<Pencil />} label="打开绘图" onClick={() => runAction(onOpenDrawing)} /> : null}
+                                    {isText ? <MenuButton icon={<Maximize2 />} label={translateStudio("studioCopy.s857b73853b9e")} onClick={() => runAction(onEditText)} /> : null}
+                                    {isDrawing ? <MenuButton icon={<Pencil />} label={translateStudio("studioCopy.s5f9182734ce1")} onClick={() => runAction(onOpenDrawing)} /> : null}
                                     {isAudio ? versionMenuButton : null}
-                                    {isText ? <MenuButton icon={<ImageIcon />} label="用文本生图" disabled={!canGenerateFromText} onClick={() => runAction(onGenerateImage)} /> : null}
-                                    {onCreateDramaFromStoryboard ? <MenuButton icon={<Clapperboard />} label="交给短剧自动制作" detail="按分镜原样转录，生成参考图与视频" onClick={() => runAction(onCreateDramaFromStoryboard)} /> : null}
+                                    {isText ? <MenuButton icon={<ImageIcon />} label={translateStudio("studioCopy.s53fa101a6646")} disabled={!canGenerateFromText} onClick={() => runAction(onGenerateImage)} /> : null}
+                                    {onCreateDramaFromStoryboard ? (
+                                        <MenuButton icon={<Clapperboard />} label={translateStudio("studioCopy.sf1524c6c3968")} detail={translateStudio("studioCopy.s3dbf10a08a50")} onClick={() => runAction(onCreateDramaFromStoryboard)} />
+                                    ) : null}
                                     <MenuDivider />
-                                    <MenuSection label="副本与内容" />
-                                    <MenuButton icon={<AtSign />} label="发送到 Agent" disabled={!onSendToAgent} onClick={() => onSendToAgent && runAction(onSendToAgent)} />
-                                    <MenuButton icon={<Copy />} label={isFrame ? `复制${isFolder ? "文件夹" : "背板"}及内容` : "复制节点"} shortcut="⌘C" onClick={() => runAction(onCopyNode)} />
-                                    {isText ? <MenuButton icon={<Clipboard />} label="复制文本" disabled={!hasNodeContent} onClick={() => runAction(onCopyContent)} /> : null}
-                                    <MenuButton icon={<Copy />} label={isFrame ? `创建${isFolder ? "文件夹" : "背板"}副本` : "创建参数变体"} shortcut="⌘D" onClick={() => runAction(onDuplicate)} />
-                                    <MenuButton icon={<Clipboard />} label="粘贴" shortcut="⌘V" disabled={!canPaste} onClick={() => runAction(onPaste)} />
-                                    <MenuButton icon={<Trash2 />} label={isFrame ? `删除${isFolder ? "文件夹" : "背板"}` : "删除节点"} danger onClick={() => runAction(onDelete)} />
+                                    <MenuSection label={translateStudio("studioCopy.s8e12e1382406")} />
+                                    <MenuButton icon={<AtSign />} label={translateStudio("studioCopy.s8266447aed12")} disabled={!onSendToAgent} onClick={() => onSendToAgent && runAction(onSendToAgent)} />
+                                    <MenuButton
+                                        icon={<Copy />}
+                                        label={
+                                            isFrame ? translateStudio("studioCopy.s82d46a345baa", { p0: isFolder ? translateStudio("studioCopy.s7c7802d8adae") : translateStudio("studioCopy.s165ef1ff9181") }) : translateStudio("studioCopy.sf352dbc5b84e")
+                                        }
+                                        shortcut="⌘C"
+                                        onClick={() => runAction(onCopyNode)}
+                                    />
+                                    {isText ? <MenuButton icon={<Clipboard />} label={translateStudio("studioCopy.sbefad318258f")} disabled={!hasNodeContent} onClick={() => runAction(onCopyContent)} /> : null}
+                                    <MenuButton
+                                        icon={<Copy />}
+                                        label={
+                                            isFrame ? translateStudio("studioCopy.s4dbdf17326e5", { p0: isFolder ? translateStudio("studioCopy.s7c7802d8adae") : translateStudio("studioCopy.s165ef1ff9181") }) : translateStudio("studioCopy.s466cced9c814")
+                                        }
+                                        shortcut="⌘D"
+                                        onClick={() => runAction(onDuplicate)}
+                                    />
+                                    <MenuButton icon={<Clipboard />} label={translateStudio("studioCopy.s335179267471")} shortcut="⌘V" disabled={!canPaste} onClick={() => runAction(onPaste)} />
+                                    <MenuButton
+                                        icon={<Trash2 />}
+                                        label={
+                                            isFrame ? translateStudio("studioCopy.sc0620a1380c9", { p0: isFolder ? translateStudio("studioCopy.s7c7802d8adae") : translateStudio("studioCopy.s165ef1ff9181") }) : translateStudio("studioCopy.s685e2d0bf82f")
+                                        }
+                                        danger
+                                        onClick={() => runAction(onDelete)}
+                                    />
                                 </>
                             )}
                         </>
                     ) : (
                         <>
-                            <MenuHeader title="连接" />
-                            <MenuButton icon={<Trash2 className="size-4" />} label="删除连接" danger onClick={() => runAction(onDelete)} />
+                            <MenuHeader title={translateStudio("studioCopy.sa5574109f020")} />
+                            <MenuButton icon={<Trash2 className="size-4" />} label={translateStudio("studioCopy.s92e11347ed70")} danger onClick={() => runAction(onDelete)} />
                         </>
                     )}
                 </div>
@@ -477,7 +529,12 @@ function MenuHeader({ title, description, onBack }: { title: string; description
     return (
         <div className="mb-1 flex items-center gap-1.5 px-2 pb-1.5 pt-1.5">
             {onBack ? (
-                <button type="button" onClick={onBack} className="grid size-6 shrink-0 place-items-center rounded-[var(--r-md)] outline-none transition-colors hover:bg-[var(--menu-hover)] focus-visible:ring-2" aria-label="返回媒体操作">
+                <button
+                    type="button"
+                    onClick={onBack}
+                    className="grid size-6 shrink-0 place-items-center rounded-[var(--r-md)] outline-none transition-colors hover:bg-[var(--menu-hover)] focus-visible:ring-2"
+                    aria-label={translateStudio("studioCopy.s7a19f657c486")}
+                >
                     <ArrowLeft className="size-3.5" />
                 </button>
             ) : null}
@@ -496,13 +553,13 @@ function MenuHeader({ title, description, onBack }: { title: string; description
 }
 
 const FRAME_COLOR_OPTIONS: Array<{ value: CanvasFrameColor; label: string; swatch: string }> = [
-    { value: "blue", label: "蓝色", swatch: "#5b8def" },
-    { value: "green", label: "绿色", swatch: "#56a978" },
-    { value: "violet", label: "紫色", swatch: "#9b68d0" },
-    { value: "amber", label: "琥珀色", swatch: "#d99a36" },
-    { value: "rose", label: "玫瑰色", swatch: "#d96976" },
-    { value: "teal", label: "青色", swatch: "#42a6a0" },
-    { value: "slate", label: "灰色", swatch: "#7c8492" },
+    { value: "blue", label: translateStudio("studioCopy.s67035e6b7f82"), swatch: "#5b8def" },
+    { value: "green", label: translateStudio("studioCopy.s30c83dc25b12"), swatch: "#56a978" },
+    { value: "violet", label: translateStudio("studioCopy.s2ed9c6fabac2"), swatch: "#9b68d0" },
+    { value: "amber", label: translateStudio("studioCopy.sd5234258fd84"), swatch: "#d99a36" },
+    { value: "rose", label: translateStudio("studioCopy.s37dce6b5edc7"), swatch: "#d96976" },
+    { value: "teal", label: translateStudio("studioCopy.sd76f2cfec994"), swatch: "#42a6a0" },
+    { value: "slate", label: translateStudio("studioCopy.s051e67d913f4"), swatch: "#7c8492" },
 ];
 
 function MenuSection({ label }: { label: string }) {
@@ -605,14 +662,14 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function nodeTypeLabel(node?: CanvasNodeData | null) {
-    if (!node) return "节点";
-    if (node.type === CanvasNodeType.Image) return "图片节点";
-    if (node.type === CanvasNodeType.Text) return "文本节点";
-    if (node.type === CanvasNodeType.Script) return "分镜脚本节点";
-    if (node.type === CanvasNodeType.Skill) return "技能节点";
-    if (node.type === CanvasNodeType.Video) return "视频节点";
-    if (node.type === CanvasNodeType.Audio) return "音频节点";
-    if (node.type === CanvasNodeType.Drawing) return "绘图节点";
-    if (node.type === CanvasNodeType.Frame) return isCanvasFolderNode(node) ? "文件夹" : "背板";
-    return "生成配置节点";
+    if (!node) return translateStudio("studioCopy.s2410d860f093");
+    if (node.type === CanvasNodeType.Image) return translateStudio("studioCopy.s8f3b367c321e");
+    if (node.type === CanvasNodeType.Text) return translateStudio("studioCopy.sb8e995bcc0ad");
+    if (node.type === CanvasNodeType.Script) return translateStudio("studioCopy.sb16d252a512c");
+    if (node.type === CanvasNodeType.Skill) return translateStudio("studioCopy.s241135fdf265");
+    if (node.type === CanvasNodeType.Video) return translateStudio("studioCopy.s991381c6cccc");
+    if (node.type === CanvasNodeType.Audio) return translateStudio("studioCopy.sd5c7a60b8248");
+    if (node.type === CanvasNodeType.Drawing) return translateStudio("studioCopy.s3877583eb03c");
+    if (node.type === CanvasNodeType.Frame) return isCanvasFolderNode(node) ? translateStudio("studioCopy.s7c7802d8adae") : translateStudio("studioCopy.s165ef1ff9181");
+    return translateStudio("studioCopy.s21a106ccdc8b");
 }

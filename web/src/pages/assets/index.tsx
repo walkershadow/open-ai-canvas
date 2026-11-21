@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { workspacePath, workspaceTeamId } from "@/lib/workspace-routes";
 import { uploadImage } from "@/services/image-storage";
 import { assetStorageUsageQueryKey, AssetStorageUsage } from "./asset-storage-usage";
@@ -344,7 +345,18 @@ export default function AssetsPage() {
         setImageUploading(false);
         setImageUploadProgress(null);
         setFormKind("text");
-        form.setFieldsValue({ kind: "text", category: "other", folderId: folderFilter !== "all" && folderFilter !== "uncategorized" ? folderFilter : "", title: "", coverUrl: "", tags: [], source: "手动添加", note: "", content: "", arkAssetId: "" });
+        form.setFieldsValue({
+            kind: "text",
+            category: "other",
+            folderId: folderFilter !== "all" && folderFilter !== "uncategorized" ? folderFilter : "",
+            title: "",
+            coverUrl: "",
+            tags: [],
+            source: translateStudio("studioCopy.sddfe2c796c7e"),
+            note: "",
+            content: "",
+            arkAssetId: "",
+        });
         setIsAssetOpen(true);
     };
 
@@ -487,8 +499,8 @@ export default function AssetsPage() {
             kind: "model",
             title: file.name.replace(/\.(glb|gltf)$/i, ""),
             coverUrl: "",
-            tags: ["3D模型"],
-            source: "手动上传",
+            tags: [translateStudio("studioCopy.s1650d7acf5f8")],
+            source: translateStudio("studioCopy.sb46de802d4fa"),
             data: { url: uploaded.url, storageKey: uploaded.storageKey, bytes: uploaded.bytes, mimeType: uploaded.mimeType, fileName: file.name },
             metadata: { source: "manual" },
         });
@@ -535,7 +547,7 @@ export default function AssetsPage() {
     const submitRecommendation = async () => {
         if (!recommendAsset) return;
         if (!recommendConsent) {
-            message.error("请先确认素材使用授权");
+            message.error(translateStudio("studioCopy.s2d501d8cbaca"));
             return;
         }
         setRecommendSaving(true);
@@ -543,16 +555,16 @@ export default function AssetsPage() {
             try {
                 await ensureAssetAvailableForRecommendation(recommendAsset.id);
             } catch (error) {
-                throw new Error(`素材尚未同步到云端，推荐未提交：${error instanceof Error ? error.message : "请检查网络后重试"}`);
+                throw new Error(translateStudio("studioCopy.sddc3c7a38c92", { p0: error instanceof Error ? error.message : translateStudio("studioCopy.sd1934523939e") }));
             }
             const result = await createOfficialAssetRecommendation({ assetId: recommendAsset.id, note: recommendNote.trim() || undefined, consentVersion: "commercial-use-v1" });
-            if (result.consentVersion !== "commercial-use-v1" || !result.consentAt) throw new Error("推荐已提交，但服务尚未记录授权；请联系管理员升级服务后退回并重新提交");
-            message.success("已提交官方素材推荐，等待管理员审核");
+            if (result.consentVersion !== "commercial-use-v1" || !result.consentAt) throw new Error(translateStudio("studioCopy.s0e90c58a1eb8"));
+            message.success(translateStudio("studioCopy.s25476bf2610a"));
             setRecommendAsset(null);
             setRecommendNote("");
             void invalidateAssetLibrary();
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "提交官方素材推荐失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s6d72119b21bc"));
         } finally {
             setRecommendSaving(false);
         }
@@ -1222,22 +1234,26 @@ export default function AssetsPage() {
 
             <Modal
                 className="library-modal library-confirm-modal"
-                title="推荐为官方素材"
+                title={translateStudio("studioCopy.s35054e28c9c8")}
                 open={Boolean(recommendAsset)}
                 onCancel={() => {
                     if (!recommendSaving) setRecommendAsset(null);
                 }}
                 onOk={() => void submitRecommendation()}
                 confirmLoading={recommendSaving}
-                okText="提交审核"
-                cancelText="取消"
+                okText={translateStudio("studioCopy.s034829aca81d")}
+                cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
             >
                 <Space direction="vertical" className="w-full">
-                    <Typography.Text>推荐「{recommendAsset?.title}」后，原个人素材仍保留；管理员审核通过后，官方库会直接引用同一份资源，不会为每个用户复制文件。</Typography.Text>
+                    <Typography.Text>
+                        {translateStudio("studioCopy.secccd8ec6398")}
+                        {recommendAsset?.title}
+                        {translateStudio("studioCopy.s5d9dd812fc8c")}
+                    </Typography.Text>
                     <Checkbox checked={recommendConsent} onChange={(event) => setRecommendConsent(event.target.checked)}>
-                        我确认有权授权出彩及其用户使用此素材（包括商业用途）；版权仍归原权利人所有。
+                        {translateStudio("studioCopy.sf2c4df23d361")}
                     </Checkbox>
-                    <Input.TextArea value={recommendNote} maxLength={2000} showCount rows={4} placeholder="可补充素材用途、来源或合规说明（选填）" onChange={(event) => setRecommendNote(event.target.value)} />
+                    <Input.TextArea value={recommendNote} maxLength={2000} showCount rows={4} placeholder={translateStudio("studioCopy.s84ac53cfa4e8")} onChange={(event) => setRecommendNote(event.target.value)} />
                 </Space>
             </Modal>
 

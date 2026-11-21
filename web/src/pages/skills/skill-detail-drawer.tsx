@@ -1,3 +1,5 @@
+import { skillDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { Button, Input, Skeleton, Tree } from "antd";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { Tooltip } from "@/components/ui/base/tooltip";
@@ -70,7 +72,7 @@ export function SkillDetailModal({
             .catch((error) => {
                 if (cancelled) return;
                 setFiles([]);
-                setFilesError(error instanceof Error ? error.message : "技能文件加载失败");
+                setFilesError(error instanceof Error ? error.message : translateStudio("studioCopy.s45baf2c8c43a"));
             })
             .finally(() => {
                 if (!cancelled) setFilesLoading(false);
@@ -95,7 +97,7 @@ export function SkillDetailModal({
             .catch((error) => {
                 if (cancelled) return;
                 setContent(null);
-                setContentError(error instanceof Error ? error.message : "文件读取失败");
+                setContentError(error instanceof Error ? error.message : translateStudio("studioCopy.s3d943f807f07"));
             })
             .finally(() => {
                 if (!cancelled) setContentLoading(false);
@@ -131,50 +133,53 @@ export function SkillDetailModal({
                                 <span aria-hidden="true">/</span>
                                 <span>v{skill.version || "1"}</span>
                                 <span aria-hidden="true">/</span>
-                                <span>更新于 {formatSkillDate(skill.updatedAt)}</span>
+                                <span>
+                                    {translateStudio("studioCopy.s7153f0918a93")}
+                                    {formatSkillDate(skill.updatedAt)}
+                                </span>
                             </div>
-                            <h1 className="mt-1 truncate text-[var(--fs-heading-lg)] font-semibold text-foreground">{skill.skillName}</h1>
-                            <p className="mt-1 line-clamp-2 max-w-4xl text-sm leading-5 text-foreground/58">{skill.description}</p>
+                            <h1 className="mt-1 truncate text-[var(--fs-heading-lg)] font-semibold text-foreground">{skillDisplayText(skill)}</h1>
+                            <p className="mt-1 line-clamp-2 max-w-4xl text-sm leading-5 text-foreground/58">{skillDisplayText(skill, "description")}</p>
                         </div>
                         <div className="skill-package-actions">
                             {skill.sourceType === "github" && canManage ? (
-                                <Tooltip title={skill.syncError || "从 GitHub 检查并同步最新提交"}>
+                                <Tooltip title={skill.syncError || translateStudio("studioCopy.sa5b918619173")}>
                                     <Button loading={mutating} icon={<RefreshCw className="size-4" />} onClick={() => onSync(skill)}>
-                                        同步
+                                        {translateStudio("studioCopy.sdcfe516d1114")}
                                     </Button>
                                 </Tooltip>
                             ) : null}
                             {canManage ? (
-                                <Tooltip title="编辑名称、简介、分类和展示信息">
+                                <Tooltip title={translateStudio("studioCopy.s921923f894ee")}>
                                     <Button icon={<Info className="size-4" />} onClick={() => onEdit(skill)}>
-                                        技能信息
+                                        {translateStudio("studioCopy.se17f2d2a06d2")}
                                     </Button>
                                 </Tooltip>
                             ) : null}
                             {canManage ? (
                                 <Button icon={<Pencil className="size-4" />} onClick={() => onOpenWorkbench(skill)}>
-                                    {skill.sourceType === "github" ? "作者工作台" : "编辑"}
+                                    {skill.sourceType === "github" ? translateStudio("studioCopy.scaef6ce7538e") : translateStudio("studioCopy.s051836569928")}
                                 </Button>
                             ) : null}
                             <Button loading={mutating} icon={<Heart className={`size-4 ${skill.isLike ? "fill-current text-rose-500" : ""}`} />} onClick={() => onLike(skill)}>
-                                {skill.isLike ? "已收藏" : "收藏"}
+                                {skill.isLike ? translateStudio("studioCopy.s471dd4d7f869") : translateStudio("studioCopy.s60a53514eb92")}
                             </Button>
                             <Button type={skill.isAdded ? "default" : "primary"} loading={mutating} disabled={skill.isOwner} icon={skill.isAdded ? <Check className="size-4" /> : <Plus className="size-4" />} onClick={() => onAdd(skill)}>
-                                {skill.isOwner ? "我的技能" : skill.isAdded ? "已加入" : "加入技能"}
+                                {skill.isOwner ? translateStudio("studioCopy.sccf030268728") : skill.isAdded ? translateStudio("studioCopy.s4ac953404a4e") : translateStudio("studioCopy.s13242c3b89cf")}
                             </Button>
                         </div>
                     </header>
 
                     <div className="skill-package-workspace">
-                        <aside className="skill-package-sidebar" aria-label="技能文件">
+                        <aside className="skill-package-sidebar" aria-label={translateStudio("library.workbench.explorer.tree")}>
                             <div className="skill-package-sidebar-summary">
                                 <span>
                                     <FileArchive className="size-3.5" />
-                                    {skill.fileCount || files.length} 个文件
+                                    {translateStudio("studio.fileCount", { count: skill.fileCount || files.length })}
                                 </span>
                                 <span>{formatBytes(skill.totalBytes)}</span>
                             </div>
-                            <Input allowClear size="small" value={pathFilter} onChange={(event) => setPathFilter(event.target.value)} placeholder="筛选文件…" prefix={<File className="size-3.5 text-foreground/30" />} />
+                            <Input allowClear size="small" value={pathFilter} onChange={(event) => setPathFilter(event.target.value)} placeholder={translateStudio("studioCopy.s22a3c599b3c0")} prefix={<File className="size-3.5 text-foreground/30" />} />
                             <div className="skill-package-tree thin-scrollbar">
                                 {filesLoading || loading ? (
                                     <Skeleton active title={false} paragraph={{ rows: 10 }} />
@@ -195,21 +200,22 @@ export function SkillDetailModal({
                                         }}
                                     />
                                 ) : (
-                                    <div className="skill-package-empty">没有匹配文件</div>
+                                    <div className="skill-package-empty">{translateStudio("studioCopy.s7fd820a3d97a")}</div>
                                 )}
                             </div>
                             <div className="skill-package-sidebar-footer">
                                 <span className="inline-flex items-center gap-1">
                                     <Users className="size-3.5" />
-                                    {formatSkillCount(skill.addedCount)} 人加入
+                                    {formatSkillCount(skill.addedCount)}
+                                    {translateStudio("studioCopy.sa6417d8f42ff")}
                                 </span>
-                                <span>{skill.isPrivate ? "仅自己可见" : "公开"}</span>
+                                <span>{skill.isPrivate ? translateStudio("studioCopy.s33c7823a56bd") : translateStudio("studioCopy.s7a73baf0ce9a")}</span>
                             </div>
                         </aside>
 
                         <main className="skill-package-preview">
                             <div className="skill-package-preview-toolbar">
-                                <div className="min-w-0 flex-1 truncate font-mono text-xs text-foreground/58">{activePath || "请选择文件"}</div>
+                                <div className="min-w-0 flex-1 truncate font-mono text-xs text-foreground/58">{activePath || translateStudio("studioCopy.s6c9e0d971017")}</div>
                                 {canPreviewMarkdown ? (
                                     <SegmentedControl
                                         size="sm"
@@ -221,7 +227,7 @@ export function SkillDetailModal({
                                                 label: (
                                                     <span className="inline-flex items-center gap-1">
                                                         <FileText className="size-3.5" />
-                                                        预览
+                                                        {translateStudio("library.assets.form.preview")}
                                                     </span>
                                                 ),
                                             },
@@ -230,7 +236,7 @@ export function SkillDetailModal({
                                                 label: (
                                                     <span className="inline-flex items-center gap-1">
                                                         <Code2 className="size-3.5" />
-                                                        源码
+                                                        {translateStudio("studioCopy.s41b50a9198f4")}
                                                     </span>
                                                 ),
                                             },
@@ -238,14 +244,15 @@ export function SkillDetailModal({
                                     />
                                 ) : null}
                                 {activePath ? (
-                                    <Tooltip title="打开原始文件">
-                                        <a className="skill-package-raw-link" href={skillFileRawURL(skill.skillId, activePath)} target="_blank" rel="noreferrer" aria-label="打开原始文件">
+                                    <Tooltip title={translateStudio("studioCopy.sc1db392c6b11")}>
+                                        <a className="skill-package-raw-link" href={skillFileRawURL(skill.skillId, activePath)} target="_blank" rel="noreferrer" aria-label={translateStudio("studioCopy.sc1db392c6b11")}>
                                             <ExternalLink className="size-4" />
                                         </a>
                                     </Tooltip>
                                 ) : null}
                             </div>
                             <div className="skill-package-preview-body thin-scrollbar">
+                                {content && !content.binary ? <p className="mb-3 text-xs leading-5 text-muted-foreground">{translateStudio("studio.skillOriginalNotice")}</p> : null}
                                 {contentLoading ? (
                                     <Skeleton active paragraph={{ rows: 18 }} />
                                 ) : contentError ? (
@@ -253,7 +260,7 @@ export function SkillDetailModal({
                                 ) : content && selectedFile ? (
                                     <SkillFilePreview skill={skill} file={selectedFile} content={content} mode={previewMode} filePaths={filePaths} onNavigate={setActivePath} />
                                 ) : (
-                                    <div className="skill-package-empty">从左侧选择一个文件</div>
+                                    <div className="skill-package-empty">{translateStudio("studioCopy.sc0ad0b415e3f")}</div>
                                 )}
                             </div>
                         </main>
@@ -288,9 +295,9 @@ function SkillFilePreview({ skill, file, content, mode, filePaths, onNavigate }:
         return (
             <div className="skill-package-empty">
                 <FileArchive className="mb-3 size-9" />
-                <div>该文件不支持在线预览</div>
+                <div>{translateStudio("studioCopy.s9446d3f209b9")}</div>
                 <a className="mt-3 inline-flex items-center gap-1 text-foreground underline" href={rawURL} target="_blank" rel="noreferrer">
-                    打开原始文件
+                    {translateStudio("studioCopy.sc1db392c6b11")}
                     <ExternalLink className="size-3.5" />
                 </a>
             </div>
@@ -306,13 +313,13 @@ function SkillFilePreview({ skill, file, content, mode, filePaths, onNavigate }:
     );
 }
 
-const FRONTMATTER_PRIMARY_LABELS: Record<string, string> = { name: "名称", description: "描述", version: "版本" };
+const FRONTMATTER_PRIMARY_LABELS: Record<string, string> = { name: translateStudio("studioCopy.sd44e9b3d3b31"), description: translateStudio("studioCopy.sdc2ba467fc7a"), version: translateStudio("canvasA.assetView.version") };
 
 function SkillFrontmatterPanel({ frontmatter }: { frontmatter: SkillFrontmatter }) {
     if (!frontmatter.entries) {
         return (
-            <section className="mb-6" aria-label="技能元数据">
-                <div className="mb-1 text-[var(--fs-caption)] text-foreground/45">元数据（无法解析，显示原文）</div>
+            <section className="mb-6" aria-label={translateStudio("studioCopy.se713bc360635")}>
+                <div className="mb-1 text-[var(--fs-caption)] text-foreground/45">{translateStudio("studioCopy.s3ab90b7b2d94")}</div>
                 <pre>
                     <code>{frontmatter.raw}</code>
                 </pre>
@@ -323,7 +330,7 @@ function SkillFrontmatterPanel({ frontmatter }: { frontmatter: SkillFrontmatter 
     const others = frontmatter.entries.filter((entry) => !(entry.key in FRONTMATTER_PRIMARY_LABELS));
     if (!primary.length && !others.length) return null;
     return (
-        <section className="mb-6 rounded-[var(--r-md)] border border-foreground/10 bg-foreground/[0.03] px-4 py-3 text-[var(--fs-caption)] leading-5" aria-label="技能元数据">
+        <section className="mb-6 rounded-[var(--r-md)] border border-foreground/10 bg-foreground/[0.03] px-4 py-3 text-[var(--fs-caption)] leading-5" aria-label={translateStudio("studioCopy.se713bc360635")}>
             {primary.length ? (
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
                     {primary.map((entry) => (
@@ -336,7 +343,10 @@ function SkillFrontmatterPanel({ frontmatter }: { frontmatter: SkillFrontmatter 
             ) : null}
             {others.length ? (
                 <details className={primary.length ? "mt-2" : undefined}>
-                    <summary className="cursor-pointer select-none text-foreground/45">其他字段（{others.length}）</summary>
+                    <summary className="cursor-pointer select-none text-foreground/45">
+                        {translateStudio("studioCopy.s9acc062f30e3")}
+                        {others.length})
+                    </summary>
                     <dl className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
                         {others.map((entry, index) => (
                             <Fragment key={`${entry.key}-${index}`}>
@@ -385,7 +395,7 @@ export function SkillMarkdown({ source, currentPath, filePaths, onNavigate }: { 
                                     {alt || target}
                                 </button>
                             );
-                        return <span className="skill-package-inline-missing">{alt || src || "图片"}</span>;
+                        return <span className="skill-package-inline-missing">{alt || src || translateStudio("studioCopy.sd24c10d37db0")}</span>;
                     },
                 }}
             >
@@ -467,8 +477,8 @@ function isExternalURL(value?: string) {
 
 function sourceLabel(source: string) {
     if (source === "github") return "GitHub";
-    if (source === "zip") return "ZIP 技能包";
-    if (source === "builtin") return "内置技能";
+    if (source === "zip") return translateStudio("studioCopy.sda6aac4d0fa9");
+    if (source === "builtin") return translateStudio("studioCopy.s08e36c69825d");
     return "Markdown";
 }
 

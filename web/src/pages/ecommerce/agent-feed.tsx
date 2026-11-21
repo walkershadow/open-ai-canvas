@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Popover } from "antd";
 import { Check, Images, LoaderCircle, RotateCcw, Sparkles } from "lucide-react";
 import { useState } from "react";
@@ -57,33 +58,33 @@ export function EcommerceAgentFeed({
         <div className="commerce-agent-feed">
             {direction ? (
                 <div className="commerce-direction-choice">
-                    <small>已选择创意方向</small>
+                    <small>{translateStudio("studio.selectedCreativeDirection")}</small>
                     <strong>{direction.name}</strong>
                     <span>{direction.summary.split(" 知识约束：{")[0]}</span>
                 </div>
             ) : null}
             {plan && active ? (
-                <section className="commerce-generation-message" role="status" aria-label="图片生成进度">
+                <section className="commerce-generation-message" role="status" aria-label={translateStudio("studioCopy.s17cd00dc4279")}>
                     <header>
                         <span className="commerce-generation-glyph">
                             <Sparkles size={17} />
                         </span>
-                        <strong>AI 生成中</strong>
+                        <strong>{translateStudio("studioCopy.s2f98e1405bc5")}</strong>
                         <span>
                             {complete} / {total}
                         </span>
                     </header>
                     <div className="commerce-generation-visual">
                         <span className="commerce-yoru-glow" />
-                        <Sparkles size={34} aria-label="正在创作" />
+                        <Sparkles size={34} aria-label={translateStudio("studioCopy.se3e53287386b")} />
                         <span className="commerce-generation-particles" aria-hidden="true" />
                     </div>
-                    <div className="commerce-generation-track" aria-label={`已完成 ${complete} 张，共 ${total} 张`}>
+                    <div className="commerce-generation-track" aria-label={translateStudio("studioCopy.s4fe96bd0cbd1", { p0: complete, p1: total })}>
                         <span style={{ width: `${total ? (complete / total) * 100 : 0}%` }} />
                     </div>
                     <p>
                         <LoaderCircle size={14} className="commerce-planning-spin" />
-                        小夜正在创作，完成的图片会依次出现在这里和画布上
+                        {translateStudio("studioCopy.sd51fce0ff153")}
                     </p>
                 </section>
             ) : null}
@@ -103,22 +104,24 @@ export function EcommerceAgentFeed({
                                 <span className="commerce-generation-glyph">
                                     <Images size={16} />
                                 </span>
-                                <strong>第 {index + 1} 张未完成</strong>
+                                <strong>
+                                    {translateStudio("studioCopy.saf50a0fe2a50")} {index + 1} {translateStudio("studioCopy.s0c920f4a645b")}
+                                </strong>
                             </header>
-                            <p>{task.error || "任务未能完成，可重试这张图片。"}</p>
+                            <p>{task.error || translateStudio("studioCopy.sd3da3bae8111")}</p>
                             <Button size="small" onClick={() => onRetry(image)}>
-                                {task.canRecoverMedia ? "重新保存（不扣费）" : "重试这张图片"}
+                                {task.canRecoverMedia ? translateStudio("studioCopy.sf4d0e43e083c") : translateStudio("studioCopy.s353ec6bf7bb1")}
                             </Button>
                         </section>
                     );
                 if (!src) return null;
                 return (
-                    <section className="commerce-generated-card" key={`${image.id}:${image.taskId}`} aria-label={`第 ${index + 1} 张生成结果`}>
+                    <section className="commerce-generated-card" key={`${image.id}:${image.taskId}`} aria-label={translateStudio("studioCopy.s6366dd94aeba", { p0: index + 1 })}>
                         <header>
                             <span className="commerce-generation-glyph">
                                 <Check size={16} />
                             </span>
-                            <strong>生成图片</strong>
+                            <strong>{translateStudio("studioCopy.s71c9cf3da9ea")}</strong>
                             <small>
                                 {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
                             </small>
@@ -127,8 +130,13 @@ export function EcommerceAgentFeed({
                             {labelOf(imageTypes, image.imageType)}
                             <span> · {image.ratio}</span>
                         </p>
-                        <button type="button" className="commerce-generated-preview" onClick={() => onFocus(image.id)} aria-label={`在画布中选择第 ${index + 1} 张图片`}>
-                            <img src={src} alt={`第 ${index + 1} 张商品图片`} draggable onDragStart={(event) => writeCommerceImageTransfer(event.dataTransfer, { resourceId, name: `第 ${index + 1} 张生成结果`, url: src })} />
+                        <button type="button" className="commerce-generated-preview" onClick={() => onFocus(image.id)} aria-label={translateStudio("studioCopy.sf8a066b1a503", { p0: index + 1 })}>
+                            <img
+                                src={src}
+                                alt={translateStudio("studioCopy.sf0522dabc4f7", { p0: index + 1 })}
+                                draggable
+                                onDragStart={(event) => writeCommerceImageTransfer(event.dataTransfer, { resourceId, name: translateStudio("studioCopy.s6366dd94aeba", { p0: index + 1 }), url: src })}
+                            />
                         </button>
                         <footer>
                             <Popover
@@ -140,21 +148,22 @@ export function EcommerceAgentFeed({
                                 content={<SingleImageEditor key={`${image.id}:${image.taskId}`} config={config} draft={image.sourceDraft || draft} image={image} imageModels={imageModels} onClose={() => setEditing(undefined)} onGenerate={onRegenerate} />}
                             >
                                 <Button size="small" icon={<RotateCcw size={14} />} onClick={() => setEditing(image.id)}>
-                                    重新生成{imageCost == null ? "" : `（约 ${imageCost.toLocaleString("zh-CN", { maximumFractionDigits: 3 })} 积分）`}
+                                    {translateStudio("studioCopy.s3221a042ea36")}
+                                    {imageCost == null ? "" : translateStudio("studioCopy.sa30040937002", { p0: imageCost.toLocaleString("zh-CN", { maximumFractionDigits: 3 }) })}
                                 </Button>
                             </Popover>
                             <Button size="small" icon={<Images size={14} />} onClick={() => setExpanded((id) => (id === image.id ? undefined : image.id))} aria-expanded={expanded === image.id}>
-                                查看文案
+                                {translateStudio("studioCopy.s02fa591634a7")}
                             </Button>
                         </footer>
                         {expanded === image.id ? (
                             <div className="commerce-generated-plan">
-                                <strong>性能 / 体验策划</strong>
-                                <p>{image.performanceAngle || "围绕可见结构与实际使用动作组织体验表达；具体性能参数待核验"}</p>
-                                <strong>信息组件</strong>
-                                <p>{image.informationComponent || "按本页内容安排标题、细节放大窗或场景注释，保持移动端可读"}</p>
-                                <strong>画面文案</strong>
-                                <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{!image.copy || commerceCopyHasDirections(image.copy) ? "在重新生成中描述你希望呈现的文字。" : image.copy}</p>
+                                <strong>{translateStudio("studioCopy.s5882ccf9684d")}</strong>
+                                <p>{image.performanceAngle || translateStudio("studioCopy.scf4ba1e7dedc")}</p>
+                                <strong>{translateStudio("studioCopy.s0a9fbf9514a9")}</strong>
+                                <p>{image.informationComponent || translateStudio("studioCopy.sf1eb8b8b996d")}</p>
+                                <strong>{translateStudio("studioCopy.sbe203d842d9d")}</strong>
+                                <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{!image.copy || commerceCopyHasDirections(image.copy) ? translateStudio("studioCopy.sd954abe0b882") : image.copy}</p>
                             </div>
                         ) : null}
                     </section>

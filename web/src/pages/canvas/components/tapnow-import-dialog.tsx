@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Button, Input, Modal, Tag } from "antd";
 import { CircleAlert, ExternalLink, Import, LoaderCircle } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -79,14 +80,14 @@ export function TapNowImportDialog({ open, projectId, viewport, viewportSize, on
 
     const load = async () => {
         if (!shareID) {
-            message.error("请填写有效的 TapNow 画布分享链接或分享 ID");
+            message.error(translateStudio("studioCopy.se222320d75b9"));
             return;
         }
         setLoading(true);
         try {
             setResult(await importTapNowCanvas(projectId, shareID));
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "读取 TapNow 画布失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s51ec2e364945"));
         } finally {
             setLoading(false);
         }
@@ -101,11 +102,11 @@ export function TapNowImportDialog({ open, projectId, viewport, viewportSize, on
             const status = await onApply(buildCanvasNodes(result, viewport, viewportSize), result.connections);
             reset();
             onClose();
-            const summary = `${result.importedNodeCount} 个节点和 ${result.importedConnectionCount} 条连接`;
-            if (status === "pending") message.warning(`已在本机保存 ${summary}，正在后台同步`);
-            else message.success(`已导入 ${summary}并保存到云端`);
+            const summary = translateStudio("studioCopy.sa4472ad813d6", { p0: result.importedNodeCount, p1: result.importedConnectionCount });
+            if (status === "pending") message.warning(translateStudio("studioCopy.sbc4844bb873d", { p0: summary }));
+            else message.success(translateStudio("studioCopy.s17acfbdb973e", { p0: summary }));
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "保存导入结果失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s7c67ec880be7"));
         } finally {
             applyingRef.current = false;
             setLoading(false);
@@ -119,32 +120,32 @@ export function TapNowImportDialog({ open, projectId, viewport, viewportSize, on
             className="workspace-modal"
             open={open}
             onCancel={close}
-            title="导入 TapNow 画布"
+            title={translateStudio("studioCopy.s3b6137932999")}
             width={620}
             footer={
                 result ? (
                     [
                         <Button key="close" onClick={close}>
-                            关闭
+                            {translateStudio("studioCopy.s3fd47edce45b")}
                         </Button>,
                         <Button key="apply" type="primary" icon={<Import className="size-4" />} loading={loading} onClick={() => void apply()}>
-                            {saveStarted ? "重试保存" : "确认导入"}
+                            {saveStarted ? translateStudio("library.tasks.row.retrySave") : translateStudio("studioCopy.s4a8d6841b402")}
                         </Button>,
                     ]
                 ) : (
                     <Button type="primary" loading={loading} onClick={() => void load()}>
-                        读取画布
+                        {translateStudio("studioCopy.s43677fcc9314")}
                     </Button>
                 )
             }
         >
             <div className="space-y-4">
                 <div>
-                    <label className="mb-2 block text-sm font-medium">TapNow 画布分享链接或分享 ID</label>
+                    <label className="mb-2 block text-sm font-medium">{translateStudio("studioCopy.s52f158f0eb95")}</label>
                     <Input
                         value={value}
                         onChange={(event) => changeValue(event.target.value)}
-                        placeholder="粘贴 https://app.tapnow.media/tapflow/view/…"
+                        placeholder={translateStudio("studioCopy.s8bc41b82bff7")}
                         disabled={loading}
                         suffix={shareID && value !== shareID ? <ExternalLink className="size-4 text-foreground/35" /> : null}
                     />
@@ -152,7 +153,7 @@ export function TapNowImportDialog({ open, projectId, viewport, viewportSize, on
                 {loading && !result ? (
                     <div className="flex items-center gap-2 text-sm text-foreground/55">
                         <LoaderCircle className="size-4 animate-spin" />
-                        正在读取 TapNow 画布…
+                        {translateStudio("studioCopy.sdb4ec53ca361")}
                     </div>
                 ) : null}
                 {result ? (
@@ -160,24 +161,56 @@ export function TapNowImportDialog({ open, projectId, viewport, viewportSize, on
                         <div className="rounded-xl p-4" style={{ background: "var(--library-surface)" }}>
                             <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div>
-                                    <div className="text-sm font-semibold">{result.projectName || "TapNow 画布"}</div>
+                                    <div className="text-sm font-semibold">{result.projectName || translateStudio("studioCopy.s2fe1ccf5bcff")}</div>
                                     <div className="mt-1 text-sm text-foreground/60">
-                                        可导入 {result.importedNodeCount} 个节点 · {result.importedConnectionCount} 条连线
+                                        {translateStudio("studioCopy.sbf803436434f")}
+                                        {result.importedNodeCount}
+                                        {translateStudio("studioCopy.s8a7af21053e0")}
+                                        {result.importedConnectionCount}
+                                        {translateStudio("studioCopy.s644a684b6eb8")}
                                     </div>
                                 </div>
-                                <Tag color="blue">批次：{formatTapNowBatchTime(result.batchCreatedAt)}</Tag>
+                                <Tag color="blue">
+                                    {translateStudio("studioCopy.s15bf7fdb4e2e")}
+                                    {formatTapNowBatchTime(result.batchCreatedAt)}
+                                </Tag>
                             </div>
-                            <div className="mt-3 text-xs leading-5 text-foreground/50">支持图片、视频、音频和文本节点；节点会保留相对位置，并整体放到当前可视区域中心。</div>
+                            <div className="mt-3 text-xs leading-5 text-foreground/50">{translateStudio("studioCopy.sc1eca068a123")}</div>
                         </div>
                         {hasWarnings ? (
                             <div className="flex items-start gap-2 rounded-lg px-3 py-2 text-xs leading-5 text-foreground/60" style={{ background: "var(--surface-hover)" }}>
                                 <CircleAlert className="mt-0.5 size-4 shrink-0" />
                                 <div>
-                                    {result.skippedNodes.length ? <div>{result.skippedNodes.length} 个暂不支持的节点未导入，相关连线已自动忽略。</div> : null}
-                                    {!result.skippedNodes.length && result.skippedConnections.length ? <div>{result.skippedConnections.length} 条无效连线已自动忽略。</div> : null}
-                                    {result.reusedFailedNodeCount ? <div>{result.reusedFailedNodeCount} 个最近任务失败但仍有历史结果的节点已保留。</div> : null}
-                                    {result.placeholderNodeCount ? <div>{result.placeholderNodeCount} 个尚未生成结果的节点已作为占位节点保留。</div> : null}
-                                    {result.multiResultNodeCount ? <div>{result.multiResultNodeCount} 个多结果节点已使用首个结果。</div> : null}
+                                    {result.skippedNodes.length ? (
+                                        <div>
+                                            {result.skippedNodes.length}
+                                            {translateStudio("studioCopy.s53673a9bdef1")}
+                                        </div>
+                                    ) : null}
+                                    {!result.skippedNodes.length && result.skippedConnections.length ? (
+                                        <div>
+                                            {result.skippedConnections.length}
+                                            {translateStudio("studioCopy.s5c2c02a0958b")}
+                                        </div>
+                                    ) : null}
+                                    {result.reusedFailedNodeCount ? (
+                                        <div>
+                                            {result.reusedFailedNodeCount}
+                                            {translateStudio("studioCopy.s705a17dce57a")}
+                                        </div>
+                                    ) : null}
+                                    {result.placeholderNodeCount ? (
+                                        <div>
+                                            {result.placeholderNodeCount}
+                                            {translateStudio("studioCopy.s1fb9a105b8e3")}
+                                        </div>
+                                    ) : null}
+                                    {result.multiResultNodeCount ? (
+                                        <div>
+                                            {result.multiResultNodeCount}
+                                            {translateStudio("studioCopy.s598ab8f1a476")}
+                                        </div>
+                                    ) : null}
                                     {result.warnings.map((warning, index) => (
                                         <div key={`${warning.id || "warning"}-${index}`}>{warning.message}</div>
                                     ))}
@@ -185,7 +218,7 @@ export function TapNowImportDialog({ open, projectId, viewport, viewportSize, on
                             </div>
                         ) : null}
                         <div className="flex flex-wrap gap-2">
-                            <Tag>{saveStarted ? "保存未完成，导入内容仍保留" : "等待确认导入"}</Tag>
+                            <Tag>{saveStarted ? translateStudio("studioCopy.sb2c88c6a696f") : translateStudio("studioCopy.s27c56c25b113")}</Tag>
                         </div>
                     </div>
                 ) : null}

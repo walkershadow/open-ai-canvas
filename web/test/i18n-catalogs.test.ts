@@ -9,6 +9,7 @@ import { frFR } from "@/i18n/messages/fr-FR";
 import { jaJP } from "@/i18n/messages/ja-JP";
 import { koKR } from "@/i18n/messages/ko-KR";
 import { zhCN } from "@/i18n/messages/zh-CN";
+import { studioCopy } from "@/i18n/studio-copy";
 import { formatRelativeTime } from "@/lib/relative-time";
 import { localizedApiErrorMessage } from "@/services/api/error-codes";
 import { useLocaleStore } from "@/stores/use-locale-store";
@@ -23,6 +24,12 @@ const placeholders = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map(
 afterEach(() => useLocaleStore.getState().setLocale("zh-CN"));
 
 describe("i18n catalogs", () => {
+    test("studio additions preserve all Chinese keys and interpolation variables", () => {
+        expect(Object.keys(studioCopy["en-US"]).sort()).toEqual(Object.keys(studioCopy["zh-CN"]).sort());
+        for (const key of Object.keys(studioCopy["zh-CN"]) as (keyof (typeof studioCopy)["zh-CN"])[]) {
+            expect(placeholders(studioCopy["en-US"][key])).toEqual(placeholders(studioCopy["zh-CN"][key]));
+        }
+    });
     const source = flatten(zhCN);
     const catalogs = { "en-US": enUS, "fr-FR": frFR, "de-DE": deDE, "ja-JP": jaJP, "ko-KR": koKR };
 
@@ -62,8 +69,24 @@ describe("i18n catalogs", () => {
         expect(matchAppLocale("zh-TW")).toBe("zh-CN");
         expect(matchAppLocale("es-ES")).toBeUndefined();
         expect(detectBrowserLocale(["es-ES", "de-AT"])).toBe("de-DE");
-        expect(detectBrowserLocale(["pt-BR"])).toBe("zh-CN");
-        expect(detectBrowserLocale(undefined)).toBe("zh-CN");
+        expect(detectBrowserLocale(["pt-BR"])).toBe("en-US");
+        expect(detectBrowserLocale([])).toBe("en-US");
+        expect(detectBrowserLocale(undefined)).toBe("en-US");
+    });
+
+    test("studio copy uses English outside Chinese and missing keys fall back to English", () => {
+        useLocaleStore.getState().setLocale("zh-CN");
+        expect(i18n.t("studio.dropNovel")).toBe("拖入一本小说，开始做短剧");
+        useLocaleStore.getState().setLocale("en-US");
+        expect(i18n.t("studio.dropNovel")).toBe("Drop a novel here to start a short drama");
+        i18n.addResource("en-US", "translation", "fallbackTest", "English fallback");
+        try {
+            useLocaleStore.getState().setLocale("fr-FR");
+            expect(i18n.t("fallbackTest")).toBe("English fallback");
+            expect(i18n.t("studio.dropNovel")).toBe("Drop a novel here to start a short drama");
+        } finally {
+            delete i18n.getResourceBundle("en-US", "translation").fallbackTest;
+        }
     });
 
     test("switching locale updates i18next and rejects unsupported values", () => {

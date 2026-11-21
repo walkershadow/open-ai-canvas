@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button } from "antd";
 import { ChevronLeft, ChevronRight, Clapperboard, Copy, Download, ImageOff, ImagePlus, SquarePen, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -16,7 +17,7 @@ function elapsedLabel(task: GenerationTask) {
     const end = task.completedAt ? Date.parse(task.completedAt) : Number.NaN;
     if (!Number.isFinite(start) || !Number.isFinite(end)) return "";
     const seconds = Math.max(0, Math.round((end - start) / 1000));
-    return seconds < 60 ? `${seconds} 秒` : `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`;
+    return seconds < 60 ? translateStudio("studioCopy.s6b820b047c58", { p0: seconds }) : translateStudio("studioCopy.s39539ee6f827", { p0: Math.floor(seconds / 60), p1: seconds % 60 });
 }
 
 function isEditableTarget(target: EventTarget | null) {
@@ -86,7 +87,7 @@ export function WorkbenchViewer({
                             {failedKey === output.key ? (
                                 <span className="wb-viewer-empty">
                                     <ImageOff />
-                                    <span>预览不可用，作品可能已被删除</span>
+                                    <span>{translateStudio("studioCopy.se8be0ea5724f")}</span>
                                 </span>
                             ) : output.kind === "video" ? (
                                 <video
@@ -103,7 +104,7 @@ export function WorkbenchViewer({
                                 <img
                                     key={output.key}
                                     src={output.url}
-                                    alt={prompt.slice(0, 60) || "生成结果"}
+                                    alt={prompt.slice(0, 60) || translateStudio("studioCopy.sa78c1924def7")}
                                     style={output.thumbUrl ? { backgroundImage: `url("${output.thumbUrl}")` } : undefined}
                                     onLoad={(event) => setSize({ key: output.key, width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
                                     onError={() => setFailedKey(output.key)}
@@ -114,19 +115,27 @@ export function WorkbenchViewer({
                                     <span className="wb-viewer-counter">
                                         {index + 1} / {outputs.length}
                                     </span>
-                                    <button type="button" className="wb-viewer-nav is-prev" data-icon-only aria-label="上一个" onClick={() => onNavigate(outputs[(index - 1 + outputs.length) % outputs.length])}>
+                                    <button type="button" className="wb-viewer-nav is-prev" data-icon-only aria-label={translateStudio("studioCopy.sbd4b9718f1f0")} onClick={() => onNavigate(outputs[(index - 1 + outputs.length) % outputs.length])}>
                                         <ChevronLeft />
                                     </button>
-                                    <button type="button" className="wb-viewer-nav is-next" data-icon-only aria-label="下一个" onClick={() => onNavigate(outputs[(index + 1) % outputs.length])}>
+                                    <button type="button" className="wb-viewer-nav is-next" data-icon-only aria-label={translateStudio("studioCopy.sa898d7c3d78c")} onClick={() => onNavigate(outputs[(index + 1) % outputs.length])}>
                                         <ChevronRight />
                                     </button>
                                 </>
                             ) : null}
                         </div>
                         {outputs.length > 1 ? (
-                            <div className="wb-viewer-strip" role="listbox" aria-label="同批作品">
+                            <div className="wb-viewer-strip" role="listbox" aria-label={translateStudio("studioCopy.s6ad9d1f3d72e")}>
                                 {outputs.map((item, itemIndex) => (
-                                    <button key={item.key} type="button" role="option" aria-selected={item.key === output.key} aria-label={`第 ${itemIndex + 1} 个`} className={item.key === output.key ? "is-active" : ""} onClick={() => onNavigate(item)}>
+                                    <button
+                                        key={item.key}
+                                        type="button"
+                                        role="option"
+                                        aria-selected={item.key === output.key}
+                                        aria-label={translateStudio("studioCopy.s95e10c095206", { p0: itemIndex + 1 })}
+                                        className={item.key === output.key ? "is-active" : ""}
+                                        onClick={() => onNavigate(item)}
+                                    >
                                         {item.thumbUrl ? <img src={item.thumbUrl} alt="" loading="lazy" /> : <span className="wb-viewer-strip-video" />}
                                     </button>
                                 ))}
@@ -136,23 +145,26 @@ export function WorkbenchViewer({
                     <aside className="wb-viewer-info">
                         <header>
                             <div>
-                                <span className="wb-viewer-kicker">{kind === "image" ? "图片" : "视频"}作品</span>
-                                <h2>{batch.toolName || "自由创作"}</h2>
+                                <span className="wb-viewer-kicker">
+                                    {kind === "image" ? translateStudio("studioCopy.sd24c10d37db0") : translateStudio("studioCopy.sc20f7618d330")}
+                                    {translateStudio("studioCopy.s37a3a796866b")}
+                                </span>
+                                <h2>{batch.toolName || translateStudio("studioCopy.s370ea69e2728")}</h2>
                             </div>
-                            <button type="button" className="wb-icon-button" data-icon-only aria-label="关闭预览" onClick={onClose}>
+                            <button type="button" className="wb-icon-button" data-icon-only aria-label={translateStudio("studioCopy.s1eb05d311508")} onClick={onClose}>
                                 <X />
                             </button>
                         </header>
                         <div className="wb-viewer-scroll">
                             <section className="wb-viewer-block">
                                 <div className="wb-viewer-block-head">
-                                    <span>提示词</span>
+                                    <span>{translateStudio("studioCopy.s4b47dbae97ba")}</span>
                                     <button type="button" className="wb-text-link" disabled={!prompt} onClick={() => onCopyPrompt(prompt)}>
                                         <Copy />
-                                        复制
+                                        {translateStudio("studioCopy.s63d90d977348")}
                                     </button>
                                 </div>
-                                <p className="wb-viewer-prompt">{prompt || "（无提示词）"}</p>
+                                <p className="wb-viewer-prompt">{prompt || translateStudio("studioCopy.s02daf64de905")}</p>
                             </section>
                             {batch.chips.length ? (
                                 <div className="wb-viewer-tags">
@@ -166,37 +178,37 @@ export function WorkbenchViewer({
                             <dl className="wb-viewer-meta">
                                 {batch.modelLabel ? (
                                     <div>
-                                        <dt>模型</dt>
+                                        <dt>{translateStudio("studioCopy.sc98e118e0a43")}</dt>
                                         <dd>{batch.modelLabel}</dd>
                                     </div>
                                 ) : null}
                                 {presetName ? (
                                     <div>
-                                        <dt>模板</dt>
+                                        <dt>{translateStudio("studioCopy.s62b95daecb7f")}</dt>
                                         <dd>{presetName}</dd>
                                     </div>
                                 ) : null}
                                 {dimensions ? (
                                     <div>
-                                        <dt>尺寸</dt>
+                                        <dt>{translateStudio("studioCopy.s246df7d8db84")}</dt>
                                         <dd>{dimensions} px</dd>
                                     </div>
                                 ) : null}
                                 <div>
-                                    <dt>创建</dt>
+                                    <dt>{translateStudio("studioCopy.scde2cd071d25")}</dt>
                                     <dd>
                                         <RelativeTime value={task?.createdAt || batch.createdAt} />
                                     </dd>
                                 </div>
                                 {elapsed ? (
                                     <div>
-                                        <dt>耗时</dt>
+                                        <dt>{translateStudio("studioCopy.se77e3d58b0dc")}</dt>
                                         <dd>{elapsed}</dd>
                                     </div>
                                 ) : null}
                                 {billing ? (
                                     <div>
-                                        <dt>积分</dt>
+                                        <dt>{translateStudio("studioCopy.s10939f548645")}</dt>
                                         <dd>{taskBillingLabel(billing)}</dd>
                                     </div>
                                 ) : null}
@@ -204,22 +216,23 @@ export function WorkbenchViewer({
                         </div>
                         <footer className="wb-viewer-actions">
                             <Button type="primary" icon={<Download />} onClick={() => onDownload(output)}>
-                                下载{output.kind === "video" ? "视频" : "原图"}
+                                {translateStudio("studioCopy.s4673a2306165")}
+                                {output.kind === "video" ? translateStudio("studioCopy.sc20f7618d330") : translateStudio("studioCopy.s4b1db520af46")}
                             </Button>
                             <div className="wb-viewer-secondary">
                                 {onUseAsReference && output.kind === "image" && output.resourceId ? (
                                     <Button icon={<ImagePlus />} onClick={() => onUseAsReference(output)}>
-                                        用作参考图
+                                        {translateStudio("studioCopy.s282391941a62")}
                                     </Button>
                                 ) : null}
                                 {onMakeVideo && output.kind === "image" && output.resourceId ? (
                                     <Button icon={<Clapperboard />} onClick={() => onMakeVideo(output)}>
-                                        做成视频
+                                        {translateStudio("studioCopy.s2d3668cdd3a4")}
                                     </Button>
                                 ) : null}
                                 {task ? (
                                     <Button icon={<SquarePen />} onClick={() => onReuse(task)}>
-                                        复用参数
+                                        {translateStudio("studioCopy.s0a706e6dc115")}
                                     </Button>
                                 ) : null}
                             </div>

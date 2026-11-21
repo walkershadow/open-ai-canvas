@@ -1,4 +1,4 @@
-import { NODE_DEFAULT_SIZE, getNodeSpec } from "@/constant/canvas";
+import { NODE_DEFAULT_SIZE, getNodeSpec, getNodeDefaultTitle } from "@/constant/canvas";
 import { PromptTemplateOperation } from "@/lib/prompts";
 import { STORYBOARD_HEADER_HEIGHT, STORYBOARD_ROW_HEIGHT, storyboardTableHeight } from "@/lib/canvas/canvas-storyboard-layout";
 import { normalizeStoryboardAssetBindings } from "@/lib/canvas/canvas-storyboard-assets";
@@ -33,7 +33,7 @@ export function createCanvasNode(type: CanvasNodeTypeId, position: Position, met
     return {
         id,
         type,
-        title: spec.title,
+        title: builtinSpec ? getNodeDefaultTitle(type as CanvasNodeType) : spec.title,
         createdAt: now,
         updatedAt: now,
         position: {

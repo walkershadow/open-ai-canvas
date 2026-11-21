@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Spin } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, Square, X } from "lucide-react";
@@ -32,7 +33,7 @@ export function VoiceRecordingInline({ onTranscribed, onCancel }: VoiceRecording
         wasListening.current = false;
         if (text) callbacks.current.onTranscribed(text);
         else {
-            setEmptyError("未识别到语音内容，请重试");
+            setEmptyError(translateStudio("studioCopy.sf51b1ca03ef7"));
             stopping.current = false;
         }
     }, [stop]);
@@ -73,7 +74,7 @@ export function VoiceRecordingInline({ onTranscribed, onCancel }: VoiceRecording
         setTranscribing(false);
         start();
     };
-    const displayError = !supported ? "当前浏览器不支持语音识别，请使用 Chrome 或 Edge" : error?.message || emptyError;
+    const displayError = !supported ? translateStudio("studioCopy.s533fb0bb2723") : error?.message || emptyError;
     return (
         <div className="voice-recording-inline flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-2 py-2" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }}>
             {displayError ? (
@@ -81,24 +82,24 @@ export function VoiceRecordingInline({ onTranscribed, onCancel }: VoiceRecording
                     <span className="min-w-0 flex-1 truncate text-xs" role="alert" style={{ color: "var(--status-error)" }}>
                         {displayError}
                     </span>
-                    {supported ? <Button type="text" size="small" icon={<Mic className="size-3.5" />} aria-label="重试语音识别" onClick={retry} /> : null}
+                    {supported ? <Button type="text" size="small" icon={<Mic className="size-3.5" />} aria-label={translateStudio("studioCopy.se9d5fc53d64f")} onClick={retry} /> : null}
                 </>
             ) : transcribing ? (
                 <span role="status" className="flex items-center gap-2 text-xs">
                     <Spin size="small" />
-                    正在整理语音…
+                    {translateStudio("studioCopy.s3cd86de05c24")}
                 </span>
             ) : (
                 <>
                     <Mic className="size-4 shrink-0" aria-hidden="true" />
-                    <span className="flex-1 text-xs">{listening ? "正在聆听" : "正在启动"}</span>
+                    <span className="flex-1 text-xs">{listening ? translateStudio("studioCopy.se439dda33dba") : translateStudio("studioCopy.s087739b986a2")}</span>
                     <span className="font-mono text-xs tabular-nums">
                         {Math.floor(duration / 60)}:{String(duration % 60).padStart(2, "0")}
                     </span>
-                    <Button type="text" size="small" icon={<Square className="size-3.5" />} aria-label="停止并转写" disabled={!listening} onClick={() => void finish()} />
+                    <Button type="text" size="small" icon={<Square className="size-3.5" />} aria-label={translateStudio("studioCopy.s31d59ae8a08e")} disabled={!listening} onClick={() => void finish()} />
                 </>
             )}
-            <Button type="text" size="small" icon={<X className="size-3.5" />} aria-label="取消语音输入" onClick={close} />
+            <Button type="text" size="small" icon={<X className="size-3.5" />} aria-label={translateStudio("studioCopy.s6da08c856c79")} onClick={close} />
         </div>
     );
 }

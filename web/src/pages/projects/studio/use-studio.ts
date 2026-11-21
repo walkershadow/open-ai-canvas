@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { App } from "antd";
@@ -76,7 +77,7 @@ export function useOpenDramaCanvas(summary: DramaSummary | undefined) {
             try {
                 navigate(await openDramaCanvasPath({ id, name }, focus, editor));
             } catch (error) {
-                message.error(error instanceof Error && error.message ? error.message : "打开精修画布失败");
+                message.error(error instanceof Error && error.message ? error.message : translateStudio("studioCopy.se89cb31145eb"));
             } finally {
                 openingRef.current = false;
                 setOpening(null);

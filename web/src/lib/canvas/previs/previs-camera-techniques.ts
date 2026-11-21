@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import type { PrevisCameraFollowSide, PrevisCameraMove, PrevisCameraMoveParams, PrevisCameraMoveSegment, PrevisCameraTechnique, PrevisPathEasing, PrevisScene, PrevisShot, PrevisShotSize } from "@/types/previs";
 
 /**
@@ -34,22 +35,22 @@ export type PrevisCameraTechniqueInfo = {
 export const PREVIS_CAMERA_MAX_MOVES = 24;
 
 export const PREVIS_CAMERA_TECHNIQUE_GROUPS: Array<{ id: PrevisCameraTechniqueGroup; label: string }> = [
-    { id: "dolly", label: "推拉变焦" },
-    { id: "pan", label: "摇移" },
-    { id: "crane", label: "升降环绕" },
-    { id: "follow", label: "跟随" },
-    { id: "texture", label: "质感" },
+    { id: "dolly", label: translateStudio("studioCopy.sc3a7c8a2c13f") },
+    { id: "pan", label: translateStudio("studioCopy.sc790c8c22f2a") },
+    { id: "crane", label: translateStudio("studioCopy.s89b47cef1073") },
+    { id: "follow", label: translateStudio("studioCopy.s735d31ed2d1b") },
+    { id: "texture", label: translateStudio("studioCopy.sa2830b1073b6") },
 ];
 
 /** 跟拍方位的默认距离（米）与高度（相对主体脚底，按身高比例；飞行时随主体一起升空）。 */
 export const PREVIS_CAMERA_FOLLOW_SIDES: Array<{ value: PrevisCameraFollowSide; label: string; distance: number; heightRatio: number }> = [
-    { value: "behind", label: "后方", distance: 4.5, heightRatio: 1.05 },
-    { value: "front", label: "前方（倒退跟拍）", distance: 4, heightRatio: 0.88 },
-    { value: "left", label: "人物左侧", distance: 4.5, heightRatio: 0.82 },
-    { value: "right", label: "人物右侧", distance: 4.5, heightRatio: 0.82 },
-    { value: "above", label: "正上方俯拍", distance: 1.5, heightRatio: 5 },
-    { value: "shoulder", label: "过肩", distance: 1.1, heightRatio: 0.95 },
-    { value: "pov", label: "主观视角", distance: 0.3, heightRatio: 0.93 },
+    { value: "behind", label: translateStudio("studioCopy.se5e60431de51"), distance: 4.5, heightRatio: 1.05 },
+    { value: "front", label: translateStudio("studioCopy.s79d668460ef0"), distance: 4, heightRatio: 0.88 },
+    { value: "left", label: translateStudio("studioCopy.s01a683e4fc87"), distance: 4.5, heightRatio: 0.82 },
+    { value: "right", label: translateStudio("studioCopy.sdac805ea9345"), distance: 4.5, heightRatio: 0.82 },
+    { value: "above", label: translateStudio("studioCopy.s0676d9ae07ee"), distance: 1.5, heightRatio: 5 },
+    { value: "shoulder", label: translateStudio("studioCopy.sa84d157ceee2"), distance: 1.1, heightRatio: 0.95 },
+    { value: "pov", label: translateStudio("studioCopy.s5a23d4acf284"), distance: 0.3, heightRatio: 0.93 },
 ];
 
 /**
@@ -58,12 +59,12 @@ export const PREVIS_CAMERA_FOLLOW_SIDES: Array<{ value: PrevisCameraFollowSide; 
  * 只对后方、前方、左右侧生效；俯拍、过肩、主观视角有自己的几何。
  */
 export const PREVIS_CAMERA_FOLLOW_SHOT_SIZES: Array<{ value: PrevisShotSize; label: string; extent: number; aim: number; eye: number }> = [
-    { value: "extreme_close_up", label: "大特写（面部）", extent: 0.16, aim: 0.93, eye: 0.93 },
-    { value: "close_up", label: "近景（肩部以上）", extent: 0.3, aim: 0.88, eye: 0.9 },
-    { value: "medium", label: "中景（腰部以上）", extent: 0.62, aim: 0.74, eye: 0.86 },
-    { value: "full", label: "全景（全身）", extent: 1.3, aim: 0.52, eye: 0.82 },
-    { value: "wide", label: "远景", extent: 3.2, aim: 0.5, eye: 0.9 },
-    { value: "extreme_wide", label: "大远景", extent: 9, aim: 0.5, eye: 2.5 },
+    { value: "extreme_close_up", label: translateStudio("studioCopy.se55906624a73"), extent: 0.16, aim: 0.93, eye: 0.93 },
+    { value: "close_up", label: translateStudio("studioCopy.s73a1932386f4"), extent: 0.3, aim: 0.88, eye: 0.9 },
+    { value: "medium", label: translateStudio("studioCopy.sfbfa2a3194c4"), extent: 0.62, aim: 0.74, eye: 0.86 },
+    { value: "full", label: translateStudio("studioCopy.s72e1dd00f72c"), extent: 1.3, aim: 0.52, eye: 0.82 },
+    { value: "wide", label: translateStudio("studioCopy.s813c670d5c33"), extent: 3.2, aim: 0.5, eye: 0.9 },
+    { value: "extreme_wide", label: translateStudio("studioCopy.s6c8fdaea6bfd"), extent: 9, aim: 0.5, eye: 2.5 },
 ];
 
 export function resolvePrevisCameraFollowShotSize(value: string | undefined) {
@@ -80,94 +81,215 @@ const number = (key: PrevisCameraNumberParamKey, label: string, unit: string, mi
     step,
     ...extra,
 });
-const AIM = number("aim", "注视高度", "米", 0, 20, 0.1, { autoHint: "胸口" });
-const INTENSITY = number("intensity", "强度", "", 0.1, 3, 0.1, { defaultValue: 1 });
-const SIDE: PrevisCameraParamSpec = { kind: "side", key: "side", label: "方位" };
-const SHOT_SIZE: PrevisCameraParamSpec = { kind: "shotSize", key: "shotSize", label: "景别" };
+const AIM = number("aim", translateStudio("studioCopy.s6bc3b97b7a5e"), translateStudio("studioCopy.s1aac8b956f80"), 0, 20, 0.1, { autoHint: translateStudio("studioCopy.s85a285cab37b") });
+const INTENSITY = number("intensity", translateStudio("studioCopy.sa2846644a638"), "", 0.1, 3, 0.1, { defaultValue: 1 });
+const SIDE: PrevisCameraParamSpec = { kind: "side", key: "side", label: translateStudio("studioCopy.s2f7be71fe217") };
+const SHOT_SIZE: PrevisCameraParamSpec = { kind: "shotSize", key: "shotSize", label: translateStudio("studioCopy.sa17a09842c33") };
 
 export const PREVIS_CAMERA_TECHNIQUES: PrevisCameraTechniqueInfo[] = [
-    { id: "push_in", label: "推镜头", group: "dolly", hint: "沿视线推近主体", subject: "none", params: [number("distance", "推近", "米", 0.1, 200, 0.5, { autoHint: "距离的 45%" })] },
-    { id: "pull_out", label: "拉镜头", group: "dolly", hint: "沿视线后退，交代环境", subject: "none", params: [number("distance", "拉远", "米", 0.1, 200, 0.5, { autoHint: "距离的 60%" })] },
+    {
+        id: "push_in",
+        label: translateStudio("studioCopy.s01854a5ed4b3"),
+        group: "dolly",
+        hint: translateStudio("studioCopy.sa1a378e574e8"),
+        subject: "none",
+        params: [number("distance", translateStudio("studioCopy.s821476a72bd3"), translateStudio("studioCopy.s1aac8b956f80"), 0.1, 200, 0.5, { autoHint: translateStudio("studioCopy.s2be8b61b6931") })],
+    },
+    {
+        id: "pull_out",
+        label: translateStudio("studioCopy.sd66dc688af54"),
+        group: "dolly",
+        hint: translateStudio("studioCopy.sadf8ec1d5bd1"),
+        subject: "none",
+        params: [number("distance", translateStudio("studioCopy.sbd4091831155"), translateStudio("studioCopy.s1aac8b956f80"), 0.1, 200, 0.5, { autoHint: translateStudio("studioCopy.s560b45f7a8b4") })],
+    },
     {
         id: "dolly_zoom_out",
-        label: "希区柯克变焦",
+        label: translateStudio("studioCopy.sbe556e290967"),
         group: "dolly",
-        hint: "后退同时推长焦段：主体大小不变，背景向主体压近（《迷魂记》）",
+        hint: translateStudio("studioCopy.sbe822e40770d"),
         subject: "optional",
-        params: [number("distance", "后退", "米", 0.1, 200, 0.5, { autoHint: "退到 2 倍距离" }), AIM],
+        params: [number("distance", translateStudio("studioCopy.s2d1d8c1e3895"), translateStudio("studioCopy.s1aac8b956f80"), 0.1, 200, 0.5, { autoHint: translateStudio("studioCopy.sd5b48f83952a") }), AIM],
     },
     {
         id: "dolly_zoom_in",
-        label: "反向希区柯克",
+        label: translateStudio("studioCopy.s9bd4db83e485"),
         group: "dolly",
-        hint: "推近同时缩短焦段：主体大小不变，背景向后拉开（《大白鲨》）",
+        hint: translateStudio("studioCopy.s766d4bcbc9c7"),
         subject: "optional",
-        params: [number("distance", "推近", "米", 0.1, 200, 0.5, { autoHint: "推到一半距离" }), AIM],
+        params: [number("distance", translateStudio("studioCopy.s821476a72bd3"), translateStudio("studioCopy.s1aac8b956f80"), 0.1, 200, 0.5, { autoHint: translateStudio("studioCopy.sdb2ba5aeae05") }), AIM],
     },
-    { id: "zoom_in", label: "变焦推", group: "dolly", hint: "机位不动，只把焦段推长", subject: "none", params: [number("focalLength", "推到", "mm", 8, 300, 1, { autoHint: "焦段 ×2" })] },
-    { id: "zoom_out", label: "变焦拉", group: "dolly", hint: "机位不动，焦段变短看得更广", subject: "none", params: [number("focalLength", "拉到", "mm", 8, 300, 1, { autoHint: "焦段 ×0.5" })] },
-    { id: "pan_left", label: "左摇", group: "pan", hint: "机位不动，镜头向左转", subject: "none", params: [number("angle", "角度", "°", 1, 360, 5, { defaultValue: 30 })] },
-    { id: "pan_right", label: "右摇", group: "pan", hint: "机位不动，镜头向右转", subject: "none", params: [number("angle", "角度", "°", 1, 360, 5, { defaultValue: 30 })] },
-    { id: "tilt_up", label: "上摇", group: "pan", hint: "机位不动，镜头向上仰", subject: "none", params: [number("angle", "角度", "°", 1, 80, 1, { defaultValue: 15 })] },
-    { id: "tilt_down", label: "下摇", group: "pan", hint: "机位不动，镜头向下俯", subject: "none", params: [number("angle", "角度", "°", 1, 80, 1, { defaultValue: 15 })] },
-    { id: "whip_pan_left", label: "左甩", group: "pan", hint: "极快的横摇，常用作转场", subject: "none", duration: 0.5, params: [number("angle", "角度", "°", 15, 270, 5, { defaultValue: 90 })] },
-    { id: "whip_pan_right", label: "右甩", group: "pan", hint: "极快的横摇，常用作转场", subject: "none", duration: 0.5, params: [number("angle", "角度", "°", 15, 270, 5, { defaultValue: 90 })] },
-    { id: "truck_left", label: "左移", group: "pan", hint: "机位与焦点一起向左平移", subject: "none", params: [number("distance", "距离", "米", 0.1, 200, 0.5, { defaultValue: 2 })] },
-    { id: "truck_right", label: "右移", group: "pan", hint: "机位与焦点一起向右平移", subject: "none", params: [number("distance", "距离", "米", 0.1, 200, 0.5, { defaultValue: 2 })] },
-    { id: "roll", label: "旋转", group: "pan", hint: "绕视线旋转画面（荷兰角），正数向右倾", subject: "none", params: [number("angle", "角度", "°", -180, 180, 1, { defaultValue: 15 })] },
-    { id: "pedestal_up", label: "升", group: "crane", hint: "机位与焦点一起升高", subject: "none", params: [number("distance", "升高", "米", 0.1, 100, 0.5, { defaultValue: 1 })] },
-    { id: "pedestal_down", label: "降", group: "crane", hint: "机位与焦点一起降低", subject: "none", params: [number("distance", "降低", "米", 0.1, 100, 0.5, { defaultValue: 1 })] },
+    {
+        id: "zoom_in",
+        label: translateStudio("studioCopy.s0e82e5f4123f"),
+        group: "dolly",
+        hint: translateStudio("studioCopy.s10a22d6add6f"),
+        subject: "none",
+        params: [number("focalLength", translateStudio("studioCopy.s5e9031144d4f"), "mm", 8, 300, 1, { autoHint: translateStudio("studioCopy.s264e2742314f") })],
+    },
+    {
+        id: "zoom_out",
+        label: translateStudio("studioCopy.s62a52579742e"),
+        group: "dolly",
+        hint: translateStudio("studioCopy.s9cbda7496b5f"),
+        subject: "none",
+        params: [number("focalLength", translateStudio("studioCopy.sd7fab2fcba28"), "mm", 8, 300, 1, { autoHint: translateStudio("studioCopy.s873474595363") })],
+    },
+    {
+        id: "pan_left",
+        label: translateStudio("studioCopy.s32f456659419"),
+        group: "pan",
+        hint: translateStudio("studioCopy.sdc244578c496"),
+        subject: "none",
+        params: [number("angle", translateStudio("studioCopy.s8d855790e87a"), "°", 1, 360, 5, { defaultValue: 30 })],
+    },
+    {
+        id: "pan_right",
+        label: translateStudio("studioCopy.s973cb1d8a74b"),
+        group: "pan",
+        hint: translateStudio("studioCopy.s3ebae72a9dc4"),
+        subject: "none",
+        params: [number("angle", translateStudio("studioCopy.s8d855790e87a"), "°", 1, 360, 5, { defaultValue: 30 })],
+    },
+    {
+        id: "tilt_up",
+        label: translateStudio("studioCopy.se05255ee6c54"),
+        group: "pan",
+        hint: translateStudio("studioCopy.sb46bbc61e781"),
+        subject: "none",
+        params: [number("angle", translateStudio("studioCopy.s8d855790e87a"), "°", 1, 80, 1, { defaultValue: 15 })],
+    },
+    {
+        id: "tilt_down",
+        label: translateStudio("studioCopy.sb8a32b03922d"),
+        group: "pan",
+        hint: translateStudio("studioCopy.s2f12f50a80a4"),
+        subject: "none",
+        params: [number("angle", translateStudio("studioCopy.s8d855790e87a"), "°", 1, 80, 1, { defaultValue: 15 })],
+    },
+    {
+        id: "whip_pan_left",
+        label: translateStudio("studioCopy.s6dc0fcd616c5"),
+        group: "pan",
+        hint: translateStudio("studioCopy.se53d54d7beb7"),
+        subject: "none",
+        duration: 0.5,
+        params: [number("angle", translateStudio("studioCopy.s8d855790e87a"), "°", 15, 270, 5, { defaultValue: 90 })],
+    },
+    {
+        id: "whip_pan_right",
+        label: translateStudio("studioCopy.s9c0f6d18f5e0"),
+        group: "pan",
+        hint: translateStudio("studioCopy.se53d54d7beb7"),
+        subject: "none",
+        duration: 0.5,
+        params: [number("angle", translateStudio("studioCopy.s8d855790e87a"), "°", 15, 270, 5, { defaultValue: 90 })],
+    },
+    {
+        id: "truck_left",
+        label: translateStudio("studioCopy.sab52c89c199d"),
+        group: "pan",
+        hint: translateStudio("studioCopy.se1d1962b9443"),
+        subject: "none",
+        params: [number("distance", translateStudio("studioCopy.s3865483de52d"), translateStudio("studioCopy.s1aac8b956f80"), 0.1, 200, 0.5, { defaultValue: 2 })],
+    },
+    {
+        id: "truck_right",
+        label: translateStudio("studioCopy.s5cb1517e101e"),
+        group: "pan",
+        hint: translateStudio("studioCopy.s46e003a7c0ec"),
+        subject: "none",
+        params: [number("distance", translateStudio("studioCopy.s3865483de52d"), translateStudio("studioCopy.s1aac8b956f80"), 0.1, 200, 0.5, { defaultValue: 2 })],
+    },
+    {
+        id: "roll",
+        label: translateStudio("studioCopy.s68eb90fa809e"),
+        group: "pan",
+        hint: translateStudio("studioCopy.s02745c3b485f"),
+        subject: "none",
+        params: [number("angle", translateStudio("studioCopy.s8d855790e87a"), "°", -180, 180, 1, { defaultValue: 15 })],
+    },
+    {
+        id: "pedestal_up",
+        label: translateStudio("studioCopy.saa65429cd42b"),
+        group: "crane",
+        hint: translateStudio("studioCopy.s8d9c2f166c12"),
+        subject: "none",
+        params: [number("distance", translateStudio("studioCopy.s32d30e422f96"), translateStudio("studioCopy.s1aac8b956f80"), 0.1, 100, 0.5, { defaultValue: 1 })],
+    },
+    {
+        id: "pedestal_down",
+        label: translateStudio("studioCopy.s42432e177334"),
+        group: "crane",
+        hint: translateStudio("studioCopy.s556bfd9efa10"),
+        subject: "none",
+        params: [number("distance", translateStudio("studioCopy.sc5ec0b489a76"), translateStudio("studioCopy.s1aac8b956f80"), 0.1, 100, 0.5, { defaultValue: 1 })],
+    },
     {
         id: "crane_up",
-        label: "摇臂升",
+        label: translateStudio("studioCopy.sfff909b8b9d9"),
         group: "crane",
-        hint: "机位升高、镜头一直对着焦点；同时后退就是航拍拉升",
+        hint: translateStudio("studioCopy.sd7168dbe4509"),
         subject: "none",
-        params: [number("height", "升高", "米", 0.2, 100, 0.5, { defaultValue: 2.5 }), number("distance", "同时后退", "米", 0, 200, 0.5, { defaultValue: 0 })],
+        params: [
+            number("height", translateStudio("studioCopy.s32d30e422f96"), translateStudio("studioCopy.s1aac8b956f80"), 0.2, 100, 0.5, { defaultValue: 2.5 }),
+            number("distance", translateStudio("studioCopy.sded75ca018a4"), translateStudio("studioCopy.s1aac8b956f80"), 0, 200, 0.5, { defaultValue: 0 }),
+        ],
     },
     {
         id: "crane_down",
-        label: "摇臂降",
+        label: translateStudio("studioCopy.sb37118e6509e"),
         group: "crane",
-        hint: "机位降低、镜头一直对着焦点；可同时前推",
+        hint: translateStudio("studioCopy.sc5ec0b43accc"),
         subject: "none",
-        params: [number("height", "降低", "米", 0.2, 100, 0.5, { defaultValue: 2 }), number("distance", "同时前推", "米", 0, 200, 0.5, { defaultValue: 0 })],
+        params: [
+            number("height", translateStudio("studioCopy.sc5ec0b489a76"), translateStudio("studioCopy.s1aac8b956f80"), 0.2, 100, 0.5, { defaultValue: 2 }),
+            number("distance", translateStudio("studioCopy.sb4f7a967a3cf"), translateStudio("studioCopy.s1aac8b956f80"), 0, 200, 0.5, { defaultValue: 0 }),
+        ],
     },
     {
         id: "orbit_left",
-        label: "左环绕",
+        label: translateStudio("studioCopy.sbab58d692599"),
         group: "crane",
-        hint: "绕主体（未指定时绕焦点）向左转；主体在移动时与跟拍叠加",
+        hint: translateStudio("studioCopy.s28188d0b8384"),
         subject: "optional",
-        params: [number("angle", "角度", "°", 5, 720, 5, { defaultValue: 90 }), number("rise", "同时升高", "米", -50, 50, 0.5, { defaultValue: 0 }), AIM],
+        params: [
+            number("angle", translateStudio("studioCopy.s8d855790e87a"), "°", 5, 720, 5, { defaultValue: 90 }),
+            number("rise", translateStudio("studioCopy.s02931dd539b1"), translateStudio("studioCopy.s1aac8b956f80"), -50, 50, 0.5, { defaultValue: 0 }),
+            AIM,
+        ],
     },
     {
         id: "orbit_right",
-        label: "右环绕",
+        label: translateStudio("studioCopy.sfba7f439415b"),
         group: "crane",
-        hint: "绕主体（未指定时绕焦点）向右转；主体在移动时与跟拍叠加",
+        hint: translateStudio("studioCopy.sfe22d448a9ad"),
         subject: "optional",
-        params: [number("angle", "角度", "°", 5, 720, 5, { defaultValue: 90 }), number("rise", "同时升高", "米", -50, 50, 0.5, { defaultValue: 0 }), AIM],
+        params: [
+            number("angle", translateStudio("studioCopy.s8d855790e87a"), "°", 5, 720, 5, { defaultValue: 90 }),
+            number("rise", translateStudio("studioCopy.s02931dd539b1"), translateStudio("studioCopy.s1aac8b956f80"), -50, 50, 0.5, { defaultValue: 0 }),
+            AIM,
+        ],
     },
     {
         id: "follow",
-        label: "跟拍",
+        label: translateStudio("studioCopy.s3069fbf8e741"),
         group: "follow",
-        hint: "跟着主体移动；人物飞行、御剑时机位一起升空。换方位或景别时绕主体过渡（切入用时）",
+        hint: translateStudio("studioCopy.s6ca43388690d"),
         subject: "required",
         params: [
             SIDE,
             SHOT_SIZE,
-            number("distance", "距离", "米", 0, 60, 0.5, { autoHint: "按方位或景别" }),
-            number("height", "高度", "米", -5, 100, 0.1, { autoHint: "按方位或景别" }),
-            number("lag", "滞后", "秒", 0, 2, 0.05, { defaultValue: 0.25 }),
-            number("blend", "切入用时", "秒", 0, 10, 0.1, { autoHint: "≤0.6 秒" }),
+            number("distance", translateStudio("studioCopy.s3865483de52d"), translateStudio("studioCopy.s1aac8b956f80"), 0, 60, 0.5, { autoHint: translateStudio("studioCopy.s88db1b82352e") }),
+            number("height", translateStudio("studioCopy.s968dd036cbb1"), translateStudio("studioCopy.s1aac8b956f80"), -5, 100, 0.1, { autoHint: translateStudio("studioCopy.s88db1b82352e") }),
+            number("lag", translateStudio("studioCopy.sd7718e74c3af"), translateStudio("studioCopy.s9dcdc2b289b9"), 0, 2, 0.05, { defaultValue: 0.25 }),
+            number("blend", translateStudio("studioCopy.s90c77fc9f5ad"), translateStudio("studioCopy.s9dcdc2b289b9"), 0, 10, 0.1, { autoHint: translateStudio("studioCopy.s8473792f5d8f") }),
             AIM,
         ],
     },
-    { id: "look_at", label: "跟摇", group: "follow", hint: "机位不动，镜头始终盯住主体", subject: "required", params: [AIM] },
-    { id: "handheld", label: "手持", group: "texture", hint: "呼吸感的轻微晃动，可与其他运镜叠加", subject: "none", layer: true, params: [INTENSITY] },
-    { id: "shake", label: "震动", group: "texture", hint: "撞击、爆炸时的画面冲击，快速衰减", subject: "none", layer: true, duration: 0.6, params: [INTENSITY] },
+    { id: "look_at", label: translateStudio("studioCopy.s717fe9e27ded"), group: "follow", hint: translateStudio("studioCopy.sf43424781f16"), subject: "required", params: [AIM] },
+    { id: "handheld", label: translateStudio("studioCopy.s4d678069287d"), group: "texture", hint: translateStudio("studioCopy.s69c9ef4cda82"), subject: "none", layer: true, params: [INTENSITY] },
+    { id: "shake", label: translateStudio("studioCopy.s44349279c202"), group: "texture", hint: translateStudio("studioCopy.s4b8ab46193e4"), subject: "none", layer: true, duration: 0.6, params: [INTENSITY] },
 ];
 
 const TECHNIQUE_BY_ID = new Map(PREVIS_CAMERA_TECHNIQUES.map((item) => [item.id, item]));
@@ -244,9 +366,9 @@ export type PrevisCameraRecipe = {
 export const PREVIS_CAMERA_RECIPES: PrevisCameraRecipe[] = [
     {
         id: "ots_to_closeup",
-        label: "过肩跟随转正面特写",
-        source: "斯坦尼康长镜头（《摔角王》式背后跟随）",
-        hint: "贴着人物肩后跟着走，再绕到正面收成近景，最后收到面部大特写",
+        label: translateStudio("studioCopy.sc526c0f1fad8"),
+        source: translateStudio("studioCopy.s4cd9315bc345"),
+        hint: translateStudio("studioCopy.se786ff2782fb"),
         subject: "required",
         segments: [
             { technique: "follow", at: 0, span: 0.75, params: { side: "shoulder" } },
@@ -257,9 +379,9 @@ export const PREVIS_CAMERA_RECIPES: PrevisCameraRecipe[] = [
     },
     {
         id: "walk_and_talk",
-        label: "倒退跟拍收紧",
-        source: "《白宫风云》walk and talk",
-        hint: "在人物前方倒退跟拍中景，说到关键处收紧到近景",
+        label: translateStudio("studioCopy.sc3b9ee75f583"),
+        source: translateStudio("studioCopy.s8d20b78935af"),
+        hint: translateStudio("studioCopy.sfa1acef70822"),
         subject: "required",
         segments: [
             { technique: "follow", at: 0, span: 1, params: { side: "front", shotSize: "medium", lag: 0.2 } },
@@ -269,37 +391,79 @@ export const PREVIS_CAMERA_RECIPES: PrevisCameraRecipe[] = [
     },
     {
         id: "hero_reveal",
-        label: "背影绕前亮相",
-        source: "史诗片英雄亮相",
-        hint: "从背后全景跟随，缓慢绕到正面并降低机位，收成仰拍近景",
+        label: translateStudio("studioCopy.s50f16b567cee"),
+        source: translateStudio("studioCopy.saa80834a0e47"),
+        hint: translateStudio("studioCopy.sf4627a8c2b95"),
         subject: "required",
         segments: [
             { technique: "follow", at: 0, span: 0.85, params: { side: "behind", shotSize: "full", lag: 0.15 } },
             { technique: "follow", at: 0.3, span: 0.7, blendSpan: 0.55, params: { side: "front", shotSize: "close_up", height: 0.9, lag: 0.15 } },
         ],
     },
-    { id: "vertigo", label: "眩晕变焦", source: "希区柯克《迷魂记》", hint: "后退同时推焦，主体不变、背景压近", subject: "optional", segments: [{ technique: "dolly_zoom_out", at: 0, span: 1 }] },
-    { id: "emotional_push", label: "情绪推镜", source: "斯皮尔伯格", hint: "缓慢推近人物，强调顿悟与情绪", subject: "none", segments: [{ technique: "push_in", at: 0, span: 1 }] },
-    { id: "hero_orbit", label: "英雄环绕", source: "迈克尔·贝", hint: "绕主体转半圈，配低机位更有气势", subject: "optional", segments: [{ technique: "orbit_right", at: 0, span: 1, params: { angle: 180 } }] },
-    { id: "aerial_reveal", label: "航拍拉升", source: "诺兰", hint: "升高并后退，揭示整个世界", subject: "none", segments: [{ technique: "crane_up", at: 0, span: 1, params: { height: 12, distance: 16 } }] },
+    {
+        id: "vertigo",
+        label: translateStudio("studioCopy.sc778d0d63e81"),
+        source: translateStudio("studioCopy.s78e8ea34099d"),
+        hint: translateStudio("studioCopy.sb1685b71417e"),
+        subject: "optional",
+        segments: [{ technique: "dolly_zoom_out", at: 0, span: 1 }],
+    },
+    {
+        id: "emotional_push",
+        label: translateStudio("studioCopy.s2c6aeb2d8fb7"),
+        source: translateStudio("studioCopy.sb5c33250e1dd"),
+        hint: translateStudio("studioCopy.sda68334d8ef7"),
+        subject: "none",
+        segments: [{ technique: "push_in", at: 0, span: 1 }],
+    },
+    {
+        id: "hero_orbit",
+        label: translateStudio("studioCopy.s8bb94028dca4"),
+        source: translateStudio("studioCopy.s0dcf59c41d9c"),
+        hint: translateStudio("studioCopy.s96ed79c9b4bb"),
+        subject: "optional",
+        segments: [{ technique: "orbit_right", at: 0, span: 1, params: { angle: 180 } }],
+    },
+    {
+        id: "aerial_reveal",
+        label: translateStudio("studioCopy.scdef3695d60d"),
+        source: translateStudio("studioCopy.sd859efc7d7b0"),
+        hint: translateStudio("studioCopy.scf437f1255e2"),
+        subject: "none",
+        segments: [{ technique: "crane_up", at: 0, span: 1, params: { height: 12, distance: 16 } }],
+    },
     {
         id: "intimate_handheld",
-        label: "贴身手持",
-        source: "王家卫",
-        hint: "近距离跟着人物，叠加手持晃动",
+        label: translateStudio("studioCopy.s6f6422ce0c04"),
+        source: translateStudio("studioCopy.s414aee5562c3"),
+        hint: translateStudio("studioCopy.s6a7676659258"),
         subject: "required",
         segments: [
             { technique: "follow", at: 0, span: 1, params: { side: "behind", distance: 2.2, lag: 0.12 } },
             { technique: "handheld", at: 0, span: 1, params: { intensity: 1.6 } },
         ],
     },
-    { id: "symmetric_follow", label: "一点透视跟拍", source: "库布里克《闪灵》", hint: "人物正后方居中跟随", subject: "required", segments: [{ technique: "follow", at: 0, span: 1, params: { side: "behind", distance: 5, lag: 0.3 } }] },
-    { id: "side_track", label: "侧面平移跟拍", source: "黑泽明", hint: "与人物平行移动，看清动作全貌", subject: "required", segments: [{ technique: "follow", at: 0, span: 1, params: { side: "left", distance: 6, lag: 0.2 } }] },
+    {
+        id: "symmetric_follow",
+        label: translateStudio("studioCopy.s66f8a50ade0f"),
+        source: translateStudio("studioCopy.sc2debe976487"),
+        hint: translateStudio("studioCopy.scb14d5bd4a81"),
+        subject: "required",
+        segments: [{ technique: "follow", at: 0, span: 1, params: { side: "behind", distance: 5, lag: 0.3 } }],
+    },
+    {
+        id: "side_track",
+        label: translateStudio("studioCopy.sa2c7333f81b1"),
+        source: translateStudio("studioCopy.sc5dab579ebf3"),
+        hint: translateStudio("studioCopy.scecce8d17b58"),
+        subject: "required",
+        segments: [{ technique: "follow", at: 0, span: 1, params: { side: "left", distance: 6, lag: 0.2 } }],
+    },
     {
         id: "whip_transition",
-        label: "横移甩镜",
-        source: "韦斯·安德森",
-        hint: "平稳横移，结尾快速甩镜转场",
+        label: translateStudio("studioCopy.s1864c6204ed9"),
+        source: translateStudio("studioCopy.s445314d594e9"),
+        hint: translateStudio("studioCopy.s37e1b3872aef"),
         subject: "none",
         segments: [
             { technique: "truck_right", at: 0, span: 1, params: { distance: 2.5 } },
@@ -308,18 +472,39 @@ export const PREVIS_CAMERA_RECIPES: PrevisCameraRecipe[] = [
     },
     {
         id: "sword_chase",
-        label: "御剑跟拍",
-        source: "仙侠动作",
-        hint: "跟在人物后方一起升空，后半段绕到侧面",
+        label: translateStudio("studioCopy.s7917e8bb1b83"),
+        source: translateStudio("studioCopy.s91be670392df"),
+        hint: translateStudio("studioCopy.sb0e574c4695e"),
         subject: "required",
         segments: [
             { technique: "follow", at: 0, span: 1, params: { side: "behind", distance: 6, lag: 0.35 } },
             { technique: "orbit_left", at: 0.5, span: 0.5, params: { angle: 120 } },
         ],
     },
-    { id: "spiral_rise", label: "螺旋升镜", source: "长镜头", hint: "绕主体一圈同时升高", subject: "optional", segments: [{ technique: "orbit_left", at: 0, span: 1, params: { angle: 360, rise: 4 } }] },
-    { id: "crash_zoom", label: "急推变焦", source: "港式动作片", hint: "播放头处 0.4 秒猛推焦段", subject: "none", segments: [{ technique: "zoom_in", at: 0, span: 1, max: 0.4, easing: "linear" }] },
-    { id: "impact_shake", label: "冲击震屏", source: "动作片", hint: "播放头处 0.6 秒震动", subject: "none", segments: [{ technique: "shake", at: 0, span: 1, max: 0.6, params: { intensity: 1.2 } }] },
+    {
+        id: "spiral_rise",
+        label: translateStudio("studioCopy.sc0ff2e9dce41"),
+        source: translateStudio("studioCopy.sad2ad9efc73a"),
+        hint: translateStudio("studioCopy.s1792bcb450eb"),
+        subject: "optional",
+        segments: [{ technique: "orbit_left", at: 0, span: 1, params: { angle: 360, rise: 4 } }],
+    },
+    {
+        id: "crash_zoom",
+        label: translateStudio("studioCopy.s1866f27820d3"),
+        source: translateStudio("studioCopy.s8fb665ccd050"),
+        hint: translateStudio("studioCopy.s93c911bc9f7e"),
+        subject: "none",
+        segments: [{ technique: "zoom_in", at: 0, span: 1, max: 0.4, easing: "linear" }],
+    },
+    {
+        id: "impact_shake",
+        label: translateStudio("studioCopy.s9e3bcca9e15c"),
+        source: translateStudio("studioCopy.s9f99ab6a6403"),
+        hint: translateStudio("studioCopy.s49bed306e66f"),
+        subject: "none",
+        segments: [{ technique: "shake", at: 0, span: 1, max: 0.6, params: { intensity: 1.2 } }],
+    },
 ];
 
 const roundRecipeTime = (value: number) => Math.round(value * 1000) / 1000;
@@ -374,78 +559,78 @@ export function describePrevisCameraMove(move: PrevisCameraMoveSegment, scene?: 
 export function previsCameraMovePhrase(move: PrevisCameraMoveSegment, scene?: Pick<PrevisScene, "objects">) {
     const value = (key: Parameters<typeof previsCameraMoveNumber>[1]) => previsCameraMoveNumber(move, key);
     const subject = subjectName(scene, move.subjectId);
-    const slow = move.duration >= 3 ? "缓慢" : "";
-    const meters = (amount: number | undefined, prefix = "约 ") => (amount ? `${prefix}${formatNumber(amount)} 米` : "");
+    const slow = move.duration >= 3 ? translateStudio("studioCopy.s002b4b0bd251") : "";
+    const meters = (amount: number | undefined, prefix = translateStudio("studioCopy.s5890c084b931")) => (amount ? translateStudio("studioCopy.se6412be634f1", { p0: prefix, p1: formatNumber(amount) }) : "");
     const degrees = (fallback: number) => `${formatNumber(Math.abs(value("angle") ?? fallback))}°`;
     switch (move.technique) {
         case "push_in":
-            return `镜头${slow}推近${meters(value("distance"))}`;
+            return translateStudio("studioCopy.s323c5fd273fd", { p0: slow, p1: meters(value("distance")) });
         case "pull_out":
-            return `镜头${slow}拉远${meters(value("distance"))}`;
+            return translateStudio("studioCopy.sfd1aa6ec29a4", { p0: slow, p1: meters(value("distance")) });
         case "dolly_zoom_out":
-            return `希区柯克变焦：机位后退同时焦段推长，${subject ?? "主体"}在画面中大小不变、背景向其压近`;
+            return translateStudio("studioCopy.sd9b92cd24bd1", { p0: subject ?? "主体" });
         case "dolly_zoom_in":
-            return `反向希区柯克变焦：机位推近同时焦段变短，${subject ?? "主体"}大小不变、背景向后拉开`;
+            return translateStudio("studioCopy.s6e61c5b6ff57", { p0: subject ?? "主体" });
         case "zoom_in":
-            return `镜头变焦推近${value("focalLength") ? `至 ${formatNumber(value("focalLength")!)}mm` : ""}，机位不动`;
+            return translateStudio("studioCopy.s55d54f0da923", { p0: value("focalLength") ? `至 ${formatNumber(value("focalLength")!)}mm` : "" });
         case "zoom_out":
-            return `镜头变焦拉远${value("focalLength") ? `至 ${formatNumber(value("focalLength")!)}mm` : ""}，机位不动`;
+            return translateStudio("studioCopy.s94f3532a4ecd", { p0: value("focalLength") ? `至 ${formatNumber(value("focalLength")!)}mm` : "" });
         case "pan_left":
         case "pan_right":
-            return `镜头向${move.technique === "pan_left" ? "左" : "右"}横摇 ${degrees(30)}`;
+            return translateStudio("studioCopy.s1df32304505d", { p0: move.technique === "pan_left" ? "左" : "右", p1: degrees(30) });
         case "tilt_up":
         case "tilt_down":
-            return `镜头${move.technique === "tilt_up" ? "向上仰摇" : "向下俯摇"} ${degrees(15)}`;
+            return translateStudio("studioCopy.s5509a42f6d6f", { p0: move.technique === "tilt_up" ? "向上仰摇" : "向下俯摇", p1: degrees(15) });
         case "whip_pan_left":
         case "whip_pan_right":
-            return `快速向${move.technique === "whip_pan_left" ? "左" : "右"}甩镜 ${degrees(90)}，画面带强烈运动模糊`;
+            return translateStudio("studioCopy.s0c4c98588b3c", { p0: move.technique === "whip_pan_left" ? "左" : "右", p1: degrees(90) });
         case "roll":
-            return `镜头绕光轴向${(value("angle") ?? 15) >= 0 ? "右" : "左"}旋转 ${degrees(15)}，形成倾斜的荷兰角`;
+            return translateStudio("studioCopy.s5e95aed565b6", { p0: (value("angle") ?? 15) >= 0 ? "右" : "左", p1: degrees(15) });
         case "truck_left":
         case "truck_right":
-            return `镜头向${move.technique === "truck_left" ? "左" : "右"}横移${meters(value("distance") ?? 2, " ")}`;
+            return translateStudio("studioCopy.s7df1ac6519b0", { p0: move.technique === "truck_left" ? "左" : "右", p1: meters(value("distance") ?? 2, " ") });
         case "pedestal_up":
         case "pedestal_down":
-            return `镜头平行${move.technique === "pedestal_up" ? "升高" : "降低"}${meters(value("distance") ?? 1, " ")}`;
+            return translateStudio("studioCopy.s3a059845b537", { p0: move.technique === "pedestal_up" ? "升高" : "降低", p1: meters(value("distance") ?? 1, " ") });
         case "crane_up":
-            return `摇臂升起${meters(value("height") ?? 2.5, " ")}${value("distance") ? `并后退 ${formatNumber(value("distance")!)} 米` : ""}，镜头始终对准主体，逐渐揭示全景`;
+            return translateStudio("studioCopy.s2b9ea1d77d01", { p0: meters(value("height") ?? 2.5, " "), p1: value("distance") ? `并后退 ${formatNumber(value("distance")!)} 米` : "" });
         case "crane_down":
-            return `摇臂下降${meters(value("height") ?? 2, " ")}${value("distance") ? `并前推 ${formatNumber(value("distance")!)} 米` : ""}，镜头始终对准主体`;
+            return translateStudio("studioCopy.s79a1796a427b", { p0: meters(value("height") ?? 2, " "), p1: value("distance") ? `并前推 ${formatNumber(value("distance")!)} 米` : "" });
         case "orbit_left":
         case "orbit_right": {
             const rise = value("rise");
-            return `镜头围绕${subject ?? "画面主体"}向${move.technique === "orbit_left" ? "左" : "右"}环绕 ${degrees(90)}${rise ? `，同时${rise > 0 ? "升高" : "降低"} ${formatNumber(Math.abs(rise))} 米` : ""}`;
+            return translateStudio("studioCopy.s4c66da1fd21a", { p0: subject ?? "画面主体", p1: move.technique === "orbit_left" ? "左" : "右", p2: degrees(90), p3: rise ? `，同时${rise > 0 ? "升高" : "降低"} ${formatNumber(Math.abs(rise))} 米` : "" });
         }
         case "follow": {
-            const who = subject ?? "主体";
-            const at = value("distance") ? ` ${formatNumber(value("distance")!)} 米处` : "";
+            const who = subject ?? translateStudio("studioCopy.sd6a7576b7962");
+            const at = value("distance") ? translateStudio("studioCopy.s1d4b6b396ddc", { p0: formatNumber(value("distance")!) }) : "";
             const size = resolvePrevisCameraFollowShotSize(move.params?.shotSize);
-            const framed = size ? `，景别为${size.label}` : "";
+            const framed = size ? translateStudio("studioCopy.sec38476f5b92", { p0: size.label }) : "";
             const blend = value("blend");
             // 切入用时较长的跟拍是一次可见的机位过渡：镜头绕着人物走到新方位，而不是硬切。
-            const arrive = blend && blend >= 0.8 ? `镜头用 ${formatNumber(blend)} 秒绕着${who}平滑移到` : "镜头在";
+            const arrive = blend && blend >= 0.8 ? translateStudio("studioCopy.s97473f3eb8bc", { p0: formatNumber(blend), p1: who }) : translateStudio("studioCopy.sb3ff49817f79");
             switch (resolvePrevisCameraFollowSide(move.params?.side).value) {
                 case "front":
-                    return `${arrive}${who}前方${at}倒退跟拍，始终拍到人物正面${framed}`;
+                    return translateStudio("studioCopy.sb90474277df7", { p0: arrive, p1: who, p2: at, p3: framed });
                 case "left":
                 case "right":
-                    return `${arrive}${who}${move.params?.side === "left" ? "左" : "右"}侧${at}平行跟拍，与人物同步移动${framed}`;
+                    return translateStudio("studioCopy.s28da472a635d", { p0: arrive, p1: who, p2: move.params?.side === "left" ? "左" : "右", p3: at, p4: framed });
                 case "above":
-                    return `${arrive}${who}正上方俯拍跟随`;
+                    return translateStudio("studioCopy.s5c4512a0b1b2", { p0: arrive, p1: who });
                 case "shoulder":
-                    return `${blend && blend >= 0.8 ? arrive + who + "肩后，" : ""}过${who}肩膀的过肩镜头，随人物前进`;
+                    return translateStudio("studioCopy.sd37353041704", { p0: blend && blend >= 0.8 ? arrive + who + "肩后，" : "", p1: who });
                 case "pov":
-                    return `${who}的主观视角镜头，随人物一起移动`;
+                    return translateStudio("studioCopy.sca79ec027d06", { p0: who });
                 default:
-                    return `${arrive}${who}身后${at}跟拍，与人物同步移动${framed}`;
+                    return translateStudio("studioCopy.s8b646c40e1dc", { p0: arrive, p1: who, p2: at, p3: framed });
             }
         }
         case "look_at":
-            return `机位不动，镜头跟摇始终对准${subject ?? "主体"}`;
+            return translateStudio("studioCopy.s662b71a7cdc1", { p0: subject ?? "主体" });
         case "handheld":
-            return "手持摄影的轻微呼吸感晃动";
+            return translateStudio("studioCopy.scafd5702463a");
         case "shake":
-            return "画面受冲击剧烈震动后迅速平息";
+            return translateStudio("studioCopy.s011d76d1a560");
         default:
             return "";
     }

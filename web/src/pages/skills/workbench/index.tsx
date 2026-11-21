@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Button } from "antd";
 import { ArrowLeft, Code2, Columns2, Command, ExternalLink, Eye, FileWarning, Info, LoaderCircle, Lock, PanelLeft, Plus, RefreshCw, Save, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
@@ -109,8 +110,8 @@ function readExpanded(skillId: string): Set<string> | null {
 
 function sourceLabel(source: string) {
     if (source === "github") return "GitHub";
-    if (source === "zip") return "技能包";
-    if (source === "builtin") return "内置技能";
+    if (source === "zip") return translateStudio("studioCopy.s82fcfca406fd");
+    if (source === "builtin") return translateStudio("studioCopy.s08e36c69825d");
     return "Markdown";
 }
 
@@ -139,7 +140,7 @@ const userWorkbenchApi: SkillWorkbenchApi = { getSkill, listFiles: listSkillFile
 
 export default function SkillWorkbenchPage() {
     const { skillId = "" } = useParams();
-    return <SkillWorkbench skillId={skillId} api={userWorkbenchApi} back={{ to: "/skills", label: "技能库" }} />;
+    return <SkillWorkbench skillId={skillId} api={userWorkbenchApi} back={{ to: "/skills", label: translateStudio("nav.tools.skills") }} />;
 }
 
 export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProps) {
@@ -214,7 +215,7 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                 setFocusedPath((current) => current || SKILL_ENTRY_PATH);
             })
             .catch((error) => {
-                if (generation === generationRef.current) setLoadError(errorMessage(error, "技能文件加载失败"));
+                if (generation === generationRef.current) setLoadError(errorMessage(error, translateStudio("studioCopy.s45baf2c8c43a")));
             })
             .finally(() => {
                 if (generation === generationRef.current) setLoading(false);
@@ -286,7 +287,7 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                 return;
             }
             if (meta && meta.size > SKILL_TEXT_LIMIT_BYTES) {
-                setFileStates((current) => new Map(current).set(origin, { status: "error", message: "文件超过 512KB，无法在线编辑，请下载后查看。" }));
+                setFileStates((current) => new Map(current).set(origin, { status: "error", message: translateStudio("studioCopy.scd4020fcc0da") }));
                 return;
             }
             const generation = generationRef.current;
@@ -307,7 +308,7 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                 })
                 .catch((error) => {
                     if (generation !== generationRef.current) return;
-                    setFileStates((current) => new Map(current).set(origin, { status: "error", message: errorMessage(error, "文件读取失败") }));
+                    setFileStates((current) => new Map(current).set(origin, { status: "error", message: errorMessage(error, translateStudio("studioCopy.s3d943f807f07")) }));
                 });
         },
         [api, baseContents, baseFiles, entryByPath, fileStates, skill],
@@ -403,12 +404,12 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
             const target = joinPath(parentPath(input.path), raw);
             const invalid = validateSkillPath(target);
             if (invalid) return invalid;
-            if (target === SKILL_ENTRY_PATH) return "SKILL.md 是技能入口，不能被替换";
+            if (target === SKILL_ENTRY_PATH) return translateStudio("studioCopy.sb86392180c81");
             const ignore = (path: string) => (input.type === "file" ? path === input.path : isDescendantPath(path, input.path));
             const conflict = pathConflict(target, filePaths, input.type === "folder" ? new Set([...folders].filter((path) => path !== input.path && !isDescendantPath(path, input.path))) : folders, ignore);
             if (conflict) return conflict;
-            if (input.type === "folder" && isDescendantPath(target, input.path)) return "不能移动到自身内部";
-            if (input.type === "file" && isTextEditablePath(input.path) && !isTextEditablePath(target) && dirtyPaths.has(input.path)) return "有未保存修改的文本文件不能改为二进制扩展名";
+            if (input.type === "folder" && isDescendantPath(target, input.path)) return translateStudio("studioCopy.sd181585fc1d9");
+            if (input.type === "file" && isTextEditablePath(input.path) && !isTextEditablePath(target) && dirtyPaths.has(input.path)) return translateStudio("studioCopy.sda7bae220c00");
             renamePrefix(input.path, target, input.type === "folder");
             setExplorerInput(null);
             return null;
@@ -425,8 +426,8 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
             setExplorerInput(null);
             return null;
         }
-        if (!isTextEditablePath(target)) return "这里只能新建文本文件；图片等二进制资源请通过 ZIP 安装";
-        if (filePaths.size >= SKILL_MAX_FILES) return `技能包最多 ${SKILL_MAX_FILES} 个文件`;
+        if (!isTextEditablePath(target)) return translateStudio("studioCopy.s4aff2dde2a6f");
+        if (filePaths.size >= SKILL_MAX_FILES) return translateStudio("studioCopy.sbdd3d42feccc", { p0: SKILL_MAX_FILES });
         setEntries((current) => [...current, { path: target, origin: null }]);
         setBuffers((current) => new Map(current).set(target, ""));
         setExplorerInput(null);
@@ -447,11 +448,11 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
         if (readOnly || row.path === SKILL_ENTRY_PATH) return;
         const affected = row.type === "file" ? [row.path] : entries.filter((entry) => isDescendantPath(entry.path, row.path)).map((entry) => entry.path);
         modal.confirm({
-            title: row.type === "file" ? `删除“${baseName(row.path)}”？` : `删除文件夹“${baseName(row.path)}”？`,
-            content: row.type === "file" ? "保存后才会从技能包中移除；保存前可通过“放弃修改”恢复。" : `将移除其中 ${affected.length} 个文件。保存后生效，保存前可通过“放弃修改”恢复。`,
-            okText: "删除",
+            title: row.type === "file" ? translateStudio("studioCopy.sc06f17a9467c", { p0: baseName(row.path) }) : translateStudio("studioCopy.se62f86be9350", { p0: baseName(row.path) }),
+            content: row.type === "file" ? translateStudio("studioCopy.sfe1cdefa8132") : translateStudio("studioCopy.sfaea469dfeed", { p0: affected.length }),
+            okText: translateStudio("studioCopy.s2f9daa828907"),
             okButtonProps: { danger: true },
-            cancelText: "取消",
+            cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
             onOk: () => {
                 const removed = new Set(affected);
                 setEntries((current) => current.filter((entry) => !removed.has(entry.path)));
@@ -488,11 +489,11 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
     const discardAll = () => {
         if (!pendingCount) return;
         modal.confirm({
-            title: "放弃全部未保存的修改？",
-            content: `${pendingCount} 处修改（含新建、改名和删除）将恢复到当前版本。`,
-            okText: "放弃修改",
+            title: translateStudio("studioCopy.s6027c28560aa"),
+            content: translateStudio("studioCopy.s471573a477c5", { p0: pendingCount }),
+            okText: translateStudio("studioCopy.s9b7824cefa1e"),
             okButtonProps: { danger: true },
-            cancelText: "继续编辑",
+            cancelText: translateStudio("account.settings.prompts.switchCancel"),
             onOk: resetToBaseline,
         });
     };
@@ -501,19 +502,19 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
     const save = async () => {
         if (!skill || readOnly || saving) return;
         if (!pendingCount) {
-            message.info("没有需要保存的修改");
+            message.info(translateStudio("studioCopy.s6bc0667e35f2"));
             return;
         }
         for (const entry of entries) {
             const text = buffers.get(entry.path);
             if (text !== undefined && utf8ByteLength(text) > SKILL_TEXT_LIMIT_BYTES) {
-                message.error(`${entry.path} 超过 512KB，无法保存`);
+                message.error(translateStudio("studioCopy.s9c2320ae3e55", { p0: entry.path }));
                 return;
             }
         }
         const operations: SkillFileOperation[] = buildSaveOperations({ basePaths: baseFiles.keys(), entries, buffers, baseContents });
         if (!operations.length) {
-            message.info("没有需要保存的修改");
+            message.info(translateStudio("studioCopy.s6bc0667e35f2"));
             return;
         }
         setSaving(true);
@@ -538,22 +539,22 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
             setBuffers(new Map());
             setExplicitFolders((current) => new Set([...current].filter((folder) => ![...files.keys()].some((path) => isDescendantPath(path, folder)))));
             setTabs((current) => current.filter((tab) => files.has(tab.path)).map((tab) => ({ ...tab, preview: false })));
-            message.success(result.changed ? `已保存，生成版本 ${result.skill.version || ""}`.trim() : "内容没有变化，未生成新版本");
+            message.success(result.changed ? translateStudio("studioCopy.s61280e82ced0", { p0: result.skill.version || "" }).trim() : translateStudio("studioCopy.s069ae3faf895"));
         } catch (error) {
             if (error instanceof ApiError && error.reason === SKILL_VERSION_CONFLICT_REASON) {
                 modal.confirm({
-                    title: "技能已在其他地方更新",
-                    content: "当前编辑基于旧版本，无法直接保存。重新加载会丢弃这里的未保存修改；也可以先复制需要保留的内容再重新加载。",
-                    okText: "重新加载",
+                    title: translateStudio("studioCopy.s9fee9fe1fa57"),
+                    content: translateStudio("studioCopy.sc0c07ff6cf22"),
+                    okText: translateStudio("account.layout.state.reload"),
                     okButtonProps: { danger: true },
-                    cancelText: "继续编辑",
+                    cancelText: translateStudio("account.settings.prompts.switchCancel"),
                     onOk: () => setReloadKey((value) => value + 1),
                 });
                 return;
             }
             const operationIndex = error instanceof ApiError ? Number(error.details?.operationIndex) : NaN;
             const target = Number.isInteger(operationIndex) ? operations[operationIndex]?.path : "";
-            message.error(target ? `${errorMessage(error, "保存失败")}（${target}）` : errorMessage(error, "保存失败"));
+            message.error(target ? `${errorMessage(error, translateStudio("account.settings.memory.saveFailed"))}（${target}）` : errorMessage(error, translateStudio("account.settings.memory.saveFailed")));
         } finally {
             setSaving(false);
         }
@@ -597,11 +598,11 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
         if (blocker.state !== "blocked" || blockerPromptRef.current) return;
         blockerPromptRef.current = true;
         modal.confirm({
-            title: "离开前放弃未保存的修改？",
-            content: `还有 ${pendingCount} 处修改没有保存，离开后这些修改会丢失。`,
-            okText: "放弃并离开",
+            title: translateStudio("studioCopy.sa4668f7314d0"),
+            content: translateStudio("studioCopy.sd670ac64e348", { p0: pendingCount }),
+            okText: translateStudio("studioCopy.s2fca0cd37516"),
             okButtonProps: { danger: true },
-            cancelText: "继续编辑",
+            cancelText: translateStudio("account.settings.prompts.switchCancel"),
             onOk: () => {
                 blockerPromptRef.current = false;
                 blocker.proceed();
@@ -620,9 +621,9 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
         try {
             const result = await addSkill(skill.skillId);
             setSkill((current) => (current ? { ...current, ...result.skill } : result.skill));
-            message.success("已加入我的技能");
+            message.success(translateStudio("studioCopy.s1dad65ca1d3c"));
         } catch (error) {
-            message.error(errorMessage(error, "加入技能失败"));
+            message.error(errorMessage(error, translateStudio("studioCopy.s4d3da1225173")));
         } finally {
             setAdding(false);
         }
@@ -633,10 +634,10 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
         setSyncing(true);
         try {
             const result = await syncSkill(skill.skillId);
-            message.success(result.skill.versionId === skill.versionId ? "已是最新版本" : "已同步最新版本");
+            message.success(result.skill.versionId === skill.versionId ? translateStudio("studioCopy.sbc310480b4ce") : translateStudio("studioCopy.sc5fdc8836c50"));
             setReloadKey((value) => value + 1);
         } catch (error) {
-            message.error(errorMessage(error, "GitHub 技能同步失败"));
+            message.error(errorMessage(error, translateStudio("studioCopy.s1528893ea919")));
         } finally {
             setSyncing(false);
         }
@@ -683,7 +684,7 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
             <WorkspacePage fluid scroll={false} className="skill-wb-page">
                 <div className="skill-wb-center" role="status">
                     <LoaderCircle className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                    <span>正在打开技能工作台…</span>
+                    <span>{translateStudio("studioCopy.s587f1831f39a")}</span>
                 </div>
             </WorkspacePage>
         );
@@ -691,7 +692,13 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
 
     const breadcrumbs = activePath ? activePath.split("/") : [];
     const rawURL = activeOrigin ? api.rawURL(skill.skillId, activeOrigin) : "";
-    const statusText = readOnly ? "只读" : saving ? "正在保存…" : pendingCount ? `${pendingCount} 处未保存修改` : "已保存";
+    const statusText = readOnly
+        ? translateStudio("studioCopy.s3b5ec3533b0e")
+        : saving
+          ? translateStudio("studioCopy.s6bdb4435095e")
+          : pendingCount
+            ? translateStudio("studioCopy.sf4f67a5c69b6", { p0: pendingCount })
+            : translateStudio("studioCopy.s1bd91a7d0c53");
 
     return (
         <WorkspacePage fluid scroll={false} className="skill-wb-page">
@@ -701,39 +708,47 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                         {back.label}
                     </Button>
                     <span className="skill-wb-header-divider" aria-hidden="true" />
-                    <button type="button" className="skill-wb-icon-button" aria-label={explorerOpen ? "隐藏资源管理器" : "显示资源管理器"} aria-pressed={explorerOpen} title={`资源管理器 (${modKey}+B)`} onClick={() => setExplorerOpen((value) => !value)}>
+                    <button
+                        type="button"
+                        className="skill-wb-icon-button"
+                        aria-label={explorerOpen ? translateStudio("studioCopy.sef9218e7785c") : translateStudio("studioCopy.sb0c09ff0df60")}
+                        aria-pressed={explorerOpen}
+                        title={translateStudio("studioCopy.scf2bb0d90ff4", { p0: modKey })}
+                        onClick={() => setExplorerOpen((value) => !value)}
+                    >
                         <PanelLeft className="size-4" />
                     </button>
                     <div className="skill-wb-title">
                         <h1>{skill.skillName}</h1>
                         <span className="skill-wb-chip">v{skill.version || "1"}</span>
                         <span className="skill-wb-chip">{sourceLabel(skill.sourceType)}</span>
-                        {skill.status !== 1 ? <span className="skill-wb-chip is-readonly">已下架</span> : null}
+                        {skill.status !== 1 ? <span className="skill-wb-chip is-readonly">{translateStudio("studioCopy.s88e7b1ccfff8")}</span> : null}
                         {readOnly ? (
                             <span className="skill-wb-chip is-readonly">
                                 <Lock className="size-3" aria-hidden="true" />
-                                只读
+                                {translateStudio("studioCopy.s3b5ec3533b0e")}
                             </span>
                         ) : null}
                     </div>
                     <div className="skill-wb-header-actions">
                         <Button className="skill-wb-quick-trigger" icon={<Command className="size-4" />} onClick={() => setQuickOpen(true)}>
-                            <span>快速打开</span>
+                            <span>{translateStudio("studioCopy.s13e21519f8b9")}</span>
                             <Kbd>{modKey} P</Kbd>
                         </Button>
                         {canEditInfo ? (
                             <Button icon={<Info className="size-4" />} onClick={() => setInfoOpen(true)}>
-                                技能信息
+                                {translateStudio("studioCopy.se17f2d2a06d2")}
                             </Button>
                         ) : null}
                         {!readOnly && pendingCount ? (
                             <Button icon={<Undo2 className="size-4" />} onClick={discardAll}>
-                                放弃修改
+                                {translateStudio("studioCopy.s9b7824cefa1e")}
                             </Button>
                         ) : null}
                         {!readOnly ? (
                             <Button type="primary" loading={saving} disabled={!pendingCount} icon={<Save className="size-4" />} onClick={() => void save()}>
-                                保存{pendingCount ? `（${pendingCount}）` : ""}
+                                {translateStudio("common.save")}
+                                {pendingCount ? `（${pendingCount}）` : ""}
                             </Button>
                         ) : null}
                     </div>
@@ -743,22 +758,26 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                     <div className="skill-wb-notice" role="note">
                         <Lock className="size-4 shrink-0" aria-hidden="true" />
                         {admin ? (
-                            <span>GitHub 技能以仓库内容为准，后台只能浏览文件；名称、简介等基本信息可在“技能信息”中修改。</span>
+                            <span>{translateStudio("studioCopy.s92c42a9699e8")}</span>
                         ) : skill.isOwner && skill.sourceType === "github" ? (
                             <>
-                                <span>GitHub 技能以仓库内容为准，这里仅供浏览。请在仓库修改后执行同步。</span>
+                                <span>{translateStudio("studioCopy.sce0aa64e0901")}</span>
                                 <Button size="small" loading={syncing} icon={<RefreshCw className="size-3.5" />} onClick={() => void synchronize()}>
-                                    同步
+                                    {translateStudio("studioCopy.sdcfe516d1114")}
                                 </Button>
                             </>
                         ) : (
                             <>
                                 <span>
-                                    只读模式：这是{skill.effectiveUser.name ? `“${skill.effectiveUser.name}”` : "其他作者"}的{skill.sourceType === "builtin" ? "内置" : ""}技能，可以浏览全部文件，但不能修改。
+                                    {translateStudio("studioCopy.s6f5676e99243")}
+                                    {skill.effectiveUser.name ? `“${skill.effectiveUser.name}”` : translateStudio("studioCopy.s79a08f6fbd24")}
+                                    {translateStudio("studioCopy.s8af2350cfd65")}
+                                    {skill.sourceType === "builtin" ? translateStudio("studioCopy.s95e35aabd9a9") : ""}
+                                    {translateStudio("studioCopy.s40f248488546")}
                                 </span>
                                 {!skill.isAdded ? (
                                     <Button size="small" loading={adding} icon={<Plus className="size-3.5" />} onClick={() => void joinSkill()}>
-                                        加入我的技能
+                                        {translateStudio("studioCopy.s81b6fe07a221")}
                                     </Button>
                                 ) : null}
                             </>
@@ -767,7 +786,7 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                 ) : admin && skill.sourceType === "builtin" ? (
                     <div className="skill-wb-notice" role="note">
                         <Info className="size-4 shrink-0" aria-hidden="true" />
-                        <span>这是内置技能。保存后会生成新版本，系统升级时不再用内置文件包覆盖这里的内容。</span>
+                        <span>{translateStudio("studioCopy.s1f5903ee75d7")}</span>
                     </div>
                 ) : null}
 
@@ -800,7 +819,7 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                                 className="skill-wb-resizer"
                                 role="separator"
                                 aria-orientation="vertical"
-                                aria-label="调整资源管理器宽度"
+                                aria-label={translateStudio("studioCopy.s7cf19ac20520")}
                                 aria-valuemin={MIN_EXPLORER}
                                 aria-valuemax={MAX_EXPLORER}
                                 aria-valuenow={layout.width}
@@ -816,7 +835,7 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                     ) : null}
 
                     <main className="skill-wb-main">
-                        <div className="skill-wb-tabs thin-scrollbar" role="tablist" aria-label="已打开的文件">
+                        <div className="skill-wb-tabs thin-scrollbar" role="tablist" aria-label={translateStudio("studioCopy.s7d0d4f1e85fa")}>
                             {tabs.map((tab) => {
                                 const dirty = dirtyPaths.has(tab.path);
                                 const active = tab.path === activePath;
@@ -849,8 +868,8 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                                         <button
                                             type="button"
                                             className="skill-wb-tab-close"
-                                            aria-label={dirty ? `${baseName(tab.path)} 有未保存修改，关闭标签` : `关闭 ${baseName(tab.path)}`}
-                                            title={dirty ? "未保存（关闭标签不会丢失修改）" : "关闭"}
+                                            aria-label={dirty ? translateStudio("studioCopy.sff719aa1fbb7", { p0: baseName(tab.path) }) : translateStudio("studioCopy.see1db622be4f", { p0: baseName(tab.path) })}
+                                            title={dirty ? translateStudio("studioCopy.sd59aca795b72") : translateStudio("studioCopy.s3fd47edce45b")}
                                             onClick={() => closeTab(tab.path)}
                                         >
                                             <span className="skill-wb-tab-dot" aria-hidden="true" />
@@ -863,7 +882,7 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
 
                         {activePath ? (
                             <div className="skill-wb-crumbs">
-                                <nav className="skill-wb-crumb-list" aria-label="文件路径">
+                                <nav className="skill-wb-crumb-list" aria-label={translateStudio("studioCopy.sc71200b5952e")}>
                                     {breadcrumbs.map((segment, index) => {
                                         const path = breadcrumbs.slice(0, index + 1).join("/");
                                         const last = index === breadcrumbs.length - 1;
@@ -891,24 +910,24 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                                             </span>
                                         );
                                     })}
-                                    {dirtyPaths.has(activePath) ? <span className="skill-wb-crumb-dirty">未保存</span> : null}
+                                    {dirtyPaths.has(activePath) ? <span className="skill-wb-crumb-dirty">{translateStudio("library.workbench.explorer.unsaved")}</span> : null}
                                 </nav>
                                 {activeIsMarkdown ? (
                                     <SegmentedControl
                                         size="sm"
-                                        ariaLabel="Markdown 视图"
+                                        ariaLabel={translateStudio("studioCopy.sc0b6fe57e6a0")}
                                         value={markdownMode}
                                         onChange={(value) => setLayout((current) => ({ ...current, markdownMode: value }))}
                                         options={[
-                                            { value: "edit", icon: <Code2 className="size-3.5" />, label: "编辑" },
-                                            { value: "split", icon: <Columns2 className="size-3.5" />, label: "分栏" },
-                                            { value: "preview", icon: <Eye className="size-3.5" />, label: "预览" },
+                                            { value: "edit", icon: <Code2 className="size-3.5" />, label: translateStudio("studioCopy.s051836569928") },
+                                            { value: "split", icon: <Columns2 className="size-3.5" />, label: translateStudio("studioCopy.se02531a7e077") },
+                                            { value: "preview", icon: <Eye className="size-3.5" />, label: translateStudio("library.assets.form.preview") },
                                         ]}
                                     />
                                 ) : null}
                                 {rawURL ? (
-                                    <Tooltip title="打开已保存的原始文件">
-                                        <a className="skill-wb-icon-button" href={rawURL} target="_blank" rel="noreferrer" aria-label="打开已保存的原始文件">
+                                    <Tooltip title={translateStudio("studioCopy.s5f9a2f9bda03")}>
+                                        <a className="skill-wb-icon-button" href={rawURL} target="_blank" rel="noreferrer" aria-label={translateStudio("studioCopy.s5f9a2f9bda03")}>
                                             <ExternalLink className="size-4" />
                                         </a>
                                     </Tooltip>
@@ -929,7 +948,7 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                                 />
                             </div>
                             {activeIsMarkdown && markdownMode !== "edit" ? (
-                                <div className="skill-wb-preview-pane thin-scrollbar" aria-label="Markdown 预览">
+                                <div className="skill-wb-preview-pane thin-scrollbar" aria-label={translateStudio("studioCopy.se1abc26412f5")}>
                                     <SkillMarkdown source={activeText ?? ""} currentPath={activePath} filePaths={filePaths} onNavigate={(path) => openFile(path)} />
                                 </div>
                             ) : null}
@@ -937,20 +956,23 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                                 <div className="skill-wb-placeholder">
                                     <EmptyState
                                         icon={Code2}
-                                        title="选择一个文件开始"
-                                        description={readOnly ? "从左侧资源管理器选择文件浏览。" : "从左侧资源管理器选择文件，或新建文件。修改后统一保存为一个新版本。"}
+                                        title={translateStudio("studioCopy.s4a752c51b3e1")}
+                                        description={readOnly ? translateStudio("studioCopy.se85a93c22889") : translateStudio("studioCopy.sacfa3c31e22b")}
                                         action={
                                             <div className="skill-wb-shortcuts">
                                                 <span>
-                                                    <Kbd>{modKey} P</Kbd>快速打开
+                                                    <Kbd>{modKey} P</Kbd>
+                                                    {translateStudio("studioCopy.s13e21519f8b9")}
                                                 </span>
                                                 {!readOnly ? (
                                                     <span>
-                                                        <Kbd>{modKey} S</Kbd>保存
+                                                        <Kbd>{modKey} S</Kbd>
+                                                        {translateStudio("common.save")}
                                                     </span>
                                                 ) : null}
                                                 <span>
-                                                    <Kbd>{modKey} B</Kbd>资源管理器
+                                                    <Kbd>{modKey} B</Kbd>
+                                                    {translateStudio("library.workbench.explorer.title")}
                                                 </span>
                                             </div>
                                         }
@@ -973,12 +995,12 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                                     ) : activeState?.status === "binary" || activeState?.status === "error" ? (
                                         <EmptyState
                                             icon={FileWarning}
-                                            title={activeState.status === "error" ? "无法在线编辑" : "二进制文件"}
-                                            description={activeState.status === "error" ? activeState.message : "该文件不是文本，只能只读查看或下载。"}
+                                            title={activeState.status === "error" ? translateStudio("studioCopy.sbfa12df5657d") : translateStudio("studioCopy.s4e8c1baac23d")}
+                                            description={activeState.status === "error" ? activeState.message : translateStudio("studioCopy.s465967bfaff4")}
                                             action={
                                                 rawURL ? (
                                                     <a className="skill-wb-link" href={rawURL} target="_blank" rel="noreferrer">
-                                                        打开原始文件
+                                                        {translateStudio("studioCopy.sc1db392c6b11")}
                                                         <ExternalLink className="size-3.5" aria-hidden="true" />
                                                     </a>
                                                 ) : undefined
@@ -987,7 +1009,10 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                                     ) : (
                                         <div className="skill-wb-center" role="status">
                                             <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                                            <span>正在读取 {baseName(activePath)}…</span>
+                                            <span>
+                                                {translateStudio("studioCopy.s2d1341db7717")}
+                                                {baseName(activePath)}…
+                                            </span>
                                         </div>
                                     )}
                                 </div>
@@ -1000,24 +1025,28 @@ export function SkillWorkbench({ skillId, api, back, admin }: SkillWorkbenchProp
                                 {statusText}
                             </span>
                             <span className="skill-wb-status-item" title={skill.versionId}>
-                                版本 v{skill.version || "1"}
+                                {translateStudio("studioCopy.sb4b1256c272c")}
+                                {skill.version || "1"}
                             </span>
                             {loading ? (
                                 <span className="skill-wb-status-item">
                                     <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                                    同步中
+                                    {translateStudio("studioCopy.sbb429d0227b7")}
                                 </span>
                             ) : null}
                             <span className="skill-wb-status-spacer" />
                             {activeIsText ? (
                                 <span className="skill-wb-status-item">
-                                    行 {cursor.line}，列 {cursor.column}
+                                    {translateStudio("studioCopy.s4cc7b00050cb")}
+                                    {cursor.line}
+                                    {translateStudio("studioCopy.s6b409955b7b0")}
+                                    {cursor.column}
                                 </span>
                             ) : null}
                             {activeEntry ? <span className="skill-wb-status-item">{formatSkillBytes(activeSize)}</span> : null}
                             {activeIsText ? <span className="skill-wb-status-item">UTF-8</span> : null}
-                            {activeIsText ? <span className="skill-wb-status-item">空格：2</span> : null}
-                            {activeEntry ? <span className="skill-wb-status-item">{activeIsText ? languageLabel(activePath) : activeMeta?.mimeType || "二进制"}</span> : null}
+                            {activeIsText ? <span className="skill-wb-status-item">{translateStudio("studioCopy.sc0ecf80a9252")}</span> : null}
+                            {activeEntry ? <span className="skill-wb-status-item">{activeIsText ? languageLabel(activePath) : activeMeta?.mimeType || translateStudio("studioCopy.sd9b89d613992")}</span> : null}
                         </footer>
                     </main>
                 </div>

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Button, Checkbox, InputNumber } from "antd";
@@ -29,7 +30,7 @@ export function ChapterPickList({
     onChange,
     previewIndex,
     onPreview,
-    quickLabel = "前",
+    quickLabel = translateStudio("studioCopy.s6044e9f095e0"),
     className = "",
 }: {
     items: ChapterPickItem[];
@@ -64,25 +65,30 @@ export function ChapterPickList({
         <div className={`drama-chapter-pick ${className}`}>
             <div className="drama-chapter-pick-bar">
                 <span className="drama-chapter-pick-count" aria-live="polite">
-                    已选 <b>{formatCount(selected.size)}</b> / {formatCount(selectable.length)} 章 · {formatCount(pickedWords)} 字
+                    {translateStudio("studioCopy.s7ecf1cde6486")}
+                    <b>{formatCount(selected.size)}</b> / {formatCount(selectable.length)}
+                    {translateStudio("studioCopy.sc82963b09fac")}
+                    {formatCount(pickedWords)}
+                    {translateStudio("studioCopy.sc55038b272b1")}
                 </span>
                 <span className="drama-chapter-pick-quick">
                     {quickLabel}
-                    <InputNumber size="small" min={1} max={Math.max(1, selectable.length)} precision={0} value={quickCount} onChange={(value) => setQuickCount(value || 1)} aria-label={`${quickLabel}几章`} />章
+                    <InputNumber size="small" min={1} max={Math.max(1, selectable.length)} precision={0} value={quickCount} onChange={(value) => setQuickCount(value || 1)} aria-label={translateStudio("studioCopy.s792a12a2abc8", { p0: quickLabel })} />
+                    {translateStudio("studioCopy.s7b5a5d75887b")}
                     <Button size="small" disabled={!selectable.length} onClick={() => onChange(new Set(selectable.slice(0, quickCount)))}>
-                        选取
+                        {translateStudio("studioCopy.s638da724f459")}
                     </Button>
                 </span>
                 <span className="drama-chapter-pick-actions">
                     <Button size="small" type="text" disabled={selected.size === selectable.length} onClick={() => onChange(new Set(selectable))}>
-                        全选
+                        {translateStudio("studioCopy.s3a5040b68abf")}
                     </Button>
                     <Button size="small" type="text" disabled={!selected.size} onClick={() => onChange(new Set())}>
-                        清空
+                        {translateStudio("studioCopy.s1ef3de06b32e")}
                     </Button>
                 </span>
             </div>
-            <div ref={listRef} className="drama-chapter-list thin-scrollbar" aria-label="章节">
+            <div ref={listRef} className="drama-chapter-list thin-scrollbar" aria-label={translateStudio("studioCopy.sf12d1c90df4d")}>
                 <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
                     {virtualizer.getVirtualItems().map((row) => {
                         const item = items[row.index];
@@ -92,7 +98,7 @@ export function ChapterPickList({
                                 <Checkbox
                                     checked={selected.has(index)}
                                     disabled={item.disabled}
-                                    aria-label={`选择 ${item.title}`}
+                                    aria-label={translateStudio("studioCopy.s12884b960002", { p0: item.title })}
                                     onChange={(event) => toggle(index, event.target.checked, Boolean((event.nativeEvent as MouseEvent | undefined)?.shiftKey))}
                                 />
                                 <button type="button" className={`drama-chapter-row ${item.warn ? "is-warn" : ""}`} aria-current={previewIndex === index ? "true" : undefined} onClick={() => onPreview?.(index)}>

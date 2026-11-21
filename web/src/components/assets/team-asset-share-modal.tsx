@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Select } from "antd";
@@ -18,7 +19,7 @@ export function TeamAssetShareModal({ assetIds, onClose }: { assetIds: readonly 
     const teams = useQuery({ queryKey: teamKeys.list(userId), queryFn: ({ signal }) => listTeams(signal) });
     const publish = useMutation({
         mutationFn: async () => {
-            if (!teamId) throw new Error("请选择目标团队");
+            if (!teamId) throw new Error(translateStudio("studioCopy.s08e55f2b581e"));
             operation.current ??= createPersonalAssetPublication(teamId, remainingIds, crypto.randomUUID());
             return operation.current();
         },
@@ -33,25 +34,25 @@ export function TeamAssetShareModal({ assetIds, onClose }: { assetIds: readonly 
     return (
         <AppModal
             centered
-            title="共享到团队"
+            title={translateStudio("studioCopy.sfeab3c714639")}
             open
             onCancel={() => {
                 if (!publish.isPending) onClose();
             }}
             width={620}
             confirmLoading={publish.isPending}
-            okText={publish.isError ? "重试同一发布请求" : `共享 ${remainingIds.length} 项`}
+            okText={publish.isError ? translateStudio("studioCopy.sef1575cbaa26") : translateStudio("studioCopy.s6bcf9823f32b", { p0: remainingIds.length })}
             okButtonProps={{ disabled: !teamId || !remainingIds.length }}
             onOk={() => publish.mutate()}
-            cancelText={remainingIds.length ? "关闭" : "完成"}
+            cancelText={remainingIds.length ? translateStudio("studioCopy.s3fd47edce45b") : translateStudio("studioCopy.sc0b3fbff51cc")}
         >
             <div className="space-y-4">
-                <Alert type="info" title={`已选 ${assetIds.length} 项素材（包含跨页选择）`} description="团队获得独立副本，离队和删除个人原件不会移除团队版本。尚未同步的本地素材会明确提示，完成同步后可重试失败项。" />
+                <Alert type="info" title={translateStudio("studioCopy.sb560a0357c8d", { p0: assetIds.length })} description={translateStudio("studioCopy.saad16f305053")} />
                 <label className="block space-y-2">
-                    <span>目标团队</span>
+                    <span>{translateStudio("studioCopy.saa3f7a889906")}</span>
                     <Select
                         className="w-full"
-                        placeholder="选择已加入的团队"
+                        placeholder={translateStudio("studioCopy.s6013f3824a50")}
                         loading={teams.isPending}
                         value={teamId}
                         disabled={publish.isPending || results.length > 0 || publish.isError}
@@ -63,24 +64,26 @@ export function TeamAssetShareModal({ assetIds, onClose }: { assetIds: readonly 
                         }}
                     />
                 </label>
-                {teams.isError ? <Alert type="error" title={teams.error.message} action={<Button onClick={() => void teams.refetch()}>重试</Button>} /> : null}
+                {teams.isError ? <Alert type="error" title={teams.error.message} action={<Button onClick={() => void teams.refetch()}>{translateStudio("studioCopy.sb8784c8dd563")}</Button>} /> : null}
                 {teams.data?.length === 0 ? (
                     <p>
-                        你还没有加入团队。<Link to="/teams">创建或加入团队</Link>后再共享。
+                        {translateStudio("studioCopy.se98d96398b73")}
+                        <Link to="/teams">{translateStudio("studioCopy.s6c3b1ba3fd3a")}</Link>
+                        {translateStudio("studioCopy.s0b358a86a88b")}
                     </p>
                 ) : null}
-                {publish.isError ? <Alert type="error" title="发布尚未确认" description={`${publish.error.message}。保留当前目标和请求标识重试，避免重复发布。`} /> : null}
+                {publish.isError ? <Alert type="error" title={translateStudio("studioCopy.sb3618558df37")} description={translateStudio("studioCopy.se5d356b0ef70", { p0: publish.error.message })} /> : null}
                 {publish.isPending ? (
                     <p role="status" className="text-sm">
-                        正在核对服务端素材并发布，请勿关闭窗口…
+                        {translateStudio("studioCopy.s86c33b24f898")}
                     </p>
                 ) : null}
-                {succeeded ? <Alert type="success" title={`已成功共享 ${succeeded} 项`} action={<Link to={`/teams/${encodeURIComponent(teamId!)}/assets`}>查看团队库</Link>} /> : null}
+                {succeeded ? <Alert type="success" title={translateStudio("studioCopy.s6393a1006ec1", { p0: succeeded })} action={<Link to={`/teams/${encodeURIComponent(teamId!)}/assets`}>{translateStudio("studioCopy.sdfa2095d8002")}</Link>} /> : null}
                 <div className="max-h-72 space-y-2 overflow-auto">
                     {results
                         .filter((result) => result.error)
                         .map((result) => (
-                            <Alert key={result.sourceAssetId} type="error" title={`素材 ${result.sourceAssetId} 未共享`} description={result.error?.msg} />
+                            <Alert key={result.sourceAssetId} type="error" title={translateStudio("studioCopy.sa2fc21e457f7", { p0: result.sourceAssetId })} description={result.error?.msg} />
                         ))}
                 </div>
             </div>

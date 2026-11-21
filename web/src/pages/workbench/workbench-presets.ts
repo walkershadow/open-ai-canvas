@@ -1,4 +1,5 @@
 import type { WorkbenchKind, WorkbenchTool } from "@/services/api/workbench";
+import { studioDisplayText } from "@/lib/studio-display-text";
 
 import { workbenchCategoryLabel } from "./workbench-catalog";
 
@@ -83,7 +84,7 @@ export const WORKBENCH_SCENE_FACETS: Record<WorkbenchKind, SceneFacet[]> = {
 };
 
 function toolSearchText(tool: WorkbenchTool) {
-    return `${tool.name} ${tool.subtitle || ""} ${tool.description || ""} ${(tool.searchKeywords || []).join(" ")}`.toLocaleLowerCase();
+    return `${tool.name} ${tool.subtitle || ""} ${tool.description || ""} ${studioDisplayText(tool.name)} ${workbenchToolSubtitle(tool)} ${(tool.searchKeywords || []).join(" ")}`.toLocaleLowerCase();
 }
 
 export function toolMatchesFacet(tool: WorkbenchTool, facet: SceneFacet) {
@@ -150,5 +151,5 @@ export function isModelIdLike(value: string | undefined) {
 }
 
 export function workbenchToolSubtitle(tool: WorkbenchTool) {
-    return isModelIdLike(tool.subtitle) ? tool.description || "" : tool.subtitle || tool.description || "";
+    return studioDisplayText(isModelIdLike(tool.subtitle) ? tool.description || "" : tool.subtitle || tool.description || "");
 }

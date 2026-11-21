@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Check, Minus, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { EcommerceDraft } from "@/services/api/ecommerce";
@@ -20,12 +21,12 @@ export function MarketingMaterialPicker({ draft, ratios, onChange, onClose }: { 
         onChange([...selections.filter((item) => item.id !== id), ...(next ? [next] : [])]);
     };
     return (
-        <div className="commerce-material-picker" aria-label="营销物料配置">
-            <nav className="commerce-material-categories" aria-label="物料分类">
+        <div className="commerce-material-picker" aria-label={translateStudio("studioCopy.s5a0a00142ce4")}>
+            <nav className="commerce-material-categories" aria-label={translateStudio("studioCopy.sd97d22cf3754")}>
                 {marketingCategories.map((name) => {
                     const selectedCount = selections.filter((entry) => marketingMaterialById.get(entry.id)?.category === name).reduce((sum, entry) => sum + entry.count, 0);
                     return (
-                        <CommerceHint key={name} text={category === name ? `正在配置${name}，可选最多 15 张。` : `切换至${name}，当前品类的选择将清空。`} placement="right">
+                        <CommerceHint key={name} text={category === name ? translateStudio("studioCopy.s5e7c034e94d2", { p0: name }) : translateStudio("studioCopy.sfbeec5779ce9", { p0: name })} placement="right">
                             <button
                                 type="button"
                                 aria-current={category === name ? "true" : undefined}
@@ -46,25 +47,25 @@ export function MarketingMaterialPicker({ draft, ratios, onChange, onClose }: { 
             <div className="commerce-material-main">
                 <header>
                     <div className="commerce-material-actions">
-                        <CommerceHint text="根据商品描述，从当前品类推荐适合的物料。">
+                        <CommerceHint text={translateStudio("studioCopy.s79dc1e12dbc6")}>
                             <button type="button" onClick={() => onChange(recommendMarketingSelections([draft.instruction, draft.productName, draft.scene].join(" "), category, available))}>
                                 <Sparkles size={14} />
-                                智能选择
+                                {translateStudio("studioCopy.s564149c74897")}
                             </button>
                         </CommerceHint>
-                        <CommerceHint text="清空当前物料，重新挑选创作组合。">
+                        <CommerceHint text={translateStudio("studioCopy.s654be86b738b")}>
                             <button type="button" onClick={() => onChange([])} disabled={!count}>
                                 <RotateCcw size={14} />
-                                重置
+                                {translateStudio("studioCopy.scb5d682bac3d")}
                             </button>
                         </CommerceHint>
                         <span>
-                            已选 {count}
+                            {translateStudio("studioCopy.s7ecf1cde6486")} {count}
                             <i> / 15</i>
                         </span>
                     </div>
-                    <CommerceHint text="收起物料配置，已选内容会保留。">
-                        <button type="button" className="commerce-material-close" aria-label="关闭物料配置" onClick={onClose}>
+                    <CommerceHint text={translateStudio("studioCopy.s071d4d91038e")}>
+                        <button type="button" className="commerce-material-close" aria-label={translateStudio("studioCopy.s50d5c619568e")} onClick={onClose}>
                             <X size={15} />
                         </button>
                     </CommerceHint>
@@ -79,12 +80,12 @@ export function MarketingMaterialPicker({ draft, ratios, onChange, onClose }: { 
                             const visibleRatio = imageSizeLabel(choice?.ratio || autoSelection.ratio);
                             return (
                                 <div key={item.id} className={`commerce-material-tile${active ? " is-selected" : ""}`}>
-                                    <CommerceHint text={active ? `取消${item.name}，会移除该物料的全部图片。` : count >= 15 ? "已达到 15 张上限，先减少其他物料。" : `选择${item.name}，默认生成 1 张，比例自动匹配当前模型。`}>
+                                    <CommerceHint text={active ? translateStudio("studioCopy.s163c15f0c9b6", { p0: item.name }) : count >= 15 ? translateStudio("studioCopy.sd3bf0b4ff53e") : translateStudio("studioCopy.s228610a5bc3b", { p0: item.name })}>
                                         <button
                                             type="button"
                                             className="commerce-material-select"
                                             aria-pressed={active}
-                                            aria-label={`${active ? "取消" : "选择"}${item.name}`}
+                                            aria-label={`${active ? translateStudio("studioCopy.s2cd0f3be8738") : translateStudio("studioCopy.sc11330b85234")}${item.name}`}
                                             disabled={!active && count >= 15}
                                             onClick={() => update(item.id, (entry) => (entry ? undefined : autoSelection))}
                                         >
@@ -94,27 +95,37 @@ export function MarketingMaterialPicker({ draft, ratios, onChange, onClose }: { 
                                     </CommerceHint>
                                     {active ? (
                                         <div className="commerce-material-controls">
-                                            <CommerceHint text={`将${item.name}减少到 ${Math.max(1, choice!.count - 1)} 张。`}>
-                                                <button type="button" aria-label={`${item.name}减少一张`} disabled={choice!.count <= 1} onClick={() => update(item.id, (entry) => (entry && entry.count > 1 ? { ...entry, count: entry.count - 1 } : entry))}>
+                                            <CommerceHint text={translateStudio("studioCopy.sdefd38ec296d", { p0: item.name, p1: Math.max(1, choice!.count - 1) })}>
+                                                <button
+                                                    type="button"
+                                                    aria-label={translateStudio("studioCopy.s29d22f9270dd", { p0: item.name })}
+                                                    disabled={choice!.count <= 1}
+                                                    onClick={() => update(item.id, (entry) => (entry && entry.count > 1 ? { ...entry, count: entry.count - 1 } : entry))}
+                                                >
                                                     <Minus size={13} />
                                                 </button>
                                             </CommerceHint>
                                             <span>{choice!.count}</span>
-                                            <CommerceHint text={count >= 15 ? "已达到 15 张上限。" : `为${item.name}增加 1 张。`}>
-                                                <button type="button" aria-label={`${item.name}增加一张`} disabled={count >= 15} onClick={() => update(item.id, (entry) => (entry ? { ...entry, count: entry.count + 1 } : undefined))}>
+                                            <CommerceHint text={count >= 15 ? translateStudio("studioCopy.sd603272eb97a") : translateStudio("studioCopy.s951b1f171f08", { p0: item.name })}>
+                                                <button
+                                                    type="button"
+                                                    aria-label={translateStudio("studioCopy.s325ebef6a85f", { p0: item.name })}
+                                                    disabled={count >= 15}
+                                                    onClick={() => update(item.id, (entry) => (entry ? { ...entry, count: entry.count + 1 } : undefined))}
+                                                >
                                                     <Plus size={13} />
                                                 </button>
                                             </CommerceHint>
                                         </div>
                                     ) : null}
-                                    <span className="commerce-material-ratio" aria-label={`${item.name}自动比例 ${visibleRatio}`}>
+                                    <span className="commerce-material-ratio" aria-label={translateStudio("studioCopy.saf14bc9c12e0", { p0: item.name, p1: visibleRatio })}>
                                         {visibleRatio}
                                     </span>
                                 </div>
                             );
                         })}
                 </div>
-                <p>各类型按当前图片模型自动匹配比例，最多选择 15 张。</p>
+                <p>{translateStudio("studioCopy.s0784565a29b6")}</p>
             </div>
         </div>
     );

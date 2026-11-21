@@ -1,3 +1,5 @@
+import { skillDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Button, Checkbox, Input } from "antd";
@@ -73,12 +75,12 @@ type AgentSettingsProps = {
 
 // 颜色走状态语义 token，明暗主题和皮肤自动适配；short 是输入框权限胶囊上的两字名。
 const permissionOptions: Array<{ value: AgentPermissionMode; label: string; short: string; description: string; icon: typeof ShieldCheck; color: string }> = [
-    { value: "read_only", label: "只读", short: "只读", description: "只分析和建议", icon: LockKeyhole, color: "var(--status-loading)" },
-    { value: "request_approval", label: "请求审批", short: "审批", description: "写入和生成前确认", icon: ShieldCheck, color: "var(--status-warning)" },
-    { value: "auto", label: "自动执行", short: "自动", description: "预算内执行已授权工具", icon: CirclePlay, color: "var(--status-success)" },
+    { value: "read_only", label: translateStudio("studioCopy.s3b5ec3533b0e"), short: translateStudio("studioCopy.s3b5ec3533b0e"), description: translateStudio("studioCopy.s7b5ec3627f75"), icon: LockKeyhole, color: "var(--status-loading)" },
+    { value: "request_approval", label: translateStudio("studioCopy.sd682b9e1392c"), short: translateStudio("studioCopy.s64d021080a5f"), description: translateStudio("studioCopy.sb9e5a49ee9c1"), icon: ShieldCheck, color: "var(--status-warning)" },
+    { value: "auto", label: translateStudio("studioCopy.s75b9ac9f8351"), short: translateStudio("studioCopy.s7eb336e42cb5"), description: translateStudio("studioCopy.sacf47bc66eef"), icon: CirclePlay, color: "var(--status-success)" },
 ];
 
-const contextOptions: Array<{ value: AgentContextKey; label: string; description: string }> = [{ value: "canvas", label: "画布节点目录", description: "每次请求只带节点 id、类型和标题；正文按页读取，不含媒体或未同步修改" }];
+const contextOptions: Array<{ value: AgentContextKey; label: string; description: string }> = [{ value: "canvas", label: translateStudio("studioCopy.s78fe67a8bd92"), description: translateStudio("studioCopy.s3b64a8e3cac5") }];
 
 export function CanvasCloudAgentSettings(props: AgentSettingsProps) {
     const canUseSkills = useSkillLibraryAccess();
@@ -87,7 +89,7 @@ export function CanvasCloudAgentSettings(props: AgentSettingsProps) {
     const [skillTab, setSkillTab] = useState<"installed" | "market">("installed");
     const [mcpTab, setMcpTab] = useState<AgentMCPSettingsTab>(props.initialMcpTab || "connections");
     const { theme } = props;
-    const title = section === "home" ? "Agent 设置" : sectionTitle(section);
+    const title = section === "home" ? translateStudio("studioCopy.s8532a0fa68db") : sectionTitle(section);
     const goHome = () => setSection("home");
 
     useEffect(() => {
@@ -98,17 +100,23 @@ export function CanvasCloudAgentSettings(props: AgentSettingsProps) {
     return (
         <div className="canvas-agent-settings flex min-h-0 min-w-0 flex-1 flex-col" style={{ background: theme.node.panel }}>
             <header data-agent-drag-handle className="agent-panel-header flex shrink-0 items-center gap-2">
-                <Button type="text" shape="circle" icon={<ArrowLeft className="size-4" />} onClick={section === "home" ? props.onBack : goHome} aria-label={section === "home" ? "返回对话" : "返回设置"} />
+                <Button
+                    type="text"
+                    shape="circle"
+                    icon={<ArrowLeft className="size-4" />}
+                    onClick={section === "home" ? props.onBack : goHome}
+                    aria-label={section === "home" ? translateStudio("studioCopy.s39755d00a27c") : translateStudio("studioCopy.sd00bfe7c685c")}
+                />
                 <div className="min-w-0 flex-1">
                     <div className="text-sm font-semibold">{title}</div>
-                    <div className="mt-0.5 text-[var(--fs-label)] opacity-40">{section === "home" ? "只影响下一次新运行" : sectionSubtitle(section)}</div>
+                    <div className="mt-0.5 text-[var(--fs-label)] opacity-40">{section === "home" ? translateStudio("studioCopy.sdca734f82c89") : sectionSubtitle(section)}</div>
                 </div>
                 {section !== "home" ? (
                     <span className="rounded-full px-2 py-1 text-[var(--fs-label)] opacity-50" style={{ background: theme.node.fill }}>
-                        {section === "skills" ? `${props.selectedSkillIds.length} 已固定` : "当前 Agent"}
+                        {section === "skills" ? translateStudio("studioCopy.s2a7c2a275f62", { p0: props.selectedSkillIds.length }) : translateStudio("studioCopy.sa697720cd79c")}
                     </span>
                 ) : null}
-                {props.onCollapse ? <Button type="text" shape="circle" icon={<X className="size-4" />} onClick={props.onCollapse} aria-label="收起 Agent" title="收起" /> : null}
+                {props.onCollapse ? <Button type="text" shape="circle" icon={<X className="size-4" />} onClick={props.onCollapse} aria-label={translateStudio("studioCopy.sf2f99eae496f")} title={translateStudio("studioCopy.safd4b783536b")} /> : null}
             </header>
 
             {section === "home" ? <SettingsHome props={props} theme={theme} onOpen={setSection} /> : null}
@@ -131,7 +139,7 @@ function SettingsHome({ props, theme, onOpen }: { props: AgentSettingsProps; the
                 <ThinkingLevelSlider levels={thinkingLevelsFor(thinking)} value={props.reasoningMode} resolvedLevel={resolveThinkingLevel(thinking, props.reasoningMode)} onChange={props.onReasoningModeChange} />
             </section>
             <section>
-                <SettingLabel label="对话模型" hint="新运行生效" />
+                <SettingLabel label={translateStudio("studioCopy.seb399b119559")} hint={translateStudio("studioCopy.sc2983386a777")} />
                 <div className="min-w-0 rounded-xl px-2 py-2" style={{ background: theme.node.fill }}>
                     <ModelPicker
                         config={props.config}
@@ -142,14 +150,14 @@ function SettingsHome({ props, theme, onOpen }: { props: AgentSettingsProps; the
                         fullWidth
                         showSelectedPrice
                         showOptionPrices
-                        placeholder="选择文本模型"
+                        placeholder={translateStudio("studioCopy.sd9e9e57a98a6")}
                         className="!border-0 !bg-transparent !shadow-none"
                         popoverClassName="agent-model-picker-popover"
                     />
                 </div>
             </section>
             <section>
-                <SettingLabel label="执行权限" hint="新运行生效" />
+                <SettingLabel label={translateStudio("studioCopy.sa504543d35af")} hint={translateStudio("studioCopy.sc2983386a777")} />
                 <div className="canvas-agent-permissions">
                     {permissionOptions.map((option) => {
                         const Icon = option.icon;
@@ -176,18 +184,32 @@ function SettingsHome({ props, theme, onOpen }: { props: AgentSettingsProps; the
                     })}
                 </div>
                 <p className="mt-2 text-xs leading-5" style={{ color: theme.node.muted }}>
-                    默认逐项审批。自动模式可修改已授权的画布内容；图片、视频始终先创建草稿，再经独立审批才提交生成任务。
+                    {translateStudio("studioCopy.sb65748d82e4a")}
                 </p>
             </section>
             <section>
-                <SettingLabel label="能力与范围" />
+                <SettingLabel label={translateStudio("studioCopy.sca5de540fd85")} />
                 <div className="space-y-1">
-                    <SettingRow theme={theme} icon={<Cpu className="size-4" />} title="上下文" summary={props.nodeCount === null ? "未绑定画布" : `${props.nodeCount} 个节点 · ${props.contextScope.length} 个范围`} onClick={() => onOpen("context")} />
-                    <SettingRow theme={theme} icon={<BookMarked className="size-4" />} title="长期偏好" summary={profileSummary(props.profileView)} onClick={() => onOpen("profile")} />
-                    <SettingRow theme={theme} icon={<BookMarked className="size-4" />} title="个人记忆" summary="Agent 在对话中自己记住和改写，可随时撤销；只属于你" onClick={() => onOpen("memories")} />
-                    {canUseSkills && <SettingRow theme={theme} icon={<Blocks className="size-4" />} title="Skills · 用户技能库" summary={skillsSummary(props.installedSkills, props.selectedSkillIds)} onClick={() => onOpen("skills")} />}
-                    <SettingRow theme={theme} icon={<Wrench className="size-4" />} title="工具与连接" summary="个人与平台 MCP、工具授权和连接市场" onClick={() => onOpen("mcp")} />
-                    <SettingRow theme={theme} icon={<Gauge className="size-4" />} title="预算" summary={`每轮最多 ${props.maxCredits || "未设置"} 积分 · 固定计价模型`} onClick={() => onOpen("budget")} />
+                    <SettingRow
+                        theme={theme}
+                        icon={<Cpu className="size-4" />}
+                        title={translateStudio("studioCopy.s6fc38ef3602f")}
+                        summary={props.nodeCount === null ? translateStudio("studioCopy.s42774a7c1656") : translateStudio("studioCopy.s77f3d1430e52", { p0: props.nodeCount, p1: props.contextScope.length })}
+                        onClick={() => onOpen("context")}
+                    />
+                    <SettingRow theme={theme} icon={<BookMarked className="size-4" />} title={translateStudio("studioCopy.sfda7f41aad5c")} summary={profileSummary(props.profileView)} onClick={() => onOpen("profile")} />
+                    <SettingRow theme={theme} icon={<BookMarked className="size-4" />} title={translateStudio("studioCopy.sb4f35b276ab5")} summary={translateStudio("studioCopy.s307000e88cc5")} onClick={() => onOpen("memories")} />
+                    {canUseSkills && (
+                        <SettingRow theme={theme} icon={<Blocks className="size-4" />} title={translateStudio("studioCopy.sb23c41af6d77")} summary={skillsSummary(props.installedSkills, props.selectedSkillIds)} onClick={() => onOpen("skills")} />
+                    )}
+                    <SettingRow theme={theme} icon={<Wrench className="size-4" />} title={translateStudio("studioCopy.s18ae4966a1c3")} summary={translateStudio("studioCopy.se2094d41265c")} onClick={() => onOpen("mcp")} />
+                    <SettingRow
+                        theme={theme}
+                        icon={<Gauge className="size-4" />}
+                        title={translateStudio("studioCopy.sbd8dbd572473")}
+                        summary={translateStudio("studioCopy.sfb1256a1d8ee", { p0: props.maxCredits || translateStudio("studioCopy.s2f5f1d6fbfb0") })}
+                        onClick={() => onOpen("budget")}
+                    />
                 </div>
             </section>
         </div>
@@ -205,7 +227,7 @@ function MemoriesWorkspace() {
 function SkillsWorkspace({ props, theme, tab, onTabChange }: { props: AgentSettingsProps; theme: CanvasTheme; tab: "installed" | "market"; onTabChange: (tab: "installed" | "market") => void }) {
     const [modeSavingId, setModeSavingId] = useState("");
     const query = props.skillSearch.trim().toLocaleLowerCase();
-    const source = tab === "installed" ? props.installedSkills.filter((skill) => `${skill.skillName} ${skill.description || ""}`.toLocaleLowerCase().includes(query)) : props.marketSkills;
+    const source = tab === "installed" ? props.installedSkills.filter((skill) => `${skillDisplayText(skill)} ${skillDisplayText(skill, "description") || ""}`.toLocaleLowerCase().includes(query)) : props.marketSkills;
     const pinLimitReached = props.selectedSkillIds.length >= AGENT_PINNED_SKILL_LIMIT;
     const changeMode = async (skill: Skill, auto: boolean) => {
         if (modeSavingId) return;
@@ -220,8 +242,8 @@ function SkillsWorkspace({ props, theme, tab, onTabChange }: { props: AgentSetti
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="shrink-0 px-4 pt-4">
                 <div className="flex gap-1 rounded-xl p-1" style={{ background: theme.node.fill }}>
-                    <TabButton theme={theme} active={tab === "installed"} label={`已安装 ${props.installedSkills.length}`} onClick={() => onTabChange("installed")} />
-                    <TabButton theme={theme} active={tab === "market"} label="Skill 市场" onClick={() => onTabChange("market")} />
+                    <TabButton theme={theme} active={tab === "installed"} label={translateStudio("studioCopy.sae45b7c76b86", { p0: props.installedSkills.length })} onClick={() => onTabChange("installed")} />
+                    <TabButton theme={theme} active={tab === "market"} label={translateStudio("studioCopy.s56fd88c87ea7")} onClick={() => onTabChange("market")} />
                 </div>
                 <button
                     type="button"
@@ -231,9 +253,9 @@ function SkillsWorkspace({ props, theme, tab, onTabChange }: { props: AgentSetti
                 >
                     <Sparkles className="size-4 shrink-0" style={{ color: theme.accent.primary }} aria-hidden="true" />
                     <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-medium">按行业安装推荐技能</span>
+                        <span className="block text-xs font-medium">{translateStudio("studioCopy.sec74d04aa272")}</span>
                         <span className="mt-0.5 block text-[var(--fs-label)] leading-4" style={{ color: theme.node.muted }}>
-                            短剧影视、电商营销、创意设计等行业的常用技能
+                            {translateStudio("studioCopy.s4f339494c91b")}
                         </span>
                     </span>
                     <ChevronRight className="size-4 shrink-0" style={{ color: theme.node.muted }} aria-hidden="true" />
@@ -242,18 +264,18 @@ function SkillsWorkspace({ props, theme, tab, onTabChange }: { props: AgentSetti
                     prefix={<Search className="size-4" style={{ color: theme.node.muted }} />}
                     value={props.skillSearch}
                     onChange={(event) => props.onSkillSearch(event.target.value)}
-                    placeholder={tab === "market" ? "搜索 Skill 市场" : "筛选已安装 Skill"}
-                    aria-label="搜索 Skills"
+                    placeholder={tab === "market" ? translateStudio("studioCopy.sc194ad3871f9") : translateStudio("studioCopy.s421b4a2add85")}
+                    aria-label={translateStudio("studioCopy.s4ce2f89fe6fb")}
                     className="mt-3 !h-10 !rounded-xl"
                 />
                 <p className="mt-3 text-xs leading-5" style={{ color: theme.node.muted }}>
-                    {tab === "market" ? "装好后 Agent 会在任务需要时自己查找并使用。" : `开启「自动」的技能，Agent 会按任务自己查找；勾选「固定」会在本对话优先使用，最多 ${AGENT_PINNED_SKILL_LIMIT} 个。`}
+                    {tab === "market" ? translateStudio("studioCopy.s130808cc4e2f") : translateStudio("studioCopy.se5cc17e6b3ad", { p0: AGENT_PINNED_SKILL_LIMIT })}
                 </p>
             </div>
             <div className="canvas-agent-settings-scroll thin-scrollbar min-h-0 min-w-0 flex-1 space-y-1 overflow-y-auto p-4 pt-2">
                 {props.skillsLoading && !source.length ? (
                     <div className="py-8 text-center text-xs" style={{ color: theme.node.muted }}>
-                        正在读取技能…
+                        {translateStudio("studioCopy.s82909837bb65")}
                     </div>
                 ) : null}
                 {source.map((skill) => {
@@ -277,12 +299,12 @@ function SkillsWorkspace({ props, theme, tab, onTabChange }: { props: AgentSetti
                 })}
                 {!props.skillsLoading && !source.length ? (
                     <div className="py-10 text-center text-xs" style={{ color: theme.node.muted }}>
-                        {tab === "installed" && !query ? "还没有安装技能，可以先按行业安装推荐技能" : "没有匹配结果，试试其他关键词"}
+                        {tab === "installed" && !query ? translateStudio("studioCopy.s0029b9ed61e3") : translateStudio("studioCopy.se9413a0e27a2")}
                     </div>
                 ) : null}
                 {tab === "market" && props.skillHasMore ? (
                     <button type="button" className="my-3 w-full rounded-xl py-2 text-xs" style={{ background: theme.node.fill, color: theme.node.text }} onClick={() => void props.onLoadMoreSkills()} disabled={props.skillsLoading}>
-                        {props.skillsLoading ? "加载中…" : "加载更多"}
+                        {props.skillsLoading ? translateStudio("studioCopy.s4927a53bcc88") : translateStudio("studioCopy.saf90a08fec8e")}
                     </button>
                 ) : null}
             </div>
@@ -291,9 +313,9 @@ function SkillsWorkspace({ props, theme, tab, onTabChange }: { props: AgentSetti
 }
 
 function skillsSummary(installed: Skill[], pinnedIds: string[]) {
-    if (!installed.length) return "还没有安装技能 · 可按行业安装推荐";
+    if (!installed.length) return translateStudio("studioCopy.s017b6c938dc0");
     const auto = installed.filter((skill) => skill.agentMode !== "manual").length;
-    return `${installed.length} 个已安装 · ${auto} 个可自动使用${pinnedIds.length ? ` · 固定 ${pinnedIds.length} 个` : ""}`;
+    return translateStudio("studioCopy.sda87173e5248", { p0: installed.length, p1: auto, p2: pinnedIds.length ? translateStudio("studioCopy.sed80a3b3134c", { p0: pinnedIds.length }) : "" });
 }
 
 type ProfileDraft = Pick<AgentProfileLayer, "content" | "revision" | "hash"> & { dirty: boolean };
@@ -349,24 +371,24 @@ function ProfileWorkspace({ props, theme }: { props: AgentSettingsProps; theme: 
     return (
         <div className="canvas-agent-settings-scroll thin-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
             <div className="rounded-xl p-4" style={{ background: theme.node.fill }}>
-                <div className="text-sm font-semibold">长期偏好文档</div>
+                <div className="text-sm font-semibold">{translateStudio("studioCopy.s64b4b61ec45a")}</div>
                 <p className="mt-2 text-xs leading-5" style={{ color: theme.node.muted }}>
-                    这里定义 Agent 的长期工作习惯、语气和输出结构。它不会增加工具、节点、预算或审批权限；安全契约始终由服务端代码控制。
+                    {translateStudio("studioCopy.sc137f534cba2")}
                 </p>
             </div>
             <div className="mt-4 flex gap-1 rounded-xl p-1" style={{ background: theme.node.fill }}>
-                <TabButton theme={theme} active={scope === "user"} label="用户" onClick={() => setScope("user")} />
-                <TabButton theme={theme} active={scope === "project"} label="项目" onClick={() => setScope("project")} />
-                {props.canvasId ? <TabButton theme={theme} active={scope === "canvas"} label="画布" onClick={() => setScope("canvas")} /> : null}
+                <TabButton theme={theme} active={scope === "user"} label={translateStudio("studioCopy.s0d0e1a86b3aa")} onClick={() => setScope("user")} />
+                <TabButton theme={theme} active={scope === "project"} label={translateStudio("studioCopy.s79f326be4409")} onClick={() => setScope("project")} />
+                {props.canvasId ? <TabButton theme={theme} active={scope === "canvas"} label={translateStudio("studioCopy.s3906276fd1bd")} onClick={() => setScope("canvas")} /> : null}
             </div>
             {scope === "project" && !props.projectId ? (
                 <p className="mt-3 text-xs leading-5" style={{ color: theme.node.muted }}>
-                    当前未进入关联项目的画布，项目偏好暂不可用。
+                    {translateStudio("studioCopy.s142d41c498b6")}
                 </p>
             ) : null}
             {props.profileLoading ? (
                 <p className="mt-4 text-xs" style={{ color: theme.node.muted }}>
-                    正在读取偏好快照…
+                    {translateStudio("studioCopy.s264df1d3133a")}
                 </p>
             ) : null}
             {props.profileError ? <ProfileError message={props.profileError} onRetry={props.onReloadProfile} theme={theme} /> : null}
@@ -374,8 +396,9 @@ function ProfileWorkspace({ props, theme }: { props: AgentSettingsProps; theme: 
                 <span className="flex items-center justify-between text-xs font-semibold">
                     <span>{scopeLabel(scope)}</span>
                     <span className="text-[var(--fs-label)] font-normal opacity-40">
-                        修订 {draft.revision}
-                        {draft.dirty ? " · 未保存" : ""}
+                        {translateStudio("studioCopy.s3c2e8a4c055a")}
+                        {draft.revision}
+                        {draft.dirty ? translateStudio("studioCopy.s8ee1e8090bf1") : ""}
                     </span>
                 </span>
                 <Input.TextArea
@@ -385,15 +408,15 @@ function ProfileWorkspace({ props, theme }: { props: AgentSettingsProps; theme: 
                     maxLength={12000}
                     showCount
                     autoSize={{ minRows: 10, maxRows: 20 }}
-                    placeholder="例如：每次先给结论，再列出将改动的镜头；提示词同时给中文和英文。"
+                    placeholder={translateStudio("studioCopy.s241a8c1e63cd")}
                     className="mt-2 !rounded-xl"
                     style={{ background: theme.node.fill }}
                 />
             </label>
             <div className="mt-3 flex items-center justify-between gap-3">
-                <span className="text-[var(--fs-label)] leading-4 opacity-45">保存后只影响下一次新运行。正在运行的 Agent 会固定原快照。</span>
+                <span className="text-[var(--fs-label)] leading-4 opacity-45">{translateStudio("studioCopy.s38062a0e2036")}</span>
                 <Button type="primary" onClick={() => void save()} loading={props.profileSaving} disabled={disabled || !draft.dirty}>
-                    保存
+                    {translateStudio("studioCopy.sa3030bf8f16d")}
                 </Button>
             </div>
             {error ? (
@@ -417,11 +440,11 @@ function profileLayer(view: AgentProfileView | null, scope: AgentProfileScope, p
 
 function profileSummary(view: AgentProfileView | null) {
     const count = view?.layers.filter((layer) => layer.content.trim()).length || 0;
-    return count ? `${count} 层已配置 · 仅影响行为偏好` : "未配置 · 仅影响行为偏好";
+    return count ? translateStudio("studioCopy.s4ca6aac1d1e1", { p0: count }) : translateStudio("studioCopy.scb4ef167f1fc");
 }
 
 function scopeLabel(scope: AgentProfileScope) {
-    return scope === "user" ? "用户偏好" : scope === "project" ? "项目偏好" : "当前画布偏好";
+    return scope === "user" ? translateStudio("studioCopy.s439fc45bc2d3") : scope === "project" ? translateStudio("studioCopy.s8d10746bd833") : translateStudio("studioCopy.s450d57ec2a5f");
 }
 
 function ProfileError({ message, onRetry, theme }: { message: string; onRetry: () => Promise<void>; theme: CanvasTheme }) {
@@ -429,7 +452,7 @@ function ProfileError({ message, onRetry, theme }: { message: string; onRetry: (
         <div className="mt-3 rounded-lg px-3 py-2 text-xs" style={{ background: "#d6a24a1f", color: theme.node.text }}>
             <div>{message}</div>
             <button type="button" className="mt-2 underline" onClick={() => void onRetry()}>
-                重新读取
+                {translateStudio("studioCopy.sdf7392cc96be")}
             </button>
         </div>
     );
@@ -461,25 +484,25 @@ function SkillRow({ skill, theme, pinned, pinDisabled, installed, installedView,
             )}
             <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-baseline gap-2">
-                    <span className="min-w-0 flex-1 break-words text-[var(--fs-ui)] font-medium [overflow-wrap:anywhere]">{skill.skillName}</span>
+                    <span className="min-w-0 flex-1 break-words text-[var(--fs-ui)] font-medium [overflow-wrap:anywhere]">{skillDisplayText(skill)}</span>
                     {skill.version ? (
                         <span className="shrink-0 text-[var(--fs-label)]" style={{ color: theme.node.muted }}>
                             v{skill.version}
                         </span>
                     ) : null}
                 </div>
-                <p className="mt-1 line-clamp-2 text-xs leading-5 [overflow-wrap:anywhere]" style={{ color: theme.node.muted }} title={skill.description || undefined}>
-                    {skill.description || "暂无技能说明"}
+                <p className="mt-1 line-clamp-2 text-xs leading-5 [overflow-wrap:anywhere]" style={{ color: theme.node.muted }} title={skillDisplayText(skill, "description") || undefined}>
+                    {skillDisplayText(skill, "description") || translateStudio("studioCopy.sa6275c35670c")}
                 </p>
                 {installedView ? (
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs" style={{ color: theme.node.muted }}>
                         <span className="inline-flex items-center gap-2">
-                            <Switch size="sm" checked={auto} loading={modeSaving} disabled={modeDisabled} onChange={onModeChange} aria-label={`允许 Agent 自动使用 ${skill.skillName}`} />
-                            <span aria-hidden="true">{auto ? "自动" : "仅手动"}</span>
+                            <Switch size="sm" checked={auto} loading={modeSaving} disabled={modeDisabled} onChange={onModeChange} aria-label={translateStudio("studioCopy.s77725eb4077f", { p0: skillDisplayText(skill) })} />
+                            <span aria-hidden="true">{auto ? translateStudio("studioCopy.s7eb336e42cb5") : translateStudio("studioCopy.s46e152919d00")}</span>
                         </span>
-                        <Checkbox checked={pinned} disabled={pinDisabled} onChange={onTogglePin} aria-label={`在本对话固定 ${skill.skillName}`}>
-                            <span className="text-xs" style={{ color: theme.node.muted }} title={pinDisabled ? `最多固定 ${AGENT_PINNED_SKILL_LIMIT} 个技能` : undefined}>
-                                固定
+                        <Checkbox checked={pinned} disabled={pinDisabled} onChange={onTogglePin} aria-label={translateStudio("studioCopy.s54896ddaafc0", { p0: skillDisplayText(skill) })}>
+                            <span className="text-xs" style={{ color: theme.node.muted }} title={pinDisabled ? translateStudio("studioCopy.s2005a84432a6", { p0: AGENT_PINNED_SKILL_LIMIT }) : undefined}>
+                                {translateStudio("studioCopy.sd4b3f49cd2e4")}
                             </span>
                         </Checkbox>
                     </div>
@@ -487,7 +510,7 @@ function SkillRow({ skill, theme, pinned, pinDisabled, installed, installedView,
             </div>
             {!installedView ? (
                 <Button size="small" type="text" className="!shrink-0 !px-2" disabled={installed} onClick={onInstall}>
-                    {installed ? "已安装" : "添加"}
+                    {installed ? translateStudio("studioCopy.sa8b6c39dcabf") : translateStudio("studioCopy.s7a8a11ead507")}
                 </Button>
             ) : null}
         </div>
@@ -500,7 +523,7 @@ function McpWorkspace({ tab, onTabChange }: { tab: AgentMCPSettingsTab; onTabCha
             <Suspense
                 fallback={
                     <p className="text-caption text-muted-foreground" role="status">
-                        正在加载 MCP 设置…
+                        {translateStudio("studioCopy.s826108550ba0")}
                     </p>
                 }
             >
@@ -514,8 +537,8 @@ function ContextWorkspace({ props, theme }: { props: AgentSettingsProps; theme: 
     return (
         <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-5">
             <div className="rounded-xl p-4" style={{ background: theme.node.fill }}>
-                <div className="text-sm font-semibold">Agent 可以读取什么</div>
-                <div className="mt-1 text-[var(--fs-label)] opacity-45">只影响本次新运行的上下文范围</div>
+                <div className="text-sm font-semibold">{translateStudio("studioCopy.sa2796fa662f1")}</div>
+                <div className="mt-1 text-[var(--fs-label)] opacity-45">{translateStudio("studioCopy.s185663c8bc4a")}</div>
             </div>
             <div className="mt-4 space-y-1">
                 {contextOptions.map((option) => {
@@ -548,12 +571,12 @@ function BudgetWorkspace({ props, theme }: { props: AgentSettingsProps; theme: C
     return (
         <div className="thin-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
             <div className="rounded-xl p-4" style={{ background: theme.node.fill }}>
-                <div className="text-sm font-semibold">本轮累计预算</div>
-                <p className="mt-2 text-xs opacity-60">积分预算用于费用保护；生成任务和视频秒数填 0 表示不设该项上限。模型循环由预算和运行状态控制，不再用固定次数截断。</p>
+                <div className="text-sm font-semibold">{translateStudio("studioCopy.s6a2280e0ce21")}</div>
+                <p className="mt-2 text-xs opacity-60">{translateStudio("studioCopy.s09a700ed6206")}</p>
             </div>
-            <BudgetInput label="积分上限" hint="必填且大于 0；所有步骤累计" value={props.maxCredits} onChange={props.onMaxCreditsChange} theme={theme} />
-            <BudgetInput label="生成任务上限" hint="0 表示不限；只读模式不执行生成" value={props.maxGenerationTasks} onChange={props.onMaxGenerationTasksChange} theme={theme} />
-            <BudgetInput label="视频秒数上限" hint="0 表示不限；按请求时长累计" value={props.maxVideoSeconds} onChange={props.onMaxVideoSecondsChange} theme={theme} />
+            <BudgetInput label={translateStudio("studioCopy.seb7d4676a11a")} hint={translateStudio("studioCopy.sa2742389fae9")} value={props.maxCredits} onChange={props.onMaxCreditsChange} theme={theme} />
+            <BudgetInput label={translateStudio("studioCopy.s81dee2fb1158")} hint={translateStudio("studioCopy.s44e7e8da6914")} value={props.maxGenerationTasks} onChange={props.onMaxGenerationTasksChange} theme={theme} />
+            <BudgetInput label={translateStudio("studioCopy.s30a15c8ac0df")} hint={translateStudio("studioCopy.s9f3c5a19f24e")} value={props.maxVideoSeconds} onChange={props.onMaxVideoSecondsChange} theme={theme} />
         </div>
     );
 }
@@ -607,27 +630,37 @@ function BudgetInput({ label, hint, value, onChange, theme }: { label: string; h
     );
 }
 function sectionTitle(section: SettingsSection) {
-    return section === "profile" ? "长期偏好" : section === "memories" ? "个人记忆" : section === "skills" ? "Skills" : section === "mcp" ? "MCP 与工具" : section === "context" ? "上下文" : "预算";
+    return section === "profile"
+        ? translateStudio("studioCopy.sfda7f41aad5c")
+        : section === "memories"
+          ? translateStudio("studioCopy.sb4f35b276ab5")
+          : section === "skills"
+            ? "Skills"
+            : section === "mcp"
+              ? translateStudio("studioCopy.seae26ec79b5c")
+              : section === "context"
+                ? translateStudio("studioCopy.s6fc38ef3602f")
+                : translateStudio("studioCopy.sbd8dbd572473");
 }
 function sectionSubtitle(section: SettingsSection) {
     return section === "profile"
-        ? "用户、项目和画布的长期行为偏好"
+        ? translateStudio("studioCopy.s43a6e339bc0f")
         : section === "memories"
-          ? "只属于你；Agent 自动整理，可撤销"
+          ? translateStudio("studioCopy.s6490fbe3fd28")
           : section === "skills"
-            ? "已安装的技能 Agent 会按任务自动选用"
+            ? translateStudio("studioCopy.s65a5fb2a45ae")
             : section === "mcp"
-              ? "安装 MCP、配置参数并授权工具"
+              ? translateStudio("studioCopy.s474add014309")
               : section === "context"
-                ? "控制 Agent 能读取的范围"
-                : "控制本轮积分与生成消耗";
+                ? translateStudio("studioCopy.s0f4d715b5956")
+                : translateStudio("studioCopy.s445cd0478885");
 }
 
 export function agentPermissionLabel(mode: AgentPermissionMode) {
-    return permissionOptions.find((option) => option.value === mode)?.label || "请求审批";
+    return permissionOptions.find((option) => option.value === mode)?.label || translateStudio("studioCopy.sd682b9e1392c");
 }
 export function agentPermissionShortLabel(mode: AgentPermissionMode) {
-    return permissionOptions.find((option) => option.value === mode)?.short || "审批";
+    return permissionOptions.find((option) => option.value === mode)?.short || translateStudio("studioCopy.s64d021080a5f");
 }
 export function agentPermissionVisual(mode: AgentPermissionMode) {
     const option = permissionOptions.find((item) => item.value === mode) || permissionOptions[0];

@@ -1,3 +1,5 @@
+import { studioDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { Button, Input } from "antd";
 import { Check, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -14,9 +16,9 @@ const FACET_CATEGORIES = new Set(["all", "recommended", "ecommerce", "product"])
 
 function sceneRequirement(tool: WorkbenchTool) {
     const required = tool.inputContract?.slots.filter((slot) => slot.required || slot.minCount > 0) || [];
-    if (required.length) return `需上传 ${required.map((slot) => slot.name).join("、")}`;
-    if (tool.inputContract?.slots.length) return "素材可选";
-    return "只需描述";
+    if (required.length) return translateStudio("studioCopy.s4ed0b599e07c", { p0: required.map((slot) => studioDisplayText(slot.name)).join(" / ") });
+    if (tool.inputContract?.slots.length) return translateStudio("studioCopy.sd92273a00ad1");
+    return translateStudio("studioCopy.s0d699ea061ba");
 }
 
 export function SceneLibraryModal({
@@ -43,7 +45,7 @@ export function SceneLibraryModal({
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("all");
     const [facetKey, setFacetKey] = useState("");
-    const categories = useMemo(() => [{ value: "all", label: "全部" }, ...workbenchPageCategories(tools)], [tools]);
+    const categories = useMemo(() => [{ value: "all", label: translateStudio("studioCopy.s5c55a67935af") }, ...workbenchPageCategories(tools)], [tools]);
     const facets = WORKBENCH_SCENE_FACETS[kind];
     const showFacets = FACET_CATEGORIES.has(category);
     const facet = showFacets ? facets.find((item) => item.key === facetKey) : undefined;
@@ -66,16 +68,24 @@ export function SceneLibraryModal({
             <div className="wb-library">
                 <header className="wb-library-head">
                     <div className="wb-library-title">
-                        <h2>选择出品场景</h2>
-                        <p>{kind === "image" ? "选定后自动套用提示词模板，并提示需要上传的商品素材" : "选定后自动套用镜头模板，并提示首帧等素材要求"}</p>
+                        <h2>{translateStudio("studioCopy.s3136f874fa08")}</h2>
+                        <p>{kind === "image" ? translateStudio("studioCopy.s6277f9a517c4") : translateStudio("studioCopy.s99b6aca8037f")}</p>
                     </div>
-                    <Input className="wb-library-search" aria-label="搜索场景" prefix={<Search className="size-4" />} allowClear value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索场景，如 白底、模特、开箱" />
-                    <button type="button" className="wb-icon-button" data-icon-only aria-label="关闭" onClick={onClose}>
+                    <Input
+                        className="wb-library-search"
+                        aria-label={translateStudio("studioCopy.sf6d98479d8c9")}
+                        prefix={<Search className="size-4" />}
+                        allowClear
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder={translateStudio("studioCopy.sa99b1c5cf754")}
+                    />
+                    <button type="button" className="wb-icon-button" data-icon-only aria-label={translateStudio("studioCopy.s3fd47edce45b")} onClick={onClose}>
                         <X />
                     </button>
                 </header>
                 <div className="wb-library-body">
-                    <nav className="wb-library-rail" aria-label="场景分类">
+                    <nav className="wb-library-rail" aria-label={translateStudio("studioCopy.s5ce71743b936")}>
                         {categories.map((item) => (
                             <button
                                 key={item.value}
@@ -87,20 +97,20 @@ export function SceneLibraryModal({
                                     setFacetKey("");
                                 }}
                             >
-                                <span>{item.label}</span>
+                                <span>{studioDisplayText(item.label)}</span>
                                 <small>{counts.get(item.value) || 0}</small>
                             </button>
                         ))}
                     </nav>
                     <div className="wb-library-main">
                         {showFacets && visibleFacets.length ? (
-                            <div className="wb-library-facets" role="group" aria-label="电商场景细分">
+                            <div className="wb-library-facets" role="group" aria-label={translateStudio("studioCopy.s51046ce71d79")}>
                                 <button type="button" className="wb-chip" aria-pressed={!facet} onClick={() => setFacetKey("")}>
-                                    不限
+                                    {translateStudio("studioCopy.sf203d577d142")}
                                 </button>
                                 {visibleFacets.map((item) => (
                                     <button key={item.key} type="button" className="wb-chip" aria-pressed={facet?.key === item.key} onClick={() => setFacetKey(facet?.key === item.key ? "" : item.key)}>
-                                        {item.label}
+                                        {studioDisplayText(item.label)}
                                     </button>
                                 ))}
                             </div>
@@ -109,7 +119,7 @@ export function SceneLibraryModal({
                             <div className="wb-inline-error" role="alert">
                                 <span>{error}</span>
                                 <Button size="small" onClick={onRetry}>
-                                    重试
+                                    {translateStudio("studioCopy.sb8784c8dd563")}
                                 </Button>
                             </div>
                         ) : loading ? (
@@ -124,10 +134,10 @@ export function SceneLibraryModal({
                                     <button type="button" className={cn("wb-scene-card", !selectedId && "is-selected")} aria-pressed={!selectedId} onClick={() => onChoose(null)}>
                                         <SceneGlyph tool={null} kind={kind} />
                                         <span className="wb-scene-card-copy">
-                                            <strong>自由创作</strong>
-                                            <small>不套用模板，直接描述想要的画面，适合已有成熟提示词</small>
+                                            <strong>{translateStudio("studioCopy.s370ea69e2728")}</strong>
+                                            <small>{translateStudio("studioCopy.s2dbc76549386")}</small>
                                         </span>
-                                        <span className="wb-scene-card-meta">只需描述</span>
+                                        <span className="wb-scene-card-meta">{translateStudio("studioCopy.s0d699ea061ba")}</span>
                                         {!selectedId ? (
                                             <span className="wb-scene-card-check">
                                                 <Check />
@@ -139,15 +149,15 @@ export function SceneLibraryModal({
                                     const selected = tool.id === selectedId;
                                     const subtitle = workbenchToolSubtitle(tool);
                                     return (
-                                        <button key={tool.id} type="button" className={cn("wb-scene-card", selected && "is-selected")} aria-pressed={selected} title={`${tool.name}\n${subtitle}`} onClick={() => onChoose(tool)}>
+                                        <button key={tool.id} type="button" className={cn("wb-scene-card", selected && "is-selected")} aria-pressed={selected} title={`${studioDisplayText(tool.name)}\n${subtitle}`} onClick={() => onChoose(tool)}>
                                             <SceneGlyph tool={tool} kind={kind} />
                                             <span className="wb-scene-card-copy">
-                                                <strong>{tool.name}</strong>
+                                                <strong>{studioDisplayText(tool.name)}</strong>
                                                 <small>{subtitle}</small>
                                             </span>
                                             <span className="wb-scene-card-meta">
                                                 {sceneRequirement(tool)}
-                                                {tool.presets.length ? ` · ${tool.presets.length} 个模板` : ""}
+                                                {tool.presets.length ? translateStudio("studioCopy.se4d51b856602", { p0: tool.presets.length }) : ""}
                                             </span>
                                             {selected ? (
                                                 <span className="wb-scene-card-check">

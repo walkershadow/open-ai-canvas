@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Input } from "antd";
 import { Check, ChevronDown, Plus, Shirt, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -55,12 +56,15 @@ export function CharacterStudioOutfitManager({
                 <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-xs font-medium text-foreground/85">
                         <Shirt className="size-3.5 text-foreground/55" />
-                        <span>人物造型库（{outfits.length}）</span>
+                        <span>
+                            {translateStudio("studioCopy.s444c174797b1")}
+                            {outfits.length}）
+                        </span>
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] text-foreground/45">{addingNew ? "请从下方点选或上传一张图片，绑定为新造型" : "同一角色可绑定多套服装造型，引用时仅传当前选中造型的唯一图片"}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-foreground/45">{addingNew ? translateStudio("studioCopy.sc7f9519b8c12") : translateStudio("studioCopy.sdb58fe09bcfe")}</p>
                 </div>
                 <Button size="small" type={addingNew ? "default" : "primary"} disabled={busy} icon={addingNew ? <X className="size-3.5" /> : <Plus className="size-3.5" />} onClick={addingNew ? onCancelAddNew : onStartAddNew} className="shrink-0">
-                    {addingNew ? "取消新增" : "新增造型"}
+                    {addingNew ? translateStudio("studioCopy.s4af22498d2bb") : translateStudio("studioCopy.s2b55ce975e19")}
                 </Button>
             </div>
 
@@ -98,8 +102,8 @@ export function CharacterStudioOutfitManager({
 
             {activeOutfit && !addingNew ? (
                 <div className="grid items-center gap-2 border-t border-border/60 pt-3 sm:grid-cols-[148px_minmax(0,1fr)_auto]">
-                    <Input variant="filled" value={nameDraft} maxLength={32} placeholder="造型名称" onChange={(event) => setNameDraft(event.target.value)} />
-                    <Input variant="filled" value={clothingDraft} maxLength={300} placeholder="服装造型说明（选填，引用时替换默认服装）" onChange={(event) => setClothingDraft(event.target.value)} />
+                    <Input variant="filled" value={nameDraft} maxLength={32} placeholder={translateStudio("studioCopy.s52110dc27dc1")} onChange={(event) => setNameDraft(event.target.value)} />
+                    <Input variant="filled" value={clothingDraft} maxLength={300} placeholder={translateStudio("studioCopy.s5b6867347c9d")} onChange={(event) => setClothingDraft(event.target.value)} />
                     <div className="flex items-center gap-1.5">
                         {metaDirty ? (
                             <Button
@@ -113,12 +117,12 @@ export function CharacterStudioOutfitManager({
                                     })
                                 }
                             >
-                                保存
+                                {translateStudio("studioCopy.sa3030bf8f16d")}
                             </Button>
                         ) : null}
                         {outfits.length > 1 ? (
                             <Button size="small" danger type="text" disabled={busy} icon={<Trash2 className="size-3.5" />} onClick={() => onDeleteOutfit(activeOutfit.id)}>
-                                删除
+                                {translateStudio("studioCopy.s2f9daa828907")}
                             </Button>
                         ) : null}
                     </div>
@@ -135,10 +139,10 @@ export function CanvasNodeOutfitSelector({ outfits, activeOutfitId, onSelect }: 
         <div className="absolute left-3.5 top-8 z-10" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
             <label className="relative inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/25 bg-black/65 px-2.5 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur hover:border-white/45 hover:bg-black/80">
                 <Shirt className="size-3 text-white/75" />
-                <span className="max-w-[88px] truncate">{current?.name || "默认造型"}</span>
+                <span className="max-w-[88px] truncate">{current?.name || translateStudio("studioCopy.s8a4bb55a7609")}</span>
                 <ChevronDown className="size-3 text-white/65" />
                 <select
-                    aria-label="切换角色造型"
+                    aria-label={translateStudio("studioCopy.sdfda299bdea9")}
                     value={current?.id || ""}
                     onChange={(event) => {
                         const next = outfits.find((item) => item.id === event.target.value);

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { App, Input } from "antd";
@@ -15,7 +16,7 @@ export function EpisodeRenameModal({ projectId, episode, onClose }: { projectId:
         mutationFn: () => renameDramaEpisode(projectId, episode.id, trimmed),
         onSuccess: async () => {
             await Promise.all([queryClient.invalidateQueries({ queryKey: dramaKeys.summary(projectId), exact: true }), queryClient.invalidateQueries({ queryKey: dramaKeys.episode(projectId, episode.id), exact: true })]);
-            message.success("名称已保存");
+            message.success(translateStudio("studioCopy.s3190461a4a6a"));
             onClose();
         },
     });
@@ -30,9 +31,9 @@ export function EpisodeRenameModal({ projectId, episode, onClose }: { projectId:
             centered
             width={440}
             rootClassName="drama-root"
-            title="修改名称"
-            okText="保存名称"
-            cancelText="取消"
+            title={translateStudio("library.ark.group.rename")}
+            okText={translateStudio("studioCopy.sa759dd2529f1")}
+            cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
             confirmLoading={rename.isPending}
             okButtonProps={{ disabled: !canSave }}
             cancelButtonProps={{ disabled: rename.isPending }}
@@ -42,10 +43,20 @@ export function EpisodeRenameModal({ projectId, episode, onClose }: { projectId:
                 if (!rename.isPending) onClose();
             }}
         >
-            <Input aria-label="分集名称" autoFocus value={title} maxLength={60} showCount disabled={rename.isPending} onChange={(event) => setTitle(event.target.value)} onFocus={(event) => event.currentTarget.select()} onPressEnter={save} />
+            <Input
+                aria-label={translateStudio("studioCopy.sdc81b16a2af1")}
+                autoFocus
+                value={title}
+                maxLength={60}
+                showCount
+                disabled={rename.isPending}
+                onChange={(event) => setTitle(event.target.value)}
+                onFocus={(event) => event.currentTarget.select()}
+                onPressEnter={save}
+            />
             {rename.error ? (
                 <p className="mt-2 text-sm text-destructive" role="alert">
-                    {rename.error instanceof Error ? rename.error.message : "修改名称失败，请重试"}
+                    {rename.error instanceof Error ? rename.error.message : translateStudio("studioCopy.s851fa3901f32")}
                 </p>
             ) : null}
         </AppModal>

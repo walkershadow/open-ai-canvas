@@ -239,7 +239,7 @@
     .drama-compose {
         grid-template-columns: minmax(0, 1fr) 340px;
     }
-    .drama-compose-novel {
+    .drama-compose > .drama-compose-novel {
         display: none;
     }
 }
@@ -249,7 +249,7 @@
         grid-template-rows: auto auto;
         height: auto;
     }
-    .drama-compose-side {
+    .drama-compose > .drama-compose-side {
         border-left: 0;
         border-top: 1px solid var(--drama-line);
     }
@@ -287,10 +287,12 @@
 }
 
 .drama-compose-main {
+    min-width: 0;
     min-height: 0;
     overflow-y: auto;
     padding: 20px 28px 28px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
     align-content: start;
 }
@@ -312,6 +314,7 @@
 }
 
 .drama-compose-side {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -617,6 +620,8 @@
 /* 风格库：分类 + 搜索 + 封面卡 */
 .drama-styles {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 12px;
 }
 .drama-styles-head {
@@ -628,6 +633,9 @@
 .drama-styles-head h2 {
     font-size: var(--fs-section);
     font-weight: 600;
+}
+.drama-styles-head > :first-child {
+    min-width: 0;
 }
 .drama-styles-head p {
     margin-top: 4px;
@@ -7246,6 +7254,7 @@
 }
 .drama-step-field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
     min-width: 0;
 }

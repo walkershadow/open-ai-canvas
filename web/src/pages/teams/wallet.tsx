@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useState } from "react";
 import { useOutletContext } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,17 +9,23 @@ import { parseTeamCreditAmount, teamCredits, teamKeys } from "@/lib/team-query-k
 import { getTeamLedger, getTeamWallet, listTeamMembers, transferTeamCredits, type TeamLedgerEntry, type TeamSummary } from "@/services/api/teams";
 import { useUserStore } from "@/stores/use-user-store";
 
-const actions = { fund: "转入团队", withdraw: "转回个人", allocate: "划拨额度", reclaim: "回收额度" };
+const actions = { fund: translateStudio("studioCopy.s9123c185eb23"), withdraw: translateStudio("studioCopy.se1e1266ef013"), allocate: translateStudio("studioCopy.s6ec8e3aaefdc"), reclaim: translateStudio("studioCopy.s107ff95f973c") };
 type TransferAction = keyof typeof actions;
-const transferDescriptions: Record<string, string> = { ...actions, group_fund: "公司划入小组", group_withdraw: "小组退回公司", member_leave: "离队回收", billing_release: "离队后退回余额" };
-const billingDescriptions = { reserve: "任务冻结", consume: "任务结算", refund: "任务退回" };
+const transferDescriptions: Record<string, string> = {
+    ...actions,
+    group_fund: translateStudio("studioCopy.s747daa2c495b"),
+    group_withdraw: translateStudio("studioCopy.s9fd0eff91f53"),
+    member_leave: translateStudio("studioCopy.s0b73b3d087e6"),
+    billing_release: translateStudio("studioCopy.sd8e3607efce8"),
+};
+const billingDescriptions = { reserve: translateStudio("studioCopy.s20f3f19187a2"), consume: translateStudio("studioCopy.s94a5afe9eda1"), refund: translateStudio("studioCopy.see585cf47cca") };
 
 export function TeamWalletPane() {
     const team = useOutletContext<TeamSummary>();
     const userId = useUserStore((state) => state.user?.id) || "";
     const prefix = teamKeys.space(userId, team.id);
     const owner = team.role === "owner";
-    const captions = team.parentId ? { ...actions, fund: "从公司公共池转入", withdraw: "转回公司公共池" } : { ...actions, fund: "从个人钱包转入" };
+    const captions = team.parentId ? { ...actions, fund: translateStudio("studioCopy.see8da7bf20ad"), withdraw: translateStudio("studioCopy.s8aba0926c50e") } : { ...actions, fund: translateStudio("studioCopy.scae49150ae69") };
     const { message } = App.useApp();
     const queryClient = useQueryClient();
     const wallet = useQuery({ queryKey: [...prefix, "wallet"], queryFn: ({ signal }) => getTeamWallet(team.id, signal) });
@@ -34,8 +41,8 @@ export function TeamWalletPane() {
     const parsedAmount = parseTeamCreditAmount(amount);
     const transfer = useMutation({
         mutationFn: async () => {
-            if (!form || parsedAmount === undefined) throw new Error("请输入大于零且最多六位小数的积分");
-            if ((form.action === "allocate" || form.action === "reclaim") && !form.membershipId) throw new Error("请选择团队成员");
+            if (!form || parsedAmount === undefined) throw new Error(translateStudio("studioCopy.sbc7a16b4f0da"));
+            if ((form.action === "allocate" || form.action === "reclaim") && !form.membershipId) throw new Error(translateStudio("studioCopy.s0e09d34d7a22"));
             return transferTeamCredits(team.id, { ...form, amountMicrocredits: parsedAmount });
         },
         onSuccess: async () => {
@@ -43,25 +50,25 @@ export function TeamWalletPane() {
             await queryClient.invalidateQueries({ queryKey: prefix });
             if (team.parentId) await queryClient.invalidateQueries({ queryKey: teamKeys.space(userId, team.parentId) });
             window.dispatchEvent(new CustomEvent("wallet:updated"));
-            message.success("积分划转成功");
+            message.success(translateStudio("studioCopy.sd951ff9e65d3"));
         },
         onError: (error) => message.error(error.message),
     });
     const account = wallet.data?.myAccount;
     const ledgerAccount = (entry: TeamLedgerEntry) => {
-        if (entry.accountId === account?.id) return "我的团队额度";
-        if (entry.accountId === wallet.data?.pool?.id) return "团队待分配";
+        if (entry.accountId === account?.id) return translateStudio("studioCopy.sb85dedf5cdbd");
+        if (entry.accountId === wallet.data?.pool?.id) return translateStudio("studioCopy.s1134d31f0520");
         if (entry.membershipId) {
             const member = members.data?.find((candidate) => candidate.id === entry.membershipId);
-            return member?.displayName || member?.username || "历史成员额度";
+            return member?.displayName || member?.username || translateStudio("studioCopy.se300e19f577d");
         }
-        return "所有者个人钱包";
+        return translateStudio("studioCopy.sc50d95129abc");
     };
     return (
         <div className="space-y-5">
             <PageHeader
-                title={owner ? "团队积分" : "我的团队额度"}
-                description="公共池中的积分由所有者划拨。分给你的额度只能在当前空间消费。"
+                title={owner ? translateStudio("studioCopy.s00a308274f47") : translateStudio("studioCopy.sb85dedf5cdbd")}
+                description={translateStudio("studioCopy.s620a23779a21")}
                 actions={
                     owner ? (
                         <>
@@ -71,29 +78,31 @@ export function TeamWalletPane() {
                             </Button>
                         </>
                     ) : (
-                        <Button onClick={() => void wallet.refetch()}>刷新额度</Button>
+                        <Button onClick={() => void wallet.refetch()}>{translateStudio("studioCopy.s637a0d380aec")}</Button>
                     )
                 }
             />
-            {wallet.isError ? <Alert type="error" title="额度读取失败" description={wallet.error.message} action={<Button onClick={() => void wallet.refetch()}>重试</Button>} /> : null}
+            {wallet.isError ? (
+                <Alert type="error" title={translateStudio("studioCopy.sa8a25b2fb4f2")} description={wallet.error.message} action={<Button onClick={() => void wallet.refetch()}>{translateStudio("studioCopy.sb8784c8dd563")}</Button>} />
+            ) : null}
             <div className="grid gap-3 sm:grid-cols-3">
                 {[
-                    { label: "我的可用额度", value: account?.availableMicrocredits },
-                    { label: "公共待分配", value: wallet.data?.poolAvailableMicrocredits },
-                    { label: "我的任务冻结", value: account?.reservedMicrocredits },
+                    { label: translateStudio("studioCopy.s3b07bb521ae2"), value: account?.availableMicrocredits },
+                    { label: translateStudio("studioCopy.s8a908f73d246"), value: wallet.data?.poolAvailableMicrocredits },
+                    { label: translateStudio("studioCopy.sc97bcf90a61c"), value: account?.reservedMicrocredits },
                 ].map((stat) => (
                     <div key={stat.label} className="rounded-xl border border-border bg-background p-5">
                         <p className="text-sm text-foreground/60">{stat.label}</p>
                         <strong className="mt-2 block text-2xl tabular-nums">
                             {stat.value === undefined ? "—" : teamCredits(stat.value)}
-                            <span className="ml-1 text-xs font-normal">积分</span>
+                            <span className="ml-1 text-xs font-normal">{translateStudio("studioCopy.s10939f548645")}</span>
                         </strong>
                     </div>
                 ))}
             </div>
             {owner ? (
                 <section className="space-y-3">
-                    <h2 className="font-semibold">成员额度</h2>
+                    <h2 className="font-semibold">{translateStudio("studioCopy.s8b7e7c1619aa")}</h2>
                     {members.isError ? <Alert type="error" title={members.error.message} /> : null}
                     <Table
                         rowKey="membershipId"
@@ -103,25 +112,25 @@ export function TeamWalletPane() {
                         scroll={{ x: 600 }}
                         columns={[
                             {
-                                title: "成员",
+                                title: translateStudio("studioCopy.s6e6d6ddbb7c1"),
                                 key: "name",
                                 render: (_, entry) => {
                                     const member = members.data?.find((item) => item.id === entry.membershipId);
                                     return member?.displayName || member?.username || entry.userId;
                                 },
                             },
-                            { title: "可用", key: "available", render: (_, entry) => teamCredits(entry.account.availableMicrocredits) },
-                            { title: "冻结", key: "reserved", render: (_, entry) => teamCredits(entry.account.reservedMicrocredits) },
+                            { title: translateStudio("studioCopy.s4d99c976beb8"), key: "available", render: (_, entry) => teamCredits(entry.account.availableMicrocredits) },
+                            { title: translateStudio("studioCopy.s0eafcb149bcd"), key: "reserved", render: (_, entry) => teamCredits(entry.account.reservedMicrocredits) },
                             {
-                                title: "操作",
+                                title: translateStudio("studioCopy.sed31fbb483ee"),
                                 key: "actions",
                                 render: (_, entry) => (
                                     <div className="flex gap-2">
                                         <Button size="small" onClick={() => openTransfer("allocate", entry.membershipId)}>
-                                            划拨
+                                            {translateStudio("studioCopy.sa5e45ca2cfab")}
                                         </Button>
                                         <Button size="small" onClick={() => openTransfer("reclaim", entry.membershipId)}>
-                                            回收
+                                            {translateStudio("studioCopy.s72d2ea240004")}
                                         </Button>
                                     </div>
                                 ),
@@ -131,7 +140,7 @@ export function TeamWalletPane() {
                 </section>
             ) : null}
             <section className="space-y-3">
-                <h2 className="font-semibold">{owner ? "团队资金流水" : "我的团队流水"}</h2>
+                <h2 className="font-semibold">{owner ? translateStudio("studioCopy.s5eda63b052fa") : translateStudio("studioCopy.s7e4c599efe57")}</h2>
                 {ledger.isError ? <Alert type="error" title={ledger.error.message} /> : null}
                 <Table
                     rowKey="id"
@@ -140,31 +149,35 @@ export function TeamWalletPane() {
                     pagination={{ current: page, pageSize: 20, total: ledger.data?.total, onChange: setPage, showSizeChanger: false }}
                     scroll={{ x: 650 }}
                     columns={[
-                        { title: "时间", dataIndex: "createdAt", render: (value: string) => new Date(value).toLocaleString() },
-                        { title: "账户", key: "account", render: (_, entry) => ledgerAccount(entry) },
-                        { title: "说明", key: "description", render: (_, entry) => (entry.type === "team_transfer" ? transferDescriptions[entry.note || ""] || "团队划转" : billingDescriptions[entry.type]) },
-                        { title: "可用变动", dataIndex: "availableDeltaMicrocredits", render: (value: number) => teamCredits(value) },
-                        { title: "冻结变动", dataIndex: "reservedDeltaMicrocredits", render: (value: number) => teamCredits(value) },
-                        { title: "变动后可用", dataIndex: "availableAfterMicrocredits", render: (value: number) => teamCredits(value) },
+                        { title: translateStudio("studioCopy.s8b6ff498515b"), dataIndex: "createdAt", render: (value: string) => new Date(value).toLocaleString() },
+                        { title: translateStudio("studioCopy.s061246bd31e0"), key: "account", render: (_, entry) => ledgerAccount(entry) },
+                        {
+                            title: translateStudio("studioCopy.s4262c45dc797"),
+                            key: "description",
+                            render: (_, entry) => (entry.type === "team_transfer" ? transferDescriptions[entry.note || ""] || translateStudio("studioCopy.s9bf7e277ed42") : billingDescriptions[entry.type]),
+                        },
+                        { title: translateStudio("studioCopy.sa1525e2cfdd5"), dataIndex: "availableDeltaMicrocredits", render: (value: number) => teamCredits(value) },
+                        { title: translateStudio("studioCopy.se645a4264912"), dataIndex: "reservedDeltaMicrocredits", render: (value: number) => teamCredits(value) },
+                        { title: translateStudio("studioCopy.s46d7a75e6a55"), dataIndex: "availableAfterMicrocredits", render: (value: number) => teamCredits(value) },
                     ]}
                 />
             </section>
             <AppModal
                 centered
-                title={form ? captions[form.action] : "积分划转"}
+                title={form ? captions[form.action] : translateStudio("studioCopy.s07988d5aee1c")}
                 open={Boolean(form)}
                 onCancel={() => {
                     if (!transfer.isPending) setForm(undefined);
                 }}
                 onOk={() => transfer.mutate()}
-                okText="确认划转"
+                okText={translateStudio("studioCopy.s441b484c6e59")}
                 confirmLoading={transfer.isPending}
                 okButtonProps={{ disabled: parsedAmount === undefined }}
             >
                 <div className="space-y-4">
                     {form?.action === "allocate" || form?.action === "reclaim" ? (
                         <label className="block space-y-2">
-                            <span>团队成员</span>
+                            <span>{translateStudio("studioCopy.s2e6bfec616ad")}</span>
                             <Select
                                 className="w-full"
                                 value={form.membershipId}
@@ -175,31 +188,31 @@ export function TeamWalletPane() {
                         </label>
                     ) : null}
                     <label className="block space-y-2">
-                        <span>积分数量</span>
+                        <span>{translateStudio("studioCopy.s5da54b27a36f")}</span>
                         <Input
                             value={amount}
                             disabled={transfer.isPending}
                             inputMode="decimal"
-                            placeholder="例如 100"
+                            placeholder={translateStudio("studioCopy.s6ca22a2b538e")}
                             onChange={(event) => {
                                 setAmount(event.target.value);
                                 if (form) setForm({ ...form, idempotencyKey: crypto.randomUUID() });
                             }}
-                            suffix="积分"
+                            suffix={translateStudio("studioCopy.s10939f548645")}
                         />
                     </label>
                     <p className="text-sm text-foreground/60">
                         {form?.action === "fund"
                             ? team.parentId
-                                ? `从「${team.parentName}」的公共池划入当前小组。分配给成员后即可使用。`
-                                : "从你的个人可用余额转入公司公共池。分配给成员后即可使用。"
+                                ? translateStudio("studioCopy.see2ba63a77ce", { p0: team.parentName })
+                                : translateStudio("studioCopy.s501a3b616cac")
                             : form?.action === "withdraw"
                               ? team.parentId
-                                  ? `小组尚未分配的积分将退回「${team.parentName}」的公共池。`
-                                  : "将公司尚未分配的积分转回你的个人钱包。"
+                                  ? translateStudio("studioCopy.s6cbed7cd4400", { p0: team.parentName })
+                                  : translateStudio("studioCopy.s0328f3d68614")
                               : form?.action === "allocate"
-                                ? "从团队待分配余额划拨给所选成员，成员个人钱包不会增加。"
-                                : "只回收所选成员尚未使用的可用额度，任务冻结额度保持不变。"}
+                                ? translateStudio("studioCopy.sd095d19f0a1c")
+                                : translateStudio("studioCopy.sf8c57af73f76")}
                     </p>
                 </div>
             </AppModal>

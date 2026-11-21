@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { translate } from "@/i18n";
 import { hasSkillLibraryAccess } from "@/lib/skill-access";
 import { useCallback, type Dispatch, type SetStateAction } from "react";
@@ -194,8 +195,8 @@ export function useCanvasGenerationRetry({
                 const prompt = removing ? imageLayerRemovalPrompt(target) : nodeGenerationPrompt(node);
                 const reference =
                     !removing && extraction.source
-                        ? { id: extraction.sourceNodeId, name: "原图", type: extraction.source.mimeType || "image/png", ...extraction.source }
-                        : { id: source!.id, name: `${source!.title || "图层"}.png`, type: source!.metadata!.mimeType || "image/png", dataUrl: source!.metadata!.content!, storageKey: source!.metadata!.storageKey };
+                        ? { id: extraction.sourceNodeId, name: translateStudio("studioCopy.s4b1db520af46"), type: extraction.source.mimeType || "image/png", ...extraction.source }
+                        : { id: source!.id, name: `${source!.title || translateStudio("studioCopy.sf2926eb3bb7c")}.png`, type: source!.metadata!.mimeType || "image/png", dataUrl: source!.metadata!.content!, storageKey: source!.metadata!.storageKey };
                 const controller = startGenerationRequest(node.id, extraction.sourceNodeId, node.id);
                 setRunningNodeId(node.id);
                 let retryTaskId = node.metadata?.taskId;

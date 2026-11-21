@@ -1,3 +1,4 @@
+import { studioDisplayText } from "@/lib/studio-display-text";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
 import { ArrowUpRight, Clapperboard, Layers3, Orbit, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -25,8 +26,8 @@ export function AgentWelcome({ appearance, nodeCount, installedSkillCount = null
         <section className="agent-welcome" aria-label={t("canvasA.welcome.label")}>
             <div className="agent-welcome-intro">
                 <span className="agent-welcome-orb" aria-hidden="true" />
-                <h2>{agentCopy(appearance.welcomeTitle, appearance.agentName)}</h2>
-                <p>{agentCopy(appearance.welcomeDescription, appearance.agentName)}</p>
+                <h2>{agentCopy(studioDisplayText(appearance.welcomeTitle), appearance.agentName)}</h2>
+                <p>{agentCopy(studioDisplayText(appearance.welcomeDescription), appearance.agentName)}</p>
             </div>
             <div className="agent-welcome-actions">
                 {suggestRecommendations ? (
@@ -49,7 +50,7 @@ export function AgentWelcome({ appearance, nodeCount, installedSkillCount = null
                         <ArrowUpRight className="agent-welcome-arrow" aria-hidden="true" />
                     </button>
                 )}
-                <button type="button" onClick={() => onDraftPrompt("我想创作一段短片，请先和我一起梳理故事方向。先询问我的想法，不要直接生成。")}>
+                <button type="button" onClick={() => onDraftPrompt(studioDisplayText("我想创作一段短片，请先和我一起梳理故事方向。先询问我的想法，不要直接生成。"))}>
                     <Clapperboard aria-hidden="true" />
                     <span>
                         <strong>{t("canvasA.welcome.storyTitle")}</strong>
@@ -57,7 +58,7 @@ export function AgentWelcome({ appearance, nodeCount, installedSkillCount = null
                     </span>
                     <ArrowUpRight className="agent-welcome-arrow" aria-hidden="true" />
                 </button>
-                <button type="button" disabled={!nodeCount} onClick={() => onDraftPrompt("请先阅读当前画布，梳理素材与节点之间的关系，给出接下来的创作建议。先不要修改节点或提交生成任务。")}>
+                <button type="button" disabled={!nodeCount} onClick={() => onDraftPrompt(studioDisplayText("请先阅读当前画布，梳理素材与节点之间的关系，给出接下来的创作建议。先不要修改节点或提交生成任务。"))}>
                     <Layers3 aria-hidden="true" />
                     <span>
                         <strong>{t("canvasA.welcome.reviewTitle")}</strong>

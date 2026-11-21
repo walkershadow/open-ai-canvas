@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Button, Input, Tag } from "antd";
 import { Layers3, Plus, RotateCcw, X } from "lucide-react";
@@ -24,7 +25,7 @@ export type CanvasImageLayerDecompositionPayload = {
     generationConfig?: Partial<Pick<AiConfig, "model" | "imageModel" | "size" | "quality">>;
 };
 
-const DEFAULT_PROMPT = "拆出完整不透明背景和必要的独立前景。背景移除已拆内容并修补，保留其他环境与设计结构；框内完整照片或场景保留内部内容，不拆碎。前景保持原始比例、位置和细节，使用真实透明背景；不扩展原图画幅。";
+const DEFAULT_PROMPT = translateStudio("studioCopy.s867036a72285");
 
 export function CanvasNodeLayerDecompositionDialog({
     dataUrl,
@@ -70,7 +71,7 @@ export function CanvasNodeLayerDecompositionDialog({
     const supported = supportsLayerDecomposition(config, selectedModel) || supportsExperimentalLayerExtraction(config, selectedModel);
     const plannerError = imageLayerPlannerError(config, plannerModel);
     const outputSize = imageLayerOutputSize(config, selectedModel, sourceSize || measuredSize);
-    const outputSizeError = supported && !outputSize ? "所选模型没有支持原图比例的尺寸，或源图尺寸尚未读取；请更换模型或重新打开图片" : "";
+    const outputSizeError = supported && !outputSize ? translateStudio("studioCopy.s75ef9b30cae5") : "";
 
     const point = (event: ReactPointerEvent<HTMLDivElement>) => {
         const rect = imageFrameRef.current?.getBoundingClientRect();
@@ -91,12 +92,12 @@ export function CanvasNodeLayerDecompositionDialog({
     };
 
     return (
-        <AppModal flush open={open && Boolean(dataUrl)} onCancel={onClose} footer={null} centered width={1120} title="AI 图层拆分">
+        <AppModal flush open={open && Boolean(dataUrl)} onCancel={onClose} footer={null} centered width={1120} title={translateStudio("studioCopy.s6351d2295582")}>
             <div className="grid max-h-[82vh] gap-6 overflow-y-auto p-5 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" data-canvas-no-zoom>
                 <div className="grid min-h-[260px] place-items-center overflow-hidden rounded-xl bg-black/5 p-3 dark:bg-white/[0.04] md:min-h-[480px]">
                     <div
                         ref={imageFrameRef}
-                        aria-label="框选重点区域"
+                        aria-label={translateStudio("studioCopy.sc23b67d97c91")}
                         className="relative inline-block max-h-[60vh] max-w-full touch-none select-none"
                         onPointerDown={(event) => {
                             if (event.button !== 0) return;
@@ -120,7 +121,7 @@ export function CanvasNodeLayerDecompositionDialog({
                     >
                         <img
                             src={dataUrl}
-                            alt="待拆分图片"
+                            alt={translateStudio("studioCopy.s618f417a2470")}
                             className="block max-h-[60vh] max-w-full object-contain"
                             draggable={false}
                             onLoad={(event) => setMeasuredSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
@@ -135,32 +136,40 @@ export function CanvasNodeLayerDecompositionDialog({
                 </div>
                 <div className="flex min-w-0 flex-col gap-4">
                     <div>
-                        <h3 className="text-lg font-semibold">拆分图片图层</h3>
-                        <p className="mt-2 text-sm opacity-60">可在图片上拖拽框选重点区域，AI 将规划并拆出完整背景与独立图层，在画布中收纳为一组。</p>
+                        <h3 className="text-lg font-semibold">{translateStudio("studioCopy.se82bf058a3a5")}</h3>
+                        <p className="mt-2 text-sm opacity-60">{translateStudio("studioCopy.s497f8f99b126")}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        {regions.length ? <Tag color="blue">已框选 {regions.length} 个区域</Tag> : <span className="rounded-md bg-black/5 px-2 py-1 text-xs dark:bg-white/5">未框选，按描述拆分</span>}
+                        {regions.length ? (
+                            <Tag color="blue">
+                                {translateStudio("studioCopy.s436bd7460f6d")}
+                                {regions.length}
+                                {translateStudio("studioCopy.sd21c73e6b7ba")}
+                            </Tag>
+                        ) : (
+                            <span className="rounded-md bg-black/5 px-2 py-1 text-xs dark:bg-white/5">{translateStudio("studioCopy.s8431db2f813e")}</span>
+                        )}
                         {regions.length ? (
                             <Button size="small" icon={<RotateCcw className="size-3.5" />} onClick={() => setRegions([])}>
-                                清除选区
+                                {translateStudio("studioCopy.s40f33655fe45")}
                             </Button>
                         ) : (
                             <span className="text-xs opacity-55">
                                 <Plus className="mr-1 inline size-3" />
-                                在图片上拖动添加选区
+                                {translateStudio("studioCopy.s25d945e12837")}
                             </span>
                         )}
                     </div>
-                    <Input.TextArea aria-label="拆层要求" rows={5} value={prompt} placeholder="描述需要拆分的内容" onChange={(event) => setPrompt(event.target.value)} />
+                    <Input.TextArea aria-label={translateStudio("studioCopy.sc57c9b27bf13")} rows={5} value={prompt} placeholder={translateStudio("studioCopy.sb12d3fd29619")} onChange={(event) => setPrompt(event.target.value)} />
                     <div className="space-y-2">
-                        <div className="text-sm font-medium opacity-75">视觉规划模型</div>
+                        <div className="text-sm font-medium opacity-75">{translateStudio("studioCopy.s877acaa91564")}</div>
                         <ModelPicker
                             config={config}
                             value={plannerModel}
                             capability="text"
                             fullWidth
                             showSelectedPrice
-                            placeholder="选择视觉规划模型"
+                            placeholder={translateStudio("studioCopy.s54fc54a45a94")}
                             modelFilter={(model) => !imageLayerPlannerError(config, model)}
                             onMissingConfig={() => navigateToSettings({ continueCreation: true })}
                             onChange={setPlannerModel}
@@ -172,21 +181,21 @@ export function CanvasNodeLayerDecompositionDialog({
                         ) : null}
                     </div>
                     <div className="space-y-2">
-                        <div className="text-sm font-medium opacity-75">图层拆分模型</div>
+                        <div className="text-sm font-medium opacity-75">{translateStudio("studioCopy.sc512c5574713")}</div>
                         <ModelPicker
                             config={{ ...config, model: selectedModel, imageModel: selectedModel }}
                             value={selectedModel}
                             capability="image"
                             fullWidth
                             showSelectedPrice
-                            placeholder="选择图层拆分模型"
+                            placeholder={translateStudio("studioCopy.s94fd67de0d96")}
                             modelFilter={(model) => supportsLayerDecomposition(config, model) || supportsExperimentalLayerExtraction(config, model)}
                             onMissingConfig={() => navigateToSettings({ continueCreation: true })}
                             onChange={(model) => setGenerationConfig((current) => ({ ...current, model, imageModel: model, ...defaultImageParamsForModel(current, model) }))}
                         />
                         {!supported ? (
                             <p role="alert" className="text-xs text-red-500">
-                                请选择可编辑参考图的图片模型或专用拆层模型
+                                {translateStudio("studioCopy.s6a5b16f61a35")}
                             </p>
                         ) : null}
                         {outputSizeError ? (
@@ -197,16 +206,16 @@ export function CanvasNodeLayerDecompositionDialog({
                     </div>
                     <div className="mt-auto flex justify-end gap-2 pt-2">
                         <Button icon={<X className="size-4" />} onClick={onClose}>
-                            取消
+                            {translateStudio("studioCopy.s2cd0f3be8738")}
                         </Button>
                         <Button
                             type="primary"
                             icon={<Layers3 className="size-4" />}
                             disabled={!prompt.trim() || !supported || !dataUrl || Boolean(drawing) || Boolean(plannerError) || Boolean(outputSizeError)}
                             onClick={() => {
-                                const scopePrompt = `${prompt.trim()}\n自动拆分：根据实际图像结构选择必要图层，不固定题材或层数；保留完整底图，避免过度拆碎。`;
+                                const scopePrompt = translateStudio("studioCopy.sfc0d92b13e9f", { p0: prompt.trim() });
                                 const selectedPrompt = regions.length
-                                    ? `${scopePrompt}\n\n重点处理用户框选的区域。选区坐标（图像 0-1000 坐标系）：${regions.map((region, index) => `区域${index + 1} <bbox>${region.join(" ")}</bbox>`).join("；")}`
+                                    ? translateStudio("studioCopy.s01ac4758ba48", { p0: scopePrompt, p1: regions.map((region, index) => translateStudio("studioCopy.se441465fd9fd", { p0: index + 1, p1: region.join(" ") })).join("；") })
                                     : scopePrompt;
                                 const models = [config.imageModel, config.model, ...selectableModelsByCapability(config, "image")];
                                 onConfirm({
@@ -219,7 +228,7 @@ export function CanvasNodeLayerDecompositionDialog({
                                 });
                             }}
                         >
-                            开始拆分
+                            {translateStudio("studioCopy.sec7d1b42d36b")}
                         </Button>
                     </div>
                 </div>

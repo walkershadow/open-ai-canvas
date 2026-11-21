@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { AlipayCircleFilled, QqCircleFilled, WechatFilled } from "@ant-design/icons";
 
 export const ZHIFUFM_LOGO_SRC =
@@ -40,7 +41,7 @@ export function PaymentBrandIcon({ providerId, icon, compact = false }: { provid
     if (providerId === "zhifufm-pay" || providerId === "official-payment-zhifufm") {
         return (
             <span className={`grid ${size} shrink-0 place-items-center rounded-lg overflow-hidden border border-border/40 bg-card shadow-xs`}>
-                <img src={ZHIFUFM_LOGO_SRC} alt="支付FM" className="size-full object-contain select-none pointer-events-none rounded-lg" />
+                <img src={ZHIFUFM_LOGO_SRC} alt={translateStudio("studioCopy.s73ce095ad8ea")} className="size-full object-contain select-none pointer-events-none rounded-lg" />
             </span>
         );
     }

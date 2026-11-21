@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, Eye, Film, Image as ImageIcon } from "lucide-react";
 import { canvasThemes, type CanvasTheme } from "@/lib/canvas-theme";
@@ -9,10 +10,10 @@ export function ModelCapabilityPreview({ capability, model, detail, children }: 
     const controlsId = useId();
     const Icon = capability === "image" ? ImageIcon : Film;
     return (
-        <aside aria-label="画布节点预览" className="order-first min-w-0 self-start md:sticky md:top-3 md:order-last">
+        <aside aria-label={translateStudio("studioCopy.s356b65ffae5f")} className="order-first min-w-0 self-start md:sticky md:top-3 md:order-last">
             <h3 className="mb-3 hidden items-center gap-2 text-sm font-semibold md:flex">
                 <Eye size={16} />
-                画布节点预览
+                {translateStudio("studioCopy.s356b65ffae5f")}
             </h3>
             <button
                 type="button"
@@ -22,14 +23,14 @@ export function ModelCapabilityPreview({ capability, model, detail, children }: 
                 onClick={() => setExpanded(!expanded)}
             >
                 <Eye size={16} />
-                画布节点预览
+                {translateStudio("studioCopy.s356b65ffae5f")}
                 <ChevronDown size={14} className={`ml-auto ${expanded ? "rotate-180" : ""}`} />
             </button>
             <div id={controlsId} className={`${expanded ? "mt-2" : "hidden"} min-w-0 rounded-lg border p-4 md:mt-0 md:block`} style={{ background: theme.node.panel, color: theme.node.text, borderColor: theme.node.stroke }}>
                 <div className="mb-3 flex min-w-0 items-start gap-2 border-b pb-3" style={{ borderColor: theme.node.stroke }}>
                     <Icon size={16} className="mt-0.5 shrink-0" />
                     <div className="min-w-0">
-                        <strong className="block break-all text-sm">{model || (capability === "image" ? "图片模型" : "视频模型")}</strong>
+                        <strong className="block break-all text-sm">{model || (capability === "image" ? translateStudio("studioCopy.s48156e412e6b") : translateStudio("studioCopy.sa0afda31af33"))}</strong>
                         {detail && (
                             <span className="text-xs" style={{ color: theme.node.muted }}>
                                 {detail}

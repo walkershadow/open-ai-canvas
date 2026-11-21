@@ -1,5 +1,6 @@
 // 分镜规则与单集时长的纯函数：与后端 production/storyboard.go 同一套默认值与夹取规则。
 import type { DramaDialogue, DramaPacing, DramaSegmentMode, DramaStoryboardSettings, DramaTransition } from "@/services/api/drama";
+import { currentLocale } from "@/i18n";
 
 export const MIN_SEGMENT_SECONDS = 4;
 export const MAX_SEGMENT_SECONDS = 60;
@@ -53,7 +54,17 @@ export const DIALOGUE_LIMITS: Record<keyof DialogueRule, { min: number; max: num
     linePauseMs: { min: 100, max: 2000 },
 };
 
-export const TRANSITION_LABEL: Record<DramaTransition, string> = { cut: "硬切", fadeblack: "黑场过渡", fadewhite: "闪白" };
+export const TRANSITION_LABEL: Record<DramaTransition, string> = {
+    get cut() {
+        return currentLocale() === "zh-CN" ? "硬切" : "Hard cut";
+    },
+    get fadeblack() {
+        return currentLocale() === "zh-CN" ? "黑场过渡" : "Fade to black";
+    },
+    get fadewhite() {
+        return currentLocale() === "zh-CN" ? "闪白" : "Flash white";
+    },
+};
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
@@ -137,6 +148,11 @@ export function lineTarget(settings: DramaStoryboardSettings, episodeSeconds: nu
 }
 
 export function formatEpisodeSeconds(seconds: number) {
+    if (currentLocale() !== "zh-CN") {
+        const minutes = Math.floor(seconds / 60);
+        const rest = seconds % 60;
+        return minutes ? `${minutes} min${rest ? ` ${rest} sec` : ""}` : `${seconds} sec`;
+    }
     if (seconds < 60) return `${seconds} 秒`;
     const minutes = Math.floor(seconds / 60);
     const rest = seconds % 60;

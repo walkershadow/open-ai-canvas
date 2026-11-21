@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { http, compactApiParams } from "./request";
 
 /** 长期记忆文件：每个用户一份，分「关于用户」和「工作笔记」，Agent 自己维护，每次修改可撤销。 */
@@ -51,14 +52,14 @@ export type AgentMemoryDocRevision = {
 export type AgentMemoryEntryInput = { id?: string; section: AgentMemorySection; text: string };
 
 export const AGENT_MEMORY_SECTIONS: Array<{ key: AgentMemorySection; label: string; hint: string }> = [
-    { key: "user", label: "关于用户", hint: "称呼、偏好、习惯、常用规格" },
-    { key: "notes", label: "工作笔记", hint: "验证过的做法、踩过的坑、项目约定" },
+    { key: "user", label: translateStudio("studioCopy.s54518ffbc91f"), hint: translateStudio("studioCopy.s1662013ef98e") },
+    { key: "notes", label: translateStudio("studioCopy.saa41da1ee747"), hint: translateStudio("studioCopy.s5850b1c69a04") },
 ];
 
 export const AGENT_MEMORY_MODES: Array<{ value: AgentMemoryMode; label: string; description: string }> = [
-    { value: "auto", label: "自动生效", description: "Agent 记下的内容立即生效，可随时撤销" },
-    { value: "review", label: "需我确认", description: "Agent 的修改先等你确认" },
-    { value: "off", label: "关闭", description: "不使用也不修改记忆，已有内容保留" },
+    { value: "auto", label: translateStudio("studioCopy.s68a8fe38d879"), description: translateStudio("studioCopy.s169c1f76088b") },
+    { value: "review", label: translateStudio("studioCopy.s7e62abb83b0d"), description: translateStudio("studioCopy.sa4a61ad0ff5c") },
+    { value: "off", label: translateStudio("studio.memoryOff"), description: translateStudio("studioCopy.s2cf81af72d72") },
 ];
 
 export function getAgentMemory(signal?: AbortSignal) {

@@ -1,3 +1,5 @@
+import { studioDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Input } from "antd";
@@ -15,7 +17,7 @@ import "./mcp-manager.css";
 type ConnectionEditorState = { connection?: MCPConnection; template?: MCPServerTemplate };
 
 function ConnectionCard({ connection, editable, busy, disabled, onEdit, onTest, onRemove }: { connection: MCPConnection; editable: boolean; busy: boolean; disabled: boolean; onEdit: () => void; onTest: () => void; onRemove: () => void }) {
-    const status = connection.enabled ? "已启用" : connection.lastTestAt ? "待授权" : "待检测";
+    const status = connection.enabled ? translateStudio("studioCopy.sdfb802238b38") : connection.lastTestAt ? translateStudio("studioCopy.sff930381e0da") : translateStudio("studioCopy.sd80109d7decd");
     const statusClass = connection.enabled ? "is-ready" : connection.lastTestAt ? "is-pending" : "is-idle";
     return (
         <article className="mcp-card mcp-connection-card">
@@ -31,27 +33,32 @@ function ConnectionCard({ connection, editable, busy, disabled, onEdit, onTest, 
                             {status}
                         </span>
                     </div>
-                    <p className="mcp-card-subtitle">{connection.scope === "platform" ? "平台提供" : "个人连接"}</p>
+                    <p className="mcp-card-subtitle">{connection.scope === "platform" ? translateStudio("studioCopy.se180c778b84a") : translateStudio("studioCopy.sa10505facf41")}</p>
                 </div>
-                {connection.enabled ? <ShieldCheck className="mcp-card-status-icon" aria-label="已启用" /> : null}
+                {connection.enabled ? <ShieldCheck className="mcp-card-status-icon" aria-label={translateStudio("studioCopy.sdfb802238b38")} /> : null}
             </header>
             <div className="mcp-card-endpoint" title={connection.serverUrl}>
                 <span className="mcp-endpoint-label">ENDPOINT</span>
                 <code>{connection.serverUrl}</code>
             </div>
-            <div className="mcp-card-metrics" aria-label="连接状态">
+            <div className="mcp-card-metrics" aria-label={translateStudio("studioCopy.sb8f945ea49ff")}>
                 <span>
-                    <strong>{connection.tools.length}</strong> 个工具
+                    <strong>{connection.tools.length}</strong>
+                    {translateStudio("studioCopy.se43b2a10830f")}
                 </span>
                 <span>
-                    <strong>{connection.allowedTools.length}</strong> 个已授权
+                    <strong>{connection.allowedTools.length}</strong>
+                    {translateStudio("studioCopy.s8128ae63469c")}
                 </span>
-                <span>版本 {connection.revision}</span>
+                <span>
+                    {translateStudio("studioCopy.s5f76b2bf82dd")}
+                    {connection.revision}
+                </span>
             </div>
             {connection.tools.length ? (
                 <details className="mcp-tools-details">
                     <summary>
-                        <span>查看工具清单</span>
+                        <span>{translateStudio("studioCopy.sedcf3bd077f0")}</span>
                         <span>
                             {connection.allowedTools.length}/{connection.tools.length}
                         </span>
@@ -62,7 +69,7 @@ function ConnectionCard({ connection, editable, busy, disabled, onEdit, onTest, 
                                 <div className="mcp-tool-name">
                                     <span className="mcp-tool-dot" aria-hidden="true" />
                                     <span className="break-all">{tool.name}</span>
-                                    {connection.allowedTools.includes(tool.name) ? <span className="mcp-tool-authorized">已授权</span> : null}
+                                    {connection.allowedTools.includes(tool.name) ? <span className="mcp-tool-authorized">{translateStudio("studioCopy.s521e65ffc7d0")}</span> : null}
                                 </div>
                                 {tool.description ? <p>{tool.description}</p> : null}
                             </li>
@@ -74,19 +81,19 @@ function ConnectionCard({ connection, editable, busy, disabled, onEdit, onTest, 
                 {editable ? (
                     <>
                         <Button size="small" icon={<Pencil className="size-3.5" />} onClick={onEdit} disabled={disabled}>
-                            配置
+                            {translateStudio("studioCopy.s148d195e21b0")}
                         </Button>
                         <Button size="small" icon={<RefreshCw className="size-3.5" />} onClick={onTest} loading={busy} disabled={disabled}>
-                            检测连接
+                            {translateStudio("studioCopy.sab4acf8e35de")}
                         </Button>
                         <Button size="small" type="text" danger icon={<Trash2 className="size-3.5" />} onClick={onRemove} disabled={disabled}>
-                            移除
+                            {translateStudio("studioCopy.s6135d4159e89")}
                         </Button>
                     </>
                 ) : (
                     <span className="mcp-card-note">
                         <ShieldCheck className="size-3.5" />
-                        平台管理员维护，执行前仍需确认
+                        {translateStudio("studioCopy.s80853b00960b")}
                     </span>
                 )}
             </footer>
@@ -104,36 +111,39 @@ function TemplateCard({ template, installed, admin, busy, onInstall, onEdit, onR
                 </span>
                 <div className="mcp-card-heading">
                     <div className="mcp-card-title-row">
-                        <h3 className="mcp-card-title">{template.name}</h3>
+                        <h3 className="mcp-card-title">{studioDisplayText(template.name)}</h3>
                         <span className={`mcp-status ${template.published ? "is-ready" : "is-idle"}`}>
                             <span className="mcp-status-dot" aria-hidden="true" />
-                            {template.published ? "已发布" : "草稿"}
+                            {template.published ? translateStudio("studioCopy.sd334724d6b2f") : translateStudio("studioCopy.s2a2fd29bd27a")}
                         </span>
                     </div>
-                    <p className="mcp-card-subtitle">{template.transport === "sse" ? "SSE 连接" : "Streamable HTTP"}</p>
+                    <p className="mcp-card-subtitle">{template.transport === "sse" ? translateStudio("studioCopy.sf9283f2a88ee") : "Streamable HTTP"}</p>
                 </div>
                 {homepage ? (
-                    <a href={homepage} target="_blank" rel="noopener noreferrer" className="mcp-card-external" aria-label={`${template.name} 使用文档`}>
+                    <a href={homepage} target="_blank" rel="noopener noreferrer" className="mcp-card-external" aria-label={translateStudio("studioCopy.s94752786037e", { p0: studioDisplayText(template.name) })}>
                         <ExternalLink className="size-4" />
                     </a>
                 ) : null}
             </header>
-            <p className="mcp-template-description">{template.description || "连接后可向 Agent 提供外部工具。"}</p>
+            <p className="mcp-template-description">{studioDisplayText(template.description) || translateStudio("studioCopy.scbf99a54ad8b")}</p>
             <div className="mcp-template-meta">
-                <span>{template.parameters.length} 个配置项</span>
-                {installed ? <span className="mcp-template-installed">已安装</span> : <span>可安装</span>}
+                <span>
+                    {template.parameters.length}
+                    {translateStudio("studioCopy.sf87410af0f0f")}
+                </span>
+                {installed ? <span className="mcp-template-installed">{translateStudio("studioCopy.sa8b6c39dcabf")}</span> : <span>{translateStudio("studioCopy.s06c13d98da3c")}</span>}
             </div>
             <footer className="mcp-card-actions">
                 <Button size="small" type="primary" icon={<Plus className="size-3.5" />} disabled={busy} onClick={onInstall}>
-                    {admin ? "添加平台连接" : installed ? "再安装一个" : "安装"}
+                    {admin ? translateStudio("studioCopy.s9a4ae93abfd1") : installed ? translateStudio("studioCopy.sd227f0137fd8") : translateStudio("studioCopy.se8f88f51ccb0")}
                 </Button>
                 {admin ? (
                     <>
                         <Button size="small" icon={<Pencil className="size-3.5" />} disabled={busy} onClick={onEdit}>
-                            编辑
+                            {translateStudio("studioCopy.s051836569928")}
                         </Button>
                         <Button size="small" type="text" danger icon={<Trash2 className="size-3.5" />} disabled={busy} onClick={onRemove}>
-                            移除条目
+                            {translateStudio("studioCopy.s463d366f7235")}
                         </Button>
                     </>
                 ) : null}
@@ -158,7 +168,7 @@ function MCPManagerContent({ scope, userId, initialTab, onTabChange }: { scope: 
     const query = tab === "connections" ? connections : catalog;
     const keyword = search.trim().toLocaleLowerCase();
     const visibleConnections = (connections.data?.items ?? []).filter((connection) => !keyword || `${connection.name} ${connection.serverUrl}`.toLocaleLowerCase().includes(keyword));
-    const visibleTemplates = (catalog.data?.items ?? []).filter((template) => !keyword || `${template.name} ${template.description}`.toLocaleLowerCase().includes(keyword));
+    const visibleTemplates = (catalog.data?.items ?? []).filter((template) => !keyword || `${studioDisplayText(template.name)} ${studioDisplayText(template.description)}`.toLocaleLowerCase().includes(keyword));
     const connectionCount = connections.data?.items.length ?? 0;
     const readyCount = (connections.data?.items ?? []).filter((connection) => connection.enabled).length;
     const toolCount = (connections.data?.items ?? []).reduce((total, connection) => total + connection.tools.length, 0);
@@ -191,9 +201,9 @@ function MCPManagerContent({ scope, userId, initialTab, onTabChange }: { scope: 
             const next = await testMCPConnection(scope, connection.id);
             applyConnection(next);
             setEditor({ connection: next, template: catalog.data?.items.find((item) => item.id === next.templateId) });
-            message.success(next.tools.length ? `已发现 ${next.tools.length} 个工具，请选择允许使用的工具` : "连接成功，服务暂未提供工具");
+            message.success(next.tools.length ? translateStudio("studioCopy.s8c04d9d7ba72", { p0: next.tools.length }) : translateStudio("studioCopy.sbe43f43a0c8a"));
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "MCP 连接检测失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s48d7027fef75"));
             void queryClient.invalidateQueries({ queryKey: connectionKey });
         } finally {
             setBusyId(null);
@@ -202,40 +212,40 @@ function MCPManagerContent({ scope, userId, initialTab, onTabChange }: { scope: 
 
     const removeConnection = (connection: MCPConnection) => {
         modal.confirm({
-            title: `移除「${connection.name}」？`,
-            content: "移除后，Agent 将不能再调用此连接的工具。",
-            okText: "移除",
-            cancelText: "取消",
+            title: translateStudio("studioCopy.saea957c484ba", { p0: connection.name }),
+            content: translateStudio("studioCopy.s9c92c8a38559"),
+            okText: translateStudio("studioCopy.s6135d4159e89"),
+            cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
             okButtonProps: { danger: true },
             onOk: async () => {
                 try {
                     await deleteMCPConnection(scope, connection.id);
                 } catch (error) {
-                    message.error(error instanceof Error ? error.message : "移除 MCP 连接失败");
+                    message.error(error instanceof Error ? error.message : translateStudio("studioCopy.se014da1e2fc2"));
                     throw error;
                 }
                 queryClient.setQueryData<{ items: MCPConnection[] }>(connectionKey, (current) => (current ? { items: current.items.filter((item) => item.id !== connection.id) } : current));
-                message.success("MCP 连接已移除");
+                message.success(translateStudio("studioCopy.sfc6575432e64"));
             },
         });
     };
 
     const removeTemplate = (template: MCPServerTemplate) => {
         modal.confirm({
-            title: `移除市场条目「${template.name}」？`,
-            content: "如果仍有连接引用此条目，需要先处理相关连接。",
-            okText: "移除",
-            cancelText: "取消",
+            title: translateStudio("studioCopy.s8cc147752a44", { p0: studioDisplayText(template.name) }),
+            content: translateStudio("studioCopy.s35382627e361"),
+            okText: translateStudio("studioCopy.s6135d4159e89"),
+            cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
             okButtonProps: { danger: true },
             onOk: async () => {
                 try {
                     await deleteMCPTemplate(template.id);
                 } catch (error) {
-                    message.error(error instanceof Error ? error.message : "移除市场条目失败");
+                    message.error(error instanceof Error ? error.message : translateStudio("studioCopy.scf0414116618"));
                     throw error;
                 }
                 void queryClient.invalidateQueries({ queryKey: catalogKey });
-                message.success("市场条目已移除");
+                message.success(translateStudio("studioCopy.s00a31208672b"));
             },
         });
     };
@@ -248,21 +258,21 @@ function MCPManagerContent({ scope, userId, initialTab, onTabChange }: { scope: 
                 </div>
                 <div className="mcp-manager-intro-row">
                     <div className="min-w-0">
-                        <h2 className="mcp-manager-title">工具连接</h2>
-                        <p className="mcp-manager-description">把可靠的外部工具交给 Agent，连接、授权和执行边界都由你掌控。</p>
+                        <h2 className="mcp-manager-title">{translateStudio("studioCopy.s2d93687ca1d2")}</h2>
+                        <p className="mcp-manager-description">{translateStudio("studioCopy.s66fee9eb95f7")}</p>
                     </div>
-                    <div className="mcp-manager-stats" aria-label="MCP 概览">
+                    <div className="mcp-manager-stats" aria-label={translateStudio("studioCopy.sce86bf0892e4")}>
                         <span>
                             <strong>{connectionCount}</strong>
-                            <small>连接</small>
+                            <small>{translateStudio("studioCopy.sa5574109f020")}</small>
                         </span>
                         <span>
                             <strong>{readyCount}</strong>
-                            <small>已启用</small>
+                            <small>{translateStudio("studioCopy.sdfb802238b38")}</small>
                         </span>
                         <span>
                             <strong>{toolCount}</strong>
-                            <small>已发现工具</small>
+                            <small>{translateStudio("studioCopy.sf8e9bc993f1b")}</small>
                         </span>
                     </div>
                 </div>
@@ -275,47 +285,47 @@ function MCPManagerContent({ scope, userId, initialTab, onTabChange }: { scope: 
                         changeTab(value);
                         setSearch("");
                     }}
-                    ariaLabel="MCP 管理视图"
+                    ariaLabel={translateStudio("studioCopy.sc14c58a667eb")}
                     options={[
-                        { value: "connections", label: admin ? "平台连接" : "已安装" },
-                        { value: "market", label: admin ? "市场管理" : "MCP 市场" },
+                        { value: "connections", label: admin ? translateStudio("studioCopy.sc3a3836ba555") : translateStudio("studioCopy.sa8b6c39dcabf") },
+                        { value: "market", label: admin ? translateStudio("studioCopy.s288e757905d1") : translateStudio("studioCopy.s49aea2a3eb4a") },
                     ]}
                 />
                 <div className="mcp-manager-actions">
-                    <Button size="small" type="text" icon={<RefreshCw className="size-3.5" />} aria-label="刷新 MCP 列表" loading={query.isFetching} onClick={refresh} />
+                    <Button size="small" type="text" icon={<RefreshCw className="size-3.5" />} aria-label={translateStudio("studioCopy.s7e60055b5ff5")} loading={query.isFetching} onClick={refresh} />
                     {admin && tab === "market" ? (
                         <Button size="small" type="primary" icon={<Plus className="size-3.5" />} disabled={busyId !== null} onClick={() => setTemplateEditor({})}>
-                            添加条目
+                            {translateStudio("studioCopy.s5f8f51410e68")}
                         </Button>
                     ) : (
                         <Button size="small" type="primary" icon={<Plus className="size-3.5" />} disabled={busyId !== null} onClick={() => setEditor({})}>
-                            自定义连接
+                            {translateStudio("studioCopy.s4ef5849814cc")}
                         </Button>
                     )}
                 </div>
             </div>
             <div className="mcp-manager-note shrink-0">
                 <ShieldCheck className="size-4" aria-hidden="true" />
-                <span>{admin ? "平台连接仅向指定账号开放，并按工具限制访问范围；市场条目供用户独立安装和配置。" : "安装连接并授权工具后，Agent 可在后续会话中使用。平台连接由管理员指定使用账号和访问范围。"}</span>
+                <span>{admin ? translateStudio("studioCopy.s1fc1944fb470") : translateStudio("studioCopy.s31ad3b080ead")}</span>
                 <span className="mcp-manager-note-separator" aria-hidden="true" />
-                <span>每次执行 MCP 工具前都会请求确认。</span>
+                <span>{translateStudio("studioCopy.s0d6caca096ee")}</span>
             </div>
             <div className="mcp-manager-search shrink-0">
                 <Search className="size-4" aria-hidden="true" />
                 <Input
                     bordered={false}
                     value={search}
-                    placeholder={tab === "connections" ? "搜索已安装连接" : "搜索 MCP 市场"}
-                    aria-label={tab === "connections" ? "搜索连接" : "搜索 MCP 市场"}
+                    placeholder={tab === "connections" ? translateStudio("studioCopy.se89f383d0833") : translateStudio("studioCopy.s91b1112e8a5c")}
+                    aria-label={tab === "connections" ? translateStudio("studioCopy.s74b5a598118b") : translateStudio("studioCopy.s91b1112e8a5c")}
                     onChange={(event) => setSearch(event.target.value)}
                     allowClear
                 />
             </div>
             <div className="mcp-manager-list thin-scrollbar min-h-0 flex-1 overflow-y-auto">
                 {query.isError ? (
-                    <WorkspaceErrorState compact title="MCP 列表加载失败" description={query.error instanceof Error ? query.error.message : "请稍后重试"} onRetry={refresh} />
+                    <WorkspaceErrorState compact title={translateStudio("studioCopy.sc9617f977f93")} description={query.error instanceof Error ? query.error.message : translateStudio("studioCopy.s9ba4b48c2d18")} onRetry={refresh} />
                 ) : query.isPending ? (
-                    <div className="mcp-skeleton-grid" role="status" aria-label="正在加载 MCP 列表">
+                    <div className="mcp-skeleton-grid" role="status" aria-label={translateStudio("studioCopy.s87c355b93191")}>
                         {[0, 1].map((index) => (
                             <div key={index} className="mcp-skeleton-card motion-safe:animate-pulse" />
                         ))}
@@ -327,8 +337,8 @@ function MCPManagerContent({ scope, userId, initialTab, onTabChange }: { scope: 
                         <WorkspaceState
                             compact
                             icon="empty"
-                            title={tab === "connections" ? "还没有 MCP 连接" : "市场暂时没有条目"}
-                            description={tab === "connections" ? "从市场安装或添加远端 MCP 服务，连接后选择 Agent 可以使用的工具。" : admin ? "添加服务地址和参数说明，发布后用户就可以安装。" : "可以先添加自定义连接，或等待管理员发布市场条目。"}
+                            title={tab === "connections" ? translateStudio("studioCopy.s2d3e3b9c5de9") : translateStudio("studioCopy.s767df61564b2")}
+                            description={tab === "connections" ? translateStudio("studioCopy.s2cd02eafbf9e") : admin ? translateStudio("studioCopy.sa5e9d2a109f3") : translateStudio("studioCopy.s0e64b2d6bca0")}
                             action={
                                 <Button
                                     type="primary"
@@ -336,7 +346,7 @@ function MCPManagerContent({ scope, userId, initialTab, onTabChange }: { scope: 
                                     disabled={busyId !== null}
                                     onClick={() => (tab === "connections" ? changeTab("market") : admin ? setTemplateEditor({}) : setEditor({}))}
                                 >
-                                    {tab === "connections" ? "浏览 MCP 市场" : admin ? "添加市场条目" : "添加自定义连接"}
+                                    {tab === "connections" ? translateStudio("studioCopy.sa1dbc455c425") : admin ? translateStudio("studioCopy.sa13525323c7f") : translateStudio("studioCopy.s5b789d339b1c")}
                                 </Button>
                             }
                         />
@@ -379,6 +389,6 @@ function MCPManagerContent({ scope, userId, initialTab, onTabChange }: { scope: 
 
 export default function MCPManager({ scope = "user", initialTab = "connections", onTabChange }: { scope?: MCPManagementScope; initialTab?: "connections" | "market"; onTabChange?: (tab: "connections" | "market") => void }) {
     const userId = useUserStore((state) => state.user?.id);
-    if (!userId) return <WorkspaceState compact title="登录后配置 MCP" description="MCP 连接和参数按账号保存。" icon="empty" />;
+    if (!userId) return <WorkspaceState compact title={translateStudio("studioCopy.sb13c09601df7")} description={translateStudio("studioCopy.s1f77f7527192")} icon="empty" />;
     return <MCPManagerContent key={`${userId}:${scope}`} userId={userId} scope={scope} initialTab={initialTab} onTabChange={onTabChange} />;
 }

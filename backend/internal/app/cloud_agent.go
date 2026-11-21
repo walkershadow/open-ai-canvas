@@ -229,7 +229,7 @@ func validateCloudAgentRequest(req *CloudAgentRequest) error {
 			return BadAuthRequest("逻辑模型和系统渠道不能混用")
 		}
 	} else if req.ChannelID == "" || req.ChannelModelKey == "" {
-		return BadAuthRequest("请选择后端受管文本模型；Agent 不接受浏览器自定义密钥或上游地址")
+		return &AppError{Status: 400, Code: 400, Reason: "agent_managed_model_required", Message: "请选择后端受管文本模型；Agent 不接受浏览器自定义密钥或上游地址"}
 	} else if req.Model != "" && req.Model != req.ChannelModelKey {
 		return BadAuthRequest("渠道模型标识与 model 不一致")
 	}

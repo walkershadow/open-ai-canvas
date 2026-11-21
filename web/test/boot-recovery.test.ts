@@ -5,6 +5,44 @@ import { runInNewContext } from "node:vm";
 import { Window } from "happy-dom";
 
 describe("index.html boot recovery", () => {
+    test.each([
+        [null, ["en-US"], "Loading"],
+        [null, ["zh-CN"], "正在加载"],
+        ["en-US", ["zh-CN"], "Loading"],
+        ["zh-CN", ["en-US"], "正在加载"],
+        [null, ["es-ES"], "Loading"],
+        ["fr-FR", ["zh-CN"], "Loading"],
+    ])("boot language respects preference %s and browser %j", async (locale, languages, title) => {
+        const html = readFileSync(resolve(import.meta.dir, "../index.html"), "utf8");
+        const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]).find((source) => source.includes("bootTimer"))!;
+        const dom = new Window({ url: "https://canvas.example/" });
+        dom.document.body.innerHTML = '<div id="root"></div>';
+        let recover: (() => void) | undefined;
+        try {
+            runInNewContext(script, {
+                document: dom.document,
+                performance,
+                URL,
+                navigator: { languages },
+                localStorage: { getItem: () => JSON.stringify({ state: { locale } }) },
+                MutationObserver: dom.MutationObserver,
+                setTimeout: (callback: () => void) => {
+                    recover = callback;
+                    return 1;
+                },
+                clearTimeout: () => {},
+                location: dom.location,
+            });
+            expect(dom.document.title).toBe(title);
+            recover!();
+            const notice = dom.document.getElementById("boot-recovery")!.textContent!;
+            if (title === "Loading") expect(notice).not.toMatch(/\p{Script=Han}/u);
+            else expect(notice).toMatch(/\p{Script=Han}/u);
+        } finally {
+            await dom.happyDOM.abort();
+        }
+    });
+
     test("has boot recovery timeout handler in index.html", () => {
         const html = readFileSync(resolve(import.meta.dir, "../index.html"), "utf8");
         expect(html).toContain("boot-recovery");

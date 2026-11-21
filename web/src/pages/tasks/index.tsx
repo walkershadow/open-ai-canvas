@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { App, Button, Form, Input } from "antd";
 import { Switch } from "@/components/ui/base/switch";
@@ -57,7 +58,7 @@ function readTaskPreference(key: string, fallback: string): string {
     try {
         return window.localStorage.getItem(key) ?? fallback;
     } catch (error) {
-        console.warn("读取任务中心偏好失败", error);
+        console.warn(translateStudio("studioCopy.s45c23987fb9d"), error);
         return fallback;
     }
 }
@@ -66,7 +67,7 @@ function writeTaskPreference(key: string, value: string): void {
     try {
         window.localStorage.setItem(key, value);
     } catch (error) {
-        console.warn("保存任务中心偏好失败", error);
+        console.warn(translateStudio("studioCopy.sc6b8a9b3c6ad"), error);
     }
 }
 
@@ -223,7 +224,7 @@ export default function TasksPage() {
                 if (cancelled) return;
                 // 领域项目只是任务页的辅助筛选数据；读取失败不能阻断任务列表，但必须清空旧快照并留下可检索的诊断。
                 setDomainProjects([]);
-                console.warn("加载任务关联项目失败，已禁用本次项目筛选", error);
+                console.warn(translateStudio("studioCopy.sc60427431166"), error);
             });
         return () => {
             cancelled = true;
@@ -387,7 +388,7 @@ export default function TasksPage() {
                     input: {
                         source: "tasks-page",
                         mode: values.operation === "compare_versions" ? "workflow" : "video",
-                        prompt: buildVideoOperationPrompt(values.operation, values.prompt, operationOptions.find((item) => item.value === values.operation)?.label || "其他视频操作"),
+                        prompt: buildVideoOperationPrompt(values.operation, values.prompt, operationOptions.find((item) => item.value === values.operation)?.label || translateStudio("studioCopy.s2d8fe64f8d0f")),
                         config: values.operation === "compare_versions" ? undefined : backendProviderConfig(requestConfig),
                         metadata: { videoEditOperation: values.operation },
                     },

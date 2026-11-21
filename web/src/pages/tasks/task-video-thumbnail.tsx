@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Video } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -23,7 +24,7 @@ export function TaskVideoThumbnail({ src }: { src: string }) {
                     setPoster({ source: src, url: objectUrl });
                 })
                 .catch((error) => {
-                    if (!controller.signal.aborted) console.warn("任务视频首帧提取失败", error instanceof Error ? error.name : "UnknownError");
+                    if (!controller.signal.aborted) console.warn(translateStudio("studioCopy.s49215285457a"), error instanceof Error ? error.name : "UnknownError");
                 });
         };
         const observer = new IntersectionObserver((entries) => {

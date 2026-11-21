@@ -1,3 +1,5 @@
+import { studioDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { useEffect } from "react";
 import { App, Button } from "antd";
 import { Check, ChevronLeft, ChevronRight, Copy, Flame, X } from "lucide-react";
@@ -6,11 +8,11 @@ import { AppModal } from "@/components/ui/product/app-modal";
 import { DRAMA_STYLE_CATEGORIES, DRAMA_STYLE_FORMS, findDramaStyle, parseDramaStyleId, styleCoverBackground } from "@/lib/drama/drama-styles";
 
 const DETAIL_ROWS = [
-    { key: "medium", label: "画面媒介" },
-    { key: "world", label: "题材场景" },
-    { key: "look", label: "色彩光影" },
-    { key: "wardrobe", label: "服化道" },
-    { key: "forbid", label: "避免出现" },
+    { key: "medium", label: translateStudio("studioCopy.sabe1932c891a") },
+    { key: "world", label: translateStudio("studioCopy.s6f11c3c440f3") },
+    { key: "look", label: translateStudio("studioCopy.s9f04ffe7d5cb") },
+    { key: "wardrobe", label: translateStudio("studioCopy.s711a39c960b0") },
+    { key: "forbid", label: translateStudio("studioCopy.se395dbf1c8dd") },
 ] as const;
 
 /** 风格详情：大图 + 分项美术基线 + 完整提示词；左右键在当前筛选结果里切换。 */
@@ -52,27 +54,29 @@ export function DramaStyleDetailModal({
         if (!style) return;
         try {
             await navigator.clipboard.writeText(style.prompt);
-            message.success("已复制风格提示词");
+            message.success(translateStudio("studioCopy.s94f453738703"));
         } catch {
-            message.error("复制失败，请手动选择文本复制");
+            message.error(translateStudio("studioCopy.sc883084221db"));
         }
     };
 
     const active = style?.id === selectedId;
     const composition = style ? parseDramaStyleId(style.id) : undefined;
-    const categoryLabel = composition ? `${DRAMA_STYLE_FORMS.find((form) => form.id === composition.formId)?.name} · 自由组合` : style ? DRAMA_STYLE_CATEGORIES.find((item) => item.key === style.category)?.label : "";
+    const categoryLabel = composition ? translateStudio("studioCopy.sc41eca61a128", { p0: DRAMA_STYLE_FORMS.find((form) => form.id === composition.formId)?.name }) : style ? DRAMA_STYLE_CATEGORIES.find((item) => item.key === style.category)?.label : "";
 
     return (
-        <AppModal open={Boolean(style)} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(880px, calc(100vw - 48px))" rootClassName="drama-root" aria-label="风格详情">
+        <AppModal open={Boolean(style)} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(880px, calc(100vw - 48px))" rootClassName="drama-root" aria-label={translateStudio("studioCopy.s8218914b5112")}>
             {style ? (
                 <div className="drama-style-detail">
                     <div className="drama-style-detail-cover" style={{ background: styleCoverBackground(style) }}>
                         {!style.cover ? (
                             <span className="drama-style-detail-glyph" aria-hidden>
-                                {style.name.replace(/^3D\s*/, "").slice(0, 2)}
+                                {studioDisplayText(style.name)
+                                    .replace(/^3D\s*/, "")
+                                    .slice(0, 2)}
                             </span>
                         ) : null}
-                        <div className="drama-style-detail-palette" aria-label="主色">
+                        <div className="drama-style-detail-palette" aria-label={translateStudio("studioCopy.s11979c5c7acc")}>
                             {style.palette.map((color) => (
                                 <span key={color} style={{ background: color }} title={color} />
                             ))}
@@ -86,7 +90,7 @@ export function DramaStyleDetailModal({
                                     {style.hot ? (
                                         <span className="is-hot">
                                             <Flame className="size-3" />
-                                            爆款
+                                            {translateStudio("studioCopy.s71aeddefe9d2")}
                                         </span>
                                     ) : null}
                                     {index >= 0 ? (
@@ -95,14 +99,14 @@ export function DramaStyleDetailModal({
                                         </span>
                                     ) : null}
                                 </div>
-                                <h3>{style.name}</h3>
-                                <p>{style.description}</p>
+                                <h3>{studioDisplayText(style.name)}</h3>
+                                <p>{studioDisplayText(style.description)}</p>
                             </div>
-                            <Button type="text" icon={<X className="size-4" />} aria-label="关闭" onClick={onClose} />
+                            <Button type="text" icon={<X className="size-4" />} aria-label={translateStudio("studioCopy.s3fd47edce45b")} onClick={onClose} />
                         </header>
                         <div className="drama-style-detail-tags">
                             {style.tags.map((tag) => (
-                                <span key={tag}>{tag}</span>
+                                <span key={studioDisplayText(tag)}>{studioDisplayText(tag)}</span>
                             ))}
                         </div>
                         <dl className="drama-style-detail-rows thin-scrollbar">
@@ -114,23 +118,26 @@ export function DramaStyleDetailModal({
                             ))}
                             <div>
                                 <dt>
-                                    完整提示词
+                                    {translateStudio("studioCopy.s1ae0d6d3e41b")}
                                     <button type="button" className="drama-style-detail-copy" onClick={() => void copyPrompt()}>
                                         <Copy className="size-3" />
-                                        复制
+                                        {translateStudio("studioCopy.s63d90d977348")}
                                     </button>
                                 </dt>
                                 <dd className="is-prompt">{style.prompt}</dd>
                             </div>
                         </dl>
-                        <p className="drama-style-detail-note">风格只锁定全剧的画风、色调与服化道，具体构图和动作由分镜决定。{style.cover ? "" : "该风格暂无样图，左侧为主色示意。"}</p>
+                        <p className="drama-style-detail-note">
+                            {translateStudio("studioCopy.s54ce99dfe7a6")}
+                            {style.cover ? "" : translateStudio("studioCopy.s033e36a23686")}
+                        </p>
                         <footer className="drama-style-detail-foot">
-                            <Button icon={<ChevronLeft className="size-4" />} disabled={!prevId} onClick={() => prevId && onNavigate(prevId)} aria-label="上一个风格" />
-                            <Button icon={<ChevronRight className="size-4" />} disabled={!nextId} onClick={() => nextId && onNavigate(nextId)} aria-label="下一个风格" />
+                            <Button icon={<ChevronLeft className="size-4" />} disabled={!prevId} onClick={() => prevId && onNavigate(prevId)} aria-label={translateStudio("studioCopy.s9895a228c11e")} />
+                            <Button icon={<ChevronRight className="size-4" />} disabled={!nextId} onClick={() => nextId && onNavigate(nextId)} aria-label={translateStudio("studioCopy.sa37b8e3472ca")} />
                             <span className="flex-1" />
-                            <Button onClick={onClose}>关闭</Button>
-                            <Button type="primary" icon={active ? <Check className="size-4" /> : undefined} disabled={active || disabled} title={disabled ? "正在保存，请稍候再调整风格" : undefined} onClick={() => onUse(style.id)}>
-                                {active ? "当前已选" : "使用此风格"}
+                            <Button onClick={onClose}>{translateStudio("studioCopy.s3fd47edce45b")}</Button>
+                            <Button type="primary" icon={active ? <Check className="size-4" /> : undefined} disabled={active || disabled} title={disabled ? translateStudio("studioCopy.sbe6a3f45d1eb") : undefined} onClick={() => onUse(style.id)}>
+                                {active ? translateStudio("studioCopy.s6266b6f08df5") : translateStudio("studioCopy.sbeed03981f91")}
                             </Button>
                         </footer>
                     </div>

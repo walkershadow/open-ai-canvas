@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 节点生成配置的默认值与补丁：按节点类型推导生成模式，合并全局模型配置。纯函数。
 
 import { type CanvasNodeData, CanvasNodeType } from "@/types/canvas";
@@ -13,10 +14,10 @@ import type { CanvasAudioSettingKey } from "./canvas-audio-settings-popover";
 import type { CanvasNodeGenerationMode } from "./canvas-node-prompt-panel";
 
 export function modeDisplayName(mode: CanvasNodeGenerationMode) {
-    if (mode === "image") return "图片";
-    if (mode === "video") return "视频";
-    if (mode === "audio") return "音频";
-    return "文本";
+    if (mode === "image") return translateStudio("studioCopy.sd24c10d37db0");
+    if (mode === "video") return translateStudio("studioCopy.sc20f7618d330");
+    if (mode === "audio") return translateStudio("studioCopy.s296c632ec857");
+    return translateStudio("studioCopy.sdd81861811e5");
 }
 
 export function defaultMode(type: CanvasNodeData["type"]): CanvasNodeGenerationMode {
@@ -101,10 +102,10 @@ export function buildNodeConfig(globalConfig: AiConfig, node: CanvasNodeData, mo
 }
 
 export function promptPlaceholder(mode: CanvasNodeGenerationMode, hasImageContent: boolean, hasTextContent: boolean) {
-    if (mode === "video") return "描述要生成的视频内容";
-    if (mode === "audio") return "描述要生成的音频内容";
-    if (mode === "image") return hasImageContent ? "输入新提示词，重新生成当前图片" : "描述要生成的图片内容";
-    return hasTextContent ? "请输入你想要将本段文本修改成什么" : "请输入你想要生成的文本内容";
+    if (mode === "video") return translateStudio("studioCopy.s2abb8fa58afe");
+    if (mode === "audio") return translateStudio("studioCopy.s253f8252ca00");
+    if (mode === "image") return hasImageContent ? translateStudio("studioCopy.sf3aa44c9aa29") : translateStudio("studioCopy.sb3fdad56f259");
+    return hasTextContent ? translateStudio("studioCopy.s42923571dd25") : translateStudio("studioCopy.sef478284fd15");
 }
 
 export function videoConfigPatch(key: keyof AiConfig, value: string) {

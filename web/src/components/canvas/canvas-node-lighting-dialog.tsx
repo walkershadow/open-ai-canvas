@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Slider } from "antd";
 
@@ -24,59 +25,59 @@ export type CanvasImageLightingOptions = {
 const defaultLightingOptions: CanvasImageLightingOptions = { azimuth: 0, elevation: 0, brightness: 50, rimLight: false, stylePreset: "", smartMode: true, lightColor: "#ffffff" };
 
 const LIGHT_POSITIONS = [
-    { label: "左侧", azimuth: 270, elevation: 0 },
-    { label: "顶部", azimuth: 0, elevation: 80 },
-    { label: "右侧", azimuth: 90, elevation: 0 },
-    { label: "前方", azimuth: 0, elevation: 0 },
-    { label: "底部", azimuth: 0, elevation: -80 },
-    { label: "后方", azimuth: 180, elevation: 0 },
+    { label: translateStudio("studioCopy.s6a24b14f33c7"), azimuth: 270, elevation: 0 },
+    { label: translateStudio("studioCopy.s6f2a4a02e60e"), azimuth: 0, elevation: 80 },
+    { label: translateStudio("studioCopy.s1cf1d4d0b24b"), azimuth: 90, elevation: 0 },
+    { label: translateStudio("studioCopy.s22d07e5bf14e"), azimuth: 0, elevation: 0 },
+    { label: translateStudio("studioCopy.s3f049887991b"), azimuth: 0, elevation: -80 },
+    { label: translateStudio("studioCopy.se5e60431de51"), azimuth: 180, elevation: 0 },
 ];
 
 const LIGHTING_PREVIEW_COLUMN_WIDTH = 300;
 const LIGHTING_SPHERE_SIZE = 220;
 
 const STYLE_PRESETS = [
-    { id: "overexposed", name: "过曝胶片", color: "#d4b896", image: "/lighting-presets/overexposed.png", prompt: "overexposed film aesthetic, high-key lighting, washed out highlights, soft diffused light, vintage film look" },
-    { id: "blueBacklight", name: "蓝色逆光", color: "#1a3a5c", image: "/lighting-presets/blue-backlight.png", prompt: "dramatic backlighting, blue rim light, cool color temperature, silhouette with colored edges, ethereal atmosphere" },
-    { id: "rembrandt", name: "伦勃朗光", color: "#5a3a1a", image: "/lighting-presets/rembrandt.png", prompt: "Rembrandt lighting, 45-degree angle key light, dramatic chiaroscuro, painterly shadows, classical portraiture" },
-    { id: "cyberpunk", name: "赛博朋克", color: "#2a0a2a", image: "/lighting-presets/cyberpunk.png", prompt: "cyberpunk neon lighting, synthetic glow, futuristic atmosphere, vibrant cyan and magenta neon" },
-    { id: "sunset", name: "落日迷幻", color: "#7a3010", image: "/lighting-presets/sunset.png", prompt: "golden hour lighting, warm sunset tones, long shadow, romantic atmosphere, Kodachrome colors" },
-    { id: "mysterious", name: "神秘暗调", color: "#0a0a14", image: "/lighting-presets/mysterious.png", prompt: "low-key noir lighting, deep shadows, mysterious mood, film noir style, high contrast cinematic" },
-    { id: "goldenHour", name: "黄金时刻", color: "#7a5a00", image: "/lighting-presets/golden-hour.png", prompt: "golden hour photography, warm soft light, beautiful catchlights, lens flare, magical golden glow" },
-    { id: "nolanGrey", name: "诺兰冷灰", color: "#1a2a2a", image: "/lighting-presets/nolan-grey.png", prompt: "Christopher Nolan cinematography, IMAX quality, desaturated cold palette, teal and grey grading" },
+    {
+        id: "overexposed",
+        name: translateStudio("studioCopy.sfd9a91ba1d39"),
+        color: "#d4b896",
+        image: "/lighting-presets/overexposed.png",
+        prompt: "overexposed film aesthetic, high-key lighting, washed out highlights, soft diffused light, vintage film look",
+    },
+    {
+        id: "blueBacklight",
+        name: translateStudio("studioCopy.sb58cf6fb2420"),
+        color: "#1a3a5c",
+        image: "/lighting-presets/blue-backlight.png",
+        prompt: "dramatic backlighting, blue rim light, cool color temperature, silhouette with colored edges, ethereal atmosphere",
+    },
+    {
+        id: "rembrandt",
+        name: translateStudio("studioCopy.sc808a8a8d8cf"),
+        color: "#5a3a1a",
+        image: "/lighting-presets/rembrandt.png",
+        prompt: "Rembrandt lighting, 45-degree angle key light, dramatic chiaroscuro, painterly shadows, classical portraiture",
+    },
+    { id: "cyberpunk", name: translateStudio("studioCopy.safe976d0b52a"), color: "#2a0a2a", image: "/lighting-presets/cyberpunk.png", prompt: "cyberpunk neon lighting, synthetic glow, futuristic atmosphere, vibrant cyan and magenta neon" },
+    { id: "sunset", name: translateStudio("studioCopy.s618efe45ba9a"), color: "#7a3010", image: "/lighting-presets/sunset.png", prompt: "golden hour lighting, warm sunset tones, long shadow, romantic atmosphere, Kodachrome colors" },
+    { id: "mysterious", name: translateStudio("studioCopy.sd0fe5bb53c80"), color: "#0a0a14", image: "/lighting-presets/mysterious.png", prompt: "low-key noir lighting, deep shadows, mysterious mood, film noir style, high contrast cinematic" },
+    { id: "goldenHour", name: translateStudio("studioCopy.s020aea5f484c"), color: "#7a5a00", image: "/lighting-presets/golden-hour.png", prompt: "golden hour photography, warm soft light, beautiful catchlights, lens flare, magical golden glow" },
+    { id: "nolanGrey", name: translateStudio("studioCopy.s1cbb36b58711"), color: "#1a2a2a", image: "/lighting-presets/nolan-grey.png", prompt: "Christopher Nolan cinematography, IMAX quality, desaturated cold palette, teal and grey grading" },
 ];
 
-const DEFAULT_LIGHTING_PROMPT_TEMPLATE = [
-    "{{consistencyPrompt}}",
-    "{{presetPrompt}}",
-    "{{smartDesc}}",
-    "{{lightDirectionPrompt}}",
-    "{{brightnessPrompt}}",
-    "{{rimLightPrompt}}",
-    "{{lightColorPrompt}}",
-    "{{lightingMeta}}",
-].join(", ");
+const DEFAULT_LIGHTING_PROMPT_TEMPLATE = ["{{consistencyPrompt}}", "{{presetPrompt}}", "{{smartDesc}}", "{{lightDirectionPrompt}}", "{{brightnessPrompt}}", "{{rimLightPrompt}}", "{{lightColorPrompt}}", "{{lightingMeta}}"].join(", ");
 
-const LIGHTING_PROMPT_PLACEHOLDERS = [
-    "{{consistencyPrompt}}",
-    "{{presetPrompt}}",
-    "{{smartDesc}}",
-    "{{lightDirectionPrompt}}",
-    "{{brightnessPrompt}}",
-    "{{rimLightPrompt}}",
-    "{{lightColorPrompt}}",
-    "{{lightingMeta}}",
-];
+const LIGHTING_PROMPT_PLACEHOLDERS = ["{{consistencyPrompt}}", "{{presetPrompt}}", "{{smartDesc}}", "{{lightDirectionPrompt}}", "{{brightnessPrompt}}", "{{rimLightPrompt}}", "{{lightColorPrompt}}", "{{lightingMeta}}"];
 
 export function buildLightingLabel(options: CanvasImageLightingOptions) {
     const preset = STYLE_PRESETS.find((item) => item.id === options.stylePreset);
     const position = LIGHT_POSITIONS.find((item) => item.azimuth === options.azimuth && item.elevation === options.elevation);
     const parts: string[] = [];
-    parts.push(preset?.name || (position ? `主光${position.label}` : `主光 ${options.azimuth}°/${options.elevation}°`));
-    if (options.brightness !== 50) parts.push(`亮度 ${options.brightness}%`);
-    if (options.rimLight) parts.push("轮廓光");
-    if (options.lightColor && options.lightColor.toLowerCase() !== "#ffffff") parts.push(`光色 ${options.lightColor}`);
-    return `AI 打光：${parts.join("，")}`;
+    parts.push(preset?.name || (position ? translateStudio("studioCopy.s3ff20dc668d2", { p0: position.label }) : translateStudio("studioCopy.s243ee55ee5db", { p0: options.azimuth, p1: options.elevation })));
+    if (options.brightness !== 50) parts.push(translateStudio("studioCopy.s53cb72081f15", { p0: options.brightness }));
+    if (options.rimLight) parts.push(translateStudio("studioCopy.sf45076c644ca"));
+    if (options.lightColor && options.lightColor.toLowerCase() !== "#ffffff") parts.push(translateStudio("studioCopy.sfc36218c2baa", { p0: options.lightColor }));
+    return translateStudio("studioCopy.s02f1ff917491", { p0: parts.join("，") });
 }
 
 function applyPromptTemplate(template: string, values: Record<string, string>) {
@@ -93,40 +94,27 @@ function buildLightDirectionPrompt(azimuth: number, elevation: number) {
     const azimuthDegrees = ((azimuth % 360) + 360) % 360;
     if (elevation >= 60) return "strong top-down key light from directly above";
     if (elevation <= -60) return "strong upward uplight from directly below the subject";
-    const azimuthName = azimuthDegrees >= 345 || azimuthDegrees <= 15
-        ? "coming from the front"
-        : azimuthDegrees > 15 && azimuthDegrees < 75
-            ? "coming from the front-right at 45 degrees"
-            : azimuthDegrees >= 75 && azimuthDegrees <= 105
+    const azimuthName =
+        azimuthDegrees >= 345 || azimuthDegrees <= 15
+            ? "coming from the front"
+            : azimuthDegrees > 15 && azimuthDegrees < 75
+              ? "coming from the front-right at 45 degrees"
+              : azimuthDegrees >= 75 && azimuthDegrees <= 105
                 ? "coming from the right side, pure side-light"
                 : azimuthDegrees > 105 && azimuthDegrees < 165
-                    ? "coming from the back-right, creating rim and edge light"
-                    : azimuthDegrees >= 165 && azimuthDegrees <= 195
-                        ? "coming from directly behind the subject, strong backlight and silhouette"
-                        : azimuthDegrees > 195 && azimuthDegrees < 255
-                            ? "coming from the back-left, creating rim and edge light"
-                            : azimuthDegrees >= 255 && azimuthDegrees <= 285
-                                ? "coming from the left side, pure side-light"
-                                : "coming from the front-left at 45 degrees";
-    const elevationName = elevation >= 30
-        ? ", tilted downward from above"
-        : elevation <= -30
-            ? ", tilted upward from below"
-            : "";
+                  ? "coming from the back-right, creating rim and edge light"
+                  : azimuthDegrees >= 165 && azimuthDegrees <= 195
+                    ? "coming from directly behind the subject, strong backlight and silhouette"
+                    : azimuthDegrees > 195 && azimuthDegrees < 255
+                      ? "coming from the back-left, creating rim and edge light"
+                      : azimuthDegrees >= 255 && azimuthDegrees <= 285
+                        ? "coming from the left side, pure side-light"
+                        : "coming from the front-left at 45 degrees";
+    const elevationName = elevation >= 30 ? ", tilted downward from above" : elevation <= -30 ? ", tilted upward from below" : "";
     return `main key light ${azimuthName}${elevationName}`;
 }
 
-function buildLightingPrompt(input: {
-    template: string;
-    consistencyPrompt: string;
-    presetPrompt: string;
-    smartDesc: string;
-    lightDirectionPrompt: string;
-    brightnessPrompt: string;
-    rimLightPrompt: string;
-    lightColorPrompt: string;
-    lightingMeta: string;
-}) {
+function buildLightingPrompt(input: { template: string; consistencyPrompt: string; presetPrompt: string; smartDesc: string; lightDirectionPrompt: string; brightnessPrompt: string; rimLightPrompt: string; lightColorPrompt: string; lightingMeta: string }) {
     const template = input.template.includes("{{consistencyPrompt}}") ? input.template : `{{consistencyPrompt}}, ${input.template}`;
     return applyPromptTemplate(template, {
         consistencyPrompt: input.consistencyPrompt,
@@ -153,17 +141,18 @@ export function CanvasNodeLightingPanel({ dataUrl, onClose, onConfirm }: { dataU
     const updateOption = <Key extends keyof CanvasImageLightingOptions>(key: Key, value: CanvasImageLightingOptions[Key]) => setOptions((current) => ({ ...current, [key]: value }));
 
     const buildPrompt = useCallback(() => {
-        const presetPrompt = options.stylePreset ? STYLE_PRESETS.find((preset) => preset.id === options.stylePreset)?.prompt ?? "" : "";
+        const presetPrompt = options.stylePreset ? (STYLE_PRESETS.find((preset) => preset.id === options.stylePreset)?.prompt ?? "") : "";
         const smartDescPrompt = options.smartMode ? smartDesc.trim() : "";
-        const brightnessPrompt = options.brightness >= 75
-            ? "high-key, bright and well-lit scene, lifted exposure"
-            : options.brightness <= 25
-                ? "low-key, dim and moody scene, deep shadows, reduced exposure"
-                : options.brightness === 50
+        const brightnessPrompt =
+            options.brightness >= 75
+                ? "high-key, bright and well-lit scene, lifted exposure"
+                : options.brightness <= 25
+                  ? "low-key, dim and moody scene, deep shadows, reduced exposure"
+                  : options.brightness === 50
                     ? ""
                     : options.brightness > 50
-                        ? "slightly brighter exposure"
-                        : "slightly darker exposure";
+                      ? "slightly brighter exposure"
+                      : "slightly darker exposure";
         const rimLightPrompt = options.rimLight ? "add clear rim light and edge highlight along the silhouette" : "";
         const lightColorPrompt = options.lightColor && options.lightColor.toLowerCase() !== "#ffffff" ? `key light color temperature tinted toward ${options.lightColor}` : "";
         const lightingMeta = `[lighting azimuth:${options.azimuth}° elevation:${options.elevation}° brightness:${options.brightness}%${options.rimLight ? " rim:on" : ""}]`;
@@ -211,10 +200,10 @@ export function CanvasNodeLightingPanel({ dataUrl, onClose, onConfirm }: { dataU
             onPointerDown={(event) => event.stopPropagation()}
         >
             <div className="flex h-14 items-center justify-between border-b px-5" style={{ borderColor: theme.toolbar.border }}>
-                <h2 className="text-[var(--fs-title)] font-semibold leading-none">打光效果</h2>
+                <h2 className="text-[var(--fs-title)] font-semibold leading-none">{translateStudio("studioCopy.s0a411f4b5658")}</h2>
                 <button
                     type="button"
-                    aria-label="关闭打光效果"
+                    aria-label={translateStudio("studioCopy.sd762f284ebe4")}
                     className="grid size-8 place-items-center rounded-[var(--r-md)] transition-colors hover:bg-black/5 dark:hover:bg-white/10"
                     style={{ color: theme.node.muted }}
                     onClick={onClose}
@@ -234,7 +223,7 @@ export function CanvasNodeLightingPanel({ dataUrl, onClose, onConfirm }: { dataU
                                 className="flex-1 rounded-[var(--r-md)] py-1 text-[var(--fs-label)] font-medium transition-colors"
                                 style={viewMode === mode ? { background: theme.toolbar.activeBg, color: theme.toolbar.activeText } : { color: theme.node.muted }}
                             >
-                                {mode === "perspective" ? "透视" : "正面"}
+                                {mode === "perspective" ? translateStudio("studioCopy.s17e14283a497") : translateStudio("studioCopy.s740f5e8102e0")}
                             </button>
                         ))}
                     </div>
@@ -249,13 +238,19 @@ export function CanvasNodeLightingPanel({ dataUrl, onClose, onConfirm }: { dataU
 
                 <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 px-4 py-3">
                     <div className="flex items-center justify-between">
-                        <span className="text-[var(--fs-tiny)] font-medium" style={{ color: theme.node.muted }}>全局</span>
-                        <PanelToggle label="智能模式" checked={options.smartMode} onChange={(checked) => updateOption("smartMode", checked)} theme={theme} />
+                        <span className="text-[var(--fs-tiny)] font-medium" style={{ color: theme.node.muted }}>
+                            {translateStudio("studioCopy.s63d6b47116de")}
+                        </span>
+                        <PanelToggle label={translateStudio("studioCopy.s4abe799f25bb")} checked={options.smartMode} onChange={(checked) => updateOption("smartMode", checked)} theme={theme} />
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <span className="w-8 shrink-0 text-[var(--fs-tiny)]" style={{ color: theme.node.muted }}>亮度</span>
-                        <div className="min-w-0 flex-1"><Slider min={0} max={100} value={options.brightness} onChange={(value) => updateOption("brightness", value)} tooltip={{ formatter: (value) => `${value}%` }} /></div>
+                        <span className="w-8 shrink-0 text-[var(--fs-tiny)]" style={{ color: theme.node.muted }}>
+                            {translateStudio("studioCopy.s8e2f643ad160")}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                            <Slider min={0} max={100} value={options.brightness} onChange={(value) => updateOption("brightness", value)} tooltip={{ formatter: (value) => `${value}%` }} />
+                        </div>
                         <div className="flex h-6 items-center gap-1 rounded-[var(--r-md)] border px-2 text-[var(--fs-label)]" style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.node.muted }}>
                             <Sun className="size-3" />
                             <span className="w-7 text-right tabular-nums">{options.brightness}%</span>
@@ -264,14 +259,18 @@ export function CanvasNodeLightingPanel({ dataUrl, onClose, onConfirm }: { dataU
 
                     <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
-                            <span className="w-8 shrink-0 text-[var(--fs-tiny)]" style={{ color: theme.node.muted }}>颜色</span>
+                            <span className="w-8 shrink-0 text-[var(--fs-tiny)]" style={{ color: theme.node.muted }}>
+                                {translateStudio("studioCopy.s070a8016fcc3")}
+                            </span>
                             <LightColorSwatch value={options.lightColor} theme={theme} onChange={(value) => updateOption("lightColor", value)} />
                         </div>
-                        <PanelToggle label="轮廓光" checked={options.rimLight} onChange={(checked) => updateOption("rimLight", checked)} theme={theme} />
+                        <PanelToggle label={translateStudio("studioCopy.sf45076c644ca")} checked={options.rimLight} onChange={(checked) => updateOption("rimLight", checked)} theme={theme} />
                     </div>
 
                     <div className="space-y-2">
-                        <span className="text-[var(--fs-tiny)] font-medium" style={{ color: theme.node.muted }}>主光源</span>
+                        <span className="text-[var(--fs-tiny)] font-medium" style={{ color: theme.node.muted }}>
+                            {translateStudio("studioCopy.s7138cf2121ca")}
+                        </span>
                         <div className="grid grid-cols-3 gap-1">
                             {LIGHT_POSITIONS.map((position) => (
                                 <button
@@ -291,16 +290,20 @@ export function CanvasNodeLightingPanel({ dataUrl, onClose, onConfirm }: { dataU
             </div>
 
             <div className="flex flex-col gap-3 border-t px-4 py-3" style={{ borderColor: theme.toolbar.border }}>
-                <span className="text-[var(--fs-tiny)] font-medium" style={{ color: theme.node.muted }}>智能模式</span>
+                <span className="text-[var(--fs-tiny)] font-medium" style={{ color: theme.node.muted }}>
+                    {translateStudio("studioCopy.s4abe799f25bb")}
+                </span>
                 <textarea
                     value={smartDesc}
                     onChange={(event) => setSmartDesc(event.target.value)}
-                    placeholder="简单描述你想要实现的打光效果，或者情绪风格"
+                    placeholder={translateStudio("studioCopy.s6dbc81031948")}
                     disabled={!options.smartMode}
                     className="h-16 w-full resize-none rounded-[var(--r-lg)] border px-3 py-2 text-xs outline-none transition-colors"
                     style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.node.text, opacity: options.smartMode ? 1 : 0.55 }}
                 />
-                <span className="text-[var(--fs-tiny)] font-medium" style={{ color: theme.node.muted }}>预设</span>
+                <span className="text-[var(--fs-tiny)] font-medium" style={{ color: theme.node.muted }}>
+                    {translateStudio("studioCopy.sf1de1e2621de")}
+                </span>
                 <div className="grid shrink-0 auto-rows-[60px] grid-cols-4 gap-2">
                     {STYLE_PRESETS.map((preset) => (
                         <button
@@ -324,12 +327,19 @@ export function CanvasNodeLightingPanel({ dataUrl, onClose, onConfirm }: { dataU
             </div>
 
             <div className="flex h-12 items-center gap-2 border-t px-3" style={{ borderColor: theme.toolbar.border }}>
-                <button type="button" className={secondaryButtonClass} style={{ color: theme.node.muted }} onClick={handleReset}><RotateCcw className="size-3.5" />重置参数</button>
+                <button type="button" className={secondaryButtonClass} style={{ color: theme.node.muted }} onClick={handleReset}>
+                    <RotateCcw className="size-3.5" />
+                    {translateStudio("studioCopy.s432be5625e37")}
+                </button>
                 <span className="flex-1" />
-                <Tooltip title="复制当前生成的打光提示词">
-                    <button type="button" className={secondaryButtonClass} onClick={() => copyText(buildPrompt(), "打光提示词已复制")}>复制提示词</button>
+                <Tooltip title={translateStudio("studioCopy.s8c30de2b9aae")}>
+                    <button type="button" className={secondaryButtonClass} onClick={() => copyText(buildPrompt(), translateStudio("studioCopy.sd6416cb8f9f5"))}>
+                        {translateStudio("studioCopy.s3ed2c259da32")}
+                    </button>
                 </Tooltip>
-                <button type="button" className={secondaryButtonClass} onClick={() => setIsTemplateDialogOpen(true)}>设置提示词</button>
+                <button type="button" className={secondaryButtonClass} onClick={() => setIsTemplateDialogOpen(true)}>
+                    {translateStudio("studioCopy.s7efa01ec5c00")}
+                </button>
                 <motion.button
                     type="button"
                     whileHover={reducedMotion ? undefined : { y: -1 }}
@@ -338,14 +348,15 @@ export function CanvasNodeLightingPanel({ dataUrl, onClose, onConfirm }: { dataU
                     style={{ borderColor: theme.node.activeStroke, color: theme.node.activeStroke, background: "transparent" }}
                     onClick={handleApply}
                 >
-                    <Send className="size-3.5" />生成打光效果
+                    <Send className="size-3.5" />
+                    {translateStudio("studioCopy.s3d9b830c83f0")}
                 </motion.button>
             </div>
 
             <PromptTemplateDialog
                 isOpen={isTemplateDialogOpen}
-                title="设置打光默认提示词"
-                description="这里修改的是系统自动附加的默认打光描述骨架，不包含你当前选择的亮度、方向、颜色等参数值。面板参数会自动替换进去；智能模式里输入的文字会单独叠加。"
+                title={translateStudio("studioCopy.s79331f057de0")}
+                description={translateStudio("studioCopy.s94bcf6c72adc")}
                 value={promptTemplate}
                 defaultValue={DEFAULT_LIGHTING_PROMPT_TEMPLATE}
                 placeholders={LIGHTING_PROMPT_PLACEHOLDERS}
@@ -364,20 +375,12 @@ function LightColorSwatch({ value, theme, onChange }: { value: string; theme: (t
             className="relative h-6 w-10 shrink-0 cursor-pointer overflow-hidden rounded border"
             style={{
                 borderColor: theme.toolbar.border,
-                background: isWhite
-                    ? "linear-gradient(45deg, #cfcfcf 25%, transparent 25%, transparent 75%, #cfcfcf 75%), linear-gradient(45deg, #cfcfcf 25%, #ffffff 25%, #ffffff 75%, #cfcfcf 75%)"
-                    : value,
+                background: isWhite ? "linear-gradient(45deg, #cfcfcf 25%, transparent 25%, transparent 75%, #cfcfcf 75%), linear-gradient(45deg, #cfcfcf 25%, #ffffff 25%, #ffffff 75%, #cfcfcf 75%)" : value,
                 backgroundSize: isWhite ? "8px 8px, 8px 8px" : undefined,
                 backgroundPosition: isWhite ? "0 0, 4px 4px" : undefined,
             }}
         >
-            <input
-                type="color"
-                aria-label="光线颜色"
-                value={value}
-                onChange={(event) => onChange(event.target.value)}
-                className="absolute inset-0 cursor-pointer opacity-0"
-            />
+            <input type="color" aria-label={translateStudio("studioCopy.sccb3cd1ebac1")} value={value} onChange={(event) => onChange(event.target.value)} className="absolute inset-0 cursor-pointer opacity-0" />
             {isWhite ? <span className="pointer-events-none absolute inset-[-20%] m-auto h-px w-[140%] rotate-45 bg-red-500" /> : null}
         </label>
     );
@@ -386,7 +389,9 @@ function LightColorSwatch({ value, theme, onChange }: { value: string; theme: (t
 function PanelToggle({ label, checked, onChange, theme }: { label: string; checked: boolean; onChange: (checked: boolean) => void; theme: (typeof canvasThemes)[keyof typeof canvasThemes] }) {
     return (
         <div className="flex items-center gap-2">
-            <span className="text-[var(--fs-tiny)]" style={{ color: theme.node.muted }}>{label}</span>
+            <span className="text-[var(--fs-tiny)]" style={{ color: theme.node.muted }}>
+                {label}
+            </span>
             <button
                 type="button"
                 role="switch"
@@ -402,7 +407,27 @@ function PanelToggle({ label, checked, onChange, theme }: { label: string; check
     );
 }
 
-function PromptTemplateDialog({ isOpen, title, description, value, defaultValue, placeholders, theme, onClose, onChange }: { isOpen: boolean; title: string; description?: string; value: string; defaultValue: string; placeholders: string[]; theme: (typeof canvasThemes)[keyof typeof canvasThemes]; onClose: () => void; onChange: (value: string) => void }) {
+function PromptTemplateDialog({
+    isOpen,
+    title,
+    description,
+    value,
+    defaultValue,
+    placeholders,
+    theme,
+    onClose,
+    onChange,
+}: {
+    isOpen: boolean;
+    title: string;
+    description?: string;
+    value: string;
+    defaultValue: string;
+    placeholders: string[];
+    theme: (typeof canvasThemes)[keyof typeof canvasThemes];
+    onClose: () => void;
+    onChange: (value: string) => void;
+}) {
     const [draft, setDraft] = useState(value);
 
     useEffect(() => {
@@ -422,17 +447,25 @@ function PromptTemplateDialog({ isOpen, title, description, value, defaultValue,
             >
                 <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: theme.toolbar.border }}>
                     <span className="text-sm font-semibold">{title}</span>
-                    <button type="button" aria-label="关闭提示词设置" className="grid size-6 place-items-center rounded-[var(--r-md)] transition hover:bg-black/5 dark:hover:bg-white/10" onClick={onClose}><X className="size-4" /></button>
+                    <button type="button" aria-label={translateStudio("studioCopy.se2c5a1cf82ad")} className="grid size-6 place-items-center rounded-[var(--r-md)] transition hover:bg-black/5 dark:hover:bg-white/10" onClick={onClose}>
+                        <X className="size-4" />
+                    </button>
                 </div>
                 <div className="space-y-3 px-5 py-4">
                     {description ? (
-                        <div className="rounded-[var(--r-lg)] border px-3 py-2 text-xs leading-5" style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.node.muted }}>{description}</div>
+                        <div className="rounded-[var(--r-lg)] border px-3 py-2 text-xs leading-5" style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.node.muted }}>
+                            {description}
+                        </div>
                     ) : null}
                     <div className="rounded-[var(--r-lg)] border px-3 py-2" style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover }}>
-                        <div className="text-[var(--fs-label)] font-medium" style={{ color: theme.node.muted }}>可用占位符</div>
+                        <div className="text-[var(--fs-label)] font-medium" style={{ color: theme.node.muted }}>
+                            {translateStudio("studioCopy.sc0059d2c6d30")}
+                        </div>
                         <div className="mt-2 flex flex-wrap gap-2">
                             {placeholders.map((placeholder) => (
-                                <span key={placeholder} className="rounded-[var(--r-md)] px-2 py-1 text-[var(--fs-label)]" style={{ background: theme.toolbar.activeBg, color: theme.node.text }}>{placeholder}</span>
+                                <span key={placeholder} className="rounded-[var(--r-md)] px-2 py-1 text-[var(--fs-label)]" style={{ background: theme.toolbar.activeBg, color: theme.node.text }}>
+                                    {placeholder}
+                                </span>
                             ))}
                         </div>
                     </div>
@@ -447,7 +480,8 @@ function PromptTemplateDialog({ isOpen, title, description, value, defaultValue,
                         style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.node.text }}
                     />
                     <div className="rounded-[var(--r-lg)] border px-3 py-2 text-[var(--fs-label)] leading-5" style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.node.muted }}>
-                        默认模板：<span style={{ color: theme.node.text }}>{defaultValue}</span>
+                        {translateStudio("studioCopy.s975a96bb545a")}
+                        <span style={{ color: theme.node.text }}>{defaultValue}</span>
                     </div>
                 </div>
                 <div className="flex items-center justify-between border-t px-5 py-3" style={{ borderColor: theme.toolbar.border }}>
@@ -461,11 +495,23 @@ function PromptTemplateDialog({ isOpen, title, description, value, defaultValue,
                         }}
                     >
                         <RotateCcw className="size-3" />
-                        恢复默认
+                        {translateStudio("studioCopy.sba2e93e73037")}
                     </button>
                     <div className="flex items-center gap-2">
-                        <button type="button" className="rounded-[var(--r-md)] px-3 py-2 text-xs transition hover:opacity-80" style={{ background: theme.toolbar.itemHover }} onClick={onClose}>关闭</button>
-                        <button type="button" className="rounded-[var(--r-md)] px-3 py-2 text-xs font-medium transition hover:opacity-90" style={{ background: theme.node.activeStroke, color: theme.node.panel }} onClick={() => { onChange(draft); onClose(); }}>保存</button>
+                        <button type="button" className="rounded-[var(--r-md)] px-3 py-2 text-xs transition hover:opacity-80" style={{ background: theme.toolbar.itemHover }} onClick={onClose}>
+                            {translateStudio("studioCopy.s3fd47edce45b")}
+                        </button>
+                        <button
+                            type="button"
+                            className="rounded-[var(--r-md)] px-3 py-2 text-xs font-medium transition hover:opacity-90"
+                            style={{ background: theme.node.activeStroke, color: theme.node.panel }}
+                            onClick={() => {
+                                onChange(draft);
+                                onClose();
+                            }}
+                        >
+                            {translateStudio("studioCopy.sa3030bf8f16d")}
+                        </button>
                     </div>
                 </div>
             </div>
@@ -610,7 +656,19 @@ function drawLightSphere(ctx: CanvasRenderingContext2D, width: number, height: n
     ctx.fill();
 }
 
-function LightingSphereControl({ azimuth, elevation, onAngleChange, previewImageUrl, viewMode = "perspective" }: { azimuth: number; elevation: number; onAngleChange: (azimuth: number, elevation: number) => void; previewImageUrl?: string | null; viewMode?: "perspective" | "front" }) {
+function LightingSphereControl({
+    azimuth,
+    elevation,
+    onAngleChange,
+    previewImageUrl,
+    viewMode = "perspective",
+}: {
+    azimuth: number;
+    elevation: number;
+    onAngleChange: (azimuth: number, elevation: number) => void;
+    previewImageUrl?: string | null;
+    viewMode?: "perspective" | "front";
+}) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const isDraggingRef = useRef(false);
     const dragStartRef = useRef<{ x: number; y: number; azimuth: number; elevation: number } | null>(null);
@@ -628,23 +686,29 @@ function LightingSphereControl({ azimuth, elevation, onAngleChange, previewImage
         redraw();
     }, [redraw]);
 
-    const handlePointerDown = useCallback((event: ReactPointerEvent<HTMLCanvasElement>) => {
-        event.preventDefault();
-        event.stopPropagation();
-        isDraggingRef.current = true;
-        dragStartRef.current = { x: event.clientX, y: event.clientY, azimuth, elevation };
-        event.currentTarget.setPointerCapture(event.pointerId);
-    }, [azimuth, elevation]);
+    const handlePointerDown = useCallback(
+        (event: ReactPointerEvent<HTMLCanvasElement>) => {
+            event.preventDefault();
+            event.stopPropagation();
+            isDraggingRef.current = true;
+            dragStartRef.current = { x: event.clientX, y: event.clientY, azimuth, elevation };
+            event.currentTarget.setPointerCapture(event.pointerId);
+        },
+        [azimuth, elevation],
+    );
 
-    const handlePointerMove = useCallback((event: ReactPointerEvent<HTMLCanvasElement>) => {
-        if (!isDraggingRef.current || !dragStartRef.current) return;
-        const deltaX = event.clientX - dragStartRef.current.x;
-        const deltaY = event.clientY - dragStartRef.current.y;
-        let nextAzimuth = (dragStartRef.current.azimuth + deltaX * 1.5) % 360;
-        if (nextAzimuth < 0) nextAzimuth += 360;
-        const nextElevation = Math.max(-90, Math.min(90, dragStartRef.current.elevation - deltaY));
-        onAngleChange(Math.round(nextAzimuth), Math.round(nextElevation));
-    }, [onAngleChange]);
+    const handlePointerMove = useCallback(
+        (event: ReactPointerEvent<HTMLCanvasElement>) => {
+            if (!isDraggingRef.current || !dragStartRef.current) return;
+            const deltaX = event.clientX - dragStartRef.current.x;
+            const deltaY = event.clientY - dragStartRef.current.y;
+            let nextAzimuth = (dragStartRef.current.azimuth + deltaX * 1.5) % 360;
+            if (nextAzimuth < 0) nextAzimuth += 360;
+            const nextElevation = Math.max(-90, Math.min(90, dragStartRef.current.elevation - deltaY));
+            onAngleChange(Math.round(nextAzimuth), Math.round(nextElevation));
+        },
+        [onAngleChange],
+    );
 
     const handlePointerUp = useCallback((event: ReactPointerEvent<HTMLCanvasElement>) => {
         isDraggingRef.current = false;
@@ -657,7 +721,7 @@ function LightingSphereControl({ azimuth, elevation, onAngleChange, previewImage
             ref={canvasRef}
             width={size}
             height={size}
-            aria-label="拖动调整主光源方向"
+            aria-label={translateStudio("studioCopy.s6d939d7acc68")}
             className="cursor-grab touch-none rounded-[var(--r-lg)] active:cursor-grabbing"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}

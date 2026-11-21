@@ -1,4 +1,7 @@
-import { expect, test } from "bun:test";
+import { beforeEach, afterEach, expect, test } from "bun:test";
+import { useLocaleStore } from "../src/stores/use-locale-store";
+beforeEach(() => useLocaleStore.getState().setLocale("zh-CN"));
+afterEach(() => useLocaleStore.getState().setLocale("zh-CN"));
 import { commerceFlowNextStep, resolveCommerceFlow, type CommerceFlowInput } from "../src/pages/ecommerce/flow";
 
 const base: CommerceFlowInput = {
@@ -17,6 +20,33 @@ const base: CommerceFlowInput = {
     active: 0,
 };
 const current = (input: Partial<CommerceFlowInput>) => resolveCommerceFlow({ ...base, ...input }).find((step) => step.status === "current");
+
+test("English flow covers every stage without changing state transitions", () => {
+    const cases: Partial<CommerceFlowInput>[] = [
+        {},
+        { hasProduct: true },
+        { hasProduct: true, hasInstruction: true },
+        { directionsLoading: true },
+        { directionsReady: true },
+        { planningPending: true },
+        { planningPending: true, directionChosen: true },
+        { planReady: true, planCount: 1 },
+        { planReady: true, planCount: 8 },
+        { submitted: 4, planCount: 4, completed: 2, failed: 2 },
+        { submitted: 4, planCount: 4, completed: 4 },
+        { direct: true, hasProduct: true, hasInstruction: true },
+    ];
+    for (const input of cases) {
+        useLocaleStore.getState().setLocale("zh-CN");
+        const original = resolveCommerceFlow({ ...base, ...input });
+        useLocaleStore.getState().setLocale("en-US");
+        const english = resolveCommerceFlow({ ...base, ...input });
+        expect(english.map(({ key, status, running }) => ({ key, status, running }))).toEqual(original.map(({ key, status, running }) => ({ key, status, running })));
+        expect(JSON.stringify(english)).not.toMatch(/[\u3400-\u9fff]/);
+    }
+    expect(current({ planReady: true, planCount: 1 })?.detail).toContain("1 image.");
+    expect(current({ submitted: 4, planCount: 4, completed: 2, failed: 2 })?.detail).toContain("2 failed and can be retried");
+});
 
 test("walks the five steps from material to delivery", () => {
     expect(current({})?.key).toBe("material");

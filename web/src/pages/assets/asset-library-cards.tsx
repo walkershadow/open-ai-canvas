@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 素材库卡片与封面：图片/视频/音频/文本/3D 各自的封面渲染、选中态与卡片菜单。
 //
 // 纯展示组件，数据与操作回调由素材库页面传入。
@@ -17,23 +18,23 @@ import { type LibraryAsset, assetKindIcons } from "./asset-library-format";
 import { assetKindLabel, assetProjectLabel, assetSummary, assetSummaryDetail, formatAssetClock, formatAssetTime } from "./asset-library-format";
 
 export function formatExpirationHint(updatedAt: string, retentionDays: number) {
-    if (!retentionDays || retentionDays <= 0) return "永久保留";
+    if (!retentionDays || retentionDays <= 0) return translateStudio("studioCopy.s14b99ee953f8");
     const updatedTime = new Date(updatedAt).getTime();
-    if (!Number.isFinite(updatedTime)) return `保留 ${retentionDays} 天`;
+    if (!Number.isFinite(updatedTime)) return translateStudio("studioCopy.s1d1b6d8590e5", { p0: retentionDays });
     const expireTime = updatedTime + retentionDays * 24 * 60 * 60 * 1000;
     const remainingMs = expireTime - Date.now();
     const remainingDays = Math.ceil(remainingMs / (24 * 60 * 60 * 1000));
-    if (remainingDays <= 0) return "即将彻底清除";
-    if (remainingDays === 1) return "剩余 1 天过期";
-    return `剩余 ${remainingDays} 天过期`;
+    if (remainingDays <= 0) return translateStudio("studioCopy.sf4e6b63f2d8b");
+    if (remainingDays === 1) return translateStudio("studioCopy.sca96cad8e9cb");
+    return translateStudio("studioCopy.sa65b0b3fd91f", { p0: remainingDays });
 }
 
 export function formatExpirationDate(updatedAt: string, retentionDays: number) {
-    if (!retentionDays || retentionDays <= 0) return "永久保留";
+    if (!retentionDays || retentionDays <= 0) return translateStudio("studioCopy.s14b99ee953f8");
     const updatedTime = new Date(updatedAt).getTime();
     if (!Number.isFinite(updatedTime)) return "";
     const expireDate = new Date(updatedTime + retentionDays * 24 * 60 * 60 * 1000);
-    return `预计于 ${expireDate.getFullYear()}-${String(expireDate.getMonth() + 1).padStart(2, "0")}-${String(expireDate.getDate()).padStart(2, "0")} 彻底清除`;
+    return translateStudio("studioCopy.se8d63cfa2249", { p0: expireDate.getFullYear(), p1: String(expireDate.getMonth() + 1).padStart(2, "0"), p2: String(expireDate.getDate()).padStart(2, "0") });
 }
 
 export function AssetCard({
@@ -78,19 +79,30 @@ export function AssetCard({
 }) {
     const summary = assetSummary(asset);
     const menuItems: MenuProps["items"] = isTrash
-        ? [{ key: "restore", icon: <RotateCcw className="size-3.5" />, label: "还原到素材库", onClick: onRestore }, { type: "divider" as const }, { key: "delete", danger: true, icon: <Trash2 className="size-3.5" />, label: "彻底删除", onClick: onDelete }]
-        : [
-              ...(onRename ? [{ key: "rename", icon: <PencilLine className="size-3.5" />, label: "修改名称", onClick: onRename }] : []),
-              ...(asset.kind === "text" || asset.kind === "image" ? [{ key: "edit", icon: <PencilLine className="size-3.5" />, label: "编辑", onClick: onEdit }] : []),
-              ...(asset.kind === "text" ? [{ key: "copy", icon: <Copy className="size-3.5" />, label: "复制文本", onClick: () => void onCopy(asset) }] : []),
-              ...(asset.kind === "image" || asset.kind === "video" || asset.kind === "audio" || asset.kind === "model" ? [{ key: "download", icon: <Download className="size-3.5" />, label: "下载", onClick: () => onDownload(asset) }] : []),
-              ...(onRecommend && (asset.kind === "image" || asset.kind === "video" || asset.kind === "audio" || asset.kind === "entity")
-                  ? [{ key: "recommend", icon: <Send className="size-3.5" />, label: "推荐为官方素材", onClick: () => onRecommend(asset) }]
-                  : []),
-              { key: "move", icon: <FolderOpen className="size-3.5" />, label: "移动到分类", children: folderOptions.map((folder) => ({ key: folder.value || "uncategorized", label: folder.label, onClick: () => onMoveToFolder(folder.value) })) },
+        ? [
+              { key: "restore", icon: <RotateCcw className="size-3.5" />, label: translateStudio("studioCopy.s95f3502b148e"), onClick: onRestore },
               { type: "divider" as const },
-              { key: "archive", icon: <Trash2 className="size-3.5 text-amber-500" />, label: "移入回收站", onClick: onArchive },
-              { key: "delete", danger: true, icon: <Trash2 className="size-3.5" />, label: "彻底删除", onClick: onDelete },
+              { key: "delete", danger: true, icon: <Trash2 className="size-3.5" />, label: translateStudio("library.picker.deletePermanently"), onClick: onDelete },
+          ]
+        : [
+              ...(onRename ? [{ key: "rename", icon: <PencilLine className="size-3.5" />, label: translateStudio("library.ark.group.rename"), onClick: onRename }] : []),
+              ...(asset.kind === "text" || asset.kind === "image" ? [{ key: "edit", icon: <PencilLine className="size-3.5" />, label: translateStudio("studioCopy.s051836569928"), onClick: onEdit }] : []),
+              ...(asset.kind === "text" ? [{ key: "copy", icon: <Copy className="size-3.5" />, label: translateStudio("studioCopy.sbefad318258f"), onClick: () => void onCopy(asset) }] : []),
+              ...(asset.kind === "image" || asset.kind === "video" || asset.kind === "audio" || asset.kind === "model"
+                  ? [{ key: "download", icon: <Download className="size-3.5" />, label: translateStudio("canvasA.assetView.download"), onClick: () => onDownload(asset) }]
+                  : []),
+              ...(onRecommend && (asset.kind === "image" || asset.kind === "video" || asset.kind === "audio" || asset.kind === "entity")
+                  ? [{ key: "recommend", icon: <Send className="size-3.5" />, label: translateStudio("studioCopy.s35054e28c9c8"), onClick: () => onRecommend(asset) }]
+                  : []),
+              {
+                  key: "move",
+                  icon: <FolderOpen className="size-3.5" />,
+                  label: translateStudio("studioCopy.s789984defc28"),
+                  children: folderOptions.map((folder) => ({ key: folder.value || "uncategorized", label: folder.label, onClick: () => onMoveToFolder(folder.value) })),
+              },
+              { type: "divider" as const },
+              { key: "archive", icon: <Trash2 className="size-3.5 text-amber-500" />, label: translateStudio("library.assets.archive.title"), onClick: onArchive },
+              { key: "delete", danger: true, icon: <Trash2 className="size-3.5" />, label: translateStudio("library.picker.deletePermanently"), onClick: onDelete },
           ];
     const handleCardClick = (event: MouseEvent<HTMLButtonElement>) => {
         if (selectionMode || event.shiftKey || event.ctrlKey || event.metaKey) {
@@ -127,13 +139,13 @@ export function AssetCard({
                         </div>
                     )}
                     <div className="asset-collection-source mt-1 flex min-w-0 items-center gap-2">
-                        <span className="truncate">{asset.source || "未标注来源"}</span>
+                        <span className="truncate">{asset.source || translateStudio("studioCopy.s44f150c6bfef")}</span>
                         <span aria-hidden="true">·</span>
                         <span className="truncate">{assetProjectLabel(asset)}</span>
                     </div>
                 </button>
                 {!isTrash && onRename ? (
-                    <button type="button" className="product-icon-button absolute right-1 top-1" aria-label={`修改素材名称：${asset.title}`} title="修改名称" onClick={onRename}>
+                    <button type="button" className="product-icon-button absolute right-1 top-1" aria-label={translateStudio("studioCopy.sb36fedd10efb", { p0: asset.title })} title={translateStudio("library.ark.group.rename")} onClick={onRename}>
                         <PencilLine className="size-3.5" />
                     </button>
                 ) : null}
@@ -174,12 +186,15 @@ export function AssetCover({
     const visualMedia = asset.kind === "image" || asset.kind === "video";
     return (
         <AssetLibraryCardMedia className={isLight ? "assets-cover is-light" : "assets-cover"}>
-            <button type="button" className="assets-cover-link" onClick={onOpen} aria-label={`查看素材：${asset.title}`}>
+            <button type="button" className="assets-cover-link" onClick={onOpen} aria-label={translateStudio("studioCopy.sb1bc0d1f8492", { p0: asset.title })}>
                 {asset.kind === "audio" ? (
                     <AudioWaveCover asset={asset} />
                 ) : asset.kind === "entity" && (asset.category === "environment" || asset.category === "prop") ? (
                     <div className="assets-cover-fallback">
-                        <span>{assetCategoryLabel(asset.category)} · 待生成图片</span>
+                        <span>
+                            {assetCategoryLabel(asset.category)}
+                            {translateStudio("studioCopy.s4019b7cef2e5")}
+                        </span>
                     </div>
                 ) : asset.kind === "entity" ? (
                     <CharacterAssetCover asset={asset} />
@@ -210,11 +225,11 @@ export function AssetCover({
                 {visualMedia ? null : (
                     <span className="assets-cover-badge is-kind">
                         <KindIcon />
-                        {kind ? assetKindLabel(kind, asset.category) : "素材"}
+                        {kind ? assetKindLabel(kind, asset.category) : translateStudio("studioCopy.s9af69965f173")}
                     </span>
                 )}
                 {isTrash ? (
-                    <span className="assets-cover-badge is-category !bg-amber-500/85 !text-white">回收站</span>
+                    <span className="assets-cover-badge is-category !bg-amber-500/85 !text-white">{translateStudio("library.picker.recycleBin")}</span>
                 ) : asset.kind === "entity" || visualMedia ? null : (
                     <span className="assets-cover-badge is-category">{assetCategoryLabel(asset.category)}</span>
                 )}
@@ -228,10 +243,10 @@ export function AssetCover({
                 onClick={(event) => event.stopPropagation()}
                 onChange={(event) => onSelect(event.target.checked, (event.nativeEvent as globalThis.MouseEvent).shiftKey)}
                 className="assets-select-check"
-                aria-label={`选择 ${asset.title}`}
+                aria-label={translateStudio("studioCopy.s12884b960002", { p0: asset.title })}
             />
             <Dropdown trigger={["click"]} menu={{ items: menuItems }}>
-                <button type="button" className="assets-cover-more" aria-label="更多素材操作" title="更多操作">
+                <button type="button" className="assets-cover-more" aria-label={translateStudio("library.assets.page.moreActions")} title={translateStudio("studioCopy.s9f07d2ce4115")}>
                     <MoreHorizontal className="size-4" />
                 </button>
             </Dropdown>
@@ -288,7 +303,7 @@ export function AudioWaveCover({ asset }: { asset: LibraryAsset & { kind: "audio
 export function TextCover({ asset }: { asset: LibraryAsset & { kind: "text" } }) {
     return (
         <div className="assets-cover-text">
-            <p>{asset.data.content || "空白文本素材"}</p>
+            <p>{asset.data.content || translateStudio("studioCopy.sf3c8ddbfe1c5")}</p>
         </div>
     );
 }

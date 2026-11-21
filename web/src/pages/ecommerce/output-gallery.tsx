@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useState, type ReactNode } from "react";
 import { Button, Checkbox, Typography } from "antd";
 import { ArrowDownToLine, Clapperboard, Image as ImageIcon, RotateCcw, Trash2 } from "lucide-react";
@@ -18,10 +19,10 @@ type OutputImage = { image: EcommercePlanImage; index: number; task?: Generation
 
 type OutputFilter = "all" | "active" | "done" | "failed";
 const filters: Array<[OutputFilter, string]> = [
-    ["all", "全部"],
-    ["active", "进行中"],
+    ["all", translateStudio("studioCopy.s5c55a67935af")],
+    ["active", translateStudio("studioCopy.sdc9591e56d50")],
     ["done", "已完成"],
-    ["failed", "失败"],
+    ["failed", translateStudio("studioCopy.s28384d7afd2e")],
 ];
 
 export function EcommerceOutputGallery({
@@ -131,18 +132,19 @@ export function EcommerceOutputGallery({
     const previous = (plan?.previousImages || []).map((image, index) => ({ image, index })).filter(({ image }) => visible(image, false));
 
     return (
-        <section className="commerce-output-gallery" aria-label="商品作品">
+        <section className="commerce-output-gallery" aria-label={translateStudio("studioCopy.s9ea5fb9199d0")}>
             <header className="commerce-output-gallery-header">
                 <div className="commerce-output-title">
-                    <h2>方案与作品</h2>
+                    <h2>{translateStudio("studioCopy.s19469bb61390")}</h2>
                     <span>
-                        {counts.done} 张完成{counts.active ? ` · ${counts.active} 张进行中` : ""}
-                        {counts.failed ? ` · ${counts.failed} 张失败` : ""}
+                        {counts.done} {translateStudio("studioCopy.sacd71b2835e9")}
+                        {counts.active ? translateStudio("studioCopy.s144a74d6a9d4", { p0: counts.active }) : ""}
+                        {counts.failed ? translateStudio("studioCopy.s6f2030e24ebd", { p0: counts.failed }) : ""}
                     </span>
                 </div>
                 <div className="commerce-output-tools">
                     {images.length ? (
-                        <div className="commerce-output-filters" role="group" aria-label="按状态筛选作品">
+                        <div className="commerce-output-filters" role="group" aria-label={translateStudio("studioCopy.sebaa19a69099")}>
                             {filters.map(([value, label]) => (
                                 <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
                                     {label}
@@ -153,12 +155,12 @@ export function EcommerceOutputGallery({
                     ) : null}
                     {preparedDownload ? (
                         <Button size="small" href={preparedDownload.url} download={preparedDownload.fileName}>
-                            下载已打包文件
+                            {translateStudio("studioCopy.s5141476ed7e7")}
                         </Button>
                     ) : null}
                     {onExport ? (
-                        <Button size="small" icon={<ArrowDownToLine size={14} />} disabled={!exportCount || exportDisabled} onClick={onExport} aria-label={`导出图片，共 ${exportCount} 张`}>
-                            {selected.size ? `导出已选 ${exportCount}` : exportCount > 1 ? `导出全部 ${exportCount}` : "导出"}
+                        <Button size="small" icon={<ArrowDownToLine size={14} />} disabled={!exportCount || exportDisabled} onClick={onExport} aria-label={translateStudio("studioCopy.s606e34eed83a", { p0: exportCount })}>
+                            {selected.size ? translateStudio("studioCopy.s206026bdfd4f", { p0: exportCount }) : exportCount > 1 ? translateStudio("studioCopy.s5f153cc6a9c3", { p0: exportCount }) : translateStudio("studioCopy.s76420433f22d")}
                         </Button>
                     ) : null}
                 </div>
@@ -172,26 +174,30 @@ export function EcommerceOutputGallery({
                             <span className="commerce-output-empty-mark" aria-hidden="true">
                                 <ImageIcon size={22} strokeWidth={1.6} />
                             </span>
-                            <strong>这一轮的方案和作品会出现在这里</strong>
-                            <span>{nextStep || "在右侧选好场景、添加商品图，再描述想要的画面。"}</span>
+                            <strong>{translateStudio("studioCopy.s36d68d7970fd")}</strong>
+                            <span>{nextStep || translateStudio("studioCopy.s81a922f0adb6")}</span>
                         </div>
                     )
                 ) : (
                     <div className="commerce-output-batches">
                         {current.length ? (
-                            <section className="commerce-output-batch" aria-label="当前创作批次">
+                            <section className="commerce-output-batch" aria-label={translateStudio("studioCopy.s8b905c8fcee8")}>
                                 <header>
-                                    <strong>{plan!.images.length > 1 ? "本轮作品" : "本次创作"}</strong>
-                                    <span>{plan!.images.length} 张</span>
+                                    <strong>{plan!.images.length > 1 ? translateStudio("studioCopy.sc1fbd1df4a23") : translateStudio("studioCopy.sc4580d00c18e")}</strong>
+                                    <span>
+                                        {plan!.images.length} {translateStudio("studioCopy.sf56a049fcc23")}
+                                    </span>
                                 </header>
                                 <div className="commerce-output-grid">{current.map(({ image, index }) => card(image, index, generationPending))}</div>
                             </section>
                         ) : null}
                         {previous.length ? (
-                            <section className="commerce-output-batch" aria-label="之前的商品作品">
+                            <section className="commerce-output-batch" aria-label={translateStudio("studioCopy.s4cda9aaf8adc")}>
                                 <header>
-                                    <strong>之前的作品</strong>
-                                    <span>{plan!.previousImages!.length} 张</span>
+                                    <strong>{translateStudio("studioCopy.saf3959ecabe7")}</strong>
+                                    <span>
+                                        {plan!.previousImages!.length} {translateStudio("studioCopy.sf56a049fcc23")}
+                                    </span>
                                 </header>
                                 <div className="commerce-output-grid">{previous.map(({ image, index }) => card(image, index, false))}</div>
                             </section>
@@ -199,32 +205,38 @@ export function EcommerceOutputGallery({
                         {historyHasMore && onLoadMoreHistory ? (
                             <div className="commerce-output-history-more">
                                 <Button size="small" loading={historyLoading} onClick={onLoadMoreHistory}>
-                                    加载更早的作品
+                                    {translateStudio("studioCopy.sc9052977c383")}
                                 </Button>
                             </div>
                         ) : null}
-                        {!current.length && !previous.length ? <p className="commerce-output-filter-empty">没有{filters.find(([value]) => value === filter)?.[1]}的作品。</p> : null}
+                        {!current.length && !previous.length ? (
+                            <p className="commerce-output-filter-empty">
+                                {translateStudio("studioCopy.sf127804b9227")}
+                                {filters.find(([value]) => value === filter)?.[1]}
+                                {translateStudio("studioCopy.s577a726e7b20")}
+                            </p>
+                        ) : null}
                     </div>
                 )}
             </div>
             {preview ? (
                 <AppModal open onCancel={() => setPreview(null)} footer={null} width="min(1120px, calc(100vw - 32px))" title={`${String(preview.index + 1).padStart(2, "0")} · ${labelOf(imageTypes, preview.image.imageType)}`}>
                     <div className="commerce-output-preview">
-                        <CommerceResultImage ratio={commerceCanvasAspect(preview.image.ratio)} src={preview.src || ""} alt={`第 ${preview.index + 1} 张商品图片预览`} />
+                        <CommerceResultImage ratio={commerceCanvasAspect(preview.image.ratio)} src={preview.src || ""} alt={translateStudio("studioCopy.saccd1c86de58", { p0: preview.index + 1 })} />
                         <section>
                             {preview.image.copy ? <p>{preview.image.copy}</p> : null}
                             <Typography.Text type="secondary">{preview.image.prompt}</Typography.Text>
                             <dl>
                                 <div>
-                                    <dt>用途</dt>
+                                    <dt>{translateStudio("studioCopy.s05b36669c4ad")}</dt>
                                     <dd>{labelOf(imageTypes, preview.image.imageType)}</dd>
                                 </div>
                                 <div>
-                                    <dt>模型</dt>
+                                    <dt>{translateStudio("studioCopy.sc98e118e0a43")}</dt>
                                     <dd>{preview.image.imageModel}</dd>
                                 </div>
                                 <div>
-                                    <dt>尺寸</dt>
+                                    <dt>{translateStudio("studioCopy.s246df7d8db84")}</dt>
                                     <dd>
                                         {preview.image.ratio} · {preview.image.resolution}
                                     </dd>
@@ -232,7 +244,7 @@ export function EcommerceOutputGallery({
                             </dl>
                             {preview.assetId ? (
                                 <Button type="primary" icon={<ArrowDownToLine size={14} />} onClick={() => onDownload({ image: preview.image, index: preview.index, assetId: preview.assetId!, resourceId: preview.resourceId })}>
-                                    下载原图
+                                    {translateStudio("studioCopy.s833d680fe5a9")}
                                 </Button>
                             ) : null}
                         </section>
@@ -244,7 +256,7 @@ export function EcommerceOutputGallery({
                       const image = images.find((item) => item.id === editing);
                       if (!image) return null;
                       return (
-                          <AppModal open onCancel={() => setEditing(null)} footer={null} width="min(600px, calc(100vw - 32px))" title={`修改第 ${images.indexOf(image) + 1} 张`}>
+                          <AppModal open onCancel={() => setEditing(null)} footer={null} width="min(600px, calc(100vw - 32px))" title={translateStudio("studioCopy.s0c3e7d4b782f", { p0: images.indexOf(image) + 1 })}>
                               <SingleImageEditor config={config} draft={image.sourceDraft || draft} image={image} imageModels={imageModels} onClose={() => setEditing(null)} onGenerate={onRegenerate} />
                           </AppModal>
                       );
@@ -294,31 +306,31 @@ function OutputCard({
         task?.status === "succeeded"
             ? "已完成"
             : task?.status === "failed"
-              ? "生成失败"
+              ? translateStudio("studioCopy.s470f92db3d64")
               : task?.status === "cancelled"
-                ? "已取消"
+                ? translateStudio("studioCopy.sa37778f17c5f")
                 : working
                   ? task?.status === "queued"
-                      ? "排队中"
-                      : task?.stage || "生成中"
+                      ? translateStudio("studioCopy.sd6f766f2adf5")
+                      : task?.stage || translateStudio("studioCopy.s969ef41f7e5b")
                   : image.deliveryStatus === "delivered"
                     ? "已完成"
-                    : "待生成";
+                    : translateStudio("studioCopy.s49933a195350");
     const title = `${String(index + 1).padStart(2, "0")} · ${labelOf(imageTypes, image.imageType)}`;
     return (
         <article className={`commerce-output-card${selected ? " is-selected" : ""}`} data-ecommerce-image-id={image.id} data-status={failed ? "failed" : working ? "working" : status === "已完成" ? "done" : "idle"}>
             <div className="commerce-output-card-frame">
-                <button type="button" className="commerce-output-card-media" disabled={!src} onClick={() => src && onPreview({ image, index, src, assetId, resourceId })} aria-label={`预览第 ${index + 1} 张图片`}>
+                <button type="button" className="commerce-output-card-media" disabled={!src} onClick={() => src && onPreview({ image, index, src, assetId, resourceId })} aria-label={translateStudio("studioCopy.s08edf3af35ec", { p0: index + 1 })}>
                     {src ? (
-                        <CommerceResultImage ratio={commerceCanvasAspect(image.ratio)} src={src} alt={`${labelOf(imageTypes, image.imageType)}生成结果`} loading="lazy" />
+                        <CommerceResultImage ratio={commerceCanvasAspect(image.ratio)} src={src} alt={translateStudio("studioCopy.s1b4173af07ea", { p0: labelOf(imageTypes, image.imageType) })} loading="lazy" />
                     ) : working ? (
                         <CommerceGeneratingArtwork queued={!image.taskId || task?.status === "queued"} label={String(index + 1).padStart(2, "0")} />
                     ) : (
-                        <span className="commerce-output-empty-card">{task?.error || "等待生成"}</span>
+                        <span className="commerce-output-empty-card">{task?.error || translateStudio("studioCopy.s1b130189d1a9")}</span>
                     )}
                 </button>
                 <span className="commerce-output-card-check">
-                    <Checkbox checked={selected} onChange={onSelect} aria-label={`选择第 ${index + 1} 张图片`} />
+                    <Checkbox checked={selected} onChange={onSelect} aria-label={translateStudio("studioCopy.s27fbe4010eb6", { p0: index + 1 })} />
                 </span>
             </div>
             <div className="commerce-output-card-meta">
@@ -329,23 +341,30 @@ function OutputCard({
                 <span className="commerce-output-status">{status}</span>
             </div>
             {image.copy ? <p className="commerce-output-card-copy">{image.copy}</p> : null}
-            {issues?.length ? <p className="commerce-output-issue">需要检查：{issues.join("；")}</p> : null}
+            {issues?.length ? (
+                <p className="commerce-output-issue">
+                    {translateStudio("studioCopy.s77d6bcc5c7f5")}
+                    {issues.join("；")}
+                </p>
+            ) : null}
             <footer>
                 {failed ? (
                     <Button size="small" onClick={onRetry}>
-                        {task!.canRecoverMedia ? "重新保存" : "重试"}
+                        {task!.canRecoverMedia ? translateStudio("studioCopy.se188062da724") : translateStudio("studioCopy.sb8784c8dd563")}
                     </Button>
                 ) : null}
                 <Button size="small" type="text" icon={<RotateCcw size={14} />} onClick={onEdit}>
-                    修改这张
+                    {translateStudio("studioCopy.s9ad86cd01d8c")}
                 </Button>
                 {assetId && resourceId && onMakeVideo ? (
                     <Button size="small" type="text" icon={<Clapperboard size={14} />} onClick={() => onMakeVideo(resourceId)}>
-                        做成视频
+                        {translateStudio("studioCopy.s2d3668cdd3a4")}
                     </Button>
                 ) : null}
-                {assetId && resourceId ? <Button size="small" type="text" icon={<ArrowDownToLine size={14} />} aria-label={`下载第 ${index + 1} 张`} onClick={() => onDownload({ image, index, assetId, resourceId })} /> : null}
-                <Button size="small" type="text" icon={<Trash2 size={14} />} aria-label={`从本轮移除第 ${index + 1} 张`} onClick={onRemove} />
+                {assetId && resourceId ? (
+                    <Button size="small" type="text" icon={<ArrowDownToLine size={14} />} aria-label={translateStudio("studioCopy.sf377bf3dd1e8", { p0: index + 1 })} onClick={() => onDownload({ image, index, assetId, resourceId })} />
+                ) : null}
+                <Button size="small" type="text" icon={<Trash2 size={14} />} aria-label={translateStudio("studioCopy.s0095a34a4562", { p0: index + 1 })} onClick={onRemove} />
             </footer>
         </article>
     );

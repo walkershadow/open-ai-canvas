@@ -1,3 +1,4 @@
+import { skillDisplayText, studioDisplayText } from "@/lib/studio-display-text";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Button, Input } from "antd";
 import { Check, LoaderCircle, Plus, Search, Users, Blocks } from "lucide-react";
@@ -108,7 +109,7 @@ export function CanvasAgentSkillLibraryModal({
                 if (libraryCategoryId !== "all" && libraryCategoryId !== "__uncategorized__" && skill.libraryCategoryId !== libraryCategoryId) return false;
             }
             if (!keyword) return true;
-            return `${skill.skillName} ${skill.description || ""} ${skill.instruction || ""} ${skill.extraInfo || ""} ${skill.effectiveUser?.name || ""} ${categories.find((item) => item.value === skill.tag)?.label || ""}`
+            return `${skillDisplayText(skill)} ${skillDisplayText(skill, "description") || ""} ${skill.instruction || ""} ${skill.extraInfo || ""} ${skill.effectiveUser?.name || ""} ${categories.find((item) => item.value === skill.tag)?.label || ""}`
                 .toLocaleLowerCase("zh-CN")
                 .includes(keyword);
         });
@@ -234,7 +235,7 @@ export function CanvasAgentSkillLibraryModal({
                             <div className="canvas-agent-skill-library-category-heading">{t("canvasA.skillLibrary.marketCategories")}</div>
                             <SkillTab active={tab === "market" && category === "all"} label={t("canvasA.skillLibrary.allSkills")} count={marketplaceCategoryTotal} onClick={() => changeTab("market")} />
                             {!curationState.curation?.enabled &&
-                                categoryItems.map((item) => <SkillTab key={item.value} active={tab === "market" && category === item.value} label={item.label} count={item.count} onClick={() => selectMarketplaceCategory(item.value)} />)}
+                                categoryItems.map((item) => <SkillTab key={item.value} active={tab === "market" && category === item.value} label={studioDisplayText(item.label)} count={item.count} onClick={() => selectMarketplaceCategory(item.value)} />)}
                         </div>
                     </nav>
                 </aside>
@@ -362,7 +363,7 @@ function SkillLibraryCard({
             {hasCover ? (
                 <div className="canvas-agent-skill-card-cover">
                     {cover?.type === "video" ? <video src={coverUrl} muted playsInline preload="metadata" onError={() => setCoverFailed(true)} /> : <img src={coverUrl} alt="" loading="lazy" onError={() => setCoverFailed(true)} />}
-                    <span className="canvas-agent-skill-card-category">{categoryLabel}</span>
+                    <span className="canvas-agent-skill-card-category">{studioDisplayText(categoryLabel)}</span>
                     {selected ? (
                         <span className="canvas-agent-skill-card-selected" aria-label={t("canvasA.skillLibrary.pinnedHere")}>
                             <Check className="size-4" aria-hidden="true" />
@@ -371,9 +372,9 @@ function SkillLibraryCard({
                 </div>
             ) : null}
             <div className={`canvas-agent-skill-card-body ${hasCover ? "" : "is-text-only"}`}>
-                {!hasCover ? <span className="canvas-agent-skill-card-category is-inline">{categoryLabel}</span> : null}
+                {!hasCover ? <span className="canvas-agent-skill-card-category is-inline">{studioDisplayText(categoryLabel)}</span> : null}
                 <div className="canvas-agent-skill-card-title-row">
-                    <h3 title={skill.skillName}>{skill.skillName}</h3>
+                    <h3 title={skillDisplayText(skill)}>{skillDisplayText(skill)}</h3>
                     <div className="canvas-agent-skill-card-action">
                         {skill.isAdded ? (
                             <Button
@@ -407,7 +408,7 @@ function SkillLibraryCard({
                         {addedCount}
                     </span>
                 </div>
-                <p title={skill.description || t("canvasA.skillLibrary.noDescription")}>{skill.description || t("canvasA.skillLibrary.noDescription")}</p>
+                <p title={skillDisplayText(skill, "description") || t("canvasA.skillLibrary.noDescription")}>{skillDisplayText(skill, "description") || t("canvasA.skillLibrary.noDescription")}</p>
             </div>
         </article>
     );

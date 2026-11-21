@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Select } from "antd";
 import { Images, LoaderCircle, Upload, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -7,12 +8,12 @@ import { CachedResourceImage } from "@/components/cached-resource-image";
 import { COMMERCE_IMAGE_ACCEPT, mightContainCommerceImage, readCommerceImageTransfer, type CommerceImageTransfer } from "./image-transfer";
 
 const modeOptions: Array<{ value: EcommerceReferenceMode; label: string; description: string }> = [
-    { value: "product", label: "商品自主策划", description: "根据商品图和已确认资料，自主设计卖点、场景、文案与画面。" },
-    { value: "style", label: "参考风格与排版", description: "借鉴下方图片的色彩、构图与排版，用上方自己的商品和已核实资料重新策划。" },
-    { value: "detail", label: "长图详情页逐屏参考", description: "按上传顺序识别每张长图中每一屏的内容、排版与画面，逐屏策划生成。" },
+    { value: "product", label: translateStudio("studioCopy.s0663dc5bcc6d"), description: translateStudio("studioCopy.s6808192a7904") },
+    { value: "style", label: translateStudio("studioCopy.s752f3839ccef"), description: translateStudio("studioCopy.s26a857756f94") },
+    { value: "detail", label: translateStudio("studioCopy.sdb4c380c7275"), description: translateStudio("studioCopy.s2a4ffe68dac4") },
 ];
-const uploadLabels: Record<EcommerceReferenceMode, string> = { product: "商品图", style: "风格与排版参考图", detail: "逐屏参考长图" };
-const fallbackNames: Record<EcommerceReferenceMode, string> = { product: "商品参考图", style: "风格参考图", detail: "详情长图" };
+const uploadLabels: Record<EcommerceReferenceMode, string> = { product: translateStudio("studioCopy.s2b05cc6bb787"), style: translateStudio("studioCopy.sb1200992f63a"), detail: translateStudio("studioCopy.s6eed10d05070") };
+const fallbackNames: Record<EcommerceReferenceMode, string> = { product: translateStudio("studioCopy.scf7b6e13d4ec"), style: translateStudio("studioCopy.s71dd1c4ebe9c"), detail: translateStudio("studioCopy.s328da860aa19") };
 
 function referenceName(reference: EcommerceReference, mode: EcommerceReferenceMode, index?: number) {
     const name = reference.name?.trim() || "";
@@ -31,12 +32,12 @@ function ReferenceThumbnail({ reference, name }: { reference: EcommerceReference
             loading="lazy"
             decoding="async"
             fallback={
-                <span className="ecommerce-reference-thumbnail-empty" aria-label="图片暂不可用">
+                <span className="ecommerce-reference-thumbnail-empty" aria-label={translateStudio("studioCopy.s62cab5ebabfe")}>
                     <Images size={22} />
                 </span>
             }
             loadingFallback={
-                <span className="ecommerce-reference-thumbnail-empty" aria-label="正在读取图片">
+                <span className="ecommerce-reference-thumbnail-empty" aria-label={translateStudio("studioCopy.sdf1d3ca46a04")}>
                     <LoaderCircle size={18} />
                 </span>
             }
@@ -94,7 +95,7 @@ export function ReferenceModePanel({
         if (!mounted.current || uploading || lock.current) return;
         if (!source.files.length && !source.resourceId && !source.url) {
             lastUpload.current = undefined;
-            setError("没有读取到图片，请选择图片文件或复制图片后粘贴");
+            setError(translateStudio("studioCopy.s556abe0365cd"));
             return;
         }
         lock.current = true;
@@ -108,19 +109,19 @@ export function ReferenceModePanel({
             for (const [index, item] of items.entries()) {
                 if (!mounted.current) return;
                 const name = item.files[0]?.name || item.name || uploadLabels[uploadMode];
-                setBatchProgress(`正在添加 ${index + 1}/${items.length} · ${name}`);
+                setBatchProgress(translateStudio("studioCopy.s98ec77e534e5", { p0: index + 1, p1: items.length, p2: name }));
                 try {
                     await onUpload(item, uploadMode);
                 } catch (cause) {
                     if (!mounted.current) return;
                     failed.push(item);
-                    messages.push(`${name}：${cause instanceof Error ? cause.message : "图片上传失败，请重试"}`);
+                    messages.push(`${name}：${cause instanceof Error ? cause.message : translateStudio("studioCopy.s8a09ac140af2")}`);
                 }
                 if (!mounted.current) return;
             }
             if (failed.length) {
                 lastUpload.current = { source: source.files.length ? { files: failed.flatMap((item) => item.files) } : source, mode: uploadMode };
-                setError(`${items.length - failed.length ? `已添加 ${items.length - failed.length} 张，` : ""}${failed.length} 张图片未添加。${messages.join("；")}`);
+                setError(translateStudio("studioCopy.s5402e31896e6", { p0: items.length - failed.length ? translateStudio("studioCopy.s59e98c38ac27", { p0: items.length - failed.length }) : "", p1: failed.length, p2: messages.join("；") }));
             }
         } finally {
             lock.current = false;
@@ -131,17 +132,17 @@ export function ReferenceModePanel({
         }
     };
     return (
-        <section className="ecommerce-reference-mode" aria-label="参考方式设置">
-            <Select<EcommerceReferenceMode> variant="filled" aria-label="参考方式" value={mode.value} options={modeOptions.map(({ value, label }) => ({ value, label }))} onChange={chooseMode} disabled={busy} />
+        <section className="ecommerce-reference-mode" aria-label={translateStudio("studioCopy.sad089917b9c0")}>
+            <Select<EcommerceReferenceMode> variant="filled" aria-label={translateStudio("studioCopy.sb8aa0ea123da")} value={mode.value} options={modeOptions.map(({ value, label }) => ({ value, label }))} onChange={chooseMode} disabled={busy} />
             {mode.value === "product" ? (
-                <p className="ecommerce-reference-mode-description">使用上方“自己的商品图”自主策划卖点、场景与文案，无需上传借鉴图片。</p>
+                <p className="ecommerce-reference-mode-description">{translateStudio("studioCopy.s34551ab493ec")}</p>
             ) : (
                 <>
                     <p className="ecommerce-reference-mode-description">{mode.description}</p>
                     <div
                         className={`ecommerce-reference-upload${dragging ? " is-dragging" : ""}`}
                         role="group"
-                        aria-label={`${label}上传区`}
+                        aria-label={translateStudio("studioCopy.s4ef74ff1d44c", { p0: label })}
                         aria-busy={busy}
                         aria-describedby={helpId}
                         tabIndex={0}
@@ -177,7 +178,7 @@ export function ReferenceModePanel({
                         }}
                     >
                         {references.length ? (
-                            <ol className="ecommerce-reference-gallery" aria-label="已上传借鉴图片">
+                            <ol className="ecommerce-reference-gallery" aria-label={translateStudio("studioCopy.sa5d8be8ac872")}>
                                 {references.map((reference, index) => {
                                     const name = referenceName(reference, mode.value, index);
                                     return (
@@ -187,7 +188,13 @@ export function ReferenceModePanel({
                                                 <small>{index + 1}</small>
                                                 {name}
                                             </span>
-                                            <button type="button" aria-label={`移除${name}`} title={`移除${name}`} disabled={busy} onClick={() => removeReference(index)}>
+                                            <button
+                                                type="button"
+                                                aria-label={translateStudio("studioCopy.s0d508490efdc", { p0: name })}
+                                                title={translateStudio("studioCopy.s0d508490efdc", { p0: name })}
+                                                disabled={busy}
+                                                onClick={() => removeReference(index)}
+                                            >
                                                 <X size={13} aria-hidden="true" />
                                             </button>
                                         </li>
@@ -195,11 +202,11 @@ export function ReferenceModePanel({
                                 })}
                             </ol>
                         ) : null}
-                        <button type="button" className="ecommerce-reference-upload-button" disabled={busy} aria-label={`上传${label}`} onClick={() => fileInput.current?.click()}>
+                        <button type="button" className="ecommerce-reference-upload-button" disabled={busy} aria-label={translateStudio("studioCopy.se8cade180dc9", { p0: label })} onClick={() => fileInput.current?.click()}>
                             <Upload size={25} strokeWidth={1.5} aria-hidden="true" />
                             <span>
-                                <strong>{references.length ? `继续添加${label}` : `点击上传${label}`}</strong>
-                                <small>{busy ? "正在上传…" : dragging ? "松开添加图片" : "支持多张 · 也可拖入或粘贴图片"}</small>
+                                <strong>{references.length ? translateStudio("studioCopy.s793bc00a92b6", { p0: label }) : translateStudio("studioCopy.sf02095f2c854", { p0: label })}</strong>
+                                <small>{busy ? translateStudio("studioCopy.s6148b38691e3") : dragging ? translateStudio("studioCopy.s3f8982b5ff9b") : translateStudio("studioCopy.sd30966194d45")}</small>
                             </span>
                         </button>
                         <input
@@ -207,7 +214,7 @@ export function ReferenceModePanel({
                             type="file"
                             multiple
                             hidden
-                            aria-label={`上传${label}文件`}
+                            aria-label={translateStudio("studioCopy.sbcbbe225911f", { p0: label })}
                             accept={COMMERCE_IMAGE_ACCEPT}
                             disabled={busy}
                             onChange={(event) => {
@@ -218,12 +225,12 @@ export function ReferenceModePanel({
                         />
                     </div>
                     <p id={helpId} className="ecommerce-reference-upload-help">
-                        只放需要借鉴的图片，全部按上传顺序使用；参考图中未经核实的规格、性能与承诺不会移用。
+                        {translateStudio("studioCopy.s681ca9c8ac74")}
                     </p>
                     {busy ? (
                         <p className="ecommerce-reference-upload-status" role="status">
                             <LoaderCircle size={13} className="commerce-planning-spin" />
-                            {batchProgress || uploadProgress || "正在添加图片…"}
+                            {batchProgress || uploadProgress || translateStudio("studioCopy.sebbeec0c9eff")}
                         </p>
                     ) : null}
                     {error ? (
@@ -237,14 +244,14 @@ export function ReferenceModePanel({
                                         if (lastUpload.current) void upload(lastUpload.current.source, lastUpload.current.mode);
                                     }}
                                 >
-                                    重试上传
+                                    {translateStudio("studioCopy.s73299253274b")}
                                 </button>
                             ) : null}
                         </div>
                     ) : null}
                     {!references.length ? (
                         <p className="sr-only" role="status">
-                            请在这里上传需要借鉴的图片；自己的商品图请放在上方。
+                            {translateStudio("studioCopy.s6c76f755e213")}
                         </p>
                     ) : null}
                 </>
@@ -256,23 +263,25 @@ export function ReferenceModePanel({
 export function ReferenceScreenSummary({ screen }: { screen?: EcommerceReferenceScreen }) {
     if (!screen) return null;
     return (
-        <div className="ecommerce-reference-screen-summary" aria-label={`原长图第 ${screen.screenIndex} 屏识别`}>
-            <strong>原长图 · 第 {screen.screenIndex} 屏</strong>
+        <div className="ecommerce-reference-screen-summary" aria-label={translateStudio("studioCopy.s1c07942d7dee", { p0: screen.screenIndex })}>
+            <strong>
+                {translateStudio("studioCopy.s0b7f6ba1019d")} {screen.screenIndex} {translateStudio("studioCopy.sa8dd39a0a6cf")}
+            </strong>
             {screen.resourceId ? (
                 <CachedResourceImage
                     className="ecommerce-reference-screen-preview"
                     storageKey={resourceStorageKey(screen.resourceId)}
                     variant="thumbnail"
-                    alt={`原长图第 ${screen.screenIndex} 屏参考`}
+                    alt={translateStudio("studioCopy.sc1bf35a536e6", { p0: screen.screenIndex })}
                     loading="lazy"
                     decoding="async"
                     fallback={
-                        <span className="ecommerce-reference-thumbnail-empty" aria-label="图片暂不可用">
+                        <span className="ecommerce-reference-thumbnail-empty" aria-label={translateStudio("studioCopy.s62cab5ebabfe")}>
                             <Images size={22} />
                         </span>
                     }
                     loadingFallback={
-                        <span className="ecommerce-reference-thumbnail-empty" aria-label="正在读取图片">
+                        <span className="ecommerce-reference-thumbnail-empty" aria-label={translateStudio("studioCopy.sdf1d3ca46a04")}>
                             <LoaderCircle size={18} />
                         </span>
                     }
@@ -280,21 +289,21 @@ export function ReferenceScreenSummary({ screen }: { screen?: EcommerceReference
             ) : null}
             <dl>
                 <div>
-                    <dt>内容</dt>
+                    <dt>{translateStudio("studioCopy.s7a688306423b")}</dt>
                     <dd>{screen.content}</dd>
                 </div>
                 <div>
-                    <dt>排版</dt>
+                    <dt>{translateStudio("studioCopy.s29d5eedb72ef")}</dt>
                     <dd>{screen.layout}</dd>
                 </div>
                 <div>
-                    <dt>画面</dt>
+                    <dt>{translateStudio("studioCopy.sd051df30a636")}</dt>
                     <dd>{screen.visual}</dd>
                 </div>
             </dl>
             {screen.sourceCopy ? (
                 <details>
-                    <summary>查看原图文字</summary>
+                    <summary>{translateStudio("studioCopy.s3102cc3ed8fe")}</summary>
                     <p>{screen.sourceCopy}</p>
                 </details>
             ) : null}

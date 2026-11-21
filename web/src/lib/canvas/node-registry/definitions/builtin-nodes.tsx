@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Clapperboard, Globe, Image as ImageIcon, Music2, PanelTop, Palette, Pencil, Settings2, Table2, Type, Video, ArrowRightLeft, Blocks } from "lucide-react";
 
 import { NODE_SPECS } from "@/constant/canvas";
@@ -20,7 +21,7 @@ const DEFAULT_MIN_SIZE = { width: 220, height: 160 } as const;
  */
 const BUILTIN_NODE_TRAITS = {
     [CanvasNodeType.Image]: {
-        label: "图片",
+        label: translateStudio("studioCopy.sd24c10d37db0"),
         icon: <ImageIcon />,
         minSize: MEDIA_NODE_MIN_SIZE,
         keepAspectRatio: (node: CanvasNodeData) => !node.metadata?.freeResize,
@@ -30,7 +31,7 @@ const BUILTIN_NODE_TRAITS = {
         inputKind: "image",
     },
     [CanvasNodeType.Text]: {
-        label: "文本",
+        label: translateStudio("studioCopy.sdd81861811e5"),
         icon: <Type />,
         minSize: DEFAULT_MIN_SIZE,
         showInCreateMenu: true,
@@ -39,7 +40,7 @@ const BUILTIN_NODE_TRAITS = {
         inputKind: "text",
     },
     [CanvasNodeType.Drawing]: {
-        label: "绘图",
+        label: translateStudio("studioCopy.sae0faa3203a9"),
         icon: <Pencil />,
         minSize: DEFAULT_MIN_SIZE,
         showInCreateMenu: true,
@@ -48,7 +49,7 @@ const BUILTIN_NODE_TRAITS = {
         inputKind: "image",
     },
     [CanvasNodeType.Script]: {
-        label: "分镜脚本",
+        label: translateStudio("studioCopy.s4b81fe4792ec"),
         icon: <Clapperboard />,
         // 分镜脚本的表格布局需要更宽的下限；高度仍由内容动态撑开（见 canvas-node.tsx）。
         minSize: { width: 800, height: DEFAULT_MIN_SIZE.height },
@@ -57,7 +58,7 @@ const BUILTIN_NODE_TRAITS = {
         inputKind: "text",
     },
     [CanvasNodeType.Skill]: {
-        label: "技能",
+        label: translateStudio("studioCopy.s99aea2f9131a"),
         icon: <Blocks />,
         minSize: DEFAULT_MIN_SIZE,
         // 技能节点由技能库插入，不占创建菜单格位。
@@ -67,7 +68,7 @@ const BUILTIN_NODE_TRAITS = {
         inputKind: "text",
     },
     [CanvasNodeType.Config]: {
-        label: "生成配置",
+        label: translateStudio("studioCopy.s6c8ceaa91eff"),
         icon: <Settings2 />,
         minSize: DEFAULT_MIN_SIZE,
         // 生成配置由连线时自动创建。
@@ -77,7 +78,7 @@ const BUILTIN_NODE_TRAITS = {
         // 不设 inputKind：配置节点本身不是参考素材，不参与容量计数。
     },
     [CanvasNodeType.Video]: {
-        label: "视频",
+        label: translateStudio("studioCopy.sc20f7618d330"),
         icon: <Video />,
         minSize: MEDIA_NODE_MIN_SIZE,
         keepAspectRatio: () => true,
@@ -87,7 +88,7 @@ const BUILTIN_NODE_TRAITS = {
         inputKind: "video",
     },
     [CanvasNodeType.Audio]: {
-        label: "音频",
+        label: translateStudio("studioCopy.s296c632ec857"),
         icon: <Music2 />,
         minSize: DEFAULT_MIN_SIZE,
         showInCreateMenu: true,
@@ -96,25 +97,25 @@ const BUILTIN_NODE_TRAITS = {
         inputKind: "audio",
     },
     [CanvasNodeType.Frame]: {
-        label: "背板",
+        label: translateStudio("studioCopy.s165ef1ff9181"),
         // 背板在列表里就叫「背板」，不是「背板节点」——显式钉住，避免被 label 派生改写。
-        listLabel: "背板",
+        listLabel: translateStudio("studioCopy.s165ef1ff9181"),
         icon: <PanelTop />,
         minSize: DEFAULT_MIN_SIZE,
         showInCreateMenu: true,
         // 背板只是视觉容器，既不是素材也不参与计数。
     },
     [CanvasNodeType.Panorama]: {
-        label: "全景",
+        label: translateStudio("studioCopy.s3daa593fc128"),
         icon: <Globe />,
         minSize: MEDIA_NODE_MIN_SIZE,
         showInCreateMenu: true,
         // 查看器：消费上游图片，自身不作为素材被引用，故不设 resourceKind。
         inputKind: "image",
     },
-    [CanvasNodeType.BatchTable]: { label: "批量创作表", icon: <Table2 />, minSize: { width: 1080, height: 420 }, showInCreateMenu: true, acceptsInputKind: "image", inputKind: "text", resourceKind: () => null },
+    [CanvasNodeType.BatchTable]: { label: translateStudio("studioCopy.sbab3cc0b160f"), icon: <Table2 />, minSize: { width: 1080, height: 420 }, showInCreateMenu: true, acceptsInputKind: "image", inputKind: "text", resourceKind: () => null },
     [CanvasNodeType.MediaConversion]: {
-        label: "转换",
+        label: translateStudio("studioCopy.s0b0d6cb3b2ed"),
         icon: <ArrowRightLeft />,
         minSize: { width: 400, height: 360 },
         showInCreateMenu: true,
@@ -127,7 +128,7 @@ const BUILTIN_NODE_TRAITS = {
         inputKind: "image",
     },
     [CanvasNodeType.ColorGrade]: {
-        label: "调色",
+        label: translateStudio("studioCopy.s139e3d0e3a51"),
         icon: <Palette />,
         minSize: MEDIA_NODE_MIN_SIZE,
         showInCreateMenu: true,

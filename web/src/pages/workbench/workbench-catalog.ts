@@ -1,4 +1,5 @@
 import type { WorkbenchKind, WorkbenchReferenceSlot } from "@/services/api/workbench";
+import { studioDisplayText } from "@/lib/studio-display-text";
 
 export const workbenchCategories = [
     { value: "recommended", label: "推荐" },
@@ -14,7 +15,7 @@ export const workbenchCategories = [
 ];
 
 export function workbenchCategoryLabel(id: string) {
-    return workbenchCategories.find((category) => category.value === id)?.label || id;
+    return studioDisplayText(workbenchCategories.find((category) => category.value === id)?.label || id);
 }
 
 export function workbenchModeOptions(kind: WorkbenchKind) {
@@ -26,7 +27,7 @@ export function workbenchModeOptions(kind: WorkbenchKind) {
         : [{ value: "video", label: "视频生成" }];
 }
 
-export const workbenchMediaLabel = (kind: string) => (kind === "image" ? "图片" : kind === "video" ? "视频" : "音频");
+export const workbenchMediaLabel = (kind: string) => studioDisplayText(kind === "image" ? "图片" : kind === "video" ? "视频" : "音频");
 
 /** 用户可读的输入约束文案，避免在下拉标签里堆叠过长说明。 */
 export function workbenchSlotRequirement(slot: WorkbenchReferenceSlot) {

@@ -1,3 +1,6 @@
+import { translate as translateStudio } from "@/i18n";
+import { currentLocale } from "@/i18n";
+import { fillablePrompt } from "@/lib/inspirations/resolve";
 import { Button } from "antd";
 import { Copy, ExternalLink, Heart, Pencil, Trash2, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
@@ -72,22 +75,35 @@ export function InspirationDetailModal({
                                     {item.description ? <p className="mt-1 text-xs leading-5 text-foreground/58">{item.description}</p> : null}
                                 </div>
                                 <div className="inspiration-detail-actions flex shrink-0 items-center gap-2">
-                                    <Tooltip title={favorite ? "取消收藏" : "收藏"}>
-                                        <button type="button" data-icon-only className="inspiration-icon-button" aria-label={favorite ? "取消收藏灵感" : "收藏灵感"} aria-pressed={favorite} onClick={() => onToggleFavorite(item)}>
+                                    <Tooltip title={favorite ? translateStudio("studioCopy.sdca60869e7d2") : translateStudio("studioCopy.s60a53514eb92")}>
+                                        <button
+                                            type="button"
+                                            data-icon-only
+                                            className="inspiration-icon-button"
+                                            aria-label={favorite ? translateStudio("studioCopy.s9ed6238b2fb2") : translateStudio("studioCopy.s99de855950fa")}
+                                            aria-pressed={favorite}
+                                            onClick={() => onToggleFavorite(item)}
+                                        >
                                             <span aria-hidden="true">
                                                 <Heart className="size-4" fill={favorite ? "currentColor" : "none"} />
                                             </span>
                                         </button>
                                     </Tooltip>
-                                    <Tooltip title="编辑">
-                                        <button type="button" data-icon-only className="inspiration-icon-button" aria-label="编辑灵感" onClick={() => onEdit(item)}>
+                                    <Tooltip title={translateStudio("studioCopy.s051836569928")}>
+                                        <button type="button" data-icon-only className="inspiration-icon-button" aria-label={translateStudio("studioCopy.s9e7d5a4fface")} onClick={() => onEdit(item)}>
                                             <span aria-hidden="true">
                                                 <Pencil className="size-4" />
                                             </span>
                                         </button>
                                     </Tooltip>
-                                    <Tooltip title={custom ? "删除" : "从库中隐藏"}>
-                                        <button type="button" data-icon-only className="inspiration-icon-button" aria-label={custom ? "删除灵感" : "隐藏灵感"} onClick={() => onDelete(item)}>
+                                    <Tooltip title={custom ? translateStudio("studioCopy.s2f9daa828907") : translateStudio("studioCopy.s524182417018")}>
+                                        <button
+                                            type="button"
+                                            data-icon-only
+                                            className="inspiration-icon-button"
+                                            aria-label={custom ? translateStudio("studioCopy.s853be8cf8a92") : translateStudio("studioCopy.s86c82749bd9f")}
+                                            onClick={() => onDelete(item)}
+                                        >
                                             <span aria-hidden="true">
                                                 <Trash2 className="size-4" />
                                             </span>
@@ -98,18 +114,18 @@ export function InspirationDetailModal({
 
                             <div className="flex flex-col gap-2">
                                 {showSources ? (
-                                    <MetaRow label="来源">
-                                        {source?.name ?? (item.sourceId && item.sourceId !== "original" ? (source?.label ?? "未标注来源") : "原创")}
+                                    <MetaRow label={translateStudio("studioCopy.sa488e93d69cc")}>
+                                        {source?.name ?? (item.sourceId && item.sourceId !== "original" ? (source?.label ?? translateStudio("studioCopy.s44f150c6bfef")) : translateStudio("studioCopy.s91ba3a619f51"))}
                                         {item.credit ? ` · ${item.credit}` : ""}
                                     </MetaRow>
                                 ) : null}
-                                <MetaRow label="分类">{categoryLabel(item)}</MetaRow>
-                                <MetaRow label="类型">
+                                <MetaRow label={translateStudio("studioCopy.s515559957fd3")}>{categoryLabel(item)}</MetaRow>
+                                <MetaRow label={translateStudio("studioCopy.sba40014ff496")}>
                                     {modeLabels[item.mode]}
                                     {item.ratio ? ` · ${item.ratio}` : ""}
                                 </MetaRow>
                                 {item.tags?.length ? (
-                                    <MetaRow label="标签">
+                                    <MetaRow label={translateStudio("studioCopy.s1d0fd5f9336d")}>
                                         <span className="flex flex-wrap gap-2">
                                             {item.tags.map((tag) => (
                                                 <span key={tag} className="inspiration-chip">
@@ -120,20 +136,31 @@ export function InspirationDetailModal({
                                     </MetaRow>
                                 ) : null}
                                 {showSources && item.sourceUrl ? (
-                                    <MetaRow label="原页">
+                                    <MetaRow label={translateStudio("studioCopy.s086f837f2809")}>
                                         <a className="inline-flex items-center gap-1 text-primary hover:underline" href={item.sourceUrl} target="_blank" rel="noreferrer">
-                                            查看上游内容 <ExternalLink className="size-3" />
+                                            {translateStudio("studioCopy.s6cfae8849a19")}
+                                            <ExternalLink className="size-3" />
                                         </a>
                                     </MetaRow>
                                 ) : null}
                             </div>
 
-                            <PromptSection label={item.promptZh ? "提示词 · 中文" : "提示词"} text={item.promptZh || item.prompt} onCopy={onCopy} />
-                            {item.promptZh && item.prompt !== item.promptZh ? <PromptSection label="提示词 · 原文" text={item.prompt} onCopy={onCopy} /> : null}
+                            <PromptSection
+                                label={
+                                    currentLocale() !== "zh-CN" && item.english
+                                        ? translateStudio(item.english.provenance === "translated" ? "studio.translatedEnglish" : "studio.upstreamEnglish")
+                                        : currentLocale() !== "zh-CN" && item.originalPrompt
+                                          ? translateStudio("studio.untranslatedPrompt")
+                                          : translateStudio("studioCopy.s4b47dbae97ba")
+                                }
+                                text={fillablePrompt(item)}
+                                onCopy={onCopy}
+                            />
+                            {item.originalPrompt && item.originalPrompt !== fillablePrompt(item) ? <PromptSection label={translateStudio("studio.originalPrompt")} text={item.originalPrompt} onCopy={onCopy} /> : null}
                         </div>
 
                         <div className="inspiration-detail-footer">
-                            <Button onClick={onClose}>关闭</Button>
+                            <Button onClick={onClose}>{translateStudio("studioCopy.s3fd47edce45b")}</Button>
                             <Button
                                 type="primary"
                                 icon={<ArrowUpRight className="size-4" />}
@@ -143,7 +170,7 @@ export function InspirationDetailModal({
                                     onUse(item);
                                 }}
                             >
-                                用这个创意创作
+                                {translateStudio("studioCopy.scb7310df3470")}
                             </Button>
                         </div>
                     </div>
@@ -164,7 +191,7 @@ function PromptSection({ label, text, onCopy }: { label: string; text: string; o
             <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs font-medium text-foreground/58">{label}</h3>
                 <Button size="small" icon={<Copy className="size-3.5" />} onClick={() => onCopy(text, label)}>
-                    复制
+                    {translateStudio("studioCopy.s63d90d977348")}
                 </Button>
             </div>
             <div className="inspiration-prompt-block">{text}</div>

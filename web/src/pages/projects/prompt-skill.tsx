@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useUserStore } from "@/stores/use-user-store";
 import { useSkillAdministrationAccess, useSkillLibraryAccess } from "@/lib/skill-access";
 import { useEffect, useMemo, useState } from "react";
@@ -15,22 +16,22 @@ export type DramaSkillStep = "bible" | "script" | "prompt";
 
 const STEP_COPY: Record<DramaSkillStep, { title: string; detail: string; empty: string; foot: string }> = {
     bible: {
-        title: "选择资产提取技能",
-        detail: "建立作品圣经时，会把所选文件全文交给文本模型，按其中的方法提取角色、道具与场景；输出结构由系统固定。",
-        empty: "未选择技能，按内置规则提取角色、道具与场景。",
-        foot: "只在建立作品圣经时使用；作品圣经建好后修改不会重新提取。",
+        title: translateStudio("studioCopy.s4a8b34d2148f"),
+        detail: translateStudio("studioCopy.sc8931976efc3"),
+        empty: translateStudio("studioCopy.saa2b24135239"),
+        foot: translateStudio("studioCopy.s6b0977114032"),
     },
     script: {
-        title: "选择分镜拆分技能",
-        detail: "改编每集剧本时，会把所选文件全文交给文本模型，按其中的方法拆分镜头；输出结构由系统固定。",
-        empty: "未选择技能，按内置规则拆分镜头。",
-        foot: "对之后改编的集生效；已改编的集可在剧本页“重新改编”。",
+        title: translateStudio("studioCopy.sdb43772fce03"),
+        detail: translateStudio("studioCopy.s59c1a3cd42d0"),
+        empty: translateStudio("studioCopy.s7b1128951887"),
+        foot: translateStudio("studioCopy.s43694b01cdc6"),
     },
     prompt: {
-        title: "选择视频提示词技能",
-        detail: "撰写每个剧情段的视频提示词时，会把所选文件全文交给文本模型，按其中的结构和写法输出。",
-        empty: "未选择技能，按内置格式撰写（视觉与首帧、站位轴线、角色道具、光源声音、逐镜时间码）。",
-        foot: "修改后对之后撰写的剧情段生效；已写好的段可在分镜页多选后“重新撰写提示词”。",
+        title: translateStudio("studioCopy.saaabefa62602"),
+        detail: translateStudio("studioCopy.s6d3846a937c5"),
+        empty: translateStudio("studioCopy.seeaa55d6cfd4"),
+        foot: translateStudio("studioCopy.s4ec47896d156"),
     },
 };
 
@@ -62,20 +63,27 @@ function AuthorizedPromptSkillField({ value, onChange, step = "prompt", compact 
                         <span title={value.path}>{value.path}</span>
                     </div>
                     {canManage ? (
-                        <Link to={`/skills/${encodeURIComponent(value.skillId)}/edit`} target="_blank" rel="noreferrer" className="drama-pskill-edit" aria-label="在技能工作台编辑" title="在技能工作台编辑">
+                        <Link
+                            to={`/skills/${encodeURIComponent(value.skillId)}/edit`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="drama-pskill-edit"
+                            aria-label={translateStudio("studioCopy.s2bf313f90eb0")}
+                            title={translateStudio("studioCopy.s2bf313f90eb0")}
+                        >
                             <PenLine className="size-3.5" />
                         </Link>
                     ) : null}
                     <Button size="small" onClick={() => setOpen(true)}>
-                        更换
+                        {translateStudio("studioCopy.s916afcd85322")}
                     </Button>
-                    <Button size="small" type="text" icon={<X className="size-3.5" />} aria-label="不使用技能" onClick={() => onChange(undefined)} />
+                    <Button size="small" type="text" icon={<X className="size-3.5" />} aria-label={translateStudio("studioCopy.s52eb0fd1e0bf")} onClick={() => onChange(undefined)} />
                 </div>
             ) : (
                 <div className="drama-pskill-current is-empty">
-                    <span>{compact ? "内置规则" : copy.empty}</span>
+                    <span>{compact ? translateStudio("studioCopy.s1451caf902f8") : copy.empty}</span>
                     <Button size="small" icon={<BookMarked className="size-3.5" />} onClick={() => setOpen(true)}>
-                        选择技能
+                        {translateStudio("studioCopy.s483728107058")}
                     </Button>
                 </div>
             )}
@@ -126,7 +134,7 @@ function PromptSkillModal({ open, step, initial, onClose, onPick }: { open: bool
                 </header>
                 <div className="drama-skill-import-body">
                     <aside>
-                        <Input size="small" prefix={<Search className="size-3.5" />} allowClear placeholder="搜索已添加的技能" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
+                        <Input size="small" prefix={<Search className="size-3.5" />} allowClear placeholder={translateStudio("studioCopy.sa255b2880691")} value={keyword} onChange={(event) => setKeyword(event.target.value)} />
                         <div className="drama-skill-import-list thin-scrollbar">
                             {skills.map((item) => (
                                 <button
@@ -142,11 +150,11 @@ function PromptSkillModal({ open, step, initial, onClose, onPick }: { open: bool
                                     <span>{item.description || "—"}</span>
                                 </button>
                             ))}
-                            {!skillsQuery.isLoading && !skills.length ? <div className="drama-skill-import-empty">还没有添加技能，可在「技能」页面添加后再选择。</div> : null}
+                            {!skillsQuery.isLoading && !skills.length ? <div className="drama-skill-import-empty">{translateStudio("studioCopy.sae5b3d0bcf73")}</div> : null}
                         </div>
                     </aside>
                     <aside>
-                        <div className="drama-skill-import-caption">{skill ? `${skill.skillName} · ${files.length} 份文本` : "文件"}</div>
+                        <div className="drama-skill-import-caption">{skill ? translateStudio("studioCopy.s794bf5a0920d", { p0: skill.skillName, p1: files.length }) : translateStudio("studioCopy.s39932f24fe11")}</div>
                         <div className="drama-skill-import-list thin-scrollbar">
                             {files.map((file) => (
                                 <button key={file.path} type="button" className="is-file" aria-pressed={file.path === path} onClick={() => setPath(file.path)}>
@@ -154,27 +162,29 @@ function PromptSkillModal({ open, step, initial, onClose, onPick }: { open: bool
                                     <span title={file.path}>{file.path}</span>
                                 </button>
                             ))}
-                            {skillId && !filesQuery.isLoading && !files.length ? <div className="drama-skill-import-empty">这个技能没有文本文件。</div> : null}
-                            {!skillId ? <div className="drama-skill-import-empty">先在左侧选择技能</div> : null}
+                            {skillId && !filesQuery.isLoading && !files.length ? <div className="drama-skill-import-empty">{translateStudio("studioCopy.sad1f89877f21")}</div> : null}
+                            {!skillId ? <div className="drama-skill-import-empty">{translateStudio("studioCopy.s46559a5ec45a")}</div> : null}
                         </div>
                     </aside>
                     <section>
                         <div className="drama-skill-import-caption">
-                            {path || "原文"}
+                            {path || translateStudio("studioCopy.s354b28c85333")}
                             {content ? (
                                 <span>
-                                    {content.length.toLocaleString("zh-CN")} 字{content.length > 16000 ? " · 超过 16000 字的部分不会发送" : ""}
+                                    {content.length.toLocaleString("zh-CN")}
+                                    {translateStudio("studioCopy.sc55038b272b1")}
+                                    {content.length > 16000 ? translateStudio("studioCopy.sc3f9c0e6e72d") : ""}
                                 </span>
                             ) : null}
                         </div>
-                        <pre className="drama-skill-import-content thin-scrollbar">{fileQuery.isLoading ? "正在读取…" : content || "选择文件后在这里查看全文。"}</pre>
+                        <pre className="drama-skill-import-content thin-scrollbar">{fileQuery.isLoading ? translateStudio("studioCopy.s86b6d0d63062") : content || translateStudio("studioCopy.s8317fad9b4e9")}</pre>
                     </section>
                 </div>
                 <footer className="drama-skill-import-foot">
                     <span>{copy.foot}</span>
-                    <Button onClick={onClose}>取消</Button>
+                    <Button onClick={onClose}>{translateStudio("studioCopy.s2cd0f3be8738")}</Button>
                     <Button type="primary" disabled={!skill || !path || !content} onClick={() => skill && onPick({ skillId: skill.skillId, skillName: skill.skillName, path })}>
-                        使用这个文件
+                        {translateStudio("studioCopy.s8fefe0c260f2")}
                     </Button>
                 </footer>
             </div>

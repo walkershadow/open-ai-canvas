@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { App, Button, Modal, Progress } from "antd";
 import { useTranslation } from "react-i18next";
@@ -83,7 +84,7 @@ export function AssetBatchUploadModal({ open, defaultFolderId, folders, onClose,
                         folderId: folderId || undefined,
                         coverUrl: uploaded.url,
                         tags,
-                        source: "批量上传",
+                        source: translateStudio("studioCopy.s23f2b763b19e"),
                         metadata: { source: "manual-batch" },
                         data: { dataUrl: uploaded.url, storageKey: uploaded.storageKey, width: uploaded.width, height: uploaded.height, bytes: uploaded.bytes, mimeType: uploaded.mimeType },
                     });

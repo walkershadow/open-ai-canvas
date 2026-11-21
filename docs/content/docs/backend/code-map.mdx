@@ -387,6 +387,8 @@ HTTP 请求 -> handler -> service（稳定导入面 / 别名）-> app（组合�
 
 ## 创作首页纵深画廊与灵感库
 
+- `web/src/i18n/studio-messages.ts`、`studio-copy.ts`：创作台新增中英文文案；`lib/inspirations/localize.ts` 按界面语言投影内置样例，用户改写在投影后应用。
+- `web/scripts/inspiration-english.mjs`：上游英文解析、原文保留和哈希绑定译文；`refresh-inspiration-english.mjs` 可从已下载公开来源缓存补齐目录，保留条目 ID 和缩略图。`scripts/data/inspiration-prompts-en.json` 是译文源数据；导入/刷新脚本同步生成后端 `internal/inspirations/data/english.json`。后端 `english.go` 在同步与公开列表读取时使用匹配译文，不调用在线翻译服务。
 - `web/src/pages/create/creation-inspiration-tunnel.tsx`、`creation-inspiration-tunnel.css`：纵深画廊的排布、随机取样、封面就绪门控与样式。
 - `web/src/pages/inspirations/`：灵感页（`index.tsx`）、详情弹窗、编辑弹窗与 `inspirations.css`。
 - `web/src/lib/inspirations/catalog.ts`、`resolve.ts`、`source-revisions.ts`、`daily-order.ts`：来源登记表、条目类型与解析、原创条目、上游版本号、灵感大厅的每日推荐顺序。

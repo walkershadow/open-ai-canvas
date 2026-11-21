@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 
 type TurnstileWidget = {
@@ -19,7 +20,7 @@ const TURNSTILE_LOAD_TIMEOUT_MS = 10000;
 let scriptPromise: Promise<TurnstileWidget> | null = null;
 
 function loadTurnstile(): Promise<TurnstileWidget> {
-    if (typeof window === "undefined") return Promise.reject(new Error("Turnstile 只能在浏览器中加载"));
+    if (typeof window === "undefined") return Promise.reject(new Error(translateStudio("studioCopy.s89e42640e410")));
     if (window.turnstile) return Promise.resolve(window.turnstile);
     if (scriptPromise) return scriptPromise;
 
@@ -40,10 +41,10 @@ function loadTurnstile(): Promise<TurnstileWidget> {
             } else resolve(window.turnstile!);
         };
         const onLoad = () => {
-            finish(window.turnstile ? undefined : new Error("安全验证加载失败，请重试"));
+            finish(window.turnstile ? undefined : new Error(translateStudio("studioCopy.s755e48ab581d")));
         };
-        const onError = () => finish(new Error("安全验证加载失败，请检查网络后重试"));
-        const timeout = window.setTimeout(() => finish(new Error("安全验证加载超时，请检查网络后重试")), TURNSTILE_LOAD_TIMEOUT_MS);
+        const onError = () => finish(new Error(translateStudio("studioCopy.sdd5a4f7e83b1")));
+        const timeout = window.setTimeout(() => finish(new Error(translateStudio("studioCopy.s6e3f33d3a071"))), TURNSTILE_LOAD_TIMEOUT_MS);
         script.addEventListener("load", onLoad, { once: true });
         script.addEventListener("error", onError, { once: true });
         if (!existing) {
@@ -101,12 +102,12 @@ export function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: { siteKey: s
                         setError("");
                         onTokenRef.current(token);
                     },
-                    "expired-callback": () => fail("安全验证已过期，请重新验证"),
-                    "error-callback": () => fail("安全验证失败，请重试"),
-                    "timeout-callback": () => fail("安全验证超时，请重试"),
+                    "expired-callback": () => fail(translateStudio("studioCopy.s1c23dc825b1d")),
+                    "error-callback": () => fail(translateStudio("studioCopy.sfaabccd7e7ad")),
+                    "timeout-callback": () => fail(translateStudio("studioCopy.s99e73fb3b188")),
                 });
             })
-            .catch((cause) => fail(cause instanceof Error ? cause.message : "安全验证加载失败，请重试"));
+            .catch((cause) => fail(cause instanceof Error ? cause.message : translateStudio("studioCopy.s755e48ab581d")));
         return () => {
             disposed = true;
             resizeObserver.disconnect();
@@ -121,12 +122,12 @@ export function TurnstileWidget({ siteKey, onToken, resetKey = 0 }: { siteKey: s
     if (!siteKey) return null;
     return (
         <div className="auth-turnstile-status">
-            <div ref={containerRef} className="auth-turnstile" aria-label="Cloudflare Turnstile 人机验证" />
+            <div ref={containerRef} className="auth-turnstile" aria-label={translateStudio("studioCopy.s1a52e3feec4f")} />
             {error ? (
                 <div role="status">
                     {error}{" "}
                     <button type="button" className="auth-form-link" onClick={() => setRetryKey((value) => value + 1)}>
-                        重新加载验证
+                        {translateStudio("studioCopy.s41a11ff9752f")}
                     </button>
                 </div>
             ) : null}

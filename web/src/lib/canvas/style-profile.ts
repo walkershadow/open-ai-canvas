@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 export type StyleAssetKind = "lora" | "template" | "reference" | "prompt";
 export type StyleAssetStatus = "draft" | "validated" | "unavailable";
 
@@ -194,44 +195,44 @@ export function applyStyleExecutionPlan(prompt: string, plan: StyleExecutionPlan
     const content = prompt.trim();
     const stylePrompt = plan.prompt.trim();
     if (!stylePrompt || content.includes(stylePrompt)) return content;
-    return [content, "【项目画风执行规范】", stylePrompt].filter(Boolean).join("\n\n");
+    return [content, translateStudio("studioCopy.sd06b7b069969"), stylePrompt].filter(Boolean).join("\n\n");
 }
 
 export function styleAssetValidationMessage(asset: StyleAssetBinding) {
-    if (!asset.id.trim()) return "资产 ID 不能为空";
-    if (!asset.title.trim()) return "请填写资产名称";
-    if (!asset.provider.trim()) return "请填写来源平台或适配器";
-    if (asset.weight !== undefined && (!Number.isFinite(asset.weight) || asset.weight < 0 || asset.weight > 2)) return "LoRA 权重必须在 0 到 2 之间";
-    if ((asset.baseModels?.length || 0) > 20) return "单个资产最多声明 20 个兼容模型";
-    if ((asset.triggerWords?.length || 0) > 50) return "单个资产最多声明 50 个触发词";
-    if ((asset.referenceUrls?.length || 0) > 20 || (asset.referenceResourceIds?.length || 0) > 20) return "单个参考图组最多绑定 20 个 URL 和 20 个资源";
-    if (asset.parameters?.steps !== undefined && (!Number.isInteger(asset.parameters.steps) || asset.parameters.steps < 1 || asset.parameters.steps > 200)) return "Steps 必须在 1 到 200 之间";
-    if (asset.parameters?.cfg !== undefined && (!Number.isFinite(asset.parameters.cfg) || asset.parameters.cfg < 0 || asset.parameters.cfg > 50)) return "CFG 必须在 0 到 50 之间";
+    if (!asset.id.trim()) return translateStudio("studioCopy.s819ab5ffe5df");
+    if (!asset.title.trim()) return translateStudio("studioCopy.sa630ce318efe");
+    if (!asset.provider.trim()) return translateStudio("studioCopy.s3821bd5ed3ed");
+    if (asset.weight !== undefined && (!Number.isFinite(asset.weight) || asset.weight < 0 || asset.weight > 2)) return translateStudio("studioCopy.s9fd9d974a1d4");
+    if ((asset.baseModels?.length || 0) > 20) return translateStudio("studioCopy.s290f883d0662");
+    if ((asset.triggerWords?.length || 0) > 50) return translateStudio("studioCopy.sc9896db64cee");
+    if ((asset.referenceUrls?.length || 0) > 20 || (asset.referenceResourceIds?.length || 0) > 20) return translateStudio("studioCopy.sdea1488b3498");
+    if (asset.parameters?.steps !== undefined && (!Number.isInteger(asset.parameters.steps) || asset.parameters.steps < 1 || asset.parameters.steps > 200)) return translateStudio("studioCopy.s1c5b009a1bc5");
+    if (asset.parameters?.cfg !== undefined && (!Number.isFinite(asset.parameters.cfg) || asset.parameters.cfg < 0 || asset.parameters.cfg > 50)) return translateStudio("studioCopy.sd4fa412ecc68");
     if (asset.status !== "validated") return "";
-    if (asset.kind === "lora" && !asset.sourceId?.trim() && !asset.sourceUrl?.trim()) return "已验证的 LoRA 必须填写来源资产 ID 或 URL";
-    if ((asset.kind === "prompt" || asset.kind === "template") && !asset.promptFragment?.trim() && !asset.triggerWords?.some((word) => word.trim())) return "已验证的模板或提示词模块必须填写提示词内容";
-    if (asset.kind === "reference" && !asset.referenceUrls?.some((url) => url.trim()) && !asset.referenceResourceIds?.some((id) => id.trim())) return "已验证的参考图组必须绑定参考图";
+    if (asset.kind === "lora" && !asset.sourceId?.trim() && !asset.sourceUrl?.trim()) return translateStudio("studioCopy.s419b9a44cb19");
+    if ((asset.kind === "prompt" || asset.kind === "template") && !asset.promptFragment?.trim() && !asset.triggerWords?.some((word) => word.trim())) return translateStudio("studioCopy.s3355282219a3");
+    if (asset.kind === "reference" && !asset.referenceUrls?.some((url) => url.trim()) && !asset.referenceResourceIds?.some((id) => id.trim())) return translateStudio("studioCopy.sadfd85c7421f");
     return "";
 }
 
 export function styleProfileValidationMessage(profile: StyleProfileSnapshot) {
-    if (!profile.presetId.trim() || profile.revision < 1) return "项目画风快照缺少必要字段";
-    if (!profile.title.trim()) return "请填写风格名称";
-    if (!profile.prompt.trim()) return "请填写完整风格 Prompt";
-    if (profile.title.length > 80) return "风格名称最多 80 个字";
-    if (profile.description.length > 500) return "风格简介最多 500 个字";
-    if (profile.tags.length > 20) return "风格标签最多 20 个";
-    if (profile.selection && Object.keys(profile.selection).length > 20) return "项目画风辅助标注最多 20 项";
-    if (profile.selection && Object.entries(profile.selection).some(([key, value]) => !key.trim() || key.length > 64 || value.length > 200)) return "项目画风辅助标注格式无效";
-    if ((profile.coverUrl?.length || 0) > 4096) return "风格封面地址过长";
-    if (profile.coverUrl && !isStyleCoverUrl(profile.coverUrl)) return "风格封面只支持 http(s)、站内路径或图片 Data URL";
-    if ((profile.negativePrompt?.length || 0) > 64 * 1024) return "负面 Prompt 过大";
-    if (profile.assets.length > MAX_STYLE_ASSETS) return `项目画风最多绑定 ${MAX_STYLE_ASSETS} 个执行资产`;
+    if (!profile.presetId.trim() || profile.revision < 1) return translateStudio("studioCopy.sbe73c2eee4b2");
+    if (!profile.title.trim()) return translateStudio("studioCopy.s2c43c26cbbe8");
+    if (!profile.prompt.trim()) return translateStudio("studioCopy.s501a058eb0cb");
+    if (profile.title.length > 80) return translateStudio("studioCopy.s8254ee2da9ac");
+    if (profile.description.length > 500) return translateStudio("studioCopy.s3f297aee0304");
+    if (profile.tags.length > 20) return translateStudio("studioCopy.sa2fa027bf460");
+    if (profile.selection && Object.keys(profile.selection).length > 20) return translateStudio("studioCopy.s2a278f0e7074");
+    if (profile.selection && Object.entries(profile.selection).some(([key, value]) => !key.trim() || key.length > 64 || value.length > 200)) return translateStudio("studioCopy.saeeba9e5597a");
+    if ((profile.coverUrl?.length || 0) > 4096) return translateStudio("studioCopy.s1bdd44c0211c");
+    if (profile.coverUrl && !isStyleCoverUrl(profile.coverUrl)) return translateStudio("studioCopy.sa77ee815ddcc");
+    if ((profile.negativePrompt?.length || 0) > 64 * 1024) return translateStudio("studioCopy.s6f605b9328df");
+    if (profile.assets.length > MAX_STYLE_ASSETS) return translateStudio("studioCopy.s40b1e2117b2b", { p0: MAX_STYLE_ASSETS });
     const ids = new Set<string>();
     for (const asset of profile.assets) {
         const assetMessage = styleAssetValidationMessage(asset);
-        if (assetMessage) return `${asset.title || "未命名资产"}：${assetMessage}`;
-        if (ids.has(asset.id)) return "项目画风执行资产 ID 不能重复";
+        if (assetMessage) return `${asset.title || translateStudio("studioCopy.sb8380ce5fd24")}：${assetMessage}`;
+        if (ids.has(asset.id)) return translateStudio("studioCopy.sb05be83210f4");
         ids.add(asset.id);
     }
     return "";
@@ -243,15 +244,15 @@ function isStyleCoverUrl(value: string) {
 }
 
 function resolveAssetExecution(asset: StyleAssetBinding, context: StyleExecutionContext): StyleExecutionAsset {
-    if (asset.status !== "validated") return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "skip", reason: asset.status === "unavailable" ? "资产当前不可用" : "资产尚未验证" };
+    if (asset.status !== "validated") return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "skip", reason: asset.status === "unavailable" ? translateStudio("studioCopy.s3d2c2af8d953") : translateStudio("studioCopy.s4d3079b8dd7f") };
     if (asset.baseModels?.length && !asset.baseModels.some((model) => model.trim().toLowerCase() === context.model.trim().toLowerCase())) {
-        return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "block", reason: `仅兼容 ${asset.baseModels.join("、")}` };
+        return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "block", reason: translateStudio("studioCopy.s355cccf3910f", { p0: asset.baseModels.join("、") }) };
     }
-    if (asset.kind === "prompt") return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "prompt", reason: "追加到项目画风提示词" };
-    if (asset.kind === "template" && (asset.promptFragment?.trim() || asset.triggerWords?.length)) return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "prompt", reason: "当前以模板触发词执行" };
-    if (asset.kind === "reference") return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "block", reason: "项目参考图自动注入适配器尚未启用" };
-    if (asset.kind === "lora") return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "block", reason: `当前 ${context.interfaceType || "图片"} 协议未启用 LoRA 适配器` };
-    return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "block", reason: "当前协议不支持该执行资产" };
+    if (asset.kind === "prompt") return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "prompt", reason: translateStudio("studioCopy.s6a01aaa80aae") };
+    if (asset.kind === "template" && (asset.promptFragment?.trim() || asset.triggerWords?.length)) return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "prompt", reason: translateStudio("studioCopy.s7ca9419e610a") };
+    if (asset.kind === "reference") return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "block", reason: translateStudio("studioCopy.s3a7795917335") };
+    if (asset.kind === "lora") return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "block", reason: translateStudio("studioCopy.s3e40199bfc05", { p0: context.interfaceType || "图片" }) };
+    return { assetId: asset.id, title: asset.title, kind: asset.kind, action: "block", reason: translateStudio("studioCopy.s4fc425218794") };
 }
 
 function isStyleAssetBinding(value: unknown): value is StyleAssetBinding {

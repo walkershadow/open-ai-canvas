@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { App, Button, Input, Popover, Tag, Typography } from "antd";
 import { CanvasAnchoredDropdown as Dropdown } from "./canvas-anchored-dropdown";
@@ -26,19 +27,19 @@ type CanvasPromptOptimizerDrawerProps = {
 };
 
 const modeOptions: Array<{ label: string; value: PromptOptimizationMode }> = [
-    { label: "扩展想法", value: "expand" },
-    { label: "精修已有", value: "refine" },
-    { label: "强化风格", value: "style" },
-    { label: "适配模型", value: "model-adapt" },
-    { label: "结合参考", value: "reference" },
+    { label: translateStudio("studioCopy.sf20aea4a4934"), value: "expand" },
+    { label: translateStudio("studioCopy.secf776895161"), value: "refine" },
+    { label: translateStudio("studioCopy.se99b785bb4fb"), value: "style" },
+    { label: translateStudio("studioCopy.s1773d1ba315d"), value: "model-adapt" },
+    { label: translateStudio("studioCopy.s312c47946835"), value: "reference" },
 ];
 
 const modeDescriptions: Record<PromptOptimizationMode, string> = {
-    expand: "从一句模糊想法补齐主体、场景、构图、光线和镜头等可执行细节。",
-    refine: "尽量保留原意，只修正表达并补充必要细节，适合已经有初稿的提示词。",
-    style: "保留主体和动作，重点强化电影感、材质、色彩、光影或指定艺术风格。",
-    "model-adapt": "根据当前生成模型的习惯调整提示词结构和描述重点，减少模型不易理解的表达。",
-    reference: "结合已连接的参考图或文本，补充一致性、外观、构图和关联关系。",
+    expand: translateStudio("studioCopy.s190e23e27e61"),
+    refine: translateStudio("studioCopy.s93222c1451b7"),
+    style: translateStudio("studioCopy.sfb86ad7fb91c"),
+    "model-adapt": translateStudio("studioCopy.s259fa5dd4aa9"),
+    reference: translateStudio("studioCopy.s55969342f731"),
 };
 
 type PanelSize = { width: number; height: number };
@@ -453,7 +454,7 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
         } catch (reason) {
             if (controller.signal.aborted) return;
             setDraftPrompt(promptValue);
-            setError(reason instanceof Error ? reason.message : "提示词优化失败，请稍后重试");
+            setError(reason instanceof Error ? reason.message : translateStudio("studioCopy.s6e722f8d310b"));
         } finally {
             if (!controller.signal.aborted) {
                 setWorking(false);
@@ -467,7 +468,7 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
         if (!value) return;
         onApply(value);
         onClose();
-        message.success("提示词已采用并回填到当前输入框");
+        message.success(translateStudio("studioCopy.s9bd7b90665ec"));
     };
 
     const modeMenuItems = modeOptions.map((option) => ({
@@ -487,8 +488,11 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
             content: (
                 <div className="canvas-prompt-optimizer-bubble is-assistant-bubble">
                     <div className="canvas-prompt-optimizer-message-meta">
-                        <span>提示词助手</span>
-                        <span>当前模式：{modeOptions.find((option) => option.value === mode)?.label}</span>
+                        <span>{translateStudio("studioCopy.scf70d62ae6cd")}</span>
+                        <span>
+                            {translateStudio("studioCopy.s9f5d1d14493c")}
+                            {modeOptions.find((option) => option.value === mode)?.label}
+                        </span>
                     </div>
                     <p>{modeDescriptions[mode]}</p>
                     {mode === "reference" ? (
@@ -499,7 +503,7 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
                         />
                     ) : activeReferences.length ? (
                         <div className="canvas-prompt-optimizer-chat-reference">
-                            <span>将结合参考</span>
+                            <span>{translateStudio("studioCopy.s0a2aa39b70ec")}</span>
                             <div className="flex min-w-0 flex-wrap gap-2">
                                 {activeReferences.map((reference) => (
                                     <Tag key={reference.id}>{reference.title || reference.label}</Tag>
@@ -519,8 +523,11 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
             content: (
                 <div className="canvas-prompt-optimizer-user-content">
                     <div className="canvas-prompt-optimizer-message-meta">
-                        <span>你</span>
-                        <span>{submittedPrompt.length} 字</span>
+                        <span>{translateStudio("studioCopy.sa0c7716669b5")}</span>
+                        <span>
+                            {submittedPrompt.length}
+                            {translateStudio("studioCopy.sc55038b272b1")}
+                        </span>
                     </div>
                     <div className="canvas-prompt-optimizer-bubble is-user-bubble">{submittedPrompt}</div>
                 </div>
@@ -535,7 +542,7 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
             content: (
                 <div className="canvas-prompt-optimizer-bubble is-assistant-bubble is-working" role="status">
                     <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
-                    <span>{streaming ? "正在接收优化结果…" : "正在整理你的想法…"}</span>
+                    <span>{streaming ? translateStudio("studioCopy.s354e15090c5d") : translateStudio("studioCopy.s7003da6e6707")}</span>
                 </div>
             ),
         });
@@ -546,7 +553,7 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
             key: "error",
             role: "system",
             content: (
-                <Callout className="canvas-prompt-optimizer-alert" tone="error" title="优化失败">
+                <Callout className="canvas-prompt-optimizer-alert" tone="error" title={translateStudio("studioCopy.s39618574c2d6")}>
                     {error}
                 </Callout>
             ),
@@ -560,17 +567,19 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
             content: (
                 <div className="canvas-prompt-optimizer-bubble is-assistant-bubble is-result-bubble">
                     <div className="canvas-prompt-optimizer-message-meta">
-                        <span>提示词助手</span>
+                        <span>{translateStudio("studioCopy.scf70d62ae6cd")}</span>
                         {result.modelProfile ? (
                             <Tag color="blue" bordered={false}>
-                                已按 {result.modelProfile.label} 适配
+                                {translateStudio("studioCopy.s8e125892d34c")}
+                                {result.modelProfile.label}
+                                {translateStudio("studioCopy.s72891f7a3b1e")}
                             </Tag>
                         ) : null}
                     </div>
                     <div className="canvas-prompt-optimizer-result-heading">
-                        <span>我建议这样写</span>
-                        <Button type="primary" size="small" icon={<Check className="size-3.5" />} onClick={applyPrompt} disabled={!selectedPrompt.trim()} aria-label="采用优化后的提示词">
-                            采用
+                        <span>{translateStudio("studioCopy.sb56f4a0dbadd")}</span>
+                        <Button type="primary" size="small" icon={<Check className="size-3.5" />} onClick={applyPrompt} disabled={!selectedPrompt.trim()} aria-label={translateStudio("studioCopy.s4f6847d6eef4")}>
+                            {translateStudio("studioCopy.s6f6004072ae7")}
                         </Button>
                     </div>
                     <Input.TextArea
@@ -578,22 +587,22 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
                         value={selectedPrompt}
                         onChange={(event) => setSelectedPrompt(event.target.value)}
                         autoSize={{ minRows: 4, maxRows: 10 }}
-                        aria-label="优化后的提示词"
+                        aria-label={translateStudio("studioCopy.s87b4137e9d90")}
                     />
 
                     {result.negativePrompt ? (
                         <div className="canvas-prompt-optimizer-chat-detail">
-                            <span>建议规避</span>
+                            <span>{translateStudio("studioCopy.s43b277c20265")}</span>
                             <p>{result.negativePrompt}</p>
                         </div>
                     ) : null}
-                    {result.changes.length ? <ResultList title="我做了什么" items={result.changes} /> : null}
-                    {result.assumptions.length ? <ResultList title="需要你确认" items={result.assumptions} warning /> : null}
+                    {result.changes.length ? <ResultList title={translateStudio("studioCopy.s9f5c6c0bca32")} items={result.changes} /> : null}
+                    {result.assumptions.length ? <ResultList title={translateStudio("studioCopy.s383ebd59e0d4")} items={result.assumptions} warning /> : null}
 
                     {result.variants.length ? (
                         <div className="canvas-prompt-optimizer-subsection">
                             <div className="canvas-prompt-optimizer-field-label">
-                                <span>备选版本</span>
+                                <span>{translateStudio("studioCopy.sc4009be6445c")}</span>
                             </div>
                             <div className="space-y-2">
                                 {result.variants.map((variant) => {
@@ -637,22 +646,29 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
                     beginPanelInteraction(event, "drag");
                 }}
             >
-                <div className="canvas-prompt-optimizer-header-main canvas-prompt-optimizer-drag-region" role="button" tabIndex={0} aria-label="移动提示词优化面板" title="拖动移动面板，方向键也可以移动" onKeyDown={handlePanelMoveKeyDown}>
+                <div
+                    className="canvas-prompt-optimizer-header-main canvas-prompt-optimizer-drag-region"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={translateStudio("studioCopy.s0d7aa332dd12")}
+                    title={translateStudio("studioCopy.sea412347bc39")}
+                    onKeyDown={handlePanelMoveKeyDown}
+                >
                     <span className="canvas-prompt-optimizer-icon">
                         <PenLine className="size-4" aria-hidden="true" />
                     </span>
                     <div className="canvas-prompt-optimizer-header-title">
                         <div className="canvas-prompt-optimizer-header-title-row">
-                            <Typography.Text strong>AI 提示词优化</Typography.Text>
-                            <span className="canvas-prompt-optimizer-mode-badge">{generationMode === "image" ? "图片" : "视频"}</span>
-                            <span className="canvas-prompt-optimizer-context" title={targetModel || "未配置模型"}>
-                                · {targetModel || "未配置模型"}
-                                {referenceCount ? ` · 参考 ${referenceCount}` : ""}
+                            <Typography.Text strong>{translateStudio("studioCopy.s973633e6487b")}</Typography.Text>
+                            <span className="canvas-prompt-optimizer-mode-badge">{generationMode === "image" ? translateStudio("studioCopy.sd24c10d37db0") : translateStudio("studioCopy.sc20f7618d330")}</span>
+                            <span className="canvas-prompt-optimizer-context" title={targetModel || translateStudio("studioCopy.s4b50c9fa24dc")}>
+                                · {targetModel || translateStudio("studioCopy.s4b50c9fa24dc")}
+                                {referenceCount ? translateStudio("studioCopy.s511fe41a24ed", { p0: referenceCount }) : ""}
                             </span>
                         </div>
                     </div>
                 </div>
-                <button type="button" className="canvas-prompt-optimizer-close" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label="关闭提示词优化">
+                <button type="button" className="canvas-prompt-optimizer-close" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label={translateStudio("studioCopy.sb4a1ef16701a")}>
                     <X className="size-4" aria-hidden="true" />
                 </button>
             </div>
@@ -685,7 +701,7 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
                     value={draftPrompt}
                     onChange={(value) => setDraftPrompt(value)}
                     onSubmit={(value) => void runOptimization(value)}
-                    placeholder="继续描述你的画面想法，Enter 发送"
+                    placeholder={translateStudio("studioCopy.sf4520dabdc03")}
                     autoSize={{ minRows: 2, maxRows: 6 }}
                     disabled={working}
                     suffix={false}
@@ -703,7 +719,7 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
                                         onClick: ({ key }) => setMode(key as PromptOptimizationMode),
                                     }}
                                 >
-                                    <button type="button" className="canvas-prompt-optimizer-mode-trigger" aria-label="选择优化方式" aria-haspopup="menu">
+                                    <button type="button" className="canvas-prompt-optimizer-mode-trigger" aria-label={translateStudio("studioCopy.s3c1689767129")} aria-haspopup="menu">
                                         <span>{modeOptions.find((option) => option.value === mode)?.label}</span>
                                         <ChevronDown className="size-3" aria-hidden="true" />
                                     </button>
@@ -715,7 +731,7 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
                                     value={activeOptimizerModel}
                                     onChange={setActiveOptimizerModel}
                                     capability="text"
-                                    placeholder="选择优化模型"
+                                    placeholder={translateStudio("studioCopy.s7152fcf901c1")}
                                     showSelectedPrice={false}
                                     variant="creation"
                                     className="canvas-prompt-optimizer-model-picker"
@@ -726,14 +742,14 @@ export function CanvasPromptOptimizerDrawer({ open, children, prompt, generation
                                     className="canvas-prompt-optimizer-send"
                                     onClick={() => void runOptimization()}
                                     disabled={!provider || working || !draftPrompt.trim() || (mode === "reference" && !selectedReferences.length)}
-                                    aria-label={working ? "正在优化" : "发送优化请求"}
+                                    aria-label={working ? translateStudio("studioCopy.sed258defe098") : translateStudio("studioCopy.s7a4e01f43ba7")}
                                 >
                                     {working ? <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" /> : <ArrowUp className="size-4" strokeWidth={2.35} aria-hidden="true" />}
                                 </button>
                             </div>
                         </div>
                     }
-                    aria-label="输入提示词优化请求"
+                    aria-label={translateStudio("studioCopy.s228b9c8a691d")}
                 />
             </div>
 
@@ -790,11 +806,11 @@ function ReferenceSelection({ references, selectedReferences, onToggle }: { refe
     return (
         <div className="canvas-prompt-optimizer-reference-selection">
             <div className="canvas-prompt-optimizer-reference-heading">
-                <span>参考内容</span>
-                <span>{references.length ? `已选 ${selectedReferences.length}/${references.length}` : "当前上下文未连接参考"}</span>
+                <span>{translateStudio("studioCopy.s011d37f3134b")}</span>
+                <span>{references.length ? translateStudio("studioCopy.s8db633cbc66c", { p0: selectedReferences.length, p1: references.length }) : translateStudio("studioCopy.sce697ba82a56")}</span>
             </div>
             {references.length ? (
-                <div className="canvas-prompt-optimizer-reference-list" role="group" aria-label="本次优化使用的参考内容">
+                <div className="canvas-prompt-optimizer-reference-list" role="group" aria-label={translateStudio("studioCopy.s5de4d0004ff2")}>
                     {references.map((reference) => {
                         const selected = selectedReferences.some((item) => item.id === reference.id);
                         return (
@@ -804,7 +820,7 @@ function ReferenceSelection({ references, selectedReferences, onToggle }: { refe
                                 className={`canvas-prompt-optimizer-reference-chip ${selected ? "is-selected" : ""}`}
                                 aria-pressed={selected}
                                 onClick={() => onToggle(reference.id)}
-                                title={`${selected ? "取消使用" : "使用"} ${reference.title || reference.label}`}
+                                title={`${selected ? translateStudio("studioCopy.s2d7eb2d955c1") : translateStudio("studioCopy.scdfd0b34e491")} ${reference.title || reference.label}`}
                             >
                                 <ReferencePreview reference={reference} />
                                 <span className="canvas-prompt-optimizer-reference-chip-label">{reference.title || reference.label}</span>
@@ -814,7 +830,7 @@ function ReferenceSelection({ references, selectedReferences, onToggle }: { refe
                     })}
                 </div>
             ) : (
-                <p className="canvas-prompt-optimizer-reference-empty">请先添加参考图、角色或文本，再使用此模式。</p>
+                <p className="canvas-prompt-optimizer-reference-empty">{translateStudio("studioCopy.sf4809d4f4fbd")}</p>
             )}
         </div>
     );

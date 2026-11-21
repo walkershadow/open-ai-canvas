@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { mediaSettingIssues } from "@/lib/media-settings";
 import { parseImageParameters } from "@/lib/image-parameters";
 import type { AiConfig } from "@/stores/use-config-store";
@@ -7,7 +8,7 @@ export function MediaSettingsNotice({ config, capability, onChange }: { config: 
     if (!issues.length) return null;
     return (
         <div role="alert" className="space-y-2 rounded-md border border-[var(--border)] p-2 text-xs">
-            <p>以下设置格式无效，请修正后生成。</p>
+            <p>{translateStudio("studioCopy.s6c1cf7dfd27b")}</p>
             {issues.map((item) => (
                 <div key={`${item.extension ? "extension:" : ""}${item.field}`} className="space-y-1">
                     <p>{item.message}</p>
@@ -21,11 +22,11 @@ export function MediaSettingsNotice({ config, capability, onChange }: { config: 
                                 onChange("imageParameters", JSON.stringify(next));
                             }}
                         >
-                            移除 {item.label} 的原值
+                            {translateStudio("studioCopy.s6135d4159e89")} {item.label} {translateStudio("studioCopy.sa2f2ec93ebc8")}
                         </button>
                     ) : item.suggested !== undefined ? (
                         <button type="button" className="underline" onClick={() => onChange(item.field, item.suggested!)}>
-                            {item.suggested ? `改用模型默认值 ${item.suggested}` : "取消此设置"}
+                            {item.suggested ? translateStudio("studioCopy.s56cb21668c0f", { p0: item.suggested }) : translateStudio("studioCopy.s21b9c5bfeab2")}
                         </button>
                     ) : null}
                 </div>

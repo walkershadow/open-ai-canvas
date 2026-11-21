@@ -280,6 +280,12 @@ func TestCloudAgentActiveRunWithOlderCapabilityIsTerminatedWithoutResume(t *test
 }
 
 func TestCloudAgentValidation(t *testing.T) {
+	req := agentTestRequest()
+	req.LogicalModelID, req.ChannelID, req.ChannelModelKey = "", "", ""
+	err := validateCloudAgentRequest(&req)
+	if appErr, ok := err.(*AppError); !ok || appErr.Reason != "agent_managed_model_required" || appErr.Status != 400 {
+		t.Fatalf("missing managed model must expose its stable reason: %v", err)
+	}
 	for _, mutate := range []func(*CloudAgentRequest){
 		func(r *CloudAgentRequest) { r.PermissionMode = "unrestricted" },
 		func(r *CloudAgentRequest) { r.PinnedSkillIDs = []string{"skill", "skill"} },

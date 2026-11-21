@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { translate } from "@/i18n";
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { App } from "antd";
@@ -193,7 +194,7 @@ export function useCanvasPrevis({
                     ...imageMetadata(image),
                     prompt: output.prompt,
                     workflowKind: "reference_set",
-                    assetTags: ["世界引擎构图", `镜头:${sourceNode.title}`],
+                    assetTags: [translateStudio("studioCopy.sf569baebd215"), translateStudio("studioCopy.s3e1f80140183", { p0: sourceNode.title })],
                     producedModel: undefined,
                     producedModelCandidate: undefined,
                 },
@@ -218,7 +219,7 @@ export function useCanvasPrevis({
                         ...videoMetadata(videoUpload),
                         prompt: output.prompt,
                         workflowKind: "reference_video",
-                        assetTags: ["世界引擎白膜", `镜头:${sourceNode.title}`],
+                        assetTags: [translateStudio("studioCopy.sabbc1ad9a0b4"), translateStudio("studioCopy.s3e1f80140183", { p0: sourceNode.title })],
                         producedModel: undefined,
                         producedModelCandidate: undefined,
                     },
@@ -247,7 +248,7 @@ export function useCanvasPrevis({
                         ...imageMetadata(depthImage),
                         prompt: output.prompt,
                         workflowKind: "reference_set",
-                        assetTags: ["世界引擎深度", `镜头:${sourceNode.title}`],
+                        assetTags: [translateStudio("studioCopy.sbac0dee49410"), translateStudio("studioCopy.s3e1f80140183", { p0: sourceNode.title })],
                         producedModel: undefined,
                         producedModelCandidate: undefined,
                     },
@@ -272,7 +273,7 @@ export function useCanvasPrevis({
                         ...videoMetadata(depthVideoUpload),
                         prompt: output.prompt,
                         workflowKind: "reference_video",
-                        assetTags: ["世界引擎深度", `镜头:${sourceNode.title}`],
+                        assetTags: [translateStudio("studioCopy.sbac0dee49410"), translateStudio("studioCopy.s3e1f80140183", { p0: sourceNode.title })],
                         producedModel: undefined,
                         producedModelCandidate: undefined,
                     },
@@ -341,14 +342,14 @@ export function useCanvasPrevis({
             const added: CanvasNodeData[] = [];
             const links: CanvasConnection[] = [];
             if (output.kind === "prompt") {
-                if (!output.prompt.trim()) throw new Error("当前镜头没有可加入画布的提示词");
+                if (!output.prompt.trim()) throw new Error(translateStudio("studioCopy.s3ed7834756bf"));
                 const text = createCanvasNode(CanvasNodeType.Text, { x: 0, y: 0 }, { content: output.prompt, status: "success" });
-                text.title = `${output.title} · 提示词`;
+                text.title = translateStudio("studioCopy.sbb5701b8cff3", { p0: output.title });
                 added.push(text);
             } else {
                 const image = await uploadImage(output.image);
                 validateSource();
-                const picture = createCanvasNode(CanvasNodeType.Image, { x: 0, y: 0 }, { ...imageMetadata(image), prompt: output.prompt, assetTags: ["预演台截图"] });
+                const picture = createCanvasNode(CanvasNodeType.Image, { x: 0, y: 0 }, { ...imageMetadata(image), prompt: output.prompt, assetTags: [translateStudio("studioCopy.s7eecae9a5aa9")] });
                 picture.title = `${output.title} · ${output.timecode}`;
                 Object.assign(picture, fitImageNodeSize(image.width, image.height));
                 const asset = await ensureCanvasNodeAsset({ canvasId: projectId, domainProjectId, node: picture, source: "canvas-manual" });
@@ -371,11 +372,11 @@ export function useCanvasPrevis({
                             status: NODE_STATUS_IDLE,
                         },
                     );
-                    video.title = `${output.title} · 图生视频`;
+                    video.title = translateStudio("studioCopy.s7ea1d6bfd635", { p0: output.title });
                     added.push(video);
                     links.push({ id: nanoid(), fromNodeId: picture.id, toNodeId: video.id });
                 }
-                if (asset.syncPending) message.warning("截图已保存到本机素材库，云端同步待完成");
+                if (asset.syncPending) message.warning(translateStudio("studioCopy.s19410c04a880"));
             }
             // 所有异步操作结束后再读取节点与连线，保留上传期间的新增、移动和删除。
             const source = validateSource();
@@ -406,10 +407,10 @@ export function useCanvasPrevis({
         async (request: DramaPrevisRequest) => {
             const scope = getActiveUserScope();
             const { buildDramaPrevisScene, findDramaPrevisDraft } = await import("@/lib/canvas/drama-previs");
-            if (projectIdRef.current !== projectId || getActiveUserScope() !== scope) throw new Error("画布或账号已切换，请重新打开剧情段");
+            if (projectIdRef.current !== projectId || getActiveUserScope() !== scope) throw new Error(translateStudio("studioCopy.sb2feaf2fdf5e"));
             const source = nodesRef.current.find((node) => node.id === request.sourceNodeId);
             const ref = source?.metadata?.dramaRef;
-            if (!source || ref?.kind !== "segment" || ref.projectId !== request.episode.projectId || ref.id !== request.segment.id) throw new Error("剧情段来源已变化，请重新投送");
+            if (!source || ref?.kind !== "segment" || ref.projectId !== request.episode.projectId || ref.id !== request.segment.id) throw new Error(translateStudio("studioCopy.s979be30f84dc"));
             const scenes = currentPrevisScenes(projectId, previsScenes);
             const existing = findDramaPrevisDraft(nodesRef.current, scenes, request.episode.projectId, request.segment.id);
             if (existing) return existing.node.id;
@@ -419,7 +420,15 @@ export function useCanvasPrevis({
             const referenceInputs = request.segment.request.references.flatMap((reference) => (reference.sent && reference.resourceId ? [{ ...reference, resourceId: reference.resourceId, firstFrame: false }] : []));
             if (request.segment.request.firstFrameResourceId) {
                 const firstFrame = !request.segment.request.tailFrameAsReference;
-                referenceInputs.push({ resourceId: request.segment.request.firstFrameResourceId, castId: "", kind: "image", label: firstFrame ? "首帧" : "开场参考", name: `第 ${request.segment.index} 段尾帧`, sent: true, firstFrame });
+                referenceInputs.push({
+                    resourceId: request.segment.request.firstFrameResourceId,
+                    castId: "",
+                    kind: "image",
+                    label: firstFrame ? translateStudio("studioCopy.s0eee51419641") : translateStudio("studioCopy.seaff87f1167e"),
+                    name: translateStudio("studioCopy.sdae8a7c49417", { p0: request.segment.index }),
+                    sent: true,
+                    firstFrame,
+                });
             }
             const imageFor = (resourceId: string) => nodesRef.current.find((item) => item.type === CanvasNodeType.Image && item.metadata?.storageKey === `resource:${resourceId}`);
             const missing = referenceInputs.filter((reference) => !imageFor(reference.resourceId));
@@ -430,8 +439,9 @@ export function useCanvasPrevis({
                   )
                 : new Map<string, string>();
             const currentSource = nodesRef.current.find((item) => item.id === source.id)?.metadata?.dramaRef;
-            if (projectIdRef.current !== projectId || getActiveUserScope() !== scope || currentSource?.projectId !== ref.projectId || currentSource?.kind !== "segment" || currentSource.id !== ref.id) throw new Error("画布或剧情段已变化，请重新打开");
-            if (missing.some((reference) => !assetIds.has(reference.resourceId))) throw new Error("部分参考图已不可用，请在制作台检查后重试");
+            if (projectIdRef.current !== projectId || getActiveUserScope() !== scope || currentSource?.projectId !== ref.projectId || currentSource?.kind !== "segment" || currentSource.id !== ref.id)
+                throw new Error(translateStudio("studioCopy.s1637c5b5b5b3"));
+            if (missing.some((reference) => !assetIds.has(reference.resourceId))) throw new Error(translateStudio("studioCopy.sdcdcf27dbf5e"));
             const latestScenes = currentPrevisScenes(projectId, previsScenes);
             const raced = findDramaPrevisDraft(nodesRef.current, latestScenes, request.episode.projectId, request.segment.id);
             if (raced) return raced.node.id;
@@ -470,7 +480,7 @@ export function useCanvasPrevis({
                 previsSceneId: scene.id,
                 previsShotId: scene.activeShotId,
             });
-            node.title = `${scene.title} · 预演`;
+            node.title = translateStudio("studioCopy.sb67d67dc6d47", { p0: scene.title });
             Object.assign(node, PREVIS_NODE_SIZE);
             const nextNodes = [...nodesRef.current, ...pendingImages, node];
             const nextConnections = [...connectionsRef.current, ...[...new Set(references.map((reference) => reference.id))].map((referenceId) => ({ id: nanoid(), fromNodeId: referenceId, toNodeId: node.id }))];
@@ -479,7 +489,7 @@ export function useCanvasPrevis({
             setNodes(nextNodes);
             setConnections(nextConnections);
             updateProject(projectId, { previsScenes: upsertPrevisSceneById(latestScenes, scene) });
-            message.info("已带入本段镜头脚本与参考图；3D 布局从空场景开始，请安排站位与机位");
+            message.info(translateStudio("studioCopy.se8c0b26d374c"));
             return node.id;
         },
         [connectionsRef, getCanvasCenter, message, nodesRef, previsScenes, projectId, setConnections, setNodes, updateProject],

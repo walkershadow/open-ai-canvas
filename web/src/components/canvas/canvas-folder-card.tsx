@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Input } from "antd";
 import { CanvasAnchoredDropdown as Dropdown } from "./canvas-anchored-dropdown";
 import { Clock3, Download, FolderKanban, Layers3, LoaderCircle, MoreHorizontal, Pencil, Shapes, Trash2 } from "lucide-react";
@@ -48,14 +49,18 @@ export function CanvasFolderCard({ project, projectName, onClick, onPrefetch, op
             await loadCanvasProjectForEditing(project.id);
             renameProject(project.id, editingTitle);
             await saveRemoteUserDataNow(project.id);
-        } catch (error) { message.error(error instanceof Error ? error.message : t("canvasB.common.renameFailed")); }
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : t("canvasB.common.renameFailed"));
+        }
     };
     const exportProject = async () => {
         try {
             const fullProject = await loadCanvasProjectForEditing(project.id);
             if (!fullProject) throw new Error(t("canvasB.folderCard.notFound"));
             await exportCanvasProjects([fullProject], project.title || t("canvasB.common.canvas"));
-        } catch (error) { message.error(error instanceof Error ? error.message : t("canvasB.common.exportFailed")); }
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : t("canvasB.common.exportFailed"));
+        }
     };
 
     const handleOpenKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -78,7 +83,12 @@ export function CanvasFolderCard({ project, projectName, onClick, onPrefetch, op
                         <span>{project.nodeCount}</span>
                         <span className="sr-only">{t("canvasB.folderCard.nodesSuffix")}</span>
                     </span>
-                    {opening ? <div className="canvas-collection-opening"><LoaderCircle className="size-5 animate-spin" aria-hidden="true" /><span>正在打开</span></div> : null}
+                    {opening ? (
+                        <div className="canvas-collection-opening">
+                            <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+                            <span>{translateStudio("studioCopy.s48de9f48a703")}</span>
+                        </div>
+                    ) : null}
                 </div>
                 <div className="canvas-collection-body">
                     <div className="canvas-collection-heading-row">
@@ -98,7 +108,9 @@ export function CanvasFolderCard({ project, projectName, onClick, onPrefetch, op
                                 autoFocus
                             />
                         ) : (
-                            <span className="canvas-collection-title" title={project.title}>{project.title}</span>
+                            <span className="canvas-collection-title" title={project.title}>
+                                {project.title}
+                            </span>
                         )}
                     </div>
                     <div className="canvas-collection-footer">
@@ -130,12 +142,7 @@ export function CanvasFolderCard({ project, projectName, onClick, onPrefetch, op
             ) : null}
 
             <span className={cn("canvas-collection-select", selected && "is-visible")} onClick={(event) => event.stopPropagation()}>
-                <input
-                    type="checkbox"
-                    checked={selected}
-                    onChange={(event) => toggleSelected(project.id, event.target.checked)}
-                    aria-label={t("canvasB.folderCard.selectTitle", { title: project.title })}
-                />
+                <input type="checkbox" checked={selected} onChange={(event) => toggleSelected(project.id, event.target.checked)} aria-label={t("canvasB.folderCard.selectTitle", { title: project.title })} />
             </span>
 
             <div className="canvas-collection-actions" onClick={(event) => event.stopPropagation()}>
@@ -152,7 +159,13 @@ export function CanvasFolderCard({ project, projectName, onClick, onPrefetch, op
                         ],
                     }}
                 >
-                    <button type="button" className="product-icon-button canvas-collection-more" aria-label={t("canvasB.folderCard.canvasActions", { title: project.title })} title={t("canvasB.common.moreActions")} onClick={(event) => event.stopPropagation()}>
+                    <button
+                        type="button"
+                        className="product-icon-button canvas-collection-more"
+                        aria-label={t("canvasB.folderCard.canvasActions", { title: project.title })}
+                        title={t("canvasB.common.moreActions")}
+                        onClick={(event) => event.stopPropagation()}
+                    >
                         <MoreHorizontal />
                     </button>
                 </Dropdown>

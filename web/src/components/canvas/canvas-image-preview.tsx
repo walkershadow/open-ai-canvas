@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image as ImageIcon, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -133,7 +134,7 @@ export function CanvasImagePreview({ src = "", storageKey, alt: altProp, onClose
                             ref={imageRef}
                             src={resolvedSrc}
                             alt={alt}
-                            title="滚轮缩放，拖动查看"
+                            title={translateStudio("studioCopy.s8e0d4a0c26fb")}
                             draggable={false}
                             className={`block max-h-[84vh] max-w-[94vw] select-none rounded-[var(--r-sm)] object-contain transition-opacity duration-200 motion-reduce:transition-none ${loading || error ? "opacity-0" : "opacity-100"}`}
                             style={{

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { preserveVideoSettings } from "@/lib/media-settings";
 import { MediaSettingsNotice } from "@/components/media-settings-notice";
 import { type ReactNode } from "react";
@@ -12,11 +13,11 @@ import { modelCapabilityConfigFor, resolveVideoRatioValue, resolveVideoResolutio
 import { modelOptionName, resolveModelChannel, resolveModelRequestConfig, type AiConfig } from "@/stores/use-config-store";
 
 const sizeOptions = [
-    { value: "1280x720", label: "横屏", width: 1280, height: 720 },
-    { value: "720x1280", label: "竖屏", width: 720, height: 1280 },
-    { value: "1024x1024", label: "方形", width: 1024, height: 1024 },
-    { value: "1792x1024", label: "宽屏", width: 1792, height: 1024 },
-    { value: "1024x1792", label: "长图", width: 1024, height: 1792 },
+    { value: "1280x720", label: translateStudio("studioCopy.s055a6b3a3de7"), width: 1280, height: 720 },
+    { value: "720x1280", label: translateStudio("studioCopy.sc35bd83b94b4"), width: 720, height: 1280 },
+    { value: "1024x1024", label: translateStudio("studioCopy.s936d73e9c365"), width: 1024, height: 1024 },
+    { value: "1792x1024", label: translateStudio("studioCopy.s04b82dd5a649"), width: 1792, height: 1024 },
+    { value: "1024x1792", label: translateStudio("studioCopy.sd8ba70e233e6"), width: 1024, height: 1792 },
     { value: "auto", label: "auto", width: 0, height: 0 },
 ];
 
@@ -79,9 +80,9 @@ export function VideoProfileControls({
     return (
         <ImageSettingsTheme theme={theme}>
             <div className={className} style={{ color: theme.node.text }} onMouseDown={(event) => event.stopPropagation()}>
-                {showTitle ? <div className="text-sm font-semibold">视频设置</div> : null}
+                {showTitle ? <div className="text-sm font-semibold">{translateStudio("studioCopy.sf725babb2706")}</div> : null}
                 {configuredResolutions.length ? (
-                    <SettingGroup title="分辨率" color={theme.node.muted}>
+                    <SettingGroup title={translateStudio("studioCopy.sb92421822c21")} color={theme.node.muted}>
                         <div className="grid grid-cols-3 gap-2">
                             {configuredResolutions.map((item) => (
                                 <OptionPill
@@ -98,7 +99,7 @@ export function VideoProfileControls({
                     </SettingGroup>
                 ) : null}
                 {sizeSupported ? (
-                    <SettingGroup title="尺寸" color={theme.node.muted}>
+                    <SettingGroup title={translateStudio("studioCopy.s246df7d8db84")} color={theme.node.muted}>
                         {dimensions ? (
                             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                                 <DimensionValue prefix="W" value={dimensions.width} theme={theme} />
@@ -118,20 +119,20 @@ export function VideoProfileControls({
                                     onClick={() => onConfigChange("size", value)}
                                 >
                                     <SizePreview width={ratioPreview(value).width} height={ratioPreview(value).height} color={theme.node.text} />
-                                    <span>{value === "adaptive" ? "自适应" : value}</span>
+                                    <span>{value === "adaptive" ? translateStudio("studioCopy.s8f1f75950e38") : value}</span>
                                 </button>
                             ))}
                         </div>
                     </SettingGroup>
                 ) : null}
-                <SettingGroup title="秒数" color={theme.node.muted}>
+                <SettingGroup title={translateStudio("studioCopy.s7e561b2f0972")} color={theme.node.muted}>
                     <VideoDurationControl profile={profile} value={Number(seconds)} theme={theme} disabled={(value) => !hasPriceTierForVideoSelection(priceTiers, resolution, value)} onChange={(value) => onConfigChange("videoSeconds", String(value))} />
                 </SettingGroup>
                 {profile.generateAudio.supported || profile.watermark.supported ? (
-                    <SettingGroup title="输出" color={theme.node.muted}>
+                    <SettingGroup title={translateStudio("studioCopy.sfb04addb4c26")} color={theme.node.muted}>
                         <div className="grid grid-cols-2 gap-3 rounded-md px-2" style={{ background: theme.toolbar.itemHover }}>
-                            {profile.generateAudio.supported ? <SwitchRow label="生成声音" checked={generateAudio} theme={theme} onChange={(checked) => onConfigChange("videoGenerateAudio", String(checked))} /> : null}
-                            {profile.watermark.supported ? <SwitchRow label="添加水印" checked={watermark} theme={theme} onChange={(checked) => onConfigChange("videoWatermark", String(checked))} /> : null}
+                            {profile.generateAudio.supported ? <SwitchRow label={translateStudio("studioCopy.sf1037c591a9e")} checked={generateAudio} theme={theme} onChange={(checked) => onConfigChange("videoGenerateAudio", String(checked))} /> : null}
+                            {profile.watermark.supported ? <SwitchRow label={translateStudio("studioCopy.s6a6a8b31ada2")} checked={watermark} theme={theme} onChange={(checked) => onConfigChange("videoWatermark", String(checked))} /> : null}
                         </div>
                     </SettingGroup>
                 ) : null}
@@ -145,8 +146,8 @@ function JiMengVideoSettingsPanel({ config, profile, priceTiers, onConfigChange,
     return (
         <ImageSettingsTheme theme={theme}>
             <div className={className} style={{ color: theme.node.text }} onMouseDown={(event) => event.stopPropagation()}>
-                {showTitle ? <div className="text-sm font-semibold">视频设置</div> : null}
-                <SettingGroup title="比例" color={theme.node.muted}>
+                {showTitle ? <div className="text-sm font-semibold">{translateStudio("studioCopy.sf725babb2706")}</div> : null}
+                <SettingGroup title={translateStudio("studioCopy.s82a59f3d1c16")} color={theme.node.muted}>
                     <div className="grid grid-cols-3 gap-2">
                         {profile.ratios.map((value) => (
                             <OptionPill key={value} selected={ratio === value} theme={theme} onClick={() => onConfigChange("size", value)}>
@@ -155,7 +156,7 @@ function JiMengVideoSettingsPanel({ config, profile, priceTiers, onConfigChange,
                         ))}
                     </div>
                 </SettingGroup>
-                <SettingGroup title="秒数" color={theme.node.muted}>
+                <SettingGroup title={translateStudio("studioCopy.s7e561b2f0972")} color={theme.node.muted}>
                     <VideoDurationControl profile={profile} value={Number(seconds)} theme={theme} disabled={(value) => !hasPriceTierForVideoSelection(priceTiers, "*", value)} onChange={(value) => onConfigChange("videoSeconds", String(value))} />
                 </SettingGroup>
             </div>
@@ -175,8 +176,8 @@ function SeedanceVideoSettingsPanel({ config, profile, priceTiers, onConfigChang
     return (
         <ImageSettingsTheme theme={theme}>
             <div className={className} style={{ color: theme.node.text }} onMouseDown={(event) => event.stopPropagation()}>
-                {showTitle ? <div className="text-sm font-semibold">视频设置</div> : null}
-                <SettingGroup title="分辨率" color={theme.node.muted}>
+                {showTitle ? <div className="text-sm font-semibold">{translateStudio("studioCopy.sf725babb2706")}</div> : null}
+                <SettingGroup title={translateStudio("studioCopy.sb92421822c21")} color={theme.node.muted}>
                     <div className="grid grid-cols-3 gap-2">
                         {profile.resolutions.map((value) => {
                             const item = { value, label: value.toUpperCase() };
@@ -188,9 +189,9 @@ function SeedanceVideoSettingsPanel({ config, profile, priceTiers, onConfigChang
                             );
                         })}
                     </div>
-                    {isSeedanceFastModel(model) ? <div className="text-[var(--fs-tiny)] leading-4 opacity-55">fast 模型自动使用 720P</div> : null}
+                    {isSeedanceFastModel(model) ? <div className="text-[var(--fs-tiny)] leading-4 opacity-55">{translateStudio("studioCopy.s5fd1c4669180")}</div> : null}
                 </SettingGroup>
-                <SettingGroup title="比例" color={theme.node.muted}>
+                <SettingGroup title={translateStudio("studioCopy.s82a59f3d1c16")} color={theme.node.muted}>
                     <div className="grid grid-cols-4 gap-2">
                         {profile.ratios.map((value) => {
                             const item = { value, label: value };
@@ -212,19 +213,19 @@ function SeedanceVideoSettingsPanel({ config, profile, priceTiers, onConfigChang
                         })}
                     </div>
                 </SettingGroup>
-                <SettingGroup title="时长" color={theme.node.muted}>
+                <SettingGroup title={translateStudio("studioCopy.s04a95e0654d3")} color={theme.node.muted}>
                     <VideoDurationControl profile={profile} value={duration} theme={theme} disabled={(value) => !hasPriceTierForVideoSelection(priceTiers, resolution, value)} onChange={(value) => onConfigChange("videoSeconds", String(value))} />
                 </SettingGroup>
-                <SettingGroup title="输出" color={theme.node.muted}>
+                <SettingGroup title={translateStudio("studioCopy.sfb04addb4c26")} color={theme.node.muted}>
                     <div className="grid grid-cols-2 gap-3 rounded-md px-2" style={{ background: theme.toolbar.itemHover }}>
-                        {profile.generateAudio.supported ? <SwitchRow label="生成声音" checked={generateAudio} theme={theme} onChange={(checked) => onConfigChange("videoGenerateAudio", String(checked))} /> : null}
-                        {profile.watermark.supported ? <SwitchRow label="添加水印" checked={watermark} theme={theme} onChange={(checked) => onConfigChange("videoWatermark", String(checked))} /> : null}
+                        {profile.generateAudio.supported ? <SwitchRow label={translateStudio("studioCopy.sf1037c591a9e")} checked={generateAudio} theme={theme} onChange={(checked) => onConfigChange("videoGenerateAudio", String(checked))} /> : null}
+                        {profile.watermark.supported ? <SwitchRow label={translateStudio("studioCopy.s6a6a8b31ada2")} checked={watermark} theme={theme} onChange={(checked) => onConfigChange("videoWatermark", String(checked))} /> : null}
                     </div>
                 </SettingGroup>
                 {isArkSeedance ? (
-                    <SettingGroup title="参考图" color={theme.node.muted}>
+                    <SettingGroup title={translateStudio("studioCopy.se8a1ec993427")} color={theme.node.muted}>
                         <div className="rounded-md px-2" style={{ background: theme.toolbar.itemHover }}>
-                            <SwitchRow label="自动同步可信素材（确认拥有使用权）" checked={useArkPrivateAssets} theme={theme} onChange={(checked) => onConfigChange("videoArkPrivateAssetUpload", String(checked))} />
+                            <SwitchRow label={translateStudio("studioCopy.sdb3271ae58c5")} checked={useArkPrivateAssets} theme={theme} onChange={(checked) => onConfigChange("videoArkPrivateAssetUpload", String(checked))} />
                         </div>
                     </SettingGroup>
                 ) : null}
@@ -234,12 +235,12 @@ function SeedanceVideoSettingsPanel({ config, profile, priceTiers, onConfigChang
 }
 
 export function videoResolutionLabel(value: string) {
-    return value === "auto" ? "自动" : formatVideoResolutionLabel(value);
+    return value === "auto" ? translateStudio("studioCopy.s7eb336e42cb5") : formatVideoResolutionLabel(value);
 }
 
 export function videoSizeLabel(value: string) {
     const ratio = normalizeSeedanceRatio(value);
-    if (value === "adaptive" || value === "auto") return "自适应";
+    if (value === "adaptive" || value === "auto") return translateStudio("studioCopy.s8f1f75950e38");
     // The compact summary must mirror the selected value (for example 16:9),
     // while the settings panel can still use semantic labels such as 横屏.
     if (ratio === value) return ratio;
@@ -311,7 +312,7 @@ function DurationInput({ value, min, max, theme, onChange }: { value: number; mi
                 min={min}
                 max={max}
                 defaultValue={value}
-                aria-label="视频时长（秒）"
+                aria-label={translateStudio("studioCopy.sf31965ea0789")}
                 className="min-w-0 flex-1 bg-transparent pl-2 text-right outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 onBlur={(event) => commit(event.currentTarget)}
                 onKeyDown={(event) => {
@@ -320,7 +321,7 @@ function DurationInput({ value, min, max, theme, onChange }: { value: number; mi
                 onMouseDown={(event) => event.stopPropagation()}
             />
             <span className="shrink-0 px-2" style={{ color: theme.node.muted }}>
-                秒
+                {translateStudio("studioCopy.s9dcdc2b289b9")}
             </span>
         </label>
     );
@@ -389,7 +390,7 @@ function DurationRangeControl({ value, min, max, step, theme, onChange }: { valu
                     max={max}
                     step={step}
                     value={value}
-                    aria-label="视频时长（秒）"
+                    aria-label={translateStudio("studioCopy.sf31965ea0789")}
                     className="video-duration-range h-8 min-w-0 flex-1"
                     style={{ accentColor: theme.accent.primary }}
                     onChange={(event) => onChange(Number(event.target.value))}

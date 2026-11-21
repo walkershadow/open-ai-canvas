@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { hasSkillLibraryAccess, useSkillLibraryAccess } from "@/lib/skill-access";
 import { createClientUUID } from "@/lib/client-id";
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent as ReactDragEvent } from "react";
@@ -384,7 +385,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
     // ⌘/Ctrl+J：任何页面打开 Agent 并把光标放进输入框；焦点已在 Agent 里时收起。
     useEffect(() => {
         const focusComposer = (attempt = 0) => {
-            const input = document.querySelector<HTMLElement>('.canvas-agent-panel [aria-label="Agent 输入"]');
+            const input = document.querySelector<HTMLElement>(`.canvas-agent-panel [aria-label="${translateStudio("studioCopy.s1b81b8d9ace9")}"]`);
             if (input) input.focus();
             else if (attempt < 10) window.setTimeout(() => focusComposer(attempt + 1), 50);
         };
@@ -416,7 +417,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             canvasId: runCanvasId,
             applyPatches: (patches) => applyAgentCanvasPatches(runCanvasId, patches),
             refresh: () => refreshCanvasAfterAgent(runCanvasId),
-            onError: (cause) => console.warn("画布后台同步尚未完成", cause),
+            onError: (cause) => console.warn(translateStudio("studioCopy.s9573cb11364c"), cause),
         });
         canvasSyncRef.current = sync;
         return () => {
@@ -454,7 +455,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
     const canvasCloudConversation = useMemo(() => canvasCloudAgentConversation(conversations, canvasId, canvasAgent?.runId), [conversations, canvasId, canvasAgent?.runId]);
     const canvasCloudConversationIsCurrent = Boolean(canvasCloudConversation && (canvasCloudConversation.id === activeConversationId || cloudAgentConversationServerId(canvasCloudConversation) === run?.conversationId));
     const restoredModelResolution = useMemo(() => (restoredModel ? resolveCloudAgentModel(restoredModel, selectableModelsByCapability(config, "text")) : null), [config, restoredModel]);
-    const modelRestoreError = restoredModelResolution?.problem === "ambiguous" ? "原会话模型对应多个渠道，请先手动选择模型后继续。" : restoredModelResolution?.problem === "unavailable" ? "原会话模型当前不可用，请先手动选择模型后继续。" : "";
+    const modelRestoreError = restoredModelResolution?.problem === "ambiguous" ? translateStudio("studioCopy.sc08900cc0f26") : restoredModelResolution?.problem === "unavailable" ? translateStudio("studioCopy.s8e43731a4a23") : "";
     const selectedModel = useMemo(() => {
         if (restoredModelResolution) return restoredModelResolution.model;
         const textModels = selectableModelsByCapability(config, "text");
@@ -514,7 +515,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 if (active) setCreatedSkills(result.skills || []);
             })
             .catch((cause) => {
-                if (active) setMessages((current) => appendAgentError(current, "created-skills-error", cause, "自建技能读取失败"));
+                if (active) setMessages((current) => appendAgentError(current, "created-skills-error", cause, translateStudio("studioCopy.s488048a6e11a")));
             });
         return () => {
             active = false;
@@ -561,7 +562,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 const refreshed = await listAddedSkills();
                 if (!isCurrent()) return;
                 if (preset.skillIds.some((id) => !refreshed.skills.some((skill) => skill.skillId === id && skill.isAdded))) {
-                    throw new Error("技能库未确认全部预设技能已安装，请刷新后重试");
+                    throw new Error(translateStudio("studioCopy.s3463f710fa95"));
                 }
                 setSkills(refreshed.skills);
                 setSelectedSkillIds(preset.skillIds);
@@ -569,11 +570,11 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                     appendUniqueMessage(current, {
                         id: `preset-${preset.presetId}-${Date.now()}`,
                         role: "system",
-                        text: `已按「${preset.name}」挂上 ${preset.skillIds.length} 个技能${missing.length ? `（新装 ${missing.length} 个）` : ""}。${preset.rationale}`,
+                        text: translateStudio("studioCopy.s960b49d2a541", { p0: preset.name, p1: preset.skillIds.length, p2: missing.length ? translateStudio("studioCopy.s04ebfbcdda9e", { p0: missing.length }) : "", p3: preset.rationale }),
                     }),
                 );
             } catch (cause) {
-                if (isCurrent()) setMessages((current) => appendAgentError(current, `preset-${preset.presetId}`, cause, `「${preset.name}」挂载失败（已安装的技能仍在技能库中）`));
+                if (isCurrent()) setMessages((current) => appendAgentError(current, `preset-${preset.presetId}`, cause, translateStudio("studioCopy.s80473925b4e1", { p0: preset.name })));
             } finally {
                 if (presetApplyingRef.current === token) {
                     presetApplyingRef.current = null;
@@ -602,7 +603,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 const refreshed = await listAddedSkills();
                 if (!isCurrent()) return;
                 if (!refreshed.skills.some((item) => item.skillId === skill.skillId && item.isAdded)) {
-                    throw new Error("技能库未确认该技能已安装，请刷新后重试");
+                    throw new Error(translateStudio("studioCopy.s76a440e5c79e"));
                 }
                 setSkills(refreshed.skills);
                 setSelectedSkillIds((current) => (current.includes(skill.skillId) ? current : [...current, skill.skillId]));
@@ -610,11 +611,11 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                     appendUniqueMessage(current, {
                         id: `skill-${skill.skillId}-${Date.now()}`,
                         role: "system",
-                        text: `已把「${skill.skillName}」挂到本会话。用哪张卡交给 Agent 按任务检索。`,
+                        text: translateStudio("studioCopy.s9e4d9e709bb3", { p0: skill.skillName }),
                     }),
                 );
             } catch (cause) {
-                if (isCurrent()) setMessages((current) => appendAgentError(current, `skill-${skill.skillId}`, cause, `「${skill.skillName}」挂载失败`));
+                if (isCurrent()) setMessages((current) => appendAgentError(current, `skill-${skill.skillId}`, cause, translateStudio("studioCopy.s70127b3374c1", { p0: skill.skillName })));
             } finally {
                 if (presetApplyingRef.current === token) {
                     presetApplyingRef.current = null;
@@ -628,22 +629,22 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
     const statusLabel =
         // 服务端 queued 是等待执行资源，叫「等待启动」，与输入框的排队消息区分开。
         status === "waiting_approval"
-            ? "等待审批"
+            ? translateStudio("studioCopy.s150fec9297f2")
             : pendingQuestion
-              ? "等待回答"
+              ? translateStudio("studioCopy.sed16bd1db4b6")
               : status === "queued"
-                ? "等待启动"
+                ? translateStudio("studioCopy.s8c50c1341b86")
                 : status === "running"
-                  ? "运行中"
+                  ? translateStudio("studioCopy.s1f0eb99b7ed0")
                   : status === "completed"
-                    ? "已完成"
+                    ? translateStudio("studioCopy.sf28461bb49c8")
                     : status === "failed"
-                      ? "异常"
+                      ? translateStudio("studioCopy.s428fb8bfeecf")
                       : status === "cancelled"
-                        ? "已停止"
+                        ? translateStudio("studioCopy.sf006455e3baf")
                         : status === "rejected"
-                          ? "已拒绝"
-                          : "待命";
+                          ? translateStudio("studioCopy.sf098218a3032")
+                          : translateStudio("studioCopy.s1a474c3207ed");
     // 状态色走语义 token（皮肤和明暗主题自动适配）；停止、拒绝、待命用次要文字色。
     const statusColor = status === "failed" ? "var(--status-error)" : status === "waiting_approval" ? "var(--status-warning)" : status === "running" || status === "queued" ? "var(--status-success)" : theme.node.muted;
 
@@ -664,7 +665,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         // 自动发送的预填直接进入队列：空闲时立即发出，运行中排在队尾，可见、可删，只发一次。
         if (prefillRequest.autoSubmit) {
             if (enqueueOutboxItem(outboxItemFromDraft(prepared.text, prepared))) return;
-            void appMessage.warning(`排队消息已满 ${AGENT_OUTBOX_MAX_ITEMS} 条，这条已放进输入框`);
+            void appMessage.warning(translateStudio("studioCopy.s6aa8d2bce8ed", { p0: AGENT_OUTBOX_MAX_ITEMS }));
         }
         setPrompt((current) => {
             const shown = appendAgentPromptPrefill(current, prepared.displayText || prepared.text);
@@ -734,7 +735,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 .catch((cause) => {
                     if (!active) return;
                     setSkillCatalogReady(false);
-                    setMessages((current) => appendAgentError(current, "skills-load-error", cause, "技能库读取失败"));
+                    setMessages((current) => appendAgentError(current, "skills-load-error", cause, translateStudio("studioCopy.sbbe250c13772")));
                 });
         };
         refresh();
@@ -753,7 +754,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         const reconciled = reconcileSkillSelection(selectedSkillIds, skills);
         if (!reconciled.removedSkillIds.length) return;
         setSelectedSkillIds(reconciled.skillIds);
-        void appMessage.warning(`已取消 ${reconciled.removedSkillIds.length} 个已失效的技能：该技能已被删除或取消安装`);
+        void appMessage.warning(translateStudio("studioCopy.s59186f261224", { p0: reconciled.removedSkillIds.length }));
     }, [appMessage, selectedSkillIds, skillCatalogReady, skills, canUseSkills]);
 
     useEffect(() => {
@@ -900,7 +901,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                     const now = new Date().toISOString();
                     const initialConversation: CloudAgentConversation = {
                         id: initialConversationId,
-                        title: "新对话",
+                        title: translateStudio("studioCopy.sea4b29f58f87"),
                         messages: [],
                         run: null,
                         model: selectedModel || undefined,
@@ -920,7 +921,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             })
             .catch((cause) => {
                 if (!active) return;
-                setMessages((current) => appendAgentError(current, "history-error", cause, "提交记录待确认，可继续输入并重新读取记录"));
+                setMessages((current) => appendAgentError(current, "history-error", cause, translateStudio("studioCopy.s35bd128ac815")));
             })
             .finally(() => {
                 if (active) {
@@ -1014,7 +1015,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                     setRestoredModel(candidate.model || null);
                 }
             } catch (cause) {
-                if (active && !controller.signal.aborted && accountIsCurrent()) setCloudHistoryError(cause instanceof Error ? cause.message : "云端对话暂时无法读取");
+                if (active && !controller.signal.aborted && accountIsCurrent()) setCloudHistoryError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s24d6392144b1"));
             } finally {
                 refreshing = false;
                 if (active) {
@@ -1080,7 +1081,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         const save = () => {
             if (conversationAutosaveRef.current?.save === save) conversationAutosaveRef.current = null;
             void saveCloudAgentConversations(activeConversationId, conversations, accountScope).catch((cause) => {
-                if (accountIsCurrent()) setCloudHistoryError(cause instanceof Error ? cause.message : "本机对话缓存保存失败");
+                if (accountIsCurrent()) setCloudHistoryError(cause instanceof Error ? cause.message : translateStudio("studioCopy.sec2ce7b7afd3"));
             });
         };
         const delay = Math.max(0, Math.min(CONVERSATION_AUTOSAVE_DELAY_MS, since + CONVERSATION_AUTOSAVE_MAX_WAIT_MS - Date.now()));
@@ -1115,7 +1116,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         void loadCloudAgentOutbox(conversationId, accountScope)
             .then((stored) => restoreAgentOutbox(stored))
             .catch((cause) => {
-                if (active && accountIsCurrent()) void appMessage.error(`本机排队记录无法读取，其中的消息不能恢复：${cause instanceof Error ? cause.message : String(cause)}`);
+                if (active && accountIsCurrent()) void appMessage.error(translateStudio("studioCopy.s9bc85a55b0b7", { p0: cause instanceof Error ? cause.message : String(cause) }));
                 return EMPTY_AGENT_OUTBOX;
             })
             .then((restored) => {
@@ -1189,7 +1190,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 onError: (cause) => {
                     if (!accountIsCurrent() || currentScope.current !== conversationScope || cloudRunTransitionRef.current !== run.id) return;
                     canvasSyncRef.current?.reconcile();
-                    setMessages((current) => appendAgentError(current, `stream-error-${run.id}`, cause, "Agent 事件流已断开"));
+                    setMessages((current) => appendAgentError(current, `stream-error-${run.id}`, cause, translateStudio("studioCopy.s9fab7bf2844f")));
                     // The observation channel failed, not the durable run. Keep
                     // identity and approval so reconnect/cancel/continue remain available.
                     setConnectionStatus("disconnected");
@@ -1229,7 +1230,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         outboxStoreRef.current = nextStore;
         setOutboxStore(nextStore);
         void saveCloudAgentOutbox(conversationId, next, accountScope).catch((cause) => {
-            if (accountIsCurrent()) void appMessage.error(cause instanceof Error ? `排队消息没能保存到本机：${cause.message}` : "排队消息没能保存到本机");
+            if (accountIsCurrent()) void appMessage.error(cause instanceof Error ? translateStudio("studioCopy.s8c56e0fec8b8", { p0: cause.message }) : translateStudio("studioCopy.s2bfcce5c52cd"));
         });
         return next;
     };
@@ -1309,7 +1310,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 await prepareCanvasForCloudAction(item.canvasId);
             } catch (cause) {
                 if (accountIsCurrent() && currentScope.current === scope)
-                    updateOutbox(scope, (current) => updateAgentOutboxItem(current, item.id, { status: "queued", error: `画布还没同步完成，稍后再插话：${cause instanceof Error ? cause.message : String(cause)}` }));
+                    updateOutbox(scope, (current) => updateAgentOutboxItem(current, item.id, { status: "queued", error: translateStudio("studioCopy.s8fac4d6169c3", { p0: cause instanceof Error ? cause.message : String(cause) }) }));
                 return false;
             }
             if (!accountIsCurrent() || currentScope.current !== scope) return false;
@@ -1345,11 +1346,11 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         const status = (failure as { status?: number }).status;
         if (reason === "agent_interjection_run_finished") {
             const next = updateOutbox(scope, (current) => updateAgentOutboxItem(current, item.id, { status: "queued", error: undefined }));
-            void appMessage.info(next?.paused ? "本轮已经结束，这条留在队首，继续发送后作为下一轮" : "本轮刚结束，这条留在队首，会作为下一轮发送");
+            void appMessage.info(next?.paused ? translateStudio("studioCopy.sed88223ff06f") : translateStudio("studioCopy.sb6e667f932b5"));
             return false;
         }
         const ambiguous = status === undefined || status >= 500 || (failure as { retryable?: boolean }).retryable === true;
-        const detail = ambiguous ? "插话结果未确认；如果它出现在对话里，会自动从队列移出" : `插话没有成功：${failure instanceof Error ? failure.message : String(failure)}`;
+        const detail = ambiguous ? translateStudio("studioCopy.s655558fa207c") : translateStudio("studioCopy.sbd814546b166", { p0: failure instanceof Error ? failure.message : String(failure) });
         updateOutbox(scope, (current) => updateAgentOutboxItem(current, item.id, { status: "queued", error: detail }));
         return false;
     };
@@ -1371,7 +1372,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         const text = prompt.trim();
         if (save && !text) return;
         if (save && agentTextLength(text) > AGENT_PROMPT_MAX_CHARS) {
-            void appMessage.warning(`单条消息最多 ${AGENT_PROMPT_MAX_CHARS} 字`);
+            void appMessage.warning(translateStudio("studioCopy.s8ba5c3fe3729", { p0: AGENT_PROMPT_MAX_CHARS }));
             return;
         }
         updateOutbox(conversationScope, (current) => updateAgentOutboxItem(current, edit.itemId, save ? { text, displayText: undefined, status: "queued", error: undefined } : { status: "queued" }));
@@ -1439,10 +1440,10 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             if (!accountIsCurrent() || currentScope.current !== scope) return;
             if ((cause as { reason?: string }).reason === "agent_interjection_already_delivered") {
                 setMessages((current) => current.map((item) => (item.id === messageId && (item.interjection === "sent" || item.interjection === "sending") ? { ...item, interjection: "delivered" as const } : item)));
-                void appMessage.info("这句已经送到 Agent，不能再撤回");
+                void appMessage.info(translateStudio("studioCopy.s651ac7621c4e"));
                 return;
             }
-            setMessages((current) => appendAgentError(current, `interject-withdraw-${messageId}`, cause, "插话没有撤回"));
+            setMessages((current) => appendAgentError(current, `interject-withdraw-${messageId}`, cause, translateStudio("studioCopy.s3e6cde044a6c")));
         } finally {
             if (accountIsCurrent() && currentScope.current === scope) setWithdrawingInterjectionId(null);
         }
@@ -1465,7 +1466,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         const matchesPrefill = !outboxItem && !matchesPending && Boolean(prefilled);
         const target: AgentRequestTarget = outboxItem ? { canvasId: outboxItem.canvasId, pageContext: outboxItem.pageContext } : (matchesPrefill ? prefilled?.target : options?.target) || currentAgentTarget();
         if (!matchesPending && !sameAgentRequestTarget(target, currentAgentTarget())) {
-            void appMessage.warning("这条消息针对的页面或分镜已变化，请回到原目标后发送，或编辑输入内容后重新提交");
+            void appMessage.warning(translateStudio("studioCopy.sb83688d10dca"));
             return "skipped";
         }
         let value = matchesPending ? pendingRequest!.request!.prompt : matchesPrefill ? prefilled!.text : draft;
@@ -1491,7 +1492,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                     prefilledSubmissionRef.current = null;
                     if (composerExtras) consumeDraftAttachments();
                 }
-            } else void appMessage.warning(`排队已满 ${AGENT_OUTBOX_MAX_ITEMS} 条，请先移出一条`);
+            } else void appMessage.warning(translateStudio("studioCopy.s4308c87a57d6", { p0: AGENT_OUTBOX_MAX_ITEMS }));
             return "skipped";
         }
         if (!value || busy || (run && connectionStatus !== "connected" && !pendingRequest?.request) || submissionRequestRef.current || !historyHydrated || !pendingHydrated || currentScope.current !== conversationScope) return "skipped";
@@ -1507,18 +1508,18 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         const settings = outboxItem ? outboxItem.settings : currentRunSettings();
         try {
             const effectiveModel = options?.requiresVision ? selectImageInspectionModel(config, settings.model) : settings.model;
-            if (options?.requiresVision && !effectiveModel) throw new Error("当前没有配置支持图片输入的文本模型，请在模型能力设置中为一个文本模型开启图片输入后重试");
+            if (options?.requiresVision && !effectiveModel) throw new Error(translateStudio("studioCopy.s4830aeac4d7a"));
             const pending = pendingSubmission.current;
             // 目录已读到就以技能库为准，防止刷新与发送之间带出失效 ID。
             const usableSkillIds = hasSkillLibraryAccess() ? (skillCatalogReady ? reconcileSkillSelection(settings.skillIds, installedSkills).skillIds : settings.skillIds) : [];
             // An ambiguous previous POST owns its body/key until reconciled.
             // Editing model settings or prompt must not silently create a new charge.
-            if (pending?.request && pending.request.prompt !== value) throw new Error("上一条请求结果待确认，请先原样重试上一条消息，再发送新要求");
+            if (pending?.request && pending.request.prompt !== value) throw new Error(translateStudio("studioCopy.s393ad8f3e6dc"));
             if (!pending?.request) {
                 const capabilities = await getAgentCapabilities();
                 if (!accountIsCurrent() || currentScope.current !== scope) return "skipped";
-                if (!capabilities.permissionModes.includes(settings.permissionMode)) throw new Error("当前后端不支持所选 Agent 权限，请更新后端");
-                if (usableSkillIds.length && !capabilities.skills) throw new Error("当前后端尚未接入技能库");
+                if (!capabilities.permissionModes.includes(settings.permissionMode)) throw new Error(translateStudio("studioCopy.s9bb11f2cbd23"));
+                if (usableSkillIds.length && !capabilities.skills) throw new Error(translateStudio("studioCopy.s283572f1387b"));
                 // 请求使用点击发送时的目标；等待同步期间切页不能改变已确认的对象。
                 if (target.canvasId) await prepareCanvasForCloudAction(target.canvasId);
                 if (!accountIsCurrent() || currentScope.current !== scope) return "skipped";
@@ -1555,7 +1556,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                     },
                 };
                 const fingerprint = JSON.stringify({ scope, parent: run?.id, input });
-                if (pending && pending.fingerprint !== fingerprint) throw new Error("上一条请求尚未确认，请恢复原消息与设置后核对，不能覆盖原幂等记录");
+                if (pending && pending.fingerprint !== fingerprint) throw new Error(translateStudio("studioCopy.s54f5bd4594cb"));
                 const key = pending?.key || outboxItem?.id || createClientUUID();
                 const next = { fingerprint, key, request: { ...input, idempotencyKey: key }, parentRunId: run?.id, messageId: `user-${key}`, displayText: options?.displayText, canvasReferenceNodeId: options?.canvasReferenceNodeId };
                 // Persist before sending. A failed local save must not submit a request
@@ -1575,7 +1576,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             const userMessage: CloudAgentChatMessage = {
                 id: submission.messageId || `user-${submission.key}`,
                 role: "user",
-                text: formAnswer ? "已确认创作方向" : submission.displayText || request.prompt,
+                text: formAnswer ? translateStudio("studioCopy.sbafc6bb31e77") : submission.displayText || request.prompt,
                 ...(formAnswer ? { formAnswer } : {}),
                 ...(submission.canvasReferenceNodeId ? { canvasReferenceNodeId: submission.canvasReferenceNodeId } : {}),
             };
@@ -1656,7 +1657,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                     if (reason === "canvas_agent_busy" || reason === "agent_conversation_stale_parent") setCloudRefreshEpoch((value) => value + 1);
                 } catch (storageError) {
                     if (!accountIsCurrent() || currentScope.current !== scope) return "failed";
-                    setMessages((current) => appendAgentError(current, `pending-storage-${activeConversationId}`, storageError, "提交记录更新失败"));
+                    setMessages((current) => appendAgentError(current, `pending-storage-${activeConversationId}`, storageError, translateStudio("studioCopy.s59473f7f2826")));
                 }
             }
             // 待确认记录还持有这条请求（结果不确定）时由它负责原样重试；否则把内容放回原处：
@@ -1667,13 +1668,13 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 // 回填到输入框的正文同时写进会话草稿：随后的云端同步按草稿恢复输入框，不能把它清掉。
                 let restoredDraft: string | undefined;
                 const failureText = cause instanceof Error ? cause.message : String(cause);
-                const pauseDetail = reason === "agent_conversation_stale_parent" ? "对话已在别处更新，请确认最新内容" : reason === "canvas_agent_busy" ? "画布上有别的 Agent 在运行" : "消息没有发出去";
+                const pauseDetail = reason === "agent_conversation_stale_parent" ? translateStudio("studioCopy.s563f786c4d69") : reason === "canvas_agent_busy" ? translateStudio("studioCopy.s0650ea719494") : translateStudio("studioCopy.s0742de671540");
                 const requeue = (item: AgentOutboxItem) => {
                     updateOutbox(scope, (current) => {
                         const listed = current.items.some((entry) => entry.id === item.id) ? current : enqueueAgentOutboxItem(current, item, { atHead: true, ignoreLimit: true });
                         return pauseAgentOutbox(updateAgentOutboxItem(listed, item.id, { status: "failed", error: failureText }), "conflict", pauseDetail);
                     });
-                    errorTitle = "消息没有发出去，已放回排队队首";
+                    errorTitle = translateStudio("studioCopy.s87227e37bd57");
                 };
                 if (outboxItem) {
                     // 已交给服务端判定过的键不再复用，放回队列时换一个新身份。
@@ -1693,7 +1694,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                         {
                             id: `stale-parent-${activeConversationId}-${run?.id || "initial"}`,
                             role: "system",
-                            text: "另一端已接续新一轮，正在同步对话。内容已保留，请确认最新上下文后再发送。",
+                            text: translateStudio("studioCopy.s53639c24eeb1"),
                         },
                     );
                     const corrected = conversationSnapshots.current.map((item) => (item.id === activeConversationId ? { ...item, messages: correctedMessages, ...(restoredDraft !== undefined ? { draft: restoredDraft } : {}) } : item));
@@ -1770,8 +1771,8 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         undoRequestsRef.current.add(key);
         setUndoStates((current) => ({ ...current, [key]: { status: "pending" } }));
         try {
-            const result = await undoAgentCanvasRun(target.runId, { stepId: target.stepId, expectedSnapshotHash: target.expectedSnapshotHash, reason: "用户在 Agent 面板撤销画布写入" });
-            if (!result.accepted) throw new Error("服务端没有确认撤销");
+            const result = await undoAgentCanvasRun(target.runId, { stepId: target.stepId, expectedSnapshotHash: target.expectedSnapshotHash, reason: translateStudio("studioCopy.sd4336d9e6550") });
+            if (!result.accepted) throw new Error(translateStudio("studioCopy.sd228a2381843"));
             if (!accountIsCurrent() || currentScope.current !== scope) return;
             setUndoStates((current) => ({ ...current, [key]: { status: "done" } }));
             setMessages((current) =>
@@ -1787,7 +1788,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                     setConnectionEpoch((value) => value + 1);
                 }
             } catch (refreshError) {
-                if (accountIsCurrent() && currentScope.current === scope) setMessages((current) => appendAgentError(current, `undo-refresh-${key}`, refreshError, "已撤销，但画布或运行状态刷新失败"));
+                if (accountIsCurrent() && currentScope.current === scope) setMessages((current) => appendAgentError(current, `undo-refresh-${key}`, refreshError, translateStudio("studioCopy.sd5a26a741129")));
             }
         } catch (cause) {
             if (accountIsCurrent() && currentScope.current === scope) setUndoStates((current) => ({ ...current, [key]: { status: "error", error: cause instanceof Error ? cause.message : String(cause) } }));
@@ -1816,7 +1817,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 // An ambiguous cancellation is not proof of a terminal run. Keep
                 // the run and approval until the server confirms their state.
                 setConnectionEpoch((value) => value + 1);
-                setMessages((current) => appendAgentError(current, `cancel-${activeRun.id}`, cause, "取消结果未确认，正在重新核对运行状态"));
+                setMessages((current) => appendAgentError(current, `cancel-${activeRun.id}`, cause, translateStudio("studioCopy.scd1a5b8e4b88")));
             }
         } finally {
             setStopping(false);
@@ -1825,7 +1826,13 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
 
     // 审批卡暂时不能提交的原因。卡片据此禁用按钮并说明，不再把它显示成“正在提交”：
     // 连接断开时没有请求在路上，转圈会让人以为审批卡死了。
-    const approvalBlockedReason = otherAgentRunning ? "画布上有别的 Agent 在运行，它结束后才能确认" : connectionStatus === "disconnected" ? "连接已断开，重新连接后才能确认" : connectionStatus !== "connected" ? "正在连接服务端，连上后即可确认" : undefined;
+    const approvalBlockedReason = otherAgentRunning
+        ? translateStudio("studioCopy.s994367b1e5ad")
+        : connectionStatus === "disconnected"
+          ? translateStudio("studioCopy.s8e005037ef06")
+          : connectionStatus !== "connected"
+            ? translateStudio("studioCopy.s09245ba21a4e")
+            : undefined;
 
     const submitApproval = async (decision: "approve" | "reject", mediaSettings?: AgentMediaSettings) => {
         if (!run || !approval || approvalBlockedReason || approvalRequestRef.current === approval.approvalId) return;
@@ -1855,7 +1862,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             if (!accountIsCurrent() || currentScope.current !== scope) return;
             if (cause instanceof CanvasSyncPendingError) {
                 // 画布修改还没存到服务端，审批请求没有发出；卡片保留，告诉用户稍后再点。
-                void appMessage.warning("画布还在保存，审批没有提交；稍后再点一次「同意执行」");
+                void appMessage.warning(translateStudio("studioCopy.sf2c726f33541"));
                 return;
             }
             // A timed-out response is ambiguous: query the durable decision before
@@ -1882,7 +1889,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             } catch {
                 // Preserve the pending approval so the same decision can be retried.
             }
-            setMessages((current) => appendAgentError(current, `approval-error-${Date.now()}`, cause, "审批未确认，请重试"));
+            setMessages((current) => appendAgentError(current, `approval-error-${Date.now()}`, cause, translateStudio("studioCopy.s901e6c8ddb9d")));
         } finally {
             if (approvalRequestRef.current === approvalId) approvalRequestRef.current = null;
             if (accountIsCurrent() && currentScope.current === scope) setApprovalSubmitting(false);
@@ -1897,7 +1904,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             setSkills((current) => [...current.filter((item) => item.skillId !== skill.skillId), result.skill]);
             setMarketSkills((current) => current.map((item) => (item.skillId === skill.skillId ? result.skill : item)));
         } catch (cause) {
-            setMessages((current) => appendAgentError(current, `skill-error-${Date.now()}`, cause, "添加 Skill 失败"));
+            setMessages((current) => appendAgentError(current, `skill-error-${Date.now()}`, cause, translateStudio("studioCopy.scdb17bae0f39")));
         }
     };
 
@@ -1907,7 +1914,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             const nextMode = result.skill.agentMode || mode;
             setSkills((current) => current.map((item) => (item.skillId === skill.skillId ? { ...item, agentMode: nextMode } : item)));
         } catch (cause) {
-            void appMessage.error(cause instanceof Error ? cause.message : "技能使用方式保存失败");
+            void appMessage.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.s8e223a19abbf"));
         }
     };
 
@@ -1961,7 +1968,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         setConversations((current) => [
             {
                 id,
-                title: "新对话",
+                title: translateStudio("studioCopy.sea4b29f58f87"),
                 messages: [],
                 run: null,
                 draft: "",
@@ -2017,7 +2024,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 }
             })
             .catch((cause) => {
-                if (accountIsCurrent() && currentScope.current === conversation.id) setMessages((current) => appendAgentError(current, `pending-${conversation.id}`, cause, "待确认请求读取失败"));
+                if (accountIsCurrent() && currentScope.current === conversation.id) setMessages((current) => appendAgentError(current, `pending-${conversation.id}`, cause, translateStudio("studioCopy.sca8da4492323")));
             });
     };
     const openConversation = async (conversation: CloudAgentConversation) => {
@@ -2042,12 +2049,12 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             if (!accountIsCurrent() || cloudOpeningRef.current !== token || currentScope.current !== openingScope || cloudLiveState.current.canvasId !== openingCanvas) return;
             const next = mergeCloudAgentConversations(conversationSnapshots.current, [loaded]);
             const matching = next.find((item) => cloudAgentConversationServerId(item) === id);
-            if (!matching) throw new Error("云端对话尚未确认，请刷新后重试");
+            if (!matching) throw new Error(translateStudio("studioCopy.s2b5c358bbf39"));
             const restored = { ...matching, localSelectedCanvasId: openingCanvas || "global" };
             setConversations(next.map((item) => (item.id === restored.id ? restored : item)));
             restoreConversation(restored);
         } catch (cause) {
-            if (!controller.signal.aborted && accountIsCurrent() && cloudOpeningRef.current === token) setCloudHistoryError(cause instanceof Error ? cause.message : "云端对话读取失败");
+            if (!controller.signal.aborted && accountIsCurrent() && cloudOpeningRef.current === token) setCloudHistoryError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s2de1dac826ec"));
         } finally {
             if (cloudOpeningRef.current === token) {
                 cloudOpeningRef.current = null;
@@ -2126,12 +2133,12 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
     });
     const readyAttachmentIds = composerAttachments.flatMap((item) => (item.status === "ready" && item.nodeId ? [item.nodeId] : []));
     const attachmentBlockReason = composerAttachments.some((item) => item.status === "uploading" || item.status === "pending")
-        ? "图片还在上传，传完再发送"
+        ? translateStudio("studioCopy.sf1c982c95c56")
         : composerAttachments.some((item) => item.status === "error" || item.status === "local_only" || item.status === "missing")
-          ? "有附件没传到服务器或已从画布删除，Agent 看不到；移除它再发送"
+          ? translateStudio("studioCopy.s3f04bb8b973f")
           : null;
     const currentComposerExtras = (): ComposerExtras => ({ attachmentNodeIds: readyAttachmentIds, excludeSelection: selectionExcluded });
-    const notOnCanvasReason = "进入画布后可以添加图片和素材：它们会先放到画布上，再引用给 Agent";
+    const notOnCanvasReason = translateStudio("studioCopy.s56f9609e01d9");
     const appendDraftAttachments = (added: readonly AgentDraftAttachment[]) => {
         if (!added.length) return;
         draftAttachmentsRef.current = [...draftAttachmentsRef.current, ...added];
@@ -2154,7 +2161,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         appendDraftAttachments(
             check.accepted.map((file, index) => ({
                 nodeId: nodeIds[index],
-                name: file.name || `图片${existing.length + index + 1}`,
+                name: file.name || translateStudio("studioCopy.s7c102a31cc4f", { p0: existing.length + index + 1 }),
                 url: URL.createObjectURL(file),
                 objectUrl: true,
                 kind: "image" as const,
@@ -2164,12 +2171,12 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 file,
             })),
         );
-        if (check.hasGif) void appMessage.info("GIF 图片 Agent 只看第一帧");
+        if (check.hasGif) void appMessage.info(translateStudio("studioCopy.s5e1b151fe791"));
     };
     // 占位节点建出来之前就失败：原因写在卡片上，可以重试或移除。
     const markAttachmentFailure = (nodeId: string, details: string) => {
         if (!draftAttachmentsRef.current.some((item) => item.nodeId === nodeId)) return;
-        draftAttachmentsRef.current = draftAttachmentsRef.current.map((item) => (item.nodeId === nodeId ? { ...item, failure: details || "图片读取失败" } : item));
+        draftAttachmentsRef.current = draftAttachmentsRef.current.map((item) => (item.nodeId === nodeId ? { ...item, failure: details || translateStudio("studioCopy.sddc0de2f423d") } : item));
         setDraftAttachments(draftAttachmentsRef.current);
     };
     // 重试：换一个新节点重新上传同一个文件；失败的旧节点（这次新建、没连线的）从画布删掉，正文里的引用换成新节点。
@@ -2188,10 +2195,10 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         if (!insertAgentAssets || !payloads.length) return;
         const room = AGENT_ATTACHMENT_MAX - draftAttachmentsRef.current.length;
         if (room <= 0) {
-            void appMessage.warning(`每条消息最多 ${AGENT_ATTACHMENT_MAX} 个附件`);
+            void appMessage.warning(translateStudio("studioCopy.sc117df1517f1", { p0: AGENT_ATTACHMENT_MAX }));
             return;
         }
-        if (payloads.length > room) void appMessage.warning(`每条消息最多 ${AGENT_ATTACHMENT_MAX} 个附件，只添加了前 ${room} 个`);
+        if (payloads.length > room) void appMessage.warning(translateStudio("studioCopy.s95dc0880a222", { p0: AGENT_ATTACHMENT_MAX, p1: room }));
         try {
             appendInsertedNodes(await insertAgentAssets(payloads.slice(0, room)));
         } catch {
@@ -2204,16 +2211,16 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             return;
         }
         if (draftAttachmentsRef.current.length >= AGENT_ATTACHMENT_MAX) {
-            void appMessage.warning(`每条消息最多 ${AGENT_ATTACHMENT_MAX} 个附件`);
+            void appMessage.warning(translateStudio("studioCopy.sc117df1517f1", { p0: AGENT_ATTACHMENT_MAX }));
             return;
         }
         const asset = useAssetStore.getState().assets.find((item) => item.id === assetId);
         const nodeId = await insertAgentImageAsset(assetId);
         if (!nodeId) {
-            void appMessage.warning("素材不存在或已不可用");
+            void appMessage.warning(translateStudio("studioCopy.s561f2b4fb1d0"));
             return;
         }
-        appendInsertedNodes([{ nodeId, title: asset?.title || "素材图片", kind: "image", previewUrl: asset?.coverUrl }]);
+        appendInsertedNodes([{ nodeId, title: asset?.title || translateStudio("studioCopy.s16e36b13e1b7"), kind: "image", previewUrl: asset?.coverUrl }]);
     };
     const removeDraftAttachment = (nodeId: string) => {
         const target = draftAttachmentsRef.current.find((item) => item.nodeId === nodeId);
@@ -2244,14 +2251,14 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         const offer = longTextOffer;
         if (!offer || !insertAgentText) return;
         if (draftAttachmentsRef.current.length >= AGENT_ATTACHMENT_MAX) {
-            void appMessage.warning(`每条消息最多 ${AGENT_ATTACHMENT_MAX} 个附件`);
+            void appMessage.warning(translateStudio("studioCopy.sc117df1517f1", { p0: AGENT_ATTACHMENT_MAX }));
             return;
         }
-        const title = `粘贴文本（${agentTextLength(offer.text).toLocaleString()} 字）`;
+        const title = translateStudio("studioCopy.sd1ab252109fb", { p0: agentTextLength(offer.text).toLocaleString() });
         const nodeId = insertAgentText(offer.text, title);
         const replaced = replaceAgentPastedText(prompt, offer.text, canvasNodeMentionToken(nodeId));
         if (replaced !== null) setPrompt(replaced);
-        else void appMessage.info("已放到画布上，发送时会带上这个文本节点；没找到刚才粘贴的原文，请手动删掉");
+        else void appMessage.info(translateStudio("studioCopy.s0175f4fd4385"));
         appendDraftAttachments([{ nodeId, name: title, url: "", kind: "text", canvasId, createdHere: true, ...(replaced !== null ? { sourceText: offer.text } : {}) }]);
         setLongTextOffer(null);
     };
@@ -2261,13 +2268,13 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         pageContext || visionMissing || longTextVisible || (running && run && !sameAgentRequestTarget({ canvasId, pageContext }, run)) ? (
             <>
                 {pageContext ? (
-                    <AgentContextChip icon={<FileText className="size-3.5 shrink-0" aria-hidden="true" />} title="小影会读取当前页面的最新分镜，修改前展示审批预览">
-                        {pageLabel || "当前短剧制作台"}
+                    <AgentContextChip icon={<FileText className="size-3.5 shrink-0" aria-hidden="true" />} title={translateStudio("studioCopy.s33ab0804d999")}>
+                        {pageLabel || translateStudio("studioCopy.sd4ea236bd211")}
                     </AgentContextChip>
                 ) : null}
                 {running && run && !sameAgentRequestTarget({ canvasId, pageContext }, run) ? (
                     <AgentContextChip tone="warning" icon={<FileText className="size-3.5 shrink-0" aria-hidden="true" />}>
-                        本轮仍在处理发起时的页面，下一条消息使用当前页面
+                        {translateStudio("studioCopy.s09cbf38d9b65")}
                     </AgentContextChip>
                 ) : null}
                 {visionMissing ? (
@@ -2277,12 +2284,13 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                         actions={
                             visionCandidate ? (
                                 <button type="button" className="agent-context-chip-action" onClick={() => setModel(visionCandidate)}>
-                                    切换到 {modelDisplayName(config, visionCandidate)}
+                                    {translateStudio("studioCopy.s69bbc493494b")}
+                                    {modelDisplayName(config, visionCandidate)}
                                 </button>
                             ) : null
                         }
                     >
-                        {visionCandidate ? "当前模型不能看图" : "当前模型不能看图，请在模型能力设置里给一个文本模型开启图片输入"}
+                        {visionCandidate ? translateStudio("studioCopy.sb812f654783c") : translateStudio("studioCopy.sc1eef00fbe69")}
                     </AgentContextChip>
                 ) : null}
                 {longTextVisible && longTextOffer ? (
@@ -2291,15 +2299,17 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                         actions={
                             <>
                                 <button type="button" className="agent-context-chip-action" onClick={convertLongText}>
-                                    转为文本节点并引用
+                                    {translateStudio("studioCopy.s7d6207f8ffe8")}
                                 </button>
                                 <button type="button" className="agent-context-chip-action" onClick={() => setLongTextOffer(null)}>
-                                    保留原文
+                                    {translateStudio("studioCopy.s10742c5bdbdf")}
                                 </button>
                             </>
                         }
                     >
-                        粘贴了 {agentTextLength(longTextOffer.text).toLocaleString()} 字，转成画布文本节点更稳
+                        {translateStudio("studioCopy.s0de2524e0123")}
+                        {agentTextLength(longTextOffer.text).toLocaleString()}
+                        {translateStudio("studioCopy.s41ece06ed90e")}
                     </AgentContextChip>
                 ) : null}
             </>
@@ -2376,7 +2386,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
         const matchesPrefill = Boolean(prefilled);
         const item = matchesPrefill ? outboxItemFromDraft(prefilled!.text, prefilled!, extras) : outboxItemFromDraft(draft, undefined, extras);
         if (agentTextLength(item.text) > AGENT_PROMPT_MAX_CHARS) {
-            void appMessage.warning(`单条消息最多 ${AGENT_PROMPT_MAX_CHARS} 字`);
+            void appMessage.warning(translateStudio("studioCopy.s8ba5c3fe3729", { p0: AGENT_PROMPT_MAX_CHARS }));
             return;
         }
         const consumeDraft = () => {
@@ -2392,15 +2402,15 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                 return;
             }
             if (!enqueueOutboxItem(item)) {
-                void appMessage.warning(`${blocked}；排队已满 ${AGENT_OUTBOX_MAX_ITEMS} 条，先移出一条`);
+                void appMessage.warning(translateStudio("studioCopy.s6e9d32e540d1", { p0: blocked, p1: AGENT_OUTBOX_MAX_ITEMS }));
                 return;
             }
             consumeDraft();
-            void appMessage.info(`${blocked}，已改为排队`);
+            void appMessage.info(translateStudio("studioCopy.s491c7129f0ea", { p0: blocked }));
             return;
         }
         if (!enqueueOutboxItem(item)) {
-            void appMessage.warning(`排队已满 ${AGENT_OUTBOX_MAX_ITEMS} 条：先移出一条${interjectable ? `，或用 ${modifierEnter} 直接插话` : ""}`);
+            void appMessage.warning(translateStudio("studioCopy.sb681461c0f26", { p0: AGENT_OUTBOX_MAX_ITEMS, p1: interjectable ? translateStudio("studioCopy.sf14cf4edc21a", { p0: modifierEnter }) : "" }));
             return;
         }
         consumeDraft();
@@ -2424,63 +2434,72 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
     const outboxSubtitle =
         outboxDispatchBlocker === "run_active"
             ? run?.status === "waiting_approval"
-                ? "审批完成、本轮结束后依次发送"
+                ? translateStudio("studioCopy.s85e2402f3503")
                 : run?.cleanupPending
-                  ? "本轮收尾后依次发送"
-                  : "本轮结束后依次发送"
+                  ? translateStudio("studioCopy.s6a24d5980141")
+                  : translateStudio("studioCopy.sb26920cdfab4")
             : outboxDispatchBlocker === "request"
-              ? "上一条消息确认后发送"
+              ? translateStudio("studioCopy.s3cab28e117c7")
               : outboxDispatchBlocker === "offline"
                 ? online
-                    ? "连接恢复后发送"
-                    : "离线，联网后继续"
+                    ? translateStudio("studioCopy.sbf74b50a2b04")
+                    : translateStudio("studioCopy.s3916f940a385")
                 : outboxDispatchBlocker === "canvas_busy"
-                  ? "画布空闲后发送"
+                  ? translateStudio("studioCopy.sf9614e5c309b")
                   : outboxDispatchBlocker === "scope_changed"
-                    ? "排在另一个页面，回去后继续，或在此页面发送"
+                    ? translateStudio("studioCopy.s2257e1d8bb7e")
                     : outboxDispatchBlocker === "item_busy"
                       ? outbox.items[0]?.status === "editing"
-                          ? "第 1 条编辑完成后继续"
+                          ? translateStudio("studioCopy.s61fd8a01a9fe")
                           : outbox.items[0]?.status === "failed"
-                            ? "第 1 条没发出去，处理后继续"
-                            : "处理中…"
+                            ? translateStudio("studioCopy.sd903206875a7")
+                            : translateStudio("studioCopy.sd3d21191f32e")
                       : outboxDispatchBlocker === "not_ready"
-                        ? "正在准备…"
+                        ? translateStudio("studioCopy.sf07335163e36")
                         : outboxDispatchBlocker === null
-                          ? "正在发送…"
+                          ? translateStudio("studioCopy.s22eb0f8779ab")
                           : "";
 
     const outboxPrimaryAction = (item: AgentOutboxItem): AgentOutboxPrimaryAction => {
-        if (agentRunAcceptsInterjection(run) || stopping) return { kind: "interject", label: "插话", disabledReason: agentOutboxInterjectBlocker(item, outboxInterjectContext()) };
+        if (agentRunAcceptsInterjection(run) || stopping) return { kind: "interject", label: translateStudio("studioCopy.sfd6d4b509995"), disabledReason: agentOutboxInterjectBlocker(item, outboxInterjectContext()) };
         const kind = pendingQuestion ? "answer" : "send";
         const differentTarget = !sameAgentRequestTarget(item, { canvasId, pageContext });
         const fixedTarget = differentTarget && Boolean(item.displayText && item.displayText !== item.text);
-        const label = fixedTarget ? "回到原页面后发送" : differentTarget ? "在此页面发送" : pendingQuestion ? "作为回答发送" : item.status === "failed" ? "重试" : "立即发送";
+        const label = fixedTarget
+            ? translateStudio("studioCopy.se1bf26d5df63")
+            : differentTarget
+              ? translateStudio("studioCopy.s7d07bce387ca")
+              : pendingQuestion
+                ? translateStudio("studioCopy.s8243ceb40f44")
+                : item.status === "failed"
+                  ? translateStudio("studioCopy.sb8784c8dd563")
+                  : translateStudio("studioCopy.s5683dc19bd55");
         const disabledReason = running
-            ? "本轮收尾中，结束后再发"
+            ? translateStudio("studioCopy.sc0b7e0337291")
             : fixedTarget
-              ? "这条消息绑定了原分镜，请回到原页面及镜头后发送"
+              ? translateStudio("studioCopy.s58f003244384")
               : busy || pendingNow?.request
-                ? "上一条消息确认后再发"
+                ? translateStudio("studioCopy.s64f3fb3d2c32")
                 : run && connectionStatus !== "connected"
-                  ? "连接断开，恢复后再发"
+                  ? translateStudio("studioCopy.s6753cf9cf673")
                   : otherAgentRunning
-                    ? "画布上有别的 Agent 在运行"
+                    ? translateStudio("studioCopy.s0650ea719494")
                     : !outboxDispatchReady
-                      ? "正在准备…"
+                      ? translateStudio("studioCopy.sf07335163e36")
                       : item.status !== "queued" && item.status !== "failed"
-                        ? "正在处理"
+                        ? translateStudio("studioCopy.s3b7e27cb4379")
                         : null;
         return { kind, label, disabledReason };
     };
 
     const outboxItemMeta = (item: AgentOutboxItem) => {
         const parts: string[] = [];
-        if (item.canvasId !== canvasId) parts.push(item.canvasId ? "排在另一个画布" : "排在画布外");
-        else if (!sameAgentRequestTarget(item, { canvasId, pageContext })) parts.push("针对另一个页面或分镜");
-        if (item.settings.model && item.settings.model !== selectedModel) parts.push(`模型：${modelDisplayName(config, item.settings.model)}`);
+        if (item.canvasId !== canvasId) parts.push(item.canvasId ? translateStudio("studioCopy.see2bef16e1d3") : translateStudio("studioCopy.sb350b6efc1d6"));
+        else if (!sameAgentRequestTarget(item, { canvasId, pageContext })) parts.push(translateStudio("studioCopy.s76a650d10f7e"));
+        if (item.settings.model && item.settings.model !== selectedModel) parts.push(translateStudio("studioCopy.sa68ac7b1da51", { p0: modelDisplayName(config, item.settings.model) }));
         if (item.settings.permissionMode !== permissionMode) parts.push(agentPermissionLabel(item.settings.permissionMode));
-        if (item.focusNodeIds.length && item.canvasId === canvasId) parts.push(`带 ${item.focusNodeIds.length} 个选中节点${item.focusNodeOmittedCount ? `（另 ${item.focusNodeOmittedCount} 个超出上限）` : ""}`);
+        if (item.focusNodeIds.length && item.canvasId === canvasId)
+            parts.push(translateStudio("studioCopy.s692047591167", { p0: item.focusNodeIds.length, p1: item.focusNodeOmittedCount ? translateStudio("studioCopy.sf424c39ac803", { p0: item.focusNodeOmittedCount }) : "" }));
         return parts.join(" · ");
     };
 
@@ -2519,7 +2538,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                             { ...panelLayout.style, "--agent-surface-base": theme.node.panel, "--agent-ink": theme.node.text, "--agent-accent": theme.accent.primary, "--agent-shadow-color": theme.spatial.shadow } as CSSProperties &
                                 Record<`--${string}`, string>
                         }
-                        aria-label="Agent 工作台"
+                        aria-label={translateStudio("studioCopy.s37c222dc1b56")}
                         data-popover-anchor-container
                         data-canvas-no-zoom
                         data-canvas-wheel-scroll
@@ -2530,7 +2549,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                         {dropActive ? (
                             <div className="agent-drop-overlay" aria-hidden="true">
                                 <ImagePlus className="size-5" />
-                                <span>{insertAgentFiles ? "松开以添加到对话：图片会放到画布上，再引用给 Agent" : "进入画布后才能添加图片"}</span>
+                                <span>{insertAgentFiles ? translateStudio("studioCopy.s4fe54e0e52be") : translateStudio("studioCopy.s55b448ce6721")}</span>
                             </div>
                         ) : null}
                         {dock.active ? (
@@ -2539,11 +2558,11 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                                 role="separator"
                                 tabIndex={0}
                                 aria-orientation="vertical"
-                                aria-label="调整 Agent 面板宽度"
+                                aria-label={translateStudio("studioCopy.s5c88a79865ef")}
                                 aria-valuenow={dock.width}
                                 aria-valuemin={dock.bounds.min}
                                 aria-valuemax={dock.bounds.max}
-                                title="拖动调整宽度，也可用左右方向键调整"
+                                title={translateStudio("studioCopy.sdfd94a543648")}
                                 data-agent-resize="dock"
                                 className="agent-panel-dock-resizer"
                                 onKeyDown={panelLayout.onResizeKeyDown}
@@ -2554,8 +2573,8 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                                 <div data-agent-resize="west" className="absolute bottom-5 left-0 top-5 z-10 hidden w-2 cursor-w-resize touch-none sm:block" />
                                 <button
                                     type="button"
-                                    aria-label="调整 Agent 面板大小"
-                                    title="拖动调整宽高，也可用方向键调整"
+                                    aria-label={translateStudio("studioCopy.s0a419ee9873e")}
+                                    title={translateStudio("studioCopy.s86a7f2fa897a")}
                                     data-agent-resize="northwest"
                                     className="agent-panel-resize-corner absolute left-1 top-2 z-10 hidden size-5 cursor-nw-resize touch-none place-items-center rounded-md opacity-60 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-2 sm:grid"
                                     onKeyDown={panelLayout.onResizeKeyDown}
@@ -2617,7 +2636,9 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                                     <AgentHistory
                                         conversations={conversations}
                                         activeConversationId={activeConversationId}
-                                        disabledReason={canSwitchConversation() ? undefined : running || busy ? "本轮结束后可切换对话" : cloudOpeningId ? "正在打开对话…" : "当前对话尚未就绪，暂时无法切换"}
+                                        disabledReason={
+                                            canSwitchConversation() ? undefined : running || busy ? translateStudio("studioCopy.s1d2d12964ec7") : cloudOpeningId ? translateStudio("studioCopy.s9be6199949c6") : translateStudio("studioCopy.s98b337439552")
+                                        }
                                         onBack={() => setView("chat")}
                                         onNew={newConversation}
                                         onOpen={(conversation) => void openConversation(conversation)}
@@ -2665,7 +2686,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                                                 const text = buildAgentDebugExport({ canvasId, conversationId: activeConversationId, messages, run: snapshot, approval, model: selectedModel, permissionMode, snapshotError });
                                                 saveAs(new Blob([text], { type: "application/json;charset=utf-8" }), `agent-debug-${activeConversationId}-${Date.now()}.json`);
                                             })()
-                                                .catch((cause) => setMessages((current) => appendAgentError(current, `export-${Date.now()}`, cause, "导出失败")))
+                                                .catch((cause) => setMessages((current) => appendAgentError(current, `export-${Date.now()}`, cause, translateStudio("studioCopy.s6e4445df6957"))))
                                                 .finally(() => setExporting(false));
                                         }}
                                         onSettings={() => {
@@ -2679,20 +2700,20 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                                     />
                                     {cloudHistoryError || (canvasId && !cloudHistoryReady) ? (
                                         <div role="status" className="flex items-center justify-between gap-2 px-5 py-2 text-xs" style={{ color: theme.node.muted }}>
-                                            <span>{cloudHistoryError ? "云端对话暂时未同步，本机草稿已保留。" : "正在同步此画布的云端对话…"}</span>
+                                            <span>{cloudHistoryError ? translateStudio("studioCopy.s46e478aff87d") : translateStudio("studioCopy.s78553af14aa8")}</span>
                                             {cloudHistoryError ? (
                                                 <Button size="small" loading={cloudHistoryLoading} onClick={() => setCloudRefreshEpoch((value) => value + 1)}>
-                                                    重新同步
+                                                    {translateStudio("studioCopy.s4a7af23b6505")}
                                                 </Button>
                                             ) : null}
                                         </div>
                                     ) : null}
                                     {run && connectionStatus !== "connected" ? (
                                         <div role="status" className="flex items-center justify-between gap-2 px-5 py-2 text-xs" style={{ color: theme.node.muted }}>
-                                            <span>{connectionStatus === "disconnected" ? "连接已断开，服务端任务可能仍在执行；运行记录已保留" : "正在连接并校准运行状态…"}</span>
+                                            <span>{connectionStatus === "disconnected" ? translateStudio("studioCopy.s47cca5f4ea0c") : translateStudio("studioCopy.s7af26ede9743")}</span>
                                             {connectionStatus === "disconnected" ? (
                                                 <Button size="small" onClick={() => setConnectionEpoch((value) => value + 1)}>
-                                                    重新连接
+                                                    {translateStudio("studioCopy.s68891ab35cab")}
                                                 </Button>
                                             ) : null}
                                         </div>
@@ -2738,19 +2759,22 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                                     />
                                     {canvasCloudConversation && !canvasCloudConversationIsCurrent ? (
                                         <div role="status" className="flex items-center justify-between gap-2 px-5 py-2 text-xs" style={{ color: theme.node.muted }}>
-                                            <span>此画布有可接续的云端对话。{prompt.trim() ? "未发送内容会保留在原对话。" : "手机、电脑可查看同一进度。"}</span>
+                                            <span>
+                                                {translateStudio("studioCopy.sbb8da4811c9d")}
+                                                {prompt.trim() ? translateStudio("studioCopy.s4bc1881170ff") : translateStudio("studioCopy.se396973b2c87")}
+                                            </span>
                                             <Button
                                                 size="small"
                                                 loading={cloudOpeningId === canvasCloudConversation.id}
                                                 disabled={busy || running || !pendingHydrated || Boolean(pendingSubmission.current) || Boolean(cloudOpeningId)}
                                                 onClick={() => void openConversation(canvasCloudConversation)}
                                             >
-                                                接续此画布对话
+                                                {translateStudio("studioCopy.s14537f22668c")}
                                             </Button>
                                         </div>
                                     ) : otherAgentRunning ? (
                                         <div role="status" className="px-5 py-2 text-xs" style={{ color: theme.node.muted }}>
-                                            {canvasAgent?.cleanupPending ? "当前画布的 Agent 正在收尾，完成后即可使用" : "当前画布有正在执行的 Agent 任务，正在同步对话；同步前暂不重复发送"}
+                                            {canvasAgent?.cleanupPending ? translateStudio("studioCopy.s1e74379fa2d7") : translateStudio("studioCopy.sbd112689916e")}
                                         </div>
                                     ) : null}
                                     {planVisible ? (
@@ -2777,9 +2801,9 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                                     ) : null}
                                     {historyHydrated && !pendingHydrated ? (
                                         <div className="flex items-center gap-2 px-5 py-2 text-xs" role="status">
-                                            <span>提交记录尚未确认，输入保留；画布可继续编辑。</span>
+                                            <span>{translateStudio("studioCopy.sb343dc22a00c")}</span>
                                             <Button size="small" onClick={() => setHistoryRestoreAttempt((attempt) => attempt + 1)}>
-                                                重新读取记录
+                                                {translateStudio("studioCopy.s226e7cc4e597")}
                                             </Button>
                                         </div>
                                     ) : null}
@@ -2795,7 +2819,11 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                                         primaryDisabled={composerSubmitMode === "queue" && outboxIsFull}
                                         sending={busy}
                                         running={running}
-                                        placeholder={!canvasId && pageContext ? "想调整哪个镜头？也可以先读本集分镜" : ["说说你的创作想法", canvasId && "@ 引用节点", canUseSkills && "/ 或 、 引用技能"].filter(Boolean).join("，")}
+                                        placeholder={
+                                            !canvasId && pageContext
+                                                ? translateStudio("studioCopy.seded1e86d3ab")
+                                                : [translateStudio("studioCopy.s0e42d947c1a2"), canvasId && translateStudio("studioCopy.s048464018016"), canUseSkills && translateStudio("studioCopy.s0fabe1b1c82d")].filter(Boolean).join(" · ")
+                                        }
                                         theme={theme}
                                         onPromptChange={(value) => {
                                             if (!outboxEdit && !resolveAgentPromptPrefill(value, prefilledSubmissionRef.current)) prefilledSubmissionRef.current = null;
@@ -2849,7 +2877,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
                                                     popoverClassName="agent-model-picker-popover"
                                                     showSelectedPrice={false}
                                                     showOptionPrices
-                                                    placeholder="选择文本模型"
+                                                    placeholder={translateStudio("studioCopy.sd9e9e57a98a6")}
                                                 />
                                                 <AgentContextRing view={presentAgentContextUsage(contextUsage)} theme={theme} />
                                             </>

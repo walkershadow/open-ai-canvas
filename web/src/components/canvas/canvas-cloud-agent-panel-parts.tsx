@@ -1,4 +1,6 @@
+import { translate as translateStudio } from "@/i18n";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
+import { translate } from "@/i18n";
 // 画布 Agent 面板的展示组件：悬浮入口、标题栏、上下文用量环、历史会话、对话区、
 // 输入区控件与审批卡片。
 //
@@ -83,9 +85,9 @@ export const AgentLauncher = memo(function AgentLauncher({
         void (async () => {
             try {
                 const response = await fetch(bundleManifestURL, { credentials: "include", signal: controller.signal });
-                if (!response.ok) throw new Error(`无法读取 Agent 动画包（HTTP ${response.status}）`);
+                if (!response.ok) throw new Error(translateStudio("studioCopy.sc4d9b894685e", { p0: response.status }));
                 const manifest: unknown = await response.json();
-                if (!isAgentAvatarBundleManifest(manifest)) throw new Error("avatar.json 格式无效");
+                if (!isAgentAvatarBundleManifest(manifest)) throw new Error(translateStudio("studioCopy.s81157e502f1b"));
                 setBundleManifestState({ url: bundleManifestURL, manifest });
             } catch {
                 if (!controller.signal.aborted) setBundleManifestState({ url: bundleManifestURL, manifest: null });
@@ -119,7 +121,7 @@ export const AgentLauncher = memo(function AgentLauncher({
             if (next) localStorage.setItem(AGENT_LAUNCHER_COLLAPSED_KEY, "1");
             else localStorage.removeItem(AGENT_LAUNCHER_COLLAPSED_KEY);
         } catch (error) {
-            console.warn("Agent 形象收起状态无法保存", error);
+            console.warn(translateStudio("studioCopy.sbb781e5d7792"), error);
         }
     };
     const media = Boolean(mediaURL && !mediaError);
@@ -147,8 +149,8 @@ export const AgentLauncher = memo(function AgentLauncher({
         <>
             <motion.button
                 type="button"
-                aria-label={`打开${appearance.agentName}`}
-                title={live && live2DError ? live2DError : `${approvalPending ? "Agent 等待你的审批" : "打开 Agent 助手"} · 拖动可调整位置，聚焦后可用方向键移动`}
+                aria-label={translate("studio.openAgent", { name: appearance.agentName })}
+                title={live && live2DError ? live2DError : translate(approvalPending ? "studio.approvalHelp" : "studio.agentHelp")}
                 className={cn(
                     "canvas-agent-launcher fixed z-[var(--z-panel-floating)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/35",
                     dragging && "is-dragging",
@@ -205,8 +207,8 @@ export const AgentLauncher = memo(function AgentLauncher({
                             <span />
                             <span />
                         </span>
-                        <span aria-hidden="true">正在唤醒…</span>
-                        <span className="sr-only">正在加载助手形象</span>
+                        <span aria-hidden="true">{translateStudio("studioCopy.s929a77a06086")}</span>
+                        <span className="sr-only">{translateStudio("studioCopy.s510bdfcce733")}</span>
                     </span>
                 ) : appearance.launcherLabel && !collapsed ? (
                     <span className="canvas-agent-launcher-label">{appearance.launcherLabel}</span>
@@ -217,7 +219,7 @@ export const AgentLauncher = memo(function AgentLauncher({
                     </span>
                 ) : null}
                 {!avatarLoading ? <span className={cn("canvas-agent-launcher-status", approvalPending && "is-pending")} style={{ "--canvas-agent-status-color": statusColor } as CSSProperties} /> : null}
-                {approvalPending ? <span className="canvas-agent-launcher-badge">待审批</span> : null}
+                {approvalPending ? <span className="canvas-agent-launcher-badge">{translateStudio("studioCopy.sdcb49342a5e5")}</span> : null}
             </motion.button>
             {showToggle ? (
                 <button
@@ -225,9 +227,9 @@ export const AgentLauncher = memo(function AgentLauncher({
                     className="canvas-agent-launcher-toggle fixed z-[calc(var(--z-panel-floating)+1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/35"
                     // 只有身体热区可点时，按钮贴在热区左上角，而不是悬在透明外框的角上。
                     style={{ right: position.right + width * (1 - (hitInset?.side ?? 0)) - 14, bottom: position.bottom + height * (1 - (hitInset?.top ?? 0)) - 14, color: theme.node.text } as CSSProperties}
-                    aria-label={collapsed ? `展开${appearance.agentName}形象` : `收起${appearance.agentName}形象`}
+                    aria-label={translate(collapsed ? "studio.expandAgent" : "studio.collapseAgent", { name: appearance.agentName })}
                     aria-pressed={collapsed}
-                    title={collapsed ? "展开形象" : "收起形象，只保留小入口"}
+                    title={translate(collapsed ? "studio.expandAgent" : "studio.collapseAgent", { name: appearance.agentName })}
                     data-canvas-no-zoom
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={(event) => {
@@ -293,25 +295,34 @@ export function AgentHeader({
     const appearance = useEffectiveCanvasAppearance();
     const modifierJ = agentModifierShortcut("J");
     const modifierEnter = agentModifierShortcut("Enter");
-    const title = hasMessages ? conversationTitle || agentCopy(appearance.panelTitle, appearance.agentName) : "新对话";
+    const title = hasMessages ? conversationTitle || agentCopy(appearance.panelTitle, appearance.agentName) : translateStudio("studioCopy.sea4b29f58f87");
     const moreItems = [
-        ...(onToggleDock ? [{ key: "dock", icon: docked ? <PictureInPicture2 className="size-3.5" /> : <PanelRight className="size-3.5" />, label: docked ? "改为浮动窗口" : "停靠到画布右侧", onClick: onToggleDock }] : []),
-        { key: "settings", icon: <Settings2 className="size-3.5" />, label: "Agent 设置", onClick: onSettings },
-        { key: "layout", icon: <Scaling className="size-3.5" />, label: docked ? "恢复默认宽度" : "恢复默认大小和位置", onClick: onResetLayout },
-        { key: "export", icon: <Download className="size-3.5" />, label: exporting ? "正在导出调试记录…" : "导出调试记录（分享前请检查隐私）", disabled: exporting, onClick: onExport },
+        ...(onToggleDock
+            ? [
+                  {
+                      key: "dock",
+                      icon: docked ? <PictureInPicture2 className="size-3.5" /> : <PanelRight className="size-3.5" />,
+                      label: docked ? translateStudio("studioCopy.sc4916c331ef1") : translateStudio("studioCopy.s4813bedb3a1b"),
+                      onClick: onToggleDock,
+                  },
+              ]
+            : []),
+        { key: "settings", icon: <Settings2 className="size-3.5" />, label: translateStudio("studioCopy.s8532a0fa68db"), onClick: onSettings },
+        { key: "layout", icon: <Scaling className="size-3.5" />, label: docked ? translateStudio("studioCopy.s9732d1c1db49") : translateStudio("studioCopy.sc0a2bd729ef1"), onClick: onResetLayout },
+        { key: "export", icon: <Download className="size-3.5" />, label: exporting ? translateStudio("studioCopy.s1fe8a03cdb51") : translateStudio("studioCopy.sf9b503e3b969"), disabled: exporting, onClick: onExport },
         { type: "divider" as const },
         {
             key: "shortcuts",
             type: "group" as const,
-            label: "快捷键",
+            label: translateStudio("studioCopy.see2638183d3e"),
             // 只是说明，不可点：左边是动作，右边是按键。
             children: [
-                ["toggle", "打开或收起 Agent", [modifierJ]],
-                ["send", "发送", ["Enter"]],
-                ["newline", "换行", ["Shift+Enter"]],
-                ["queue", "运行中排队", ["Enter"]],
-                ["interject", "运行中插话", [modifierEnter]],
-                ["stop", "停止本轮", ["Esc", "Esc"]],
+                ["toggle", translateStudio("studioCopy.scdfb50036a65"), [modifierJ]],
+                ["send", translateStudio("studioCopy.sedecf0ae6e51"), ["Enter"]],
+                ["newline", translateStudio("studioCopy.sbd609a8e2d40"), ["Shift+Enter"]],
+                ["queue", translateStudio("studioCopy.s87f015d47cf0"), ["Enter"]],
+                ["interject", translateStudio("studioCopy.sd89ee6d42622"), [modifierEnter]],
+                ["stop", translateStudio("studioCopy.s2e44e7329f47"), ["Esc", "Esc"]],
             ].map(([key, action, keys]) => ({
                 key: `shortcut-${key as string}`,
                 disabled: true,
@@ -331,7 +342,7 @@ export function AgentHeader({
     return (
         <header data-agent-drag-handle className="agent-panel-header flex shrink-0 items-center gap-3">
             <div className="min-w-0 flex-1">
-                <button type="button" className="agent-panel-title-button" onClick={onHistory} aria-label={`历史对话，当前：${title}`} title="切换历史对话">
+                <button type="button" className="agent-panel-title-button" onClick={onHistory} aria-label={translateStudio("studioCopy.s49338157f8ab", { p0: title })} title={translateStudio("studioCopy.scd7579fc20fc")}>
                     <span className="agent-panel-mark" aria-hidden="true">
                         <Clapperboard className="size-4" />
                     </span>
@@ -344,25 +355,31 @@ export function AgentHeader({
                 {statusLabel}
             </span>
             <div className="agent-header-actions flex items-center gap-0.5" style={{ color: theme.node.muted }}>
-                <Button type="text" shape="circle" icon={<MessageSquarePlus className="size-4" />} onClick={onNew} aria-label="新建对话" title="新建对话" />
+                <Button type="text" shape="circle" icon={<MessageSquarePlus className="size-4" />} onClick={onNew} aria-label={translateStudio("studioCopy.s6897a8ef070b")} title={translateStudio("studioCopy.s6897a8ef070b")} />
                 {/* 不常用的入口收进「更多」：设置、恢复默认大小、导出调试记录，以及快捷键说明。 */}
                 <Dropdown trigger={["click"]} placement="bottomRight" menu={{ items: moreItems }}>
-                    <Button type="text" shape="circle" icon={exporting ? <LoaderCircle className="size-4 animate-spin" /> : <Ellipsis className="size-4" />} aria-label="更多" title="更多：Agent 设置、恢复默认大小、导出调试记录、快捷键" />
+                    <Button
+                        type="text"
+                        shape="circle"
+                        icon={exporting ? <LoaderCircle className="size-4 animate-spin" /> : <Ellipsis className="size-4" />}
+                        aria-label={translateStudio("studioCopy.s38844b135cf7")}
+                        title={translateStudio("studioCopy.s4391e0eacf70")}
+                    />
                 </Dropdown>
-                <Button type="text" shape="circle" icon={<X className="size-4" />} onClick={onCollapse} aria-label="收起 Agent" title={`收起（${modifierJ}）`} />
+                <Button type="text" shape="circle" icon={<X className="size-4" />} onClick={onCollapse} aria-label={translateStudio("studioCopy.sf2f99eae496f")} title={translateStudio("studioCopy.scb8ddce53770", { p0: modifierJ })} />
             </div>
         </header>
     );
 }
 
 export const CONTEXT_PHASE_LABEL: Record<AgentContextPhase, string> = {
-    idle: "尚未测量",
-    unknown: "窗口未知",
-    ok: "上下文充足",
-    watch: "接近压缩",
-    compress: "即将压缩",
-    compacting: "正在压缩",
-    stale: "压缩后待刷新",
+    idle: translateStudio("studioCopy.s23f1306f0818"),
+    unknown: translateStudio("studioCopy.s1267ef54372e"),
+    ok: translateStudio("studioCopy.s1b2872ebad91"),
+    watch: translateStudio("studioCopy.s63b1e6faa638"),
+    compress: translateStudio("studioCopy.sea6e81731ac0"),
+    compacting: translateStudio("studioCopy.s34ee864936c6"),
+    stale: translateStudio("studioCopy.s4ce3e23ad6cb"),
 };
 
 export function formatContextCount(tokens: number | undefined) {
@@ -376,7 +393,7 @@ export function formatContextBytes(bytes: number | undefined) {
     if (bytes === undefined) return "—";
     if (bytes >= 1_000_000) return `${Math.round(bytes / 100_000) / 10} MB`;
     if (bytes >= 1_000) return `${Math.round(bytes / 100) / 10} KB`;
-    return `${Math.round(bytes).toLocaleString("zh-CN")} 字节`;
+    return translateStudio("studioCopy.sa89a73ac028a", { p0: Math.round(bytes).toLocaleString("zh-CN") });
 }
 
 export function AgentContextRing({ view, theme }: { view: AgentContextUsageView; theme: CanvasTheme }) {
@@ -391,8 +408,15 @@ export function AgentContextRing({ view, theme }: { view: AgentContextUsageView;
     const protocolBytes = formatContextBytes(view.protocolBytes);
     const usedRatio = view.ratio === undefined ? 0 : Math.max(0, Math.min(1, view.ratio));
     const phaseLabel = CONTEXT_PHASE_LABEL[view.phase];
-    const sourceLabel = view.tokenSource === "pi" ? "Pi 会话估算" : "未测量";
-    const usageHeading = view.ratio !== undefined ? `上下文已用 ${percent}` : view.phase === "idle" ? "上下文用量" : view.phase === "unknown" ? "上下文窗口未知" : `上下文${view.label}`;
+    const sourceLabel = view.tokenSource === "pi" ? translateStudio("studioCopy.s4f96acaca0ea") : translateStudio("studioCopy.sd5c29499c6c8");
+    const usageHeading =
+        view.ratio !== undefined
+            ? translateStudio("studioCopy.s980c6eb9088c", { p0: percent })
+            : view.phase === "idle"
+              ? translateStudio("studioCopy.s06d7b2e31d30")
+              : view.phase === "unknown"
+                ? translateStudio("studioCopy.se3aeb93be36b")
+                : translateStudio("studioCopy.sc4ff1c6b072a", { p0: view.label });
 
     return (
         <Popover
@@ -409,7 +433,7 @@ export function AgentContextRing({ view, theme }: { view: AgentContextUsageView;
             styles={{ root: { "--agent-surface-base": theme.node.panel, "--agent-ink": theme.node.text, "--agent-accent": theme.accent.primary } as CSSProperties }}
             content={
                 <div className="agent-context-panel" data-phase={view.phase}>
-                    <span className="agent-context-eyebrow">下一次请求 · 上下文窗口占用</span>
+                    <span className="agent-context-eyebrow">{translateStudio("studioCopy.s5b0336894624")}</span>
                     <div className="agent-context-panel-head">
                         <strong>{usageHeading}</strong>
                         {view.phase !== "ok" ? <span className={`agent-context-phase is-${view.phase}`}>{phaseLabel}</span> : null}
@@ -419,7 +443,10 @@ export function AgentContextRing({ view, theme }: { view: AgentContextUsageView;
                             <>
                                 <strong>{used}</strong>
                                 <span>/ {budget} Token</span>
-                                <em>剩余 {remaining}</em>
+                                <em>
+                                    {translateStudio("studioCopy.sd6822b04178d")}
+                                    {remaining}
+                                </em>
                             </>
                         ) : (
                             <>
@@ -429,10 +456,17 @@ export function AgentContextRing({ view, theme }: { view: AgentContextUsageView;
                         )}
                     </div>
                     <div className="agent-context-progress-head">
-                        <span>上下文窗口占用</span>
+                        <span>{translateStudio("studioCopy.sececb20adbc4")}</span>
                         <strong>{percent}</strong>
                     </div>
-                    <div className="agent-context-progress" role="progressbar" aria-label={`上下文已用 ${percent}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={view.ratio === undefined ? undefined : Math.round(view.ratio * 100)}>
+                    <div
+                        className="agent-context-progress"
+                        role="progressbar"
+                        aria-label={translateStudio("studioCopy.s980c6eb9088c", { p0: percent })}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={view.ratio === undefined ? undefined : Math.round(view.ratio * 100)}
+                    >
                         <span style={{ width: `${usedRatio * 100}%` }} />
                         {marker ? <i style={{ left: `${marker * 100}%` }} aria-hidden="true" /> : null}
                     </div>
@@ -449,14 +483,14 @@ export function AgentContextRing({ view, theme }: { view: AgentContextUsageView;
                             {view.protocolBytes !== undefined ? (
                                 <li className="is-secondary">
                                     <span className="agent-context-breakdown-dot" aria-hidden="true" />
-                                    <span className="agent-context-breakdown-label">协议外壳</span>
+                                    <span className="agent-context-breakdown-label">{translateStudio("studioCopy.s56ed47d69936")}</span>
                                     <span className="agent-context-breakdown-value">{protocolBytes}</span>
                                 </li>
                             ) : null}
                             {view.remainingTokens !== undefined ? (
                                 <li className="is-muted">
                                     <span className="agent-context-breakdown-dot" aria-hidden="true" />
-                                    <span className="agent-context-breakdown-label">未使用</span>
+                                    <span className="agent-context-breakdown-label">{translateStudio("studioCopy.sfa73ed85e86a")}</span>
                                     <span className="agent-context-breakdown-value">{remaining}</span>
                                 </li>
                             ) : null}
@@ -465,21 +499,33 @@ export function AgentContextRing({ view, theme }: { view: AgentContextUsageView;
                     <div className="agent-context-panel-foot">
                         <span>
                             {sourceLabel}
-                            {view.tokenSource === "pi" ? " · 不是计费 Token" : ""}
+                            {view.tokenSource === "pi" ? translateStudio("studioCopy.sd9227542455b") : ""}
                         </span>
-                        {view.compactAtTokens ? <span>压缩线 {formatContextCount(view.compactAtTokens)}</span> : null}
+                        {view.compactAtTokens ? (
+                            <span>
+                                {translateStudio("studioCopy.s8434ddd42fa4")}
+                                {formatContextCount(view.compactAtTokens)}
+                            </span>
+                        ) : null}
                     </div>
                     {view.compactionError ? (
                         <p className="agent-context-note" role="status">
                             {view.compactionError}
                         </p>
                     ) : view.lastCompaction ? (
-                        <p className="agent-context-note">本轮已完成一次上下文压缩，下一次读数会刷新。</p>
+                        <p className="agent-context-note">{translateStudio("studioCopy.s5b353f0b1799")}</p>
                     ) : null}
                 </div>
             }
         >
-            <button type="button" className={`agent-context-ring is-${view.phase}`} aria-label={`${usageHeading}，${phaseLabel}。点击查看明细`} aria-expanded={open} title="查看上下文用量" onPointerDown={(event) => event.stopPropagation()}>
+            <button
+                type="button"
+                className={`agent-context-ring is-${view.phase}`}
+                aria-label={translateStudio("studioCopy.sf1893139f9ea", { p0: usageHeading, p1: phaseLabel })}
+                aria-expanded={open}
+                title={translateStudio("studioCopy.sfdc26757f998")}
+                onPointerDown={(event) => event.stopPropagation()}
+            >
                 <span
                     className="agent-context-ring-visual"
                     aria-hidden="true"
@@ -629,7 +675,9 @@ export function AgentConversation({
     const liveActivity = busy && !approval && activity === "running";
     const tailItem = tail?.kind === "activity" ? tail.items.at(-1) : tail?.item;
     const inlineActivity = liveActivity && ((tail?.kind === "activity" && tailItem?.role === "tool") || (tailItem?.role === "assistant" && tailItem.streaming));
-    const activityLabel = { submitting: "正在发送…", queued: "等待启动", running: "正在处理", stopping: "正在停止…" }[activity];
+    const activityLabel = { submitting: translateStudio("studioCopy.s22eb0f8779ab"), queued: translateStudio("studioCopy.s8c50c1341b86"), running: translateStudio("studioCopy.s3b7e27cb4379"), stopping: translateStudio("studioCopy.s8a99be840844") }[
+        activity
+    ];
     const replyOptionsEnabled = Boolean(onReplyOption) && !busy && !approval;
     const replyTarget = useMemo(() => (replyOptionsEnabled ? agentReplyOptionsTarget(messages) : null), [messages, replyOptionsEnabled]);
     // 父组件每次渲染（例如输入框每敲一个字）都会传入新的回调和引用表。消息组件已 memo，
@@ -696,7 +744,9 @@ export function AgentConversation({
                 <div ref={contentRef} className="agent-conversation-messages">
                     {startIndex > 0 ? (
                         <button type="button" className="agent-load-earlier" onClick={() => setVisibleCount((count) => count + 80)}>
-                            查看更早的 {Math.min(startIndex, 80)} 条记录
+                            {translateStudio("studioCopy.s1578e48bc0e5")}
+                            {Math.min(startIndex, 80)}
+                            {translateStudio("studioCopy.s6016bf63b0ff")}
                         </button>
                     ) : null}
                     {segments.slice(startIndex).map((segment, offset) => {
@@ -766,9 +816,9 @@ export function AgentConversation({
                 </div>
             </div>
             {awayFromBottom ? (
-                <button type="button" className="agent-scroll-latest" onClick={scrollToLatest} aria-label={unseenCount > 0 ? `有 ${unseenCount} 条新消息，回到底部` : "回到底部"}>
+                <button type="button" className="agent-scroll-latest" onClick={scrollToLatest} aria-label={unseenCount > 0 ? translateStudio("studioCopy.s152d54543315", { p0: unseenCount }) : translateStudio("studioCopy.s2fdb6c468166")}>
                     <ArrowDown className="size-3.5" aria-hidden="true" />
-                    {unseenCount > 0 ? `${unseenCount} 条新消息` : "回到底部"}
+                    {unseenCount > 0 ? translateStudio("studioCopy.s5896f30205bd", { p0: unseenCount }) : translateStudio("studioCopy.s2fdb6c468166")}
                 </button>
             ) : null}
         </div>
@@ -803,7 +853,7 @@ export function ComposerControls({
     const thinkingAnchor = usePopoverAnchorAlign(thinkingOpen);
     const thinking = modelCapabilityConfigFor(config, selectedModel).text?.thinking || LEGACY_TEXT_THINKING_CONFIG;
     const levels = thinkingLevelsFor(thinking);
-    const thinkingLabel = reasoningMode === "auto" ? "默认" : reasoningMode === "deep" ? "深入" : THINKING_LEVEL_LABELS[reasoningMode];
+    const thinkingLabel = reasoningMode === "auto" ? translateStudio("studioCopy.s844b8cc8dff7") : reasoningMode === "deep" ? translateStudio("studioCopy.se952e0cafb0e") : THINKING_LEVEL_LABELS[reasoningMode];
     const permissionVisual = agentPermissionVisual(permissionMode);
     const PermissionIcon = permissionVisual.icon;
     return (
@@ -814,8 +864,8 @@ export function ComposerControls({
                     type="button"
                     className="agent-permission-trigger"
                     style={{ "--agent-permission-color": permissionVisual.color } as CSSProperties}
-                    aria-label={`执行权限：${agentPermissionLabel(permissionMode)}，点击切换`}
-                    title={`执行权限：${agentPermissionLabel(permissionMode)}，点击切换`}
+                    aria-label={translateStudio("studioCopy.sff201cd66b30", { p0: agentPermissionLabel(permissionMode) })}
+                    title={translateStudio("studioCopy.sff201cd66b30", { p0: agentPermissionLabel(permissionMode) })}
                 >
                     <PermissionIcon className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="agent-permission-label">{agentPermissionShortLabel(permissionMode)}</span>
@@ -826,15 +876,15 @@ export function ComposerControls({
                     type="button"
                     className="agent-skills-trigger flex h-8 shrink-0 items-center gap-1 rounded-md px-2 text-[var(--fs-label)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/25"
                     style={{ color: selectedSkillCount ? theme.accent.primary : theme.node.muted, background: skillsOpen ? theme.node.fill : "transparent" }}
-                    aria-label={`打开 Skills 技能库${selectedSkillCount ? `，本对话已固定 ${selectedSkillCount} 个` : ""}`}
+                    aria-label={translateStudio("studioCopy.sd4d0872d3ffb", { p0: selectedSkillCount ? translateStudio("studioCopy.sce02ffbe8df6", { p0: selectedSkillCount }) : "" })}
                     aria-expanded={skillsOpen}
                     aria-haspopup="dialog"
-                    title={selectedSkillCount ? `本对话已固定 ${selectedSkillCount} 个技能；其他已安装技能 Agent 会按任务自动查找` : "已安装的技能 Agent 会按任务自动查找"}
+                    title={selectedSkillCount ? translateStudio("studioCopy.s3978dfa4c8f9", { p0: selectedSkillCount }) : translateStudio("studioCopy.sc4954c70e5cf")}
                     onClick={() => onSkillsOpenChange(true)}
                 >
                     <Blocks className="size-3.5" aria-hidden="true" />
                     {/* 面板窄时只留图标和数量，把位置让给模型名。 */}
-                    <span className="agent-skills-label">技能</span>
+                    <span className="agent-skills-label">{translateStudio("studioCopy.s99aea2f9131a")}</span>
                     {selectedSkillCount ? <span className="tabular-nums">{selectedSkillCount}</span> : null}
                 </button>
             )}
@@ -852,7 +902,14 @@ export function ComposerControls({
                         </div>
                     }
                 >
-                    <button type="button" className="agent-thinking-trigger" aria-label={`选择推理强度：${thinkingLabel}`} title={`推理强度：${thinkingLabel}`} aria-expanded={thinkingOpen} onPointerDown={(event) => event.stopPropagation()}>
+                    <button
+                        type="button"
+                        className="agent-thinking-trigger"
+                        aria-label={translateStudio("studioCopy.sf1dfbcce5439", { p0: thinkingLabel })}
+                        title={translateStudio("studioCopy.s00c23b090381", { p0: thinkingLabel })}
+                        aria-expanded={thinkingOpen}
+                        onPointerDown={(event) => event.stopPropagation()}
+                    >
                         <Brain className="size-3.5" aria-hidden="true" />
                         <span className="agent-thinking-label">{thinkingLabel}</span>
                     </button>
@@ -924,13 +981,13 @@ export function ApprovalCard({
                     <ShieldCheck className="size-4" />
                 </span>
                 <h3>{action.title}</h3>
-                <span className="canvas-agent-approval-badge">{targetGenerating ? "已在节点中生成" : "等待你的确认"}</span>
+                <span className="canvas-agent-approval-badge">{targetGenerating ? translateStudio("studioCopy.s93f35928335d") : translateStudio("studioCopy.sd2f8459c7b2d")}</span>
             </div>
             <p className="canvas-agent-approval-description" style={{ color: theme.node.muted }}>
                 {action.description}
             </p>
             {action.items.length ? (
-                <div className="canvas-agent-approval-items" aria-label="涉及节点">
+                <div className="canvas-agent-approval-items" aria-label={translateStudio("studioCopy.s55b1fb1ad6da")}>
                     {action.items.map((item, index) => (
                         <ApprovalPreviewItemView
                             key={`${item.operation}-${item.nodeId || item.nodeTitle || index}-${index}`}
@@ -942,7 +999,7 @@ export function ApprovalCard({
                 </div>
             ) : (
                 <div className="canvas-agent-approval-empty" style={{ color: theme.node.muted }}>
-                    无法确认具体目标，继续前请重新读取画布。
+                    {translateStudio("studioCopy.sfd6420c24172")}
                 </div>
             )}
             {imageApproval ? (
@@ -952,18 +1009,18 @@ export function ApprovalCard({
             ) : null}
             {(imageApproval || videoApproval) && action.kind === "media_batch" ? (
                 <p className="canvas-agent-approval-description" style={{ color: theme.node.muted }}>
-                    模型与规格修改应用于本批次全部项目；修改视频时长会统一各项时长，提交前会重新校验模型能力与费用。
+                    {translateStudio("studioCopy.s41de98717d4c")}
                 </p>
             ) : null}
             <button type="button" className="canvas-agent-approval-reason-toggle" aria-expanded={showReason} onClick={() => setShowReason((value) => !value)} disabled={submitting}>
-                {showReason ? "收起拒绝理由" : "填写拒绝理由（可选）"}
+                {showReason ? translateStudio("studioCopy.s10dc3ed266ee") : translateStudio("studioCopy.sdc5b502d78fa")}
             </button>
             {showReason ? (
                 <Input.TextArea
                     className="canvas-agent-approval-reason"
                     value={approval.reason}
                     onChange={(event) => onReasonChange(event.target.value)}
-                    placeholder="告诉 Agent 为什么暂不执行"
+                    placeholder={translateStudio("studioCopy.s42ee29bd43c4")}
                     autoSize={{ minRows: 2, maxRows: 3 }}
                     maxLength={2000}
                     disabled={submitting}
@@ -971,7 +1028,9 @@ export function ApprovalCard({
             ) : null}
             {targetGenerating ? (
                 <p className="canvas-agent-approval-description" role="status" style={{ color: theme.node.muted }}>
-                    你已在节点《{targetGenerating.title || "未命名节点"}》上直接提交了生成，Agent 不会重复提交；本次审批会自动关闭。
+                    {translateStudio("studioCopy.sb43102979bc0")}
+                    {targetGenerating.title || translateStudio("studioCopy.s1de4a3ee0d88")}
+                    {translateStudio("studioCopy.s60120f53d79b")}
                 </p>
             ) : blockedReason && !submitting ? (
                 <p className="canvas-agent-approval-description" role="status" style={{ color: theme.node.muted }}>
@@ -985,7 +1044,7 @@ export function ApprovalCard({
                     </p>
                 ) : null}
                 <button type="button" className="canvas-agent-approval-reject" disabled={submitting || Boolean(blockedReason)} onClick={onReject}>
-                    暂不执行
+                    {translateStudio("studioCopy.sec3b7c97cc6f")}
                 </button>
                 <button
                     type="button"
@@ -996,7 +1055,7 @@ export function ApprovalCard({
                     }}
                 >
                     {submitting ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Check className="size-4" aria-hidden="true" />}
-                    {submitting ? "正在提交" : targetGenerating ? "已在节点中生成" : "同意执行"}
+                    {submitting ? translateStudio("studioCopy.s6b70462dbb4c") : targetGenerating ? translateStudio("studioCopy.s93f35928335d") : translateStudio("studioCopy.s61ad1334f9e9")}
                 </button>
             </div>
         </section>
@@ -1006,30 +1065,30 @@ export function ApprovalCard({
 export function ApprovalPreviewItemView({ item, theme, onFocusNode }: { item: ReturnType<typeof agentApprovalPresentation>["items"][number]; theme: CanvasTheme; onFocusNode?: (nodeId: string) => void }) {
     const operationLabel =
         item.operation === "add_node"
-            ? "新增"
+            ? translateStudio("studioCopy.s0006d696d8e1")
             : item.operation === "update_node"
-              ? "修改"
+              ? translateStudio("studioCopy.s37090f456516")
               : item.operation === "connect_nodes"
-                ? "连线"
+                ? translateStudio("studioCopy.sfdc2e8ffaaa6")
                 : item.operation === "arrange_nodes"
-                  ? "整理"
+                  ? translateStudio("studioCopy.sff0934736802")
                   : item.operation === "create_storyboard"
-                    ? "创建分镜"
+                    ? translateStudio("studioCopy.s48b736a11e2a")
                     : item.operation === "edit_storyboard" || item.operation === "update_drama_shot"
-                      ? "修改分镜"
+                      ? translateStudio("studioCopy.s1281af62f2b3")
                       : item.operation === "create_character"
-                        ? "创建角色卡"
+                        ? translateStudio("studioCopy.sa359f409b2bc")
                         : item.operation === "plan_step"
-                          ? "计划"
+                          ? translateStudio("studioCopy.s0f6b1949b093")
                           : item.operation === "adopt_drama_media"
-                            ? "采用到短剧"
+                            ? translateStudio("studioCopy.sbdcf0bb29e59")
                             : item.operation === "build_board"
-                              ? "搭建看板"
+                              ? translateStudio("studioCopy.s24cfe418e492")
                               : item.operation === "previs_scene_create"
-                                ? "创建场景"
+                                ? translateStudio("studioCopy.sd9c6985e08ec")
                                 : item.operation === "previs_apply_patch"
-                                  ? "修改场景"
-                                  : "生成";
+                                  ? translateStudio("studioCopy.sa9470d25d349")
+                                  : translateStudio("studioCopy.s1ad1463fe16f");
     const renderNode = (title: string | undefined, id: string | undefined, typeLabel: string | undefined, role: "source" | "target" | "node") => {
         if (!title) return null;
         const content = (
@@ -1039,7 +1098,7 @@ export function ApprovalPreviewItemView({ item, theme, onFocusNode }: { item: Re
             </>
         );
         return id && onFocusNode && item.operation !== "update_drama_shot" ? (
-            <button type="button" className="canvas-agent-approval-node canvas-agent-approval-node-button" onClick={() => onFocusNode(id)} title="定位到画布节点">
+            <button type="button" className="canvas-agent-approval-node canvas-agent-approval-node-button" onClick={() => onFocusNode(id)} title={translateStudio("studioCopy.s4117e87b3c95")}>
                 {content}
             </button>
         ) : (
@@ -1064,7 +1123,7 @@ export function ApprovalPreviewItemView({ item, theme, onFocusNode }: { item: Re
                         {item.resultTitle ? (
                             <>
                                 <span className="canvas-agent-approval-change-arrow" aria-hidden="true">
-                                    改为
+                                    {translateStudio("studioCopy.s87a354cd7d2f")}
                                 </span>
                                 <span className="canvas-agent-approval-result-title">《{item.resultTitle}》</span>
                             </>
@@ -1074,7 +1133,7 @@ export function ApprovalPreviewItemView({ item, theme, onFocusNode }: { item: Re
             </div>
             {item.fields?.length ? (
                 <div className="canvas-agent-approval-field-list">
-                    {item.operation === "add_node" ? "包含：" : "修改："}
+                    {item.operation === "add_node" ? translateStudio("studioCopy.sab3ec762ed70") : translateStudio("studioCopy.sc24bc46a0e49")}
                     {item.fields.map((field) => (
                         <span key={field}>{field}</span>
                     ))}
@@ -1082,7 +1141,7 @@ export function ApprovalPreviewItemView({ item, theme, onFocusNode }: { item: Re
             ) : null}
             {item.details?.length && item.operation === "update_drama_shot" ? (
                 <details className="canvas-agent-approval-shot-details">
-                    <summary>查看修改前后</summary>
+                    <summary>{translateStudio("studioCopy.s7d12c724e0dc")}</summary>
                     <div>
                         {item.details.map((detail) => (
                             <p key={detail}>{detail}</p>

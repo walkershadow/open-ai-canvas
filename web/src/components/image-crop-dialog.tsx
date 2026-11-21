@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useRef, useState, type PointerEvent } from "react";
 import { Button } from "antd";
 import { AppModal } from "@/components/ui/product/app-modal";
@@ -24,7 +25,7 @@ export function ImageCropDialog(props: ImageCropDialogProps) {
     return props.open && props.dataUrl ? <CropEditor key={`${props.dataUrl}:${props.fixedAspect ?? "free"}`} {...props} /> : null;
 }
 
-function CropEditor({ dataUrl, onClose, onConfirm, fixedAspect, title = "裁剪图片", confirmLoading = false }: ImageCropDialogProps) {
+function CropEditor({ dataUrl, onClose, onConfirm, fixedAspect, title = translateStudio("studioCopy.scf301e9e27f8"), confirmLoading = false }: ImageCropDialogProps) {
     const { size, error } = useImageToolSource(dataUrl);
     const [selected, setSelection] = useState<ImageCropRect | null>(null);
     const selection = selected ?? (size && fixedAspect !== undefined ? centeredAspectSelection(size, fixedAspect) : initialSelection);
@@ -34,7 +35,12 @@ function CropEditor({ dataUrl, onClose, onConfirm, fixedAspect, title = "裁剪�
     const stage = useRef<HTMLDivElement>(null);
     const gesture = useRef<Gesture | null>(null);
     const output = size ? resolveCropPixels(size, selection) : null;
-    const outputLabel = output && fixedAspect === 1 ? `输出 ${Math.min(output.width, output.height)} × ${Math.min(output.width, output.height)} px` : output ? `输出 ${output.width} × ${output.height} px` : error || "正在读取图片…";
+    const outputLabel =
+        output && fixedAspect === 1
+            ? translateStudio("studioCopy.sf475d9536929", { p0: Math.min(output.width, output.height), p1: Math.min(output.width, output.height) })
+            : output
+              ? translateStudio("studioCopy.sf475d9536929", { p0: output.width, p1: output.height })
+              : error || translateStudio("studioCopy.s0ecc16e7fa2c");
     const begin = (event: PointerEvent<HTMLElement>, grip: CropGrip | null) => {
         if (confirmLoading || event.button !== 0 || gesture.current || !stage.current || !size) return;
         const bounds = stage.current.getBoundingClientRect();
@@ -74,7 +80,7 @@ function CropEditor({ dataUrl, onClose, onConfirm, fixedAspect, title = "裁剪�
             onOk={() => {
                 if (size && !confirmLoading) onConfirm(selection);
             }}
-            okText="确认裁剪"
+            okText={translateStudio("studioCopy.s798783f6eae1")}
             confirmLoading={confirmLoading}
             okButtonProps={{ disabled: !size || !!error || confirmLoading }}
             cancelButtonProps={{ disabled: confirmLoading }}
@@ -98,11 +104,11 @@ function CropEditor({ dataUrl, onClose, onConfirm, fixedAspect, title = "裁剪�
                         onPointerCancel={finish}
                         onLostPointerCapture={finish}
                     >
-                        <img src={dataUrl} alt="待裁剪图片" draggable={false} className="block max-h-[60vh] max-w-full" />
+                        <img src={dataUrl} alt={translateStudio("studioCopy.sa82503e82ae9")} draggable={false} className="block max-h-[60vh] max-w-full" />
                         {size ? (
                             <div
                                 role="group"
-                                aria-label="裁剪区域"
+                                aria-label={translateStudio("studioCopy.sf44fa273a64d")}
                                 tabIndex={0}
                                 className="absolute cursor-move border border-white outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 style={{ left: `${selection.x * 100}%`, top: `${selection.y * 100}%`, width: `${selection.width * 100}%`, height: `${selection.height * 100}%`, boxShadow: "0 0 0 100vmax rgb(0 0 0 / 55%)" }}
@@ -124,7 +130,7 @@ function CropEditor({ dataUrl, onClose, onConfirm, fixedAspect, title = "裁剪�
                                     <button
                                         type="button"
                                         key={name}
-                                        aria-label={`调整裁剪框 ${name}`}
+                                        aria-label={translateStudio("studioCopy.s55ee273a5bce", { p0: name })}
                                         className="absolute size-3 rounded-full border border-black bg-white"
                                         style={{ left: `${(vector[0] + 1) * 50}%`, top: `${(vector[1] + 1) * 50}%`, transform: "translate(-50%, -50%)", cursor: `${name}-resize` }}
                                         onPointerDown={(event) => begin(event, vector)}
@@ -144,7 +150,7 @@ function CropEditor({ dataUrl, onClose, onConfirm, fixedAspect, title = "裁剪�
                     </div>
                 </div>
                 {fixedAspect === undefined ? (
-                    <div className="flex flex-wrap gap-2" role="group" aria-label="常用裁剪比例">
+                    <div className="flex flex-wrap gap-2" role="group" aria-label={translateStudio("studioCopy.s8123272044e9")}>
                         {["原图", "1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16"].map((value) => (
                             <Button key={value} size="small" disabled={!size || confirmLoading} aria-pressed={preset === value} onClick={() => choose(value)}>
                                 {value}
@@ -164,7 +170,7 @@ function CropEditor({ dataUrl, onClose, onConfirm, fixedAspect, title = "裁剪�
                                     setPreset("");
                                 }}
                             >
-                                {locked ? "解除比例锁定" : "锁定当前比例"}
+                                {locked ? translateStudio("studioCopy.sbdd157582289") : translateStudio("studioCopy.sef17c077ea75")}
                             </Button>
                         ) : null}
                         <Button
@@ -175,7 +181,7 @@ function CropEditor({ dataUrl, onClose, onConfirm, fixedAspect, title = "裁剪�
                                 setPreset("");
                             }}
                         >
-                            重置
+                            {translateStudio("studioCopy.scb5d682bac3d")}
                         </Button>
                     </div>
                 </div>

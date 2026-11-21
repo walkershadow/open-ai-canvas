@@ -1,4 +1,6 @@
+import { translate as translateStudio } from "@/i18n";
 import { workspacePath, workspaceTeamId } from "@/lib/workspace-routes";
+import { translate } from "@/i18n";
 import { migrateCanvasNodeModel } from "@/lib/canvas/migrate-canvas-node-model";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -116,7 +118,7 @@ export default function CanvasPage() {
     );
     const createAndEnter = () => {
         trackSiteTrafficAction("new_canvas");
-        const id = useCanvasStore.getState().createDraftProject(`自由画布 ${projects.length + 1}`);
+        const id = useCanvasStore.getState().createDraftProject(translateStudio("studioCopy.s9a9ef835c835", { p0: projects.length + 1 }));
         enterProject(id);
     };
     const filteredProjects = useMemo(() => {
@@ -132,13 +134,21 @@ export default function CanvasPage() {
     const hasRenderableProjects = visibleProjects.length > 0;
     const hasMore = userId ? libraryQuery.hasNextPage : visibleProjects.length < filteredProjects.length;
     const selectedProjects = projects.filter((project) => selectedIds.includes(project.id));
-    const projectFilterLabel = projectFilter === "all" ? "全部画布" : projectFilter === "independent" ? "自由画布" : projectNames.get(projectFilter) || "项目画布";
-    const sortLabel = sort === "name" ? "按名称" : sort === "nodes" ? "按节点" : "最近更新";
-    const projectFilterItems = useMemo(() => [{ key: "all", label: "全部画布" }, { key: "independent", label: "自由画布" }, ...(projectQuery.data?.projects || []).map(({ project }) => ({ key: project.id, label: project.name }))], [projectQuery.data]);
+    const projectFilterLabel =
+        projectFilter === "all" ? translateStudio("studioCopy.sfde24b48fcd4") : projectFilter === "independent" ? translateStudio("studioCopy.se5bde6750622") : projectNames.get(projectFilter) || translateStudio("studioCopy.s81e8d642881c");
+    const sortLabel = sort === "name" ? translateStudio("studioCopy.s79464200f2c3") : sort === "nodes" ? translateStudio("studioCopy.s20f2bf60cb12") : translateStudio("studioCopy.sb067526e73e5");
+    const projectFilterItems = useMemo(
+        () => [
+            { key: "all", label: translateStudio("studioCopy.sfde24b48fcd4") },
+            { key: "independent", label: translateStudio("studioCopy.se5bde6750622") },
+            ...(projectQuery.data?.projects || []).map(({ project }) => ({ key: project.id, label: project.name })),
+        ],
+        [projectQuery.data],
+    );
     const sortItems = [
-        { key: "updated", label: "最近更新", icon: <Clock3 className="size-3.5" /> },
-        { key: "name", label: "按名称", icon: <ArrowDownAZ className="size-3.5" /> },
-        { key: "nodes", label: "按节点数量", icon: <ListFilter className="size-3.5" /> },
+        { key: "updated", label: translateStudio("studioCopy.sb067526e73e5"), icon: <Clock3 className="size-3.5" /> },
+        { key: "name", label: translateStudio("studioCopy.s79464200f2c3"), icon: <ArrowDownAZ className="size-3.5" /> },
+        { key: "nodes", label: translateStudio("studioCopy.sb604b01e550f"), icon: <ListFilter className="size-3.5" /> },
     ];
     useEffect(() => {
         setLoadedProjectCount(50);
@@ -164,10 +174,10 @@ export default function CanvasPage() {
             for (const id of selectedIds) await loadCanvasProjectForEditing(id);
             selectedIds.forEach((id) => updateProject(id, { projectId }));
             await saveRemoteUserDataNow(selectedIds);
-            message.success(projectId ? "已加入项目" : "已移出项目，画布仍保留");
+            message.success(projectId ? translateStudio("studioCopy.s9907603c2e8c") : translateStudio("studioCopy.s4b9d67e9a88f"));
             setAssociationOpen(false);
         } catch (error) {
-            message.error(error instanceof Error ? `画布关系保存失败：${error.message}` : "画布关系保存失败");
+            message.error(error instanceof Error ? translateStudio("studioCopy.s176ee3602f74", { p0: error.message }) : translateStudio("studioCopy.s52cf37b3279b"));
         }
     };
     const exportSelected = async () => {
@@ -175,28 +185,28 @@ export default function CanvasPage() {
             const selected = [];
             for (const id of selectedIds) {
                 const project = await loadCanvasProjectForEditing(id);
-                if (!project) throw new Error("画布不存在，无法导出");
+                if (!project) throw new Error(translateStudio("studioCopy.s64dd530927f4"));
                 selected.push(project);
             }
-            await exportCanvasProjects(selected, `${brandName}画布-${selected.length}个画布`);
+            await exportCanvasProjects(selected, translateStudio("studioCopy.sa160cab6d1bf", { p0: brandName, p1: selected.length }));
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "导出失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s6e4445df6957"));
         }
     };
     const importCanvas = async (file?: File) => {
         if (!file) return;
-        const hideLoading = message.loading({ content: "正在解压并准备导入画布...", duration: 0 });
+        const hideLoading = message.loading({ content: translateStudio("studioCopy.s5c4267379357"), duration: 0 });
         try {
             const zip = await readZip(file);
             const projectFile = zip.get("projects.json");
-            if (!projectFile) throw new Error("缺少 projects.json 元数据文件");
+            if (!projectFile) throw new Error(translateStudio("studioCopy.s4bfc6724af2f"));
             const data = JSON.parse(await projectFile.text()) as CanvasExportFile;
-            if (!Array.isArray(data.projects)) throw new Error("projects.json 中缺少画布列表");
+            if (!Array.isArray(data.projects)) throw new Error(translateStudio("studioCopy.sb4d6cb860374"));
             for (const item of data.projects) {
                 item.project = migrateCanvasNodeModel(item.project);
-                if (!Array.isArray(item.files)) throw new Error(`画布「${item.project?.title || "未命名画布"}」的媒体清单无效`);
+                if (!Array.isArray(item.files)) throw new Error(translateStudio("studioCopy.sc37b3a4a576e", { p0: item.project?.title || translateStudio("studioCopy.sa9265df5c452") }));
                 const missing = item.files.find((entry) => !zip.get(entry.path));
-                if (missing) throw new Error(`压缩包缺少媒体文件：${missing.path}`);
+                if (missing) throw new Error(translateStudio("studioCopy.sea81479ac398", { p0: missing.path }));
             }
             const remoteSyncEnabled = hasRemoteUserDataSyncSession();
             // 源画布所属项目可能属于其他账号或已被删除，项目素材关联会直接拒绝；不属于当前账号时按自由画布导入。
@@ -210,7 +220,7 @@ export default function CanvasPage() {
                 const importedProjectId = importProject({
                     ...item.project,
                     projectId: domainProjectId,
-                    title: item.project.title || "导入画布",
+                    title: item.project.title || translateStudio("studioCopy.sd430af0b12ad"),
                     nodes: item.project.nodes || [],
                 });
 
@@ -220,7 +230,7 @@ export default function CanvasPage() {
                         total: totalFiles,
                         completed: 0,
                         phase: "uploading",
-                        message: "正在上传媒体至云端",
+                        message: translateStudio("studioCopy.s48d68afeb4dd"),
                     });
                 }
 
@@ -244,7 +254,7 @@ export default function CanvasPage() {
                                 await primeResourceBlobCache(newStorageKey, typedBlob).catch(() => "");
                                 storageKeyMap.set(fileItem.storageKey, { storageKey: newStorageKey, url: newUrl });
                             } catch (uploadErr) {
-                                console.warn("上传资源到后端失败，降级保存本地", uploadErr);
+                                console.warn(translateStudio("studioCopy.sac6410e5d408"), uploadErr);
                                 const localUrl = await (fileItem.storageKey.startsWith("image:") ? setImageBlob(fileItem.storageKey, typedBlob) : setMediaBlob(fileItem.storageKey, typedBlob));
                                 if (localUrl) {
                                     storageKeyMap.set(fileItem.storageKey, { storageKey: fileItem.storageKey, url: localUrl });
@@ -396,7 +406,7 @@ export default function CanvasPage() {
 
                     useSyncProgressStore.getState().setProjectProgress(importedProjectId, {
                         phase: "saving",
-                        message: remoteSyncEnabled ? "正在保存画布结构" : "正在保存本地画布",
+                        message: remoteSyncEnabled ? translateStudio("studioCopy.sc4c81e5fa89c") : translateStudio("studioCopy.sc19b70f0cd98"),
                     });
                     await flushCanvasStorePersistence();
                     if (remoteSyncEnabled) {
@@ -405,13 +415,13 @@ export default function CanvasPage() {
                         } catch (syncError) {
                             remoteSyncWarning ||= syncError;
                             scheduleRemoteUserDataSync();
-                            console.warn("导入画布云端同步失败，等待自动重试", syncError);
+                            console.warn(translateStudio("studioCopy.sa3d05cf318a6"), syncError);
                         }
                     }
                 } catch (error) {
                     useSyncProgressStore.getState().setProjectProgress(importedProjectId, {
                         phase: "error",
-                        message: error instanceof Error ? error.message : "画布导入未完成",
+                        message: error instanceof Error ? error.message : translateStudio("studioCopy.s4285ff20d1fe"),
                     });
                     throw error;
                 } finally {
@@ -421,14 +431,14 @@ export default function CanvasPage() {
 
             await flushCanvasStorePersistence();
             if (remoteSyncWarning) {
-                message.warning(`已导入 ${data.projects.length} 个画布，云端同步未完成，将自动重试`);
+                message.warning(translateStudio("studioCopy.s1f51dbdb127c", { p0: data.projects.length }));
             } else {
-                message.success(remoteSyncEnabled ? `已导入 ${data.projects.length} 个画布并完成云端同步` : `已导入 ${data.projects.length} 个画布并保存到本地`);
+                message.success(remoteSyncEnabled ? translateStudio("studioCopy.s63d2755b8475", { p0: data.projects.length }) : translateStudio("studioCopy.s768bd01d6a93", { p0: data.projects.length }));
             }
         } catch (error) {
             hideLoading();
-            console.error("导入画布失败", error);
-            message.error(error instanceof Error ? `导入失败：${error.message}` : "导入失败，请选择有效的画布压缩包");
+            console.error(translateStudio("studioCopy.s49532de57377"), error);
+            message.error(error instanceof Error ? translateStudio("studioCopy.s3587619260d4", { p0: error.message }) : translateStudio("studioCopy.s0656fe2e4a5a"));
         } finally {
             if (inputRef.current) inputRef.current.value = "";
         }
@@ -441,33 +451,34 @@ export default function CanvasPage() {
             enterProject(projects[0].id);
             return;
         }
-        const id = useCanvasStore.getState().createDraftProject(`自由画布 ${projects.length + 1}`);
+        const id = useCanvasStore.getState().createDraftProject(translateStudio("studioCopy.s9a9ef835c835", { p0: projects.length + 1 }));
         enterProject(id);
     }, [hydrated, message, mode, projects, sessionHydrated, userId, libraryQuery.isSuccess]);
 
-    if (hydrated && !libraryQuery.isError && (mode === "new" || mode === "recent" || mode === "handoff")) return <main className="flex h-full items-center justify-center bg-background text-sm text-stone-500">正在打开画布...</main>;
+    if (hydrated && !libraryQuery.isError && (mode === "new" || mode === "recent" || mode === "handoff"))
+        return <main className="flex h-full items-center justify-center bg-background text-sm text-stone-500">{translateStudio("studioCopy.s9c8c0ca306bc")}</main>;
 
     return (
         <WorkspacePage className="studio-collection-page">
             <div className="studio-band">
                 <PageHeader
-                    title="自由画布"
-                    description="把镜头、素材和想法留在同一张画布里。"
-                    meta={<span className="app-projects-header-meta">{totalProjects} 个</span>}
+                    title={translate("studio.canvasTitle")}
+                    description={translate("studio.canvasDescription")}
+                    meta={<span className="app-projects-header-meta">{totalProjects}</span>}
                     actions={
                         <div className="collection-header-actions">
                             <Button type="primary" disabled={!hydrated} icon={<Plus />} onClick={createAndEnter}>
-                                新建画布
+                                {translate("studio.newCanvas")}
                             </Button>
                             <Button disabled={!hydrated} icon={<FileUp />} onClick={() => inputRef.current?.click()}>
-                                导入
+                                {translateStudio("studioCopy.s576d81bb0631")}
                             </Button>
                         </div>
                     }
                 />
 
                 <CollectionToolbar
-                    label="画布浏览工具"
+                    label={translateStudio("studioCopy.s2e2eb96bf557")}
                     active={Boolean(keyword || projectFilter !== "all" || sort !== "updated")}
                     onReset={() => {
                         setKeyword("");
@@ -476,20 +487,20 @@ export default function CanvasPage() {
                     }}
                     trailing={
                         <Button type="text" icon={<History />} onClick={() => setHistoryOpen(true)}>
-                            创作历史
+                            {translateStudio("studioCopy.s2ce4a863ba2a")}
                         </Button>
                     }
                 >
-                    <ListSearchInput value={keyword} placeholder="搜索画布" aria-label="搜索画布" onValueChange={setKeyword} />
+                    <ListSearchInput value={keyword} placeholder={translate("studio.searchCanvas")} aria-label={translate("studio.searchCanvas")} onValueChange={setKeyword} />
                     {!workspaceTeamId && (
                         <Dropdown trigger={["click"]} placement="bottomLeft" menu={{ items: projectFilterItems, selectedKeys: [projectFilter], onClick: ({ key }) => setProjectFilter(String(key)) }}>
-                            <Button icon={<SlidersHorizontal />} aria-label="按所属项目筛选">
+                            <Button icon={<SlidersHorizontal />} aria-label={translateStudio("studioCopy.sba37fafb7ae8")}>
                                 {projectFilterLabel}
                             </Button>
                         </Dropdown>
                     )}
                     <Dropdown trigger={["click"]} placement="bottomLeft" menu={{ items: sortItems, selectedKeys: [sort], onClick: ({ key }) => setSort(key as typeof sort) }}>
-                        <Button icon={sort === "updated" ? <Clock3 /> : sort === "name" ? <ArrowDownAZ /> : <ListFilter />} aria-label="画布排序">
+                        <Button icon={sort === "updated" ? <Clock3 /> : sort === "name" ? <ArrowDownAZ /> : <ListFilter />} aria-label={translateStudio("studioCopy.s591cd6962ff9")}>
                             {sortLabel}
                         </Button>
                     </Dropdown>
@@ -499,7 +510,11 @@ export default function CanvasPage() {
             <div className="collection-content">
                 {selectedIds.length ? (
                     <div className="collection-selection-bar">
-                        <strong className="mr-auto font-medium">已选 {selectedIds.length} 个画布</strong>
+                        <strong className="mr-auto font-medium">
+                            {translateStudio("studioCopy.s7ecf1cde6486")}
+                            {selectedIds.length}
+                            {translateStudio("studioCopy.s9ba786e74627")}
+                        </strong>
                         {!workspaceTeamId && (
                             <Button
                                 size="small"
@@ -509,7 +524,7 @@ export default function CanvasPage() {
                                     setAssociationOpen(true);
                                 }}
                             >
-                                加入项目
+                                {translateStudio("studioCopy.sc255cb1023f0")}
                             </Button>
                         )}
                         {selectedProjects.some((project) => project.projectId) ? (
@@ -521,22 +536,28 @@ export default function CanvasPage() {
                                     void associateSelected("");
                                 }}
                             >
-                                移出项目
+                                {translateStudio("studioCopy.s3ac3d26f81a1")}
                             </Button>
                         ) : null}
                         <Button size="small" disabled={!hydrated} icon={<Download className="size-3.5" />} onClick={() => void exportSelected()}>
-                            导出
+                            {translateStudio("studioCopy.s76420433f22d")}
                         </Button>
                         <Button size="small" danger disabled={!hydrated} onClick={() => setDeleteIds(selectedIds)}>
-                            删除
+                            {translateStudio("studioCopy.s2f9daa828907")}
                         </Button>
                     </div>
                 ) : null}
 
                 {userId && libraryQuery.isError && !hasRenderableProjects ? (
-                    <WorkspaceErrorState compact title="画布列表读取失败" description={libraryQuery.error instanceof Error ? libraryQuery.error.message : "请检查网络后重试。"} actionLabel="重试" onRetry={() => void libraryQuery.refetch()} />
+                    <WorkspaceErrorState
+                        compact
+                        title={translateStudio("studioCopy.s81d676783c04")}
+                        description={libraryQuery.error instanceof Error ? libraryQuery.error.message : translateStudio("studioCopy.s6d33ef026eed")}
+                        actionLabel={translateStudio("studioCopy.sb8784c8dd563")}
+                        onRetry={() => void libraryQuery.refetch()}
+                    />
                 ) : !hydrated || (userId && libraryQuery.isPending && !hasRenderableProjects) ? (
-                    <WorkspaceLoadingState label="正在恢复画布" detail="读取本地缓存与账号同步状态" />
+                    <WorkspaceLoadingState label={translateStudio("studioCopy.s3aa35e1f85b5")} detail={translateStudio("studioCopy.sf2ae14e4ab22")} />
                 ) : visibleProjects.length ? (
                     <>
                         <CollectionGrid className={`canvas-collection-grid${libraryQuery.isFetching && !libraryQuery.isPlaceholderData ? " is-stale" : ""}`}>
@@ -544,7 +565,7 @@ export default function CanvasPage() {
                                 <CanvasFolderCard
                                     key={project.id}
                                     project={project}
-                                    projectName={project.projectId ? projectNames.get(project.projectId) || "未同步项目" : undefined}
+                                    projectName={project.projectId ? projectNames.get(project.projectId) || translateStudio("studioCopy.s909bc0aaec4f") : undefined}
                                     onClick={() => enterProject(project.id)}
                                     onPrefetch={preloadProject}
                                     opening={openingProjectId === project.id}
@@ -553,7 +574,7 @@ export default function CanvasPage() {
                         </CollectionGrid>
                         {libraryQuery.isError ? (
                             <p role="status" className="mt-3 text-center text-xs text-foreground/55">
-                                {libraryQuery.error instanceof Error ? libraryQuery.error.message : "正在显示上次缓存的画布列表"}
+                                {libraryQuery.error instanceof Error ? libraryQuery.error.message : translateStudio("studioCopy.sba2ee39a76e7")}
                             </p>
                         ) : null}
                     </>
@@ -569,11 +590,11 @@ export default function CanvasPage() {
                 ) : (
                     <WorkspaceState
                         icon="canvas"
-                        title="让第一个想法落在画布上"
-                        description="图片、分镜和灵感，都可以在这里自由组织。"
+                        title={translateStudio("studioCopy.s27f610f0a59f")}
+                        description={translateStudio("studioCopy.s44d9a8b0299b")}
                         action={
-                            <Button type="primary" icon={<Plus />} disabled={!hydrated} title={hydrated ? undefined : "正在恢复本地画布，完成后可新建"} onClick={createAndEnter}>
-                                新建画布
+                            <Button type="primary" icon={<Plus />} disabled={!hydrated} title={hydrated ? undefined : translateStudio("studioCopy.s1863dcf687a9")} onClick={createAndEnter}>
+                                {translateStudio("studioCopy.s37a11f07f5c8")}
                             </Button>
                         }
                     />
@@ -582,9 +603,9 @@ export default function CanvasPage() {
                 {hydrated && visibleProjects.length && (hasMore || libraryQuery.isFetchNextPageError) ? (
                     <div ref={loadMoreRef} className="library-load-more" aria-live="polite" aria-busy={libraryQuery.isFetchingNextPage}>
                         {libraryQuery.isFetchNextPageError ? (
-                            <Button onClick={() => void libraryQuery.fetchNextPage()}>加载失败，重试</Button>
+                            <Button onClick={() => void libraryQuery.fetchNextPage()}>{translateStudio("studioCopy.s030fa62eb150")}</Button>
                         ) : libraryQuery.isFetchingNextPage ? (
-                            <LoaderCircle className="size-4 animate-spin" role="img" aria-label="正在加载更多画布" />
+                            <LoaderCircle className="size-4 animate-spin" role="img" aria-label={translateStudio("studioCopy.s0ba697b7d57c")} />
                         ) : null}
                     </div>
                 ) : null}
@@ -592,19 +613,19 @@ export default function CanvasPage() {
 
             <input ref={inputRef} type="file" accept="application/zip,.zip" className="hidden" onChange={(event) => void importCanvas(event.target.files?.[0])} />
             <Modal
-                title="加入项目"
+                title={translateStudio("studioCopy.sc255cb1023f0")}
                 open={associationOpen}
-                okText="保存关联"
-                cancelText="取消"
+                okText={translateStudio("studioCopy.s1288af0f1bf5")}
+                cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
                 okButtonProps={{ disabled: !associationProjectId, loading: projectQuery.isFetching }}
                 onCancel={() => setAssociationOpen(false)}
                 onOk={() => void associateSelected()}
             >
-                <p className="mb-3 text-sm text-foreground/60">选中的画布会保留原有节点和本地媒体，只增加项目关联。</p>
+                <p className="mb-3 text-sm text-foreground/60">{translateStudio("studioCopy.s7d7109d381c7")}</p>
                 <Select
                     className="w-full"
                     value={associationProjectId || undefined}
-                    placeholder="选择项目"
+                    placeholder={translateStudio("studioCopy.s682279bfae23")}
                     options={(projectQuery.data?.projects || []).map((item) => ({ label: item.project.name, value: item.project.id }))}
                     onChange={setAssociationProjectId}
                 />

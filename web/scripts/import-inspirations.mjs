@@ -14,8 +14,11 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { localizeInspirationEntries } from "./inspiration-localization.mjs";
+import { englishVersion, parseEnglishYoumind } from "./inspiration-english.mjs";
 
 const WEB_DIR = resolve(import.meta.dir, "..");
+const EN_TRANSLATIONS = JSON.parse(readFileSync(join(WEB_DIR, "scripts/data/inspiration-prompts-en.json"), "utf8"));
+writeFileSync(join(WEB_DIR, "../backend/internal/inspirations/data/english.json"), JSON.stringify(Object.fromEntries(Object.entries(EN_TRANSLATIONS).filter(([id]) => /^(seedance|youmind):/.test(id))), null, 2) + "\n");
 const PUBLIC_DIR = join(WEB_DIR, "public", "inspirations");
 const SHOT_DIR = join(WEB_DIR, "public");
 /** 首页画廊的池子。放 public 而不是打进包：正文很长，进包会让首屏 JS 白背几百 KB。 */
@@ -195,7 +198,7 @@ function seedanceDescription(item, category) {
 function buildSeedanceEntries(raw) {
     const unknown = new Set();
     const entries = raw
-        .filter((item) => item.slug && item.posterUrl && item.promptFull && hasCjk(item.title) && !EXCLUDED_SEEDANCE_SLUGS.has(item.slug))
+        .filter((item) => item.slug && item.posterUrl && item.promptFull && !EXCLUDED_SEEDANCE_SLUGS.has(item.slug))
         .sort((left, right) => (right.heatScore ?? 0) - (left.heatScore ?? 0))
         .map((item) => {
             const category = item.templateId || "";
@@ -207,6 +210,8 @@ function buildSeedanceEntries(raw) {
                 image: item.posterUrl,
                 mode: "video",
                 prompt: item.promptFull,
+                originalPrompt: item.promptFull,
+                ...englishVersion({ id: `seedance:${item.slug}` }, { title: item.titleEn || item.title, description: item.summaryEn || item.summary, prompt: item.promptFull }, EN_TRANSLATIONS),
                 ...(category ? { category } : {}),
                 ...(Array.isArray(item.tags) && item.tags.length ? { tags: item.tags.slice(0, 6) } : {}),
                 sourceId: "seedance",
@@ -265,6 +270,8 @@ function buildHaohaoxueEntries(raw) {
                 // 这个源全是图片生成提示词，模型字段也都是图片模型。
                 mode: "image",
                 prompt: item.prompt,
+                originalPrompt: item.prompt,
+                ...englishVersion({ id: `haohaoxue:${item.id}` }, { title: item.title || item.id, description: item.description || "", prompt: item.prompt }, EN_TRANSLATIONS),
                 ...(item.prompt_zh ? { promptZh: item.prompt_zh } : {}),
                 ...(item.category ? { category: item.category } : {}),
                 ...(Array.isArray(item.tags) && item.tags.length ? { tags: item.tags.slice(0, 6) } : {}),
@@ -350,7 +357,8 @@ async function loadYoumind() {
         revisions.push(`${slug}@${revision.slice(0, 8)}`);
         const markdown = await fetchText(`https://raw.githubusercontent.com/${repo}/${revision}/README_zh.md`);
         const parsed = parseYoumindReadme(markdown, slug);
-        entries.push(...parsed.entries);
+        const english = parseEnglishYoumind(await fetchText(`https://raw.githubusercontent.com/${repo}/${revision}/README.md`));
+        entries.push(...parsed.entries.map((entry) => englishVersion(entry, english.get(entry.id), EN_TRANSLATIONS)));
         Object.assign(categories, parsed.categories);
         console.log(`  youmind/${slug.padEnd(12)}: ${parsed.entries.length} 条`);
     }

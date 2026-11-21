@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useUserStore } from "@/stores/use-user-store";
 import { FEED_TABS, SUB_TAB_TAGS, toAbsoluteUrl } from "@/lib/canvas/canvas-tool-presentation";
 type FeedTab = ToolScope;
@@ -19,10 +20,10 @@ type ToolSubTab = "style" | "effect" | "motion" | "nine_grid";
 
 // 工具类型与后端一致。
 const TOOL_SUB_TABS: Array<{ id: ToolSubTab; type: ToolType; label: string }> = [
-    { id: "style", type: "style", label: "风格" },
-    { id: "nine_grid", type: "nine_grid", label: "九宫格" },
-    { id: "effect", type: "effect", label: "特效" },
-    { id: "motion", type: "motion", label: "运镜" },
+    { id: "style", type: "style", label: translateStudio("studioCopy.s1bfde6b7ea27") },
+    { id: "nine_grid", type: "nine_grid", label: translateStudio("studioCopy.sf9edbf5994a5") },
+    { id: "effect", type: "effect", label: translateStudio("studioCopy.s8829dbcbcfce") },
+    { id: "motion", type: "motion", label: translateStudio("studioCopy.scfcc288e1d3d") },
 ];
 
 const TOOL_PAGE_SIZE = 40;
@@ -87,11 +88,11 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
         setCoverUploading(true);
         try {
             const image = await uploadImage(file);
-            if (image.pendingRemoteUpload) throw new Error(image.remoteUploadError || "图片暂存本机，尚未上传到云端，请稍后重试");
+            if (image.pendingRemoteUpload) throw new Error(image.remoteUploadError || translateStudio("studioCopy.s2d44cf9ae15b"));
             createForm.setFieldValue("cover", toAbsoluteUrl(image.url));
-            message.success("封面已上传");
+            message.success(translateStudio("studioCopy.sd40eae714879"));
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "封面上传失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s11f53ffe3855"));
         } finally {
             setCoverUploading(false);
         }
@@ -101,11 +102,11 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
         setMediaUploading(true);
         try {
             const uploaded = await uploadMediaFile(file, "video");
-            if (uploaded.pendingRemoteUpload) throw new Error(uploaded.remoteUploadError || "视频暂存本机，尚未上传到云端，请稍后重试");
+            if (uploaded.pendingRemoteUpload) throw new Error(uploaded.remoteUploadError || translateStudio("studioCopy.sb54573fc4cd1"));
             createForm.setFieldValue("mediaUrl", toAbsoluteUrl(uploaded.url));
-            message.success("演示视频已上传");
+            message.success(translateStudio("studioCopy.s7eb1db7f2195"));
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "视频上传失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s8bc76392a011"));
         } finally {
             setMediaUploading(false);
         }
@@ -122,7 +123,7 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
 
     const tagChips = useMemo(() => {
         const tags = subTab === "style" ? SUB_TAB_TAGS.style : subTab === "motion" ? SUB_TAB_TAGS.motion : [];
-        return [{ id: "", label: "全部" }, ...tags];
+        return [{ id: "", label: translateStudio("studioCopy.s5c55a67935af") }, ...tags];
     }, [subTab]);
 
     const tagOptions = useMemo(() => {
@@ -157,16 +158,16 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
     const favoriteMutation = useMutation({
         mutationFn: ({ id, favorite }: { id: number; favorite: boolean }) => setToolFavorite(id, favorite),
         onSuccess: () => void invalidateTools(),
-        onError: (error) => message.error(error instanceof Error ? error.message : "收藏状态更新失败"),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s28d8eba510b2")),
     });
 
     const deleteMutation = useMutation({
         mutationFn: deleteTool,
         onSuccess: () => {
             void invalidateTools();
-            message.success("工具已删除");
+            message.success(translateStudio("studioCopy.s942cbd9a8998"));
         },
-        onError: (error) => message.error(error instanceof Error ? error.message : "工具删除失败"),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s3335c0b58a3b")),
     });
 
     const createMutation = useMutation({
@@ -183,20 +184,20 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
                 visibility: values.visibility,
             }),
         onSuccess: () => {
-            message.success("工具已创建");
+            message.success(translateStudio("studioCopy.s740e10bdd4b8"));
             setCreateOpen(false);
             setFeedTab("custom");
             void invalidateTools();
         },
-        onError: (error) => message.error(error instanceof Error ? error.message : "工具创建失败"),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s42df5d7f3ecb")),
     });
 
     function confirmDelete(tool: ToolSummary) {
         modal.confirm({
-            title: `删除“${tool.label}”？`,
-            content: "删除后不可恢复，该工具的收藏记录也会一同移除。",
-            okText: "删除",
-            cancelText: "取消",
+            title: translateStudio("studioCopy.sc06f17a9467c", { p0: tool.label }),
+            content: translateStudio("studioCopy.sb1b77e534395"),
+            okText: translateStudio("studioCopy.s2f9daa828907"),
+            cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
             okButtonProps: { danger: true },
             onOk: () => deleteMutation.mutateAsync(tool.id),
         });
@@ -208,15 +209,15 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
         if (toolsQuery.hasNextPage && !toolsQuery.isFetchingNextPage) void toolsQuery.fetchNextPage();
     }
 
-    const emptyTitle = feedTab === "favorites" ? "还没有收藏工具" : feedTab === "custom" ? "还没有自定义工具" : "没有匹配工具";
-    const emptyDescription = feedTab === "custom" ? "点击右上角“+”新建一个工具。" : "换一个分类或关键词继续搜索。";
+    const emptyTitle = feedTab === "favorites" ? translateStudio("studioCopy.sc712053eb9c1") : feedTab === "custom" ? translateStudio("studioCopy.s37dcda8411a1") : translateStudio("studioCopy.s8bb36936f53a");
+    const emptyDescription = feedTab === "custom" ? translateStudio("studioCopy.s59ff4efbb374") : translateStudio("studioCopy.sa2f490104941");
     const preview = previewTool ? resolveToolPreview(previewTool) : null;
 
     return (
         <>
             <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-2">
                 <Wrench className="size-3.5 shrink-0" />
-                <span className="truncate text-xs font-semibold">工具</span>
+                <span className="truncate text-xs font-semibold">{translateStudio("studioCopy.s5ca6730d4415")}</span>
                 <span className="tabular-nums text-foreground/32">{totalCount.toLocaleString("zh-CN")}</span>
             </header>
 
@@ -245,15 +246,26 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
                         </button>
                     ))}
                     <span className="asset-head-actions">
-                        <button type="button" className="icon-btn tip-down" data-tip={`新建${subTabLabel}`} aria-label={`新建${subTabLabel}`} onClick={() => setCreateOpen(true)}>
+                        <button
+                            type="button"
+                            className="icon-btn tip-down"
+                            data-tip={translateStudio("studioCopy.s422c8208705c", { p0: subTabLabel })}
+                            aria-label={translateStudio("studioCopy.s422c8208705c", { p0: subTabLabel })}
+                            onClick={() => setCreateOpen(true)}
+                        >
                             <Plus className="size-3.5" />
                         </button>
                     </span>
                 </div>
                 <div className="asset-filter-row mt-2">
-                    <input className="asset-search" placeholder="搜索名称/标签" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} aria-label="搜索工具" />
+                    <input className="asset-search" placeholder={translateStudio("studioCopy.s93b927fdfbc7")} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} aria-label={translateStudio("studioCopy.seae0cd2261e8")} />
                     {searchInput ? (
-                        <button type="button" className="grid size-5 shrink-0 place-items-center rounded text-foreground/32 hover:bg-surface-hover hover:text-foreground" onClick={() => setSearchInput("")} aria-label="清空搜索">
+                        <button
+                            type="button"
+                            className="grid size-5 shrink-0 place-items-center rounded text-foreground/32 hover:bg-surface-hover hover:text-foreground"
+                            onClick={() => setSearchInput("")}
+                            aria-label={translateStudio("studioCopy.sb6f00afa6537")}
+                        >
                             <X className="size-3" />
                         </button>
                     ) : null}
@@ -291,7 +303,7 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
                         {toolsQuery.isFetchingNextPage ? (
                             <div className="flex items-center justify-center gap-2 py-3 text-[var(--fs-label)] text-foreground/45">
                                 <Loader2 className="size-3.5 animate-spin" />
-                                正在加载…
+                                {translateStudio("studioCopy.s21bd738e0d71")}
                             </div>
                         ) : null}
                     </>
@@ -303,7 +315,7 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
             {previewTool && preview ? (
                 preview.kind === "video" ? (
                     <AppModal flush open title={previewTool.label} onCancel={() => setPreviewTool(null)} footer={null} width="min(1200px, calc(100vw - 32px))">
-                        <VideoPlayer src={preview.src} title={previewTool.label || "视频预览"} className="max-h-[84vh] max-w-full bg-black" />
+                        <VideoPlayer src={preview.src} title={previewTool.label || translateStudio("studioCopy.s05608cc41def")} className="max-h-[84vh] max-w-full bg-black" />
                     </AppModal>
                 ) : (
                     <CanvasImagePreview src={preview.src} alt={previewTool.label} onClose={() => setPreviewTool(null)} />
@@ -312,58 +324,58 @@ export function CanvasWorkspaceToolPanel({ onInsert }: CanvasWorkspaceToolPanelP
 
             <AppModal
                 open={createOpen}
-                title={`新建${subTabLabel}`}
-                okText="创建"
-                cancelText="取消"
+                title={translateStudio("studioCopy.s422c8208705c", { p0: subTabLabel })}
+                okText={translateStudio("studioCopy.scde2cd071d25")}
+                cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
                 confirmLoading={createMutation.isPending}
                 onCancel={() => setCreateOpen(false)}
                 onOk={() => createForm.submit()}
                 afterClose={() => createForm.resetFields()}
             >
                 <Form<CreateToolFormValues> form={createForm} layout="vertical" requiredMark={false} initialValues={{ visibility: "private" }} onFinish={(values) => createMutation.mutate(values)} className="max-h-[72vh] overflow-y-auto p-6 px-8">
-                    <Form.Item name="label" label="名称" rules={[{ required: true, whitespace: true, message: "请输入工具名称" }, { max: 120 }]}>
-                        <Input maxLength={120} showCount placeholder="例如：电影感胶片" />
+                    <Form.Item name="label" label={translateStudio("studioCopy.sd44e9b3d3b31")} rules={[{ required: true, whitespace: true, message: translateStudio("studioCopy.se998e85f5da4") }, { max: 120 }]}>
+                        <Input maxLength={120} showCount placeholder={translateStudio("studioCopy.s9302f74c59fb")} />
                     </Form.Item>
                     <div className="grid grid-cols-2 gap-3">
-                        <Form.Item name="tag" label="标签">
-                            {tagOptions.length ? <Select allowClear showSearch options={tagOptions} placeholder="选择标签" /> : <Input maxLength={64} placeholder="可选" />}
+                        <Form.Item name="tag" label={translateStudio("studioCopy.s1d0fd5f9336d")}>
+                            {tagOptions.length ? <Select allowClear showSearch options={tagOptions} placeholder={translateStudio("studioCopy.s0d9504be7567")} /> : <Input maxLength={64} placeholder={translateStudio("studioCopy.s537352400c49")} />}
                         </Form.Item>
-                        <p className="text-xs text-muted-foreground">预览仅支持本人上传的资源；公开工具请移除私人预览。</p>
-                        <Form.Item name="visibility" label="可见性">
+                        <p className="text-xs text-muted-foreground">{translateStudio("studioCopy.s0799191fcc98")}</p>
+                        <Form.Item name="visibility" label={translateStudio("studioCopy.s7e228d4688a2")}>
                             <Radio.Group
                                 optionType="button"
                                 buttonStyle="solid"
                                 options={[
-                                    { label: "私有", value: "private" },
-                                    { label: "公开", value: "public" },
+                                    { label: translateStudio("studioCopy.s94df451074d7"), value: "private" },
+                                    { label: translateStudio("studioCopy.s7a73baf0ce9a"), value: "public" },
                                 ]}
                             />
                         </Form.Item>
                     </div>
-                    <Form.Item name="desc" label="描述" rules={[{ max: 500 }]}>
+                    <Form.Item name="desc" label={translateStudio("studioCopy.sdc2ba467fc7a")} rules={[{ max: 500 }]}>
                         <Input.TextArea rows={2} maxLength={500} showCount autoSize={{ minRows: 2, maxRows: 4 }} />
                     </Form.Item>
-                    <Form.Item name="prompt" label="提示词" rules={[{ required: true, whitespace: true, message: "请输入提示词" }, { max: 8000 }]}>
-                        <Input.TextArea rows={5} maxLength={8000} showCount placeholder="该工具应用到生成节点时使用的提示词" />
+                    <Form.Item name="prompt" label={translateStudio("studioCopy.s4b47dbae97ba")} rules={[{ required: true, whitespace: true, message: translateStudio("studioCopy.s673bfd286541") }, { max: 8000 }]}>
+                        <Input.TextArea rows={5} maxLength={8000} showCount placeholder={translateStudio("studioCopy.sed3fcd776606")} />
                     </Form.Item>
-                    <Form.Item label="封面图">
+                    <Form.Item label={translateStudio("studioCopy.s5421a0e3a71e")}>
                         <Space.Compact block>
-                            <Form.Item name="cover" noStyle className="flex-1 min-w-0" rules={[{ type: "url", message: "请输入合法 URL" }]}>
-                                <Input placeholder="上传图片或粘贴 URL" allowClear disabled={coverUploading} />
+                            <Form.Item name="cover" noStyle className="flex-1 min-w-0" rules={[{ type: "url", message: translateStudio("studioCopy.s0b15b5390152") }]}>
+                                <Input placeholder={translateStudio("studioCopy.s2731c9e3bf57")} allowClear disabled={coverUploading} />
                             </Form.Item>
                             <Button icon={<Upload className="size-3.5" />} loading={coverUploading} onClick={() => coverInputRef.current?.click()}>
-                                上传
+                                {translateStudio("studioCopy.s9e07e3c0532d")}
                             </Button>
                         </Space.Compact>
                     </Form.Item>
                     {HOVER_VIDEO_TYPES.has(activeType) ? (
-                        <Form.Item label="演示视频">
+                        <Form.Item label={translateStudio("studioCopy.s89a8b8e8c6ba")}>
                             <Space.Compact block>
-                                <Form.Item name="mediaUrl" noStyle className="flex-1 min-w-0" rules={[{ type: "url", message: "请输入合法 URL" }]}>
-                                    <Input placeholder="上传视频或粘贴 URL" allowClear disabled={mediaUploading} />
+                                <Form.Item name="mediaUrl" noStyle className="flex-1 min-w-0" rules={[{ type: "url", message: translateStudio("studioCopy.s0b15b5390152") }]}>
+                                    <Input placeholder={translateStudio("studioCopy.se2cce178545e")} allowClear disabled={mediaUploading} />
                                 </Form.Item>
                                 <Button icon={<Upload className="size-3.5" />} loading={mediaUploading} onClick={() => mediaInputRef.current?.click()}>
-                                    上传
+                                    {translateStudio("studioCopy.s9e07e3c0532d")}
                                 </Button>
                             </Space.Compact>
                         </Form.Item>
@@ -476,18 +488,18 @@ const ToolPresetCard = memo(function ToolPresetCard({
 
     const menuItems: MenuProps["items"] = useMemo(() => {
         const items: NonNullable<MenuProps["items"]> = [];
-        items.push({ key: "insert", icon: <Plus className="size-3.5" />, label: "插入画布", onClick: () => onInsert?.(tool) });
-        items.push({ key: "view", icon: <Eye className="size-3.5" />, label: "查看", onClick: () => onView?.(tool) });
+        items.push({ key: "insert", icon: <Plus className="size-3.5" />, label: translateStudio("studioCopy.s0048255c5fef"), onClick: () => onInsert?.(tool) });
+        items.push({ key: "view", icon: <Eye className="size-3.5" />, label: translateStudio("studioCopy.sdb8db0530432"), onClick: () => onView?.(tool) });
         items.push({ type: "divider" as const });
         items.push({
             key: "favorite",
             icon: <Star className={tool.favorited ? "size-3.5 fill-current" : "size-3.5"} />,
-            label: tool.favorited ? "取消收藏" : "收藏",
+            label: tool.favorited ? translateStudio("studioCopy.sdca60869e7d2") : translateStudio("studioCopy.s60a53514eb92"),
             onClick: () => onToggleFavorite?.(tool),
         });
         if (tool.source === "user" && tool.ownerId === useUserStore.getState().user?.id) {
             items.push({ type: "divider" as const });
-            items.push({ key: "delete", danger: true, icon: <Trash2 className="size-3.5" />, label: "删除", onClick: () => onDelete?.(tool) });
+            items.push({ key: "delete", danger: true, icon: <Trash2 className="size-3.5" />, label: translateStudio("studioCopy.s2f9daa828907"), onClick: () => onDelete?.(tool) });
         }
         return items;
     }, [tool, onInsert, onView, onToggleFavorite, onDelete]);
@@ -537,8 +549,8 @@ const ToolPresetCard = memo(function ToolPresetCard({
                     <button
                         type="button"
                         className="grid size-5 place-items-center rounded-[var(--r-sm)] bg-black/40 text-white backdrop-blur-sm hover:bg-black/55"
-                        aria-label="查看"
-                        title="查看"
+                        aria-label={translateStudio("studioCopy.sdb8db0530432")}
+                        title={translateStudio("studioCopy.sdb8db0530432")}
                         onClick={(e) => {
                             e.stopPropagation();
                             onView?.(tool);
@@ -550,8 +562,8 @@ const ToolPresetCard = memo(function ToolPresetCard({
                         type="button"
                         disabled={favoritePending}
                         className="grid size-5 place-items-center rounded-[var(--r-sm)] bg-black/40 text-white backdrop-blur-sm hover:bg-black/55 disabled:opacity-60"
-                        aria-label={tool.favorited ? "取消收藏" : "收藏"}
-                        title={tool.favorited ? "取消收藏" : "收藏"}
+                        aria-label={tool.favorited ? translateStudio("studioCopy.sdca60869e7d2") : translateStudio("studioCopy.s60a53514eb92")}
+                        title={tool.favorited ? translateStudio("studioCopy.sdca60869e7d2") : translateStudio("studioCopy.s60a53514eb92")}
                         aria-pressed={tool.favorited}
                         onClick={(e) => {
                             e.stopPropagation();
@@ -564,8 +576,8 @@ const ToolPresetCard = memo(function ToolPresetCard({
                         <button
                             type="button"
                             className="grid size-5 place-items-center rounded-[var(--r-sm)] bg-black/40 text-white backdrop-blur-sm hover:bg-black/55"
-                            aria-label="更多操作"
-                            title="更多"
+                            aria-label={translateStudio("studioCopy.s9f07d2ce4115")}
+                            title={translateStudio("studioCopy.s38844b135cf7")}
                             onClick={(e) => {
                                 e.stopPropagation();
                             }}

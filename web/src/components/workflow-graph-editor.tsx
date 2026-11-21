@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button } from "antd";
 import { IconButton } from "@/components/ui/base/buttons";
 import { EmptyState } from "@/components/ui/product/empty-state";
@@ -36,7 +37,7 @@ const rowGap = 20;
 const graphPadding = 24;
 const allEnabledFieldsNodeId = "__all_enabled_fields__";
 
-export function WorkflowGraphEditor({ workflowJson, workflowGraph, fields, onChange, disabled = false, emptyDescription = "尚未读取到工作流拓扑" }: WorkflowGraphEditorProps) {
+export function WorkflowGraphEditor({ workflowJson, workflowGraph, fields, onChange, disabled = false, emptyDescription = translateStudio("studioCopy.s79e7fc936ddb") }: WorkflowGraphEditorProps) {
     const graph = useMemo(() => buildWorkflowGraph(workflowJson, workflowGraph), [workflowGraph, workflowJson]);
     const [selectedNodeId, setSelectedNodeId] = useState("");
     const [scale, setScale] = useState(1);
@@ -139,52 +140,58 @@ export function WorkflowGraphEditor({ workflowJson, workflowGraph, fields, onCha
             <aside className="workflow-graph-sidebar">
                 <div className="workflow-graph-summary">
                     <span>
-                        <small>节点</small>
+                        <small>{translateStudio("studioCopy.s2410d860f093")}</small>
                         <strong>{graph.nodes.length}</strong>
                     </span>
                     <span>
-                        <small>字段</small>
+                        <small>{translateStudio("studioCopy.s49ecd0e342d6")}</small>
                         <strong>
                             {enabledFields.length} / {fields.length}
                         </strong>
                     </span>
                     <span>
-                        <small>素材</small>
+                        <small>{translateStudio("studioCopy.s9af69965f173")}</small>
                         <strong>{mediaFieldCount(enabledFields)}</strong>
                     </span>
                 </div>
                 <div className="flex flex-wrap gap-1">
                     <Button size="small" type="text" icon={<PowerOff className="size-3.5" />} danger disabled={disabled || enabledControllableCount === 0} onClick={() => updateAllFields(false)}>
-                        关闭全部开关
+                        {translateStudio("studioCopy.sc754249e076f")}
                     </Button>
                     <Button size="small" type="text" icon={<Power className="size-3.5" />} disabled={disabled || enabledControllableCount === controllableFields.length} onClick={() => updateAllFields(true)}>
-                        开启全部开关
+                        {translateStudio("studioCopy.sccdd294ba3df")}
                     </Button>
                 </div>
                 <label className="workflow-graph-node-select">
-                    <span>正在设置的节点</span>
+                    <span>{translateStudio("studioCopy.s9d43c8568916")}</span>
                     <Select
                         showSearch
                         value={selectedNodeId || undefined}
-                        placeholder="选择节点"
+                        placeholder={translateStudio("studioCopy.s86b4062627ff")}
                         optionFilterProp="label"
-                        options={[{ label: `全部已开启字段 · ${enabledFields.length}`, value: allEnabledFieldsNodeId }, ...graph.nodes.map((node) => ({ label: `${node.title} · #${node.id}`, value: node.id }))]}
+                        options={[{ label: translateStudio("studioCopy.sdbbefff61bd2", { p0: enabledFields.length }), value: allEnabledFieldsNodeId }, ...graph.nodes.map((node) => ({ label: `${node.title} · #${node.id}`, value: node.id }))]}
                         onChange={setSelectedNodeId}
                     />
                 </label>
                 <div className="workflow-graph-selected-heading">
-                    <strong>{selectedNodeId === allEnabledFieldsNodeId ? "全部已开启字段" : selectedNode?.title || "工作流字段"}</strong>
-                    <span>{selectedNodeId === allEnabledFieldsNodeId ? `${enabledFields.length} 个字段` : selectedNode ? `${selectedNode.classType} · #${selectedNode.id}` : "选择右侧节点进行设置"}</span>
+                    <strong>{selectedNodeId === allEnabledFieldsNodeId ? translateStudio("studioCopy.sa67a682cf365") : selectedNode?.title || translateStudio("studioCopy.s1c10435fb17d")}</strong>
+                    <span>
+                        {selectedNodeId === allEnabledFieldsNodeId
+                            ? translateStudio("studioCopy.s3e652f606848", { p0: enabledFields.length })
+                            : selectedNode
+                              ? `${selectedNode.classType} · #${selectedNode.id}`
+                              : translateStudio("studioCopy.sf0f9722b2656")}
+                    </span>
                 </div>
                 <WorkflowFieldMappingEditor fields={selectedFields} disabled={disabled} onChange={updateSelectedFields} />
             </aside>
 
             <section className="workflow-graph-stage">
                 <div className="workflow-graph-controls">
-                    <IconButton size="sm" variant="ghost" icon={ZoomOut} aria-label="缩小工作流" onClick={() => zoom(-1)} />
+                    <IconButton size="sm" variant="ghost" icon={ZoomOut} aria-label={translateStudio("studioCopy.s6aaae1334331")} onClick={() => zoom(-1)} />
                     <span>{Math.round(scale * 100)}%</span>
-                    <IconButton size="sm" variant="ghost" icon={ZoomIn} aria-label="放大工作流" onClick={() => zoom(1)} />
-                    <IconButton size="sm" variant="ghost" icon={Maximize} aria-label="适应窗口" onClick={fitGraph} />
+                    <IconButton size="sm" variant="ghost" icon={ZoomIn} aria-label={translateStudio("studioCopy.se8c08a4e5148")} onClick={() => zoom(1)} />
+                    <IconButton size="sm" variant="ghost" icon={Maximize} aria-label={translateStudio("studioCopy.sf8d01c881e34")} onClick={fitGraph} />
                 </div>
                 <div
                     ref={viewportRef}

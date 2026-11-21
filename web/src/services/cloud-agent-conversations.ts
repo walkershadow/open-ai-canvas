@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { localForageStorageForScope } from "@/lib/localforage-storage";
 import { markdownPlainText } from "@/lib/markdown-plain-text";
 import { getActiveUserScope } from "@/lib/user-scope";
@@ -83,9 +84,9 @@ export async function loadCloudAgentConversations(scope = getActiveUserScope()):
     try {
         parsed = JSON.parse(value);
     } catch {
-        throw new Error("Agent 对话历史已损坏");
+        throw new Error(translateStudio("studioCopy.sa897c2a9985d"));
     }
-    if (!isConversationDocument(parsed)) throw new Error("Agent 对话历史格式无效");
+    if (!isConversationDocument(parsed)) throw new Error(translateStudio("studioCopy.s3f2533cead01"));
     return parsed;
 }
 
@@ -133,7 +134,7 @@ export async function loadCloudAgentPendingSubmission(conversationId: string, sc
             canvasReferenceNodeId: parsed.canvasReferenceNodeId,
         } satisfies CloudAgentPendingSubmission;
     } catch {
-        throw new Error("待确认请求记录损坏，已暂停本对话发送；请先在任务中心核对原运行，不要直接重复生成");
+        throw new Error(translateStudio("studioCopy.sdaa2a79ffa8e"));
     }
 }
 
@@ -146,7 +147,7 @@ function renameLegacySkillIds(request: CloudAgentPendingSubmission["request"]) {
 }
 
 export async function saveCloudAgentPendingSubmission(conversationId: string, pending: CloudAgentPendingSubmission, scope = getActiveUserScope()) {
-    if (!conversationId) throw new Error("缺少 Agent 对话范围，无法保存幂等提交");
+    if (!conversationId) throw new Error(translateStudio("studioCopy.s3924e7b29187"));
     await localForageStorageForScope(scope).setItem(pendingStorageKey(conversationId), JSON.stringify(pending));
 }
 
@@ -169,7 +170,7 @@ export function cloudAgentConversationTitle(messages: CloudAgentConversationMess
 }
 
 function displayConversationTitle(value: string) {
-    return markdownPlainText(value.replace(/@\[skill:[^\]]+\]/gu, "技能包")) || "新对话";
+    return markdownPlainText(value.replace(/@\[skill:[^\]]+\]/gu, "技能包")) || translateStudio("studioCopy.sea4b29f58f87");
 }
 
 function storageKey() {

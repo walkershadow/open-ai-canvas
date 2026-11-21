@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Input, Popconfirm, Popover, Select } from "antd";
 import { ArrowDownToLine, Crop, Images, Languages, Layers3, Maximize2, Paintbrush2, RotateCcw, RotateCw, Scissors, Sparkles, Trash2, Type, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
@@ -24,16 +25,16 @@ export function imageResultAsset(task?: GenerationTask) {
 }
 
 const pendingImageTools = [
-    { label: "裁剪", icon: Crop },
-    { label: "图层分离", icon: Layers3 },
-    { label: "AI 抠图", icon: Scissors },
-    { label: "局部重绘", icon: Paintbrush2 },
-    { label: "智能延展", icon: Maximize2 },
-    { label: "无损放大", icon: Maximize2 },
-    { label: "图片翻译", icon: Languages },
-    { label: "AI 超清", icon: Sparkles },
-    { label: "编辑文字", icon: Type },
-    { label: "爆款图片复刻", icon: Images },
+    { label: translateStudio("studioCopy.s184506303bf5"), icon: Crop },
+    { label: translateStudio("studioCopy.sa51aeb51bed7"), icon: Layers3 },
+    { label: translateStudio("studioCopy.s9c4113d3698f"), icon: Scissors },
+    { label: translateStudio("studioCopy.s7fe1b7664ae9"), icon: Paintbrush2 },
+    { label: translateStudio("studioCopy.s4f895cb27e0f"), icon: Maximize2 },
+    { label: translateStudio("studioCopy.sf68c6b7cb45d"), icon: Maximize2 },
+    { label: translateStudio("studioCopy.s0c84c73f4b24"), icon: Languages },
+    { label: translateStudio("studioCopy.s4c36ef0f80dc"), icon: Sparkles },
+    { label: translateStudio("studioCopy.sfe067a88a36d"), icon: Type },
+    { label: translateStudio("studioCopy.s152412411eab"), icon: Images },
 ] as const;
 
 export function SingleImageEditor({
@@ -84,27 +85,33 @@ export function SingleImageEditor({
                     if (!controller.signal.aborted) setCost(value.quote.amountMicrocredits / 1_000_000);
                 })
                 .catch((cause) => {
-                    if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "报价失败");
+                    if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s57e73d133f5f"));
                 });
-        else setError("当前模型无法使用这些参数，请重新选择");
+        else setError(translateStudio("studioCopy.sed896598373e"));
         return () => controller.abort();
     }, [config, edited.imageModel, quotedRatio, edited.resolution, refs.length]);
     return (
-        <section className="ecommerce-image-editor" aria-label="单张图片 AI 编辑">
+        <section className="ecommerce-image-editor" aria-label={translateStudio("studioCopy.s22845f845f14")}>
             <header>
                 <div>
                     <Sparkles size={17} />
-                    <strong>重新编辑这张图片</strong>
+                    <strong>{translateStudio("studioCopy.se52afda12c21")}</strong>
                 </div>
-                <Button type="text" aria-label="关闭图片编辑" icon={<X size={17} />} onClick={onClose} disabled={busy} />
+                <Button type="text" aria-label={translateStudio("studioCopy.s08d672e6df16")} icon={<X size={17} />} onClick={onClose} disabled={busy} />
             </header>
-            <p>写下想调整的画面、文字或布局，让这张作品更贴近你的想法。</p>
+            <p>{translateStudio("studioCopy.s468b9686569e")}</p>
             <label className="ecommerce-field">
-                <span>修改要求</span>
-                <Input.TextArea aria-label="图片修改要求" placeholder="例如：标题分成两行，留白再多一些，保留商品原有颜色" autoSize={{ minRows: 4, maxRows: 8 }} value={request} onChange={(event) => setRequest(event.target.value)} />
+                <span>{translateStudio("studioCopy.s28c29060ccc3")}</span>
+                <Input.TextArea
+                    aria-label={translateStudio("studioCopy.sf54287590bfa")}
+                    placeholder={translateStudio("studioCopy.s8f65c5113d4c")}
+                    autoSize={{ minRows: 4, maxRows: 8 }}
+                    value={request}
+                    onChange={(event) => setRequest(event.target.value)}
+                />
             </label>
             <label className="ecommerce-field">
-                <span>图片模型</span>
+                <span>{translateStudio("studioCopy.s48156e412e6b")}</span>
                 <ModelPicker
                     config={config}
                     capability="image"
@@ -121,13 +128,13 @@ export function SingleImageEditor({
             </label>
             <div className="ecommerce-image-editor-parameters">
                 <label className="ecommerce-field">
-                    <span>图片比例</span>
-                    <Select aria-label="单图图片比例" value={edited.ratio} options={profile?.size.values.map((value) => ({ value, label: imageSizeLabel(value) }))} onChange={(ratio) => setEdited({ ...edited, ratio })} />
+                    <span>{translateStudio("studioCopy.sf69028ee0d49")}</span>
+                    <Select aria-label={translateStudio("studioCopy.sa9708836bf65")} value={edited.ratio} options={profile?.size.values.map((value) => ({ value, label: imageSizeLabel(value) }))} onChange={(ratio) => setEdited({ ...edited, ratio })} />
                 </label>
                 <label className="ecommerce-field">
-                    <span>分辨率 / 画质</span>
+                    <span>{translateStudio("studioCopy.s3074f9433e3c")}</span>
                     <Select
-                        aria-label="单图分辨率"
+                        aria-label={translateStudio("studioCopy.s5bcd95a22232")}
                         value={edited.resolution}
                         options={(profile?.resolution.supported ? profile.resolution.values : [profile?.quality.default || "auto"]).map((value) => ({ value, label: value.toUpperCase() }))}
                         onChange={(resolution) => setEdited({ ...edited, resolution })}
@@ -137,9 +144,9 @@ export function SingleImageEditor({
             {error ? <p role="alert">{error}</p> : null}
             <footer>
                 <span>
-                    1 张 · {cost == null ? "正在计算积分" : "预计 "}
+                    {translateStudio("studioCopy.s97a1cfb03b99")} {cost == null ? translateStudio("studioCopy.sc70908552e6c") : translateStudio("studioCopy.s535c45e22096")}
                     <RollingCreditAmount value={cost ?? null} />
-                    {cost == null ? null : " 积分"}
+                    {cost == null ? null : translateStudio("studioCopy.s10939f548645")}
                 </span>
                 <Button
                     type="primary"
@@ -155,14 +162,14 @@ export function SingleImageEditor({
                             await onGenerate({ ...edited, prompt: `${edited.prompt}\n\n用户本轮修改要求（优先于原方案）：${request.trim()}` });
                             onClose();
                         } catch (cause) {
-                            setError(cause instanceof Error ? cause.message : "重新生成失败");
+                            setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s7f8f9593f5c4"));
                         } finally {
                             lock.current = false;
                             setBusy(false);
                         }
                     }}
                 >
-                    重新生成
+                    {translateStudio("studioCopy.s3221a042ea36")}
                 </Button>
             </footer>
         </section>
@@ -283,16 +290,16 @@ export function EcommerceResultGallery({
                             data-resized={Boolean(frameSize)}
                             style={frameSize ? { width: frameSize.width, height: frameSize.height, left: frameSize.left, top: frameSize.top } : undefined}
                             className={`ecommerce-result${selected.has(image.id) ? " is-selected" : ""}${focused === image.id ? " is-focused" : ""}${editing === image.id ? " is-editing" : ""}${working ? " is-generating" : ""}`}
-                            aria-label={`第 ${index + 1} 张 · ${labelOf(imageTypes, image.imageType)}`}
+                            aria-label={translateStudio("studioCopy.s4c0e2e5db3fb", { p0: index + 1, p1: labelOf(imageTypes, image.imageType) })}
                         >
                             <div className="ecommerce-result-media">
                                 {displaySrc ? (
                                     <button
                                         type="button"
                                         className="ecommerce-result-open"
-                                        aria-label={`选中第 ${index + 1} 张图片`}
+                                        aria-label={translateStudio("studioCopy.s17f726fb1461", { p0: index + 1 })}
                                         aria-pressed={focused === image.id}
-                                        title="拖动可自由移动图片；按住 Alt 拖到商品参考区可继续创作"
+                                        title={translateStudio("studioCopy.sb6dae462990f")}
                                         onClick={(event) => {
                                             if (event.shiftKey || event.ctrlKey || event.metaKey) onSelect(image.id);
                                             else onFocus(focused === image.id ? undefined : image.id);
@@ -302,7 +309,7 @@ export function EcommerceResultGallery({
                                             key={displaySrc}
                                             ratio={commerceCanvasAspect(image.ratio)}
                                             src={displaySrc}
-                                            alt={`第${index + 1}张生成结果`}
+                                            alt={translateStudio("studioCopy.sdfda3cf2a2fd", { p0: index + 1 })}
                                             rotation={rotations[image.id] || 0}
                                             frameRatio={frameSize ? frameSize.width / frameSize.height : undefined}
                                             draggable={false}
@@ -314,18 +321,26 @@ export function EcommerceResultGallery({
                                                 const { naturalWidth, naturalHeight } = event.currentTarget;
                                                 if (naturalWidth && naturalHeight) setDimensions((current) => (current[image.id] === `${naturalWidth} × ${naturalHeight}` ? current : { ...current, [image.id]: `${naturalWidth} × ${naturalHeight}` }));
                                             }}
-                                            onDragStart={(event) => writeCommerceImageTransfer(event.dataTransfer, { resourceId, name: `第 ${index + 1} 张生成结果`, url: displaySrc })}
+                                            onDragStart={(event) => writeCommerceImageTransfer(event.dataTransfer, { resourceId, name: translateStudio("studioCopy.s6366dd94aeba", { p0: index + 1 }), url: displaySrc })}
                                         />
                                     </button>
                                 ) : (
                                     <div className="ecommerce-result-placeholder commerce-branded-placeholder" style={{ aspectRatio: commerceCanvasAspect(image.ratio) }} role="status">
                                         <div className="commerce-placeholder-brand">
                                             <img src="/commerce/agent-mark.svg" alt="" />
-                                            <span>电商 Agent</span>
+                                            <span>{translateStudio("studioCopy.sb932b2906738")}</span>
                                         </div>
                                         {working ? <CommerceGeneratingArtwork queued={!image.taskId || task?.status === "queued"} label={`${String(index + 1).padStart(2, "0")} · ${labelOf(imageTypes, image.imageType)}`} /> : <Images size={27} />}
                                         {!working ? (
-                                            <strong>{task?.status === "failed" && task.canRecoverMedia ? "作品已生成，保存未完成" : task?.status === "failed" ? "生成失败" : task?.status === "cancelled" ? "任务已取消" : "等待确认生成"}</strong>
+                                            <strong>
+                                                {task?.status === "failed" && task.canRecoverMedia
+                                                    ? translateStudio("studioCopy.s57c925f72601")
+                                                    : task?.status === "failed"
+                                                      ? translateStudio("studioCopy.s470f92db3d64")
+                                                      : task?.status === "cancelled"
+                                                        ? translateStudio("studioCopy.s6f96c2add214")
+                                                        : translateStudio("studioCopy.s6b63c92e5494")}
+                                            </strong>
                                         ) : null}
                                         {!working ? (
                                             <span>
@@ -335,7 +350,7 @@ export function EcommerceResultGallery({
                                         {task?.error ? <p>{task.error}</p> : null}
                                         {task && ["failed", "cancelled"].includes(task.status) ? (
                                             <Button size="small" onClick={() => onRetry(image)}>
-                                                {task.canRecoverMedia ? "重新保存（不扣费）" : "重试这张图片"}
+                                                {task.canRecoverMedia ? translateStudio("studioCopy.sf4d0e43e083c") : translateStudio("studioCopy.s353ec6bf7bb1")}
                                             </Button>
                                         ) : null}
                                     </div>
@@ -349,7 +364,7 @@ export function EcommerceResultGallery({
                                             <span
                                                 key={direction}
                                                 role="slider"
-                                                aria-label={`拉伸第 ${index + 1} 张图片${direction}`}
+                                                aria-label={translateStudio("studioCopy.sba27d86baee7", { p0: index + 1, p1: direction })}
                                                 aria-valuemin={120}
                                                 aria-valuemax={vertical ? 1600 : 1200}
                                                 aria-valuenow={vertical ? frameSize?.height || Math.round(260 / commerceCanvasAspect(image.ratio)) : frameSize?.width || 260}
@@ -367,31 +382,37 @@ export function EcommerceResultGallery({
                                     <button
                                         type="button"
                                         className="commerce-selection-rotate"
-                                        title="顺时针旋转 90° 预览"
-                                        aria-label="顺时针旋转图片预览"
+                                        title={translateStudio("studioCopy.s81ace10251ac")}
+                                        aria-label={translateStudio("studioCopy.sdbdf59795cc8")}
                                         onClick={() => setRotations((current) => ({ ...current, [image.id]: ((current[image.id] || 0) + 90) % 360 }))}
                                     >
                                         <RotateCw size={15} />
                                     </button>
-                                    <div className="commerce-selected-tools" role="group" aria-label="图片编辑功能" data-canvas-no-zoom>
+                                    <div className="commerce-selected-tools" role="group" aria-label={translateStudio("studioCopy.s3c568ab67894")} data-canvas-no-zoom>
                                         <div className="commerce-selected-tools-cost">
-                                            图片编辑<small>功能即将开放</small>
+                                            {translateStudio("studioCopy.sd721fd5257b8")}
+                                            <small>{translateStudio("studioCopy.sffa226897627")}</small>
                                         </div>
                                         {pendingImageTools.map(({ label, icon: Icon }) => (
-                                            <button type="button" key={label} disabled title={`${label}功能将在 API 接入后开放`}>
+                                            <button type="button" key={label} disabled title={translateStudio("studioCopy.sf3459dbe7df8", { p0: label })}>
                                                 <Icon size={15} strokeWidth={1.8} />
                                                 <span>{label}</span>
-                                                <small>99 积分</small>
+                                                <small>{translateStudio("studioCopy.s2126dc0b0c25")}</small>
                                             </button>
                                         ))}
                                         <div className="commerce-selected-tools-divider" />
-                                        <button type="button" disabled={!assetId} title={rotations[image.id] ? "下载原图；旋转仅用于预览" : "下载这张图片"} onClick={() => assetId && onDownload({ image, index, assetId })}>
+                                        <button
+                                            type="button"
+                                            disabled={!assetId}
+                                            title={rotations[image.id] ? translateStudio("studioCopy.s8960a816885e") : translateStudio("studioCopy.s480575b14b0e")}
+                                            onClick={() => assetId && onDownload({ image, index, assetId })}
+                                        >
                                             <ArrowDownToLine size={15} />
-                                            <span>下载原图</span>
+                                            <span>{translateStudio("studioCopy.s833d680fe5a9")}</span>
                                         </button>
                                         <button type="button" disabled={!assetId} onClick={() => assetId && onCanvas([assetId])}>
                                             <Images size={15} />
-                                            <span>导入画布</span>
+                                            <span>{translateStudio("studioCopy.sd430af0b12ad")}</span>
                                         </button>
                                         <Popover
                                             open={editing === image.id}
@@ -413,13 +434,13 @@ export function EcommerceResultGallery({
                                         >
                                             <button type="button" onClick={() => setEditing(image.id)}>
                                                 <RotateCcw size={15} />
-                                                <span>重新生成</span>
+                                                <span>{translateStudio("studioCopy.s3221a042ea36")}</span>
                                             </button>
                                         </Popover>
-                                        <Popconfirm title="从结果区移除这张图片？" description="原图片仍保留在资产库与任务历史中。" onConfirm={() => onRemove(image)}>
+                                        <Popconfirm title={translateStudio("studioCopy.sbb284f538eb6")} description={translateStudio("studioCopy.sbe35c35e3489")} onConfirm={() => onRemove(image)}>
                                             <button type="button">
                                                 <Trash2 size={15} />
-                                                <span>移除图片</span>
+                                                <span>{translateStudio("studioCopy.s86d72aaba84d")}</span>
                                             </button>
                                         </Popconfirm>
                                     </div>
@@ -428,13 +449,14 @@ export function EcommerceResultGallery({
                             {displaySrc && working ? (
                                 <div className="ecommerce-result-regenerating" role="status">
                                     <img src="/commerce/agent-mark.svg" alt="" />
-                                    <strong>电商 Agent 正在生成中</strong>
-                                    <span>新图片完成后自动更新</span>
+                                    <strong>{translateStudio("studioCopy.sfac1a7bdbc89")}</strong>
+                                    <span>{translateStudio("studioCopy.sf38171e036d4")}</span>
                                 </div>
                             ) : null}
                             {assetId && qualityIssues?.[assetId]?.length ? (
                                 <div className="ecommerce-quality-warning" role="status" title={qualityIssues[assetId].join("；")}>
-                                    技术质检：{qualityIssues[assetId].join("；")}
+                                    {translateStudio("studioCopy.sae3c13f390db")}
+                                    {qualityIssues[assetId].join("；")}
                                 </div>
                             ) : null}
                         </article>

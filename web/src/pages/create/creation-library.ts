@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { translate } from "@/i18n";
 import type { AssetLibraryPickerItem } from "@/components/assets/asset-library-picker-modal";
 import type { CreationMode } from "@/lib/creation-mode";
@@ -5,7 +6,7 @@ import type { CreationReferenceLimits } from "./creation-references";
 import { creationAttachmentFromAsset, creationAttachmentFromAudioAsset, creationAttachmentFromExternalAsset, creationAttachmentFromVideoAsset, type CreationAttachment } from "./creation-assets";
 
 export function creationLibraryDisabledReason(mode: CreationMode, kind: string | undefined, videoLimits?: CreationReferenceLimits, textOnly = false) {
-    if (textOnly) return kind === "text" ? undefined : "当前空间仅支持文本参考";
+    if (textOnly) return kind === "text" ? undefined : translateStudio("studioCopy.s2dd5cbf643b0");
     if (kind !== "image" && kind !== "video" && kind !== "audio") return translate("create.library.unsupportedKind");
     if (mode === "image") return kind === "image" ? undefined : translate("create.library.imageOnly");
     if (mode !== "video") return undefined;

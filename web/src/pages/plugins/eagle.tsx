@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { ArrowLeft, ChevronDown, ChevronUp, Download, FileAudio, FileBox, FileImage, FileVideo, FolderOpen, FolderPlus, RefreshCw, Search, Settings2, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { App, Button, Drawer, Input, Spin, Tag, Tree, Typography } from "antd";
@@ -75,7 +76,7 @@ export default function EagleLibraryPage() {
             setPage(1);
         } catch (reason) {
             if (controller.signal.aborted) return;
-            setError(reason instanceof Error ? reason.message : "连接 Eagle 失败，请确认 Eagle 已启动");
+            setError(reason instanceof Error ? reason.message : translateStudio("studioCopy.s58a1cf6ce549"));
             setItems([]);
         } finally {
             if (!controller.signal.aborted) setLoading(false);
@@ -113,10 +114,10 @@ export default function EagleLibraryPage() {
         try {
             await provider.createFolder(name, selectedFolder || undefined);
             setFolderName("");
-            message.success("已在" + (currentFolder?.name || "Eagle 素材库") + "中新建文件夹");
+            message.success("已在" + (currentFolder?.name || translateStudio("library.assets.page.eagle")) + "中新建文件夹");
             await load();
         } catch (reason) {
-            setError(reason instanceof Error ? reason.message : "新建 Eagle 文件夹失败");
+            setError(reason instanceof Error ? reason.message : translateStudio("studioCopy.sfd18444db760"));
         } finally {
             setCreatingFolder(false);
         }
@@ -138,7 +139,7 @@ export default function EagleLibraryPage() {
             message.success("已写入 Eagle " + uploaded + " 个文件");
             await load();
         } catch (reason) {
-            setError(reason instanceof Error ? reason.message : "写入 Eagle 失败");
+            setError(reason instanceof Error ? reason.message : translateStudio("studioCopy.sc733d6fdd71c"));
             if (uploaded) message.warning("已写入 " + uploaded + " 个文件，剩余文件未完成");
         } finally {
             setProgress("");
@@ -150,11 +151,13 @@ export default function EagleLibraryPage() {
         return (
             <WorkspacePage grid className="library-page eagle-library-page">
                 <PageHeader
-                    title="Eagle 素材库"
-                    description={`把 Eagle 作为${brandName}的外部素材来源，直接浏览和管理 Eagle 原始文件。`}
+                    title={translateStudio("library.assets.page.eagle")}
+                    description={translateStudio("studioCopy.s3e11a919de1e", { p0: brandName })}
                     actions={
                         <Button icon={<ArrowLeft className="size-3.5" />} onClick={() => navigate("/assets")}>
-                            返回{brandName}素材库
+                            {translateStudio("studioCopy.s572cf45ba436")}
+                            {brandName}
+                            {translateStudio("library.assets.page.title")}
                         </Button>
                     }
                 />
@@ -162,10 +165,14 @@ export default function EagleLibraryPage() {
                     <span className="grid size-14 place-items-center rounded-[var(--r-lg)] bg-[var(--workspace-accent-soft)] text-[var(--workspace-accent)]">
                         <FolderOpen className="size-7" aria-hidden="true" />
                     </span>
-                    <h2 className="mt-4 text-base font-semibold">先启用 Eagle 素材来源</h2>
-                    <p className="mt-2 max-w-md text-sm leading-6 text-foreground/55">启用后，这里会直接显示 Eagle 原本的文件夹和文件，不会把素材复制成{brandName}本地素材。</p>
+                    <h2 className="mt-4 text-base font-semibold">{translateStudio("studioCopy.s283c631b890b")}</h2>
+                    <p className="mt-2 max-w-md text-sm leading-6 text-foreground/55">
+                        {translateStudio("studioCopy.sea7e4bd32c36")}
+                        {brandName}
+                        {translateStudio("studioCopy.sd67edc88cbe6")}
+                    </p>
                     <Button type="primary" className="mt-5" icon={<Settings2 className="size-4" />} onClick={() => navigate("/plugins")}>
-                        去插件中心启用
+                        {translateStudio("studioCopy.s2d2dad7bc8e8")}
                     </Button>
                 </section>
             </WorkspacePage>
@@ -177,20 +184,21 @@ export default function EagleLibraryPage() {
             <WorkspacePage grid className="library-page assets-library-page canvas-library-page eagle-library-page">
                 <div className="studio-band">
                     <PageHeader
-                        title="Eagle 素材库"
-                        description={`Eagle 是${brandName}的外部素材来源；这里复用${brandName}素材库的浏览方式，直接读取和写入 Eagle 原始文件。`}
-                        meta={<span className="app-projects-header-meta assets-header-meta">{error ? "Eagle · 连接异常" : "Eagle · 已连接"}</span>}
+                        title={translateStudio("library.assets.page.eagle")}
+                        description={translateStudio("studioCopy.sd12dc9298f21", { p0: brandName, p1: brandName })}
+                        meta={<span className="app-projects-header-meta assets-header-meta">{error ? translateStudio("studioCopy.see4d3ba0835a") : translateStudio("studioCopy.s4ab75e9ebd12")}</span>}
                         actions={
                             <div className="assets-header-actions">
                                 <div className="assets-header-action-buttons">
                                     <Button className="library-primary-action" type="primary" icon={<Upload className="size-3.5" />} onClick={() => fileInputRef.current?.click()} disabled={working}>
-                                        写入素材
+                                        {translateStudio("studioCopy.s0b467e0d65c5")}
                                     </Button>
                                     <Button icon={<ArrowLeft className="size-3.5" />} onClick={() => navigate("/assets")}>
-                                        {brandName}素材库
+                                        {brandName}
+                                        {translateStudio("library.assets.page.title")}
                                     </Button>
                                     <Button icon={<Settings2 className="size-3.5" />} onClick={() => navigate("/plugins")}>
-                                        插件设置
+                                        {translateStudio("studioCopy.sb1bc554af446")}
                                     </Button>
                                 </div>
                             </div>
@@ -206,7 +214,7 @@ export default function EagleLibraryPage() {
                         }}
                         trailing={
                             <Button icon={<RefreshCw className="size-3.5" />} loading={loading} onClick={() => void load()}>
-                                刷新
+                                {translateStudio("common.refresh")}
                             </Button>
                         }
                     >
@@ -215,7 +223,7 @@ export default function EagleLibraryPage() {
                             className="w-full sm:w-80"
                             prefix={<Search className="size-4 text-foreground/40" />}
                             value={keyword}
-                            placeholder="搜索 Eagle 素材标题、标签或文件夹"
+                            placeholder={translateStudio("studioCopy.sefbf8cc45415")}
                             onChange={(event) => {
                                 setPage(1);
                                 setKeyword(event.target.value);
@@ -229,7 +237,7 @@ export default function EagleLibraryPage() {
                     <div className="mt-3 flex items-start justify-between gap-3 rounded-[var(--r-lg)] bg-danger/[.08] px-4 py-3 text-sm text-danger" role="alert">
                         <span>{error}</span>
                         <Button size="small" icon={<RefreshCw className="size-3.5" />} onClick={() => void load()}>
-                            重试
+                            {translateStudio("studioCopy.sb8784c8dd563")}
                         </Button>
                     </div>
                 ) : null}
@@ -238,18 +246,18 @@ export default function EagleLibraryPage() {
                     <div className="grid min-h-0 gap-4 lg:grid-cols-[176px_minmax(0,1fr)]">
                         <aside className="eagle-folder-sidebar thin-scrollbar flex gap-2 overflow-x-auto py-3 lg:sticky lg:top-0 lg:block lg:max-h-[calc(100vh-190px)] lg:overflow-y-auto lg:pr-3">
                             <div className="eagle-folder-sidebar-header">
-                                <span className="text-[var(--fs-label)] font-semibold">Eagle 文件夹</span>
-                                <IconButton size="sm" variant="ghost" icon={RefreshCw} aria-label="刷新 Eagle 文件夹" loading={loading} onClick={() => void load()} />
+                                <span className="text-[var(--fs-label)] font-semibold">{translateStudio("studioCopy.s3caa70d06ff0")}</span>
+                                <IconButton size="sm" variant="ghost" icon={RefreshCw} aria-label={translateStudio("studioCopy.s7c1fa8d4d055")} loading={loading} onClick={() => void load()} />
                             </div>
                             <button type="button" className={"assets-filter-item " + (selectedFolder === "" ? "is-active" : "")} aria-pressed={selectedFolder === ""} onClick={() => handleFolderSelect("root")}>
-                                <span className="assets-filter-item-label">全部素材</span>
+                                <span className="assets-filter-item-label">{translateStudio("studioCopy.s7970c42596b5")}</span>
                                 <span className="assets-filter-count">{items.length}</span>
                             </button>
                             <div className="eagle-folder-sidebar-label">
-                                <span>文件夹</span>
+                                <span>{translateStudio("library.picker.folders")}</span>
                                 <button type="button" className="eagle-folder-collapse" aria-expanded={foldersExpanded} aria-controls="eagle-folder-tree" onClick={() => setFoldersExpanded((expanded) => !expanded)}>
                                     {foldersExpanded ? <ChevronUp className="size-3.5" aria-hidden="true" /> : <ChevronDown className="size-3.5" aria-hidden="true" />}
-                                    <span className="sr-only">{foldersExpanded ? "收起文件夹" : "展开文件夹"}</span>
+                                    <span className="sr-only">{foldersExpanded ? translateStudio("studioCopy.s7fbdacd70129") : translateStudio("studioCopy.s3453215277f7")}</span>
                                 </button>
                             </div>
                             {foldersExpanded ? (
@@ -258,18 +266,18 @@ export default function EagleLibraryPage() {
                                         <Tree className="eagle-folder-tree" blockNode selectable selectedKeys={selectedFolder ? [selectedFolder] : []} treeData={treeData} onSelect={(keys) => handleFolderSelect(String(keys[0] || "root"))} />
                                     </div>
                                 ) : (
-                                    <div className="eagle-folder-empty">Eagle 中还没有文件夹</div>
+                                    <div className="eagle-folder-empty">{translateStudio("studioCopy.s31ad57c83e60")}</div>
                                 )
                             ) : null}
-                            <Button className="eagle-folder-create" icon={<FolderPlus className="size-3.5" />} onClick={() => setFolderName((value) => (value ? "" : "新文件夹"))}>
-                                新建文件夹
+                            <Button className="eagle-folder-create" icon={<FolderPlus className="size-3.5" />} onClick={() => setFolderName((value) => (value ? "" : translateStudio("studioCopy.s97b6518a5a2f")))}>
+                                {translateStudio("library.workbench.explorer.newFolder")}
                             </Button>
                         </aside>
 
                         <section className="min-w-0">
-                            <nav aria-label="Eagle 文件夹路径" className="mb-3 flex min-w-0 items-center gap-1 text-xs text-foreground/48">
+                            <nav aria-label={translateStudio("studioCopy.s434e39fbecbb")} className="mb-3 flex min-w-0 items-center gap-1 text-xs text-foreground/48">
                                 <button type="button" className="truncate rounded px-2 py-1 hover:bg-surface-hover" onClick={() => handleFolderSelect("root")}>
-                                    Eagle 素材库
+                                    {translateStudio("library.assets.page.eagle")}
                                 </button>
                                 {folderPath.map((folder) => (
                                     <span key={folder.id} className="contents">
@@ -284,14 +292,17 @@ export default function EagleLibraryPage() {
                             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <h2 className="text-base font-semibold">{currentFolder?.name || "全部素材"}</h2>
-                                        <span className="app-projects-header-meta">{items.length} 个素材</span>
+                                        <h2 className="text-base font-semibold">{currentFolder?.name || translateStudio("studioCopy.s7970c42596b5")}</h2>
+                                        <span className="app-projects-header-meta">
+                                            {items.length}
+                                            {translateStudio("studioCopy.sd793e973b616")}
+                                        </span>
                                     </div>
-                                    <p className="mt-1 text-xs text-foreground/48">{currentFolder ? `当前文件夹由 Eagle 管理，${brandName}只负责展示和调用。` : "当前展示 Eagle 素材库中的全部文件。"}</p>
+                                    <p className="mt-1 text-xs text-foreground/48">{currentFolder ? translateStudio("studioCopy.s3739d8f63f03", { p0: brandName }) : translateStudio("studioCopy.sb8b16434db35")}</p>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <Button icon={<FolderPlus className="size-3.5" />} onClick={() => setFolderName((value) => (value ? "" : "新文件夹"))}>
-                                        新建文件夹
+                                    <Button icon={<FolderPlus className="size-3.5" />} onClick={() => setFolderName((value) => (value ? "" : translateStudio("studioCopy.s97b6518a5a2f")))}>
+                                        {translateStudio("library.workbench.explorer.newFolder")}
                                     </Button>
                                     <Button
                                         icon={<Download className="size-3.5" />}
@@ -300,7 +311,7 @@ export default function EagleLibraryPage() {
                                             if (firstFile?.fileUrl) window.open(firstFile.fileUrl, "_blank", "noopener,noreferrer");
                                         }}
                                     >
-                                        下载当前文件
+                                        {translateStudio("studioCopy.s53450817d7c1")}
                                     </Button>
                                 </div>
                             </div>
@@ -312,20 +323,20 @@ export default function EagleLibraryPage() {
                                         value={folderName}
                                         onChange={(event) => setFolderName(event.target.value)}
                                         onPressEnter={() => void handleCreateFolder()}
-                                        placeholder="输入文件夹名称"
+                                        placeholder={translateStudio("studioCopy.s0e37bff91e72")}
                                         className="min-w-48 flex-1"
-                                        aria-label="新文件夹名称"
+                                        aria-label={translateStudio("library.workbench.explorer.newFolderName")}
                                     />
                                     <Button type="primary" loading={creatingFolder} onClick={() => void handleCreateFolder()}>
-                                        创建
+                                        {translateStudio("canvasA.characterLibrary.create")}
                                     </Button>
-                                    <Button onClick={() => setFolderName("")}>取消</Button>
+                                    <Button onClick={() => setFolderName("")}>{translateStudio("studioCopy.s2cd0f3be8738")}</Button>
                                 </div>
                             ) : null}
 
                             {loading ? (
                                 <div className="library-loading-grid grid min-h-64 place-items-center">
-                                    <Spin tip="读取 Eagle 文件…" />
+                                    <Spin tip={translateStudio("studioCopy.sddbda53e15ff")} />
                                 </div>
                             ) : items.length ? (
                                 <>
@@ -347,7 +358,7 @@ export default function EagleLibraryPage() {
                                 </>
                             ) : (
                                 <div className="eagle-empty-state">
-                                    <EmptyState size="compact" title="当前 Eagle 文件夹没有文件" />
+                                    <EmptyState size="compact" title={translateStudio("studioCopy.se97cb01e6940")} />
                                 </div>
                             )}
                         </section>
@@ -395,13 +406,13 @@ function EagleItemCard({ item, selected, onOpen }: { item: ExternalAssetItem; se
                     </h2>
                     <span className="shrink-0 text-[var(--fs-tiny)] tabular-nums text-foreground/38">{formatBytes(item.bytes || 0)}</span>
                 </div>
-                <div className="mt-1 truncate text-[var(--fs-label)] text-foreground/52" title={item.folderPath?.join(" / ") || "Eagle 根目录"}>
-                    {item.folderPath?.join(" / ") || "Eagle 根目录"}
+                <div className="mt-1 truncate text-[var(--fs-label)] text-foreground/52" title={item.folderPath?.join(" / ") || translateStudio("studioCopy.sdf150f904860")}>
+                    {item.folderPath?.join(" / ") || translateStudio("studioCopy.sdf150f904860")}
                 </div>
                 <div className="mt-1 flex min-w-0 items-center gap-2 text-[var(--fs-tiny)] text-foreground/38">
                     <span className="truncate">{formatDimensions(item)}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="truncate">Eagle 原文件</span>
+                    <span className="truncate">{translateStudio("studioCopy.s8f4f16e0de5c")}</span>
                 </div>
             </button>
         </AssetLibraryCard>
@@ -410,7 +421,7 @@ function EagleItemCard({ item, selected, onOpen }: { item: ExternalAssetItem; se
 
 function EagleAssetDrawer({ item, onClose, totalBytes }: { item: ExternalAssetItem | null; onClose: () => void; totalBytes: number }) {
     return (
-        <Drawer className="library-drawer" title="素材档案" open={Boolean(item)} size="large" onClose={onClose}>
+        <Drawer className="library-drawer" title={translateStudio("studioCopy.s1d01c46e7ad1")} open={Boolean(item)} size="large" onClose={onClose}>
             {item ? (
                 <div className="space-y-4">
                     <div className="asset-archive-header">
@@ -419,21 +430,24 @@ function EagleAssetDrawer({ item, onClose, totalBytes }: { item: ExternalAssetIt
                         </span>
                         <div className="min-w-0">
                             <h2 className="asset-archive-title">{item.title}</h2>
-                            <p className="asset-archive-subtitle">Eagle 原文件 · {item.folderPath?.join(" / ") || "根目录"}</p>
+                            <p className="asset-archive-subtitle">
+                                {translateStudio("studioCopy.s18ef4adf3e72")}
+                                {item.folderPath?.join(" / ") || translateStudio("studioCopy.s42ee2863b6d7")}
+                            </p>
                         </div>
                     </div>
                     <div className="eagle-drawer-preview">{item.thumbnailUrl ? <img src={item.thumbnailUrl} alt={item.title} loading="lazy" decoding="async" /> : <AssetKindIcon kind={item.kind} size="size-9" />}</div>
                     <div className="grid gap-2">
-                        <EagleFact label="类型" value={assetKindLabel(item.kind)} />
-                        <EagleFact label="尺寸" value={formatDimensions(item)} />
-                        <EagleFact label="文件大小" value={formatBytes(item.bytes || 0)} />
-                        <EagleFact label="所在文件夹" value={item.folderPath?.join(" / ") || "Eagle 根目录"} />
-                        <EagleFact label="素材库总大小" value={formatBytes(totalBytes)} />
+                        <EagleFact label={translateStudio("studioCopy.sba40014ff496")} value={assetKindLabel(item.kind)} />
+                        <EagleFact label={translateStudio("canvasA.assetView.size")} value={formatDimensions(item)} />
+                        <EagleFact label={translateStudio("canvasB.mediaVersion.rowFileSize")} value={formatBytes(item.bytes || 0)} />
+                        <EagleFact label={translateStudio("studioCopy.sd318dcefcb45")} value={item.folderPath?.join(" / ") || translateStudio("studioCopy.sdf150f904860")} />
+                        <EagleFact label={translateStudio("studioCopy.s0cf7d80cd052")} value={formatBytes(totalBytes)} />
                     </div>
                     {item.tags?.length ? (
                         <div>
                             <Typography.Text strong className="text-xs">
-                                标签
+                                {translateStudio("studioCopy.s1d0fd5f9336d")}
                             </Typography.Text>
                             <div className="mt-2 flex flex-wrap gap-2">
                                 {item.tags.map((tag) => (
@@ -447,7 +461,7 @@ function EagleAssetDrawer({ item, onClose, totalBytes }: { item: ExternalAssetIt
                     {item.description ? (
                         <div>
                             <Typography.Text strong className="text-xs">
-                                备注
+                                {translateStudio("library.assets.form.note")}
                             </Typography.Text>
                             <p className="mt-2 text-sm leading-6 text-foreground/65">{item.description}</p>
                         </div>
@@ -455,7 +469,7 @@ function EagleAssetDrawer({ item, onClose, totalBytes }: { item: ExternalAssetIt
                     {item.fileUrl ? (
                         <a href={item.fileUrl} download={item.title} target="_blank" rel="noreferrer" className="eagle-drawer-download inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium">
                             <Download className="size-4" aria-hidden="true" />
-                            下载 Eagle 原文件
+                            {translateStudio("studioCopy.s3101ff9068f4")}
                         </a>
                     ) : null}
                 </div>
@@ -483,11 +497,11 @@ function AssetKindIcon({ kind, size = "size-5" }: { kind: Asset["kind"]; size?: 
 }
 
 function assetKindLabel(kind: Asset["kind"]) {
-    if (kind === "image") return "图片";
-    if (kind === "video") return "视频";
-    if (kind === "audio") return "音频";
-    if (kind === "model") return "模型";
-    return "文件";
+    if (kind === "image") return translateStudio("studioCopy.sd24c10d37db0");
+    if (kind === "video") return translateStudio("studioCopy.sc20f7618d330");
+    if (kind === "audio") return translateStudio("studioCopy.s296c632ec857");
+    if (kind === "model") return translateStudio("library.tasks.detail.model");
+    return translateStudio("studioCopy.s39932f24fe11");
 }
 
 function formatBytes(bytes: number) {

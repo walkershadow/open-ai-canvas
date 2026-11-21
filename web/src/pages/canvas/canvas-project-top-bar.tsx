@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { workspacePath } from "@/lib/workspace-routes";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -88,7 +89,7 @@ export function CanvasProjectHeading({
 
     return (
         <header className="canvas-topbar-cluster canvas-topbar-project-cluster pointer-events-auto flex min-w-0 items-center gap-2 justify-self-start" style={{ color: theme.node.text, "--dock-command-hover": theme.toolbar.itemHover } as CSSProperties}>
-            <CanvasTopBarTooltip label="打开画布菜单">
+            <CanvasTopBarTooltip label={translateStudio("studioCopy.sa4d39ee4f7b7")}>
                 <Dropdown
                     trigger={["click"]}
                     menu={{
@@ -96,26 +97,26 @@ export function CanvasProjectHeading({
                             {
                                 key: "view",
                                 icon: view === "canvas" ? <PanelsLeftBottom className="size-4" /> : <Workflow className="size-4" />,
-                                label: view === "canvas" ? "切换到资产视图" : "切换到画布视图",
+                                label: view === "canvas" ? translateStudio("studioCopy.s99f2db522d54") : translateStudio("studioCopy.s9bd2d885e6e1"),
                                 onClick: () => onViewChange(view === "canvas" ? "assets" : "canvas"),
                             },
                             { type: "divider" },
-                            { key: "home", icon: <Home className="size-4" />, label: <Link to={workspacePath("/")}>主页</Link> },
-                            { key: "projects", icon: <LayoutGrid className="size-4" />, label: <Link to={workspacePath("/canvas")}>画布</Link> },
+                            { key: "home", icon: <Home className="size-4" />, label: <Link to={workspacePath("/")}>{translateStudio("studioCopy.s3e0d676d2d85")}</Link> },
+                            { key: "projects", icon: <LayoutGrid className="size-4" />, label: <Link to={workspacePath("/canvas")}>{translateStudio("nav.tools.canvas")}</Link> },
                             { type: "divider" },
-                            { key: "new", icon: <Plus className="size-4" />, label: "新建画布", onClick: onCreateProject },
-                            { key: "delete", danger: true, icon: <Trash2 className="size-4" />, label: "删除当前画布", onClick: onDeleteProject },
-                            { key: "save", icon: <Save className="size-4" />, label: <MenuLabel text="保存" shortcut="⌘ S" />, onClick: () => void onSave() },
+                            { key: "new", icon: <Plus className="size-4" />, label: translateStudio("studioCopy.s37a11f07f5c8"), onClick: onCreateProject },
+                            { key: "delete", danger: true, icon: <Trash2 className="size-4" />, label: translateStudio("studioCopy.sac5626efa86d"), onClick: onDeleteProject },
+                            { key: "save", icon: <Save className="size-4" />, label: <MenuLabel text={translateStudio("common.save")} shortcut="⌘ S" />, onClick: () => void onSave() },
                             { type: "divider" },
-                            { key: "import", icon: <Upload className="size-4" />, label: "导入素材", onClick: onImportImage },
-                            { key: "search", icon: <Search className="size-4" />, label: <MenuLabel text="搜索节点" shortcut="⌘ F" />, onClick: onOpenSearch },
+                            { key: "import", icon: <Upload className="size-4" />, label: translateStudio("studioCopy.s31e6150da2b3"), onClick: onImportImage },
+                            { key: "search", icon: <Search className="size-4" />, label: <MenuLabel text={translateStudio("studioCopy.s1560801b3685")} shortcut="⌘ F" />, onClick: onOpenSearch },
                             { type: "divider" },
-                            { key: "undo", disabled: !canUndo, icon: <Undo2 className="size-4" />, label: <MenuLabel text="撤销" shortcut="⌘ Z" />, onClick: onUndo },
-                            { key: "redo", disabled: !canRedo, icon: <Redo2 className="size-4" />, label: <MenuLabel text="重做" shortcut="⌘ ⇧ Z / ⌘ Y" />, onClick: onRedo },
+                            { key: "undo", disabled: !canUndo, icon: <Undo2 className="size-4" />, label: <MenuLabel text={translateStudio("account.settings.memory.actors.restore")} shortcut="⌘ Z" />, onClick: onUndo },
+                            { key: "redo", disabled: !canRedo, icon: <Redo2 className="size-4" />, label: <MenuLabel text={translateStudio("studioCopy.s03717b6f1070")} shortcut="⌘ ⇧ Z / ⌘ Y" />, onClick: onRedo },
                         ],
                     }}
                 >
-                    <button type="button" className="canvas-topbar-action grid size-9 place-items-center rounded-full" style={{ color: theme.node.text }} aria-label="打开画布菜单">
+                    <button type="button" className="canvas-topbar-action grid size-9 place-items-center rounded-full" style={{ color: theme.node.text }} aria-label={translateStudio("studioCopy.sa4d39ee4f7b7")}>
                         <Menu className="size-5" />
                     </button>
                 </Dropdown>
@@ -135,20 +136,20 @@ export function CanvasProjectHeading({
                         }}
                         className="h-8 w-auto min-w-12 max-w-[min(280px,42vw)] appearance-none border-0 bg-transparent p-0 text-left text-base font-semibold tracking-normal outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
                         style={{ color: theme.node.text, caretColor: theme.accent.primary, border: 0, boxShadow: "none", outline: "none" }}
-                        aria-label="画布名称"
+                        aria-label={translateStudio("library.tasks.detail.canvas")}
                     />
                 ) : (
                     <div className="canvas-topbar-title-row flex min-w-0 items-center gap-0.5">
-                        <button type="button" className="min-w-0 flex-1 truncate text-left text-base font-semibold tracking-normal transition-opacity hover:opacity-75" onClick={onStartTitleEditing} title="点击修改画布名称">
+                        <button type="button" className="min-w-0 flex-1 truncate text-left text-base font-semibold tracking-normal transition-opacity hover:opacity-75" onClick={onStartTitleEditing} title={translateStudio("studioCopy.s592254bab36e")}>
                             {title}
                         </button>
-                        <CanvasTopBarTooltip label="重命名画布">
+                        <CanvasTopBarTooltip label={translateStudio("studioCopy.s68aeb8be01ac")}>
                             <button
                                 type="button"
                                 className="canvas-topbar-action grid size-7 shrink-0 place-items-center rounded-md opacity-60 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2"
                                 style={{ color: theme.node.text }}
                                 onClick={onStartTitleEditing}
-                                aria-label="重命名画布"
+                                aria-label={translateStudio("studioCopy.s68aeb8be01ac")}
                             >
                                 <Pencil className="size-3.5" />
                             </button>
@@ -160,16 +161,16 @@ export function CanvasProjectHeading({
                         <Link
                             to={`/projects/${encodeURIComponent(projectContext.projectId)}`}
                             className="inline-flex min-w-0 items-center gap-1 hover:underline"
-                            title={projectContext.kind === "drama" ? `打开短剧制作台：${projectContext.projectName}` : `返回项目：${projectContext.projectName}`}
+                            title={projectContext.kind === "drama" ? translateStudio("studioCopy.s5a2e1c2ecf75", { p0: projectContext.projectName }) : translateStudio("studioCopy.s7a46ebbd7893", { p0: projectContext.projectName })}
                         >
                             {projectContext.kind === "drama" ? <Clapperboard className="size-3 shrink-0" /> : <FolderKanban className="size-3 shrink-0" />}
                             <span className="max-w-[120px] truncate">{projectContext.projectName}</span>
                         </Link>
                         <span aria-hidden>·</span>
-                        <button type="button" className="min-w-0 truncate hover:underline" onClick={onOpenSearch} title="搜索并定位章节或镜头">
-                            {projectContext.chapterLabel || `${projectContext.nodeCount} 个节点`}
+                        <button type="button" className="min-w-0 truncate hover:underline" onClick={onOpenSearch} title={translateStudio("studioCopy.sdda404d94095")}>
+                            {projectContext.chapterLabel || translateStudio("studioCopy.sed08d392aebe", { p0: projectContext.nodeCount })}
                             {projectContext.shotLabel ? ` · ${projectContext.shotLabel}` : ""}
-                            {projectContext.selectedCount ? ` · 已选 ${projectContext.selectedCount}` : ""}
+                            {projectContext.selectedCount ? translateStudio("studioCopy.s8a438a694e1b", { p0: projectContext.selectedCount }) : ""}
                         </button>
                     </div>
                 ) : null}
@@ -210,30 +211,36 @@ export function CanvasTopBar({ projectHeading, view, onViewChange, onOpenSearch,
                             aria-label="搜索画布节点"
                         />
                     </CanvasTopBarTooltip> */}
-                    <CanvasTopBarTooltip label="导入第三方画布" suppressed={importMenuOpen}>
+                    <CanvasTopBarTooltip label={translateStudio("studioCopy.s66781c4ff89d")} suppressed={importMenuOpen}>
                         <Dropdown
                             trigger={["click"]}
                             placement="bottomRight"
                             onOpenChange={setImportMenuOpen}
                             menu={{
                                 items: [
-                                    { key: "libtv", icon: <CopyPlus className="size-4" />, label: "导入 LibTV 画布", onClick: onImportLibTV },
-                                    { key: "tapnow", icon: <CloudDownload className="size-4" />, label: "导入 TapNow 画布", onClick: onImportTapNow },
+                                    { key: "libtv", icon: <CopyPlus className="size-4" />, label: translateStudio("studioCopy.s0b48f7b8f383"), onClick: onImportLibTV },
+                                    { key: "tapnow", icon: <CloudDownload className="size-4" />, label: translateStudio("studioCopy.s3b6137932999"), onClick: onImportTapNow },
                                 ],
                             }}
                         >
-                            <Button type="text" className="canvas-topbar-action canvas-topbar-import-button !h-10 !rounded-xl !px-2 !font-medium" style={{ color: theme.node.text }} icon={<CloudDownload className="size-4" />} aria-label="导入第三方画布">
-                                <span className="hidden lg:inline">导入画布</span>
+                            <Button
+                                type="text"
+                                className="canvas-topbar-action canvas-topbar-import-button !h-10 !rounded-xl !px-2 !font-medium"
+                                style={{ color: theme.node.text }}
+                                icon={<CloudDownload className="size-4" />}
+                                aria-label={translateStudio("studioCopy.s66781c4ff89d")}
+                            >
+                                <span className="hidden lg:inline">{translateStudio("studioCopy.sd430af0b12ad")}</span>
                             </Button>
                         </Dropdown>
                     </CanvasTopBarTooltip>
                     {user && creditsEnabled ? (
-                        <CanvasTopBarTooltip label="打开积分中心">
+                        <CanvasTopBarTooltip label={translateStudio("studioCopy.s85988d01cd74")}>
                             <button
                                 type="button"
                                 className="canvas-topbar-action inline-flex h-9 min-w-[5.5rem] items-center justify-center gap-2 rounded-lg px-2 text-xs font-medium tabular-nums"
                                 style={{ color: theme.node.text }}
-                                aria-label="打开积分中心"
+                                aria-label={translateStudio("studioCopy.s85988d01cd74")}
                                 onClick={() => openWorkspaceWallet()}
                             >
                                 {refreshing && availableMicrocredits === null ? <LoaderCircle className="size-3.5 animate-spin opacity-60" style={{ color: theme.accent.primary }} /> : <WorkspaceCreditGiftMark className="is-compact" />}
@@ -241,18 +248,25 @@ export function CanvasTopBar({ projectHeading, view, onViewChange, onOpenSearch,
                             </button>
                         </CanvasTopBarTooltip>
                     ) : null}
-                    <CanvasTopBarTooltip label="进入专注模式（Shift + Ctrl/Cmd + F）">
-                        <Button type="text" className="canvas-topbar-action !h-10 !w-10 !min-w-10 !rounded-xl !p-0" style={{ color: theme.node.text }} icon={<Focus className="size-4" />} onClick={onEnterFocusMode} aria-label="进入专注模式" />
+                    <CanvasTopBarTooltip label={translateStudio("studioCopy.s2d26604f1850")}>
+                        <Button
+                            type="text"
+                            className="canvas-topbar-action !h-10 !w-10 !min-w-10 !rounded-xl !p-0"
+                            style={{ color: theme.node.text }}
+                            icon={<Focus className="size-4" />}
+                            onClick={onEnterFocusMode}
+                            aria-label={translateStudio("studioCopy.sb2c1df34356e")}
+                        />
                     </CanvasTopBarTooltip>
                     {shortDramaGuide ? (
-                        <CanvasTopBarTooltip label={shortDramaGuide.collapsed ? "展开短剧流程" : "收起短剧流程"}>
+                        <CanvasTopBarTooltip label={shortDramaGuide.collapsed ? translateStudio("studioCopy.s311b776f12e3") : translateStudio("studioCopy.sbe5656009b44")}>
                             <Button
                                 type="text"
                                 className="canvas-topbar-action !h-10 !rounded-xl !px-2 !font-medium"
                                 style={{ color: theme.node.text, background: shortDramaGuide.collapsed ? undefined : theme.toolbar.activeBg }}
                                 icon={<Clapperboard className="size-4" />}
                                 onClick={shortDramaGuide.onToggle}
-                                aria-label="短剧流程"
+                                aria-label={translateStudio("studioCopy.s7172387f20d0")}
                                 aria-pressed={!shortDramaGuide.collapsed}
                             >
                                 <span className="tabular-nums">{shortDramaGuide.progress.completedCount}/5</span>
@@ -260,8 +274,15 @@ export function CanvasTopBar({ projectHeading, view, onViewChange, onOpenSearch,
                         </CanvasTopBarTooltip>
                     ) : null}
                     {onShare && (
-                        <CanvasTopBarTooltip label="分享画布">
-                            <Button type="text" className="canvas-topbar-action !h-10 !w-10 !min-w-10 !rounded-xl !p-0" style={{ color: theme.node.text }} icon={<Share2 className="size-4" />} onClick={onShare} aria-label="分享画布" />
+                        <CanvasTopBarTooltip label={translateStudio("studioCopy.s855d4256037c")}>
+                            <Button
+                                type="text"
+                                className="canvas-topbar-action !h-10 !w-10 !min-w-10 !rounded-xl !p-0"
+                                style={{ color: theme.node.text }}
+                                icon={<Share2 className="size-4" />}
+                                onClick={onShare}
+                                aria-label={translateStudio("studioCopy.s855d4256037c")}
+                            />
                         </CanvasTopBarTooltip>
                     )}
                 </div>
@@ -275,8 +296,8 @@ export function CanvasTopBar({ projectHeading, view, onViewChange, onOpenSearch,
 // 文字收进提示与 aria-label。窄屏两侧命令组占满时隐藏，入口保留在画布菜单里。
 function CanvasViewSwitch({ view, onChange, dockStyle, theme }: { view: CanvasProjectView; onChange: (view: CanvasProjectView) => void; dockStyle: CSSProperties; theme: CanvasTheme }) {
     const items: Array<{ value: CanvasProjectView; label: string; icon: ReactNode }> = [
-        { value: "canvas", label: "画布", icon: <Workflow /> },
-        { value: "assets", label: "资产", icon: <PanelsLeftBottom /> },
+        { value: "canvas", label: translateStudio("nav.tools.canvas"), icon: <Workflow /> },
+        { value: "assets", label: translateStudio("nav.sidebar.assets"), icon: <PanelsLeftBottom /> },
     ];
     const style = {
         ...dockStyle,
@@ -286,11 +307,18 @@ function CanvasViewSwitch({ view, onChange, dockStyle, theme }: { view: CanvasPr
         "--view-switch-active-fg": theme.canvas.background,
     } as CSSProperties;
     return (
-        <div role="group" aria-label="画布视图" className="canvas-topbar-cluster canvas-topbar-view-switch pointer-events-auto col-start-2 row-start-1 hidden items-center justify-self-center xl:flex" style={style}>
+        <div role="group" aria-label={translateStudio("studioCopy.s3ce5fdacd1ab")} className="canvas-topbar-cluster canvas-topbar-view-switch pointer-events-auto col-start-2 row-start-1 hidden items-center justify-self-center xl:flex" style={style}>
             {items.map((item) => (
-                <CanvasTopBarTooltip key={item.value} label={view === item.value ? `当前：${item.label}视图` : `切换到${item.label}视图`}>
+                <CanvasTopBarTooltip key={item.value} label={view === item.value ? translateStudio("studioCopy.s4d89a0e89ece", { p0: item.label }) : translateStudio("studioCopy.sa1b20b829e14", { p0: item.label })}>
                     {/* 未分层的 `button { color: inherit }` 会压过 @layer 里的颜色规则，颜色走行内变量，由样式表按状态切换。 */}
-                    <button type="button" className="canvas-topbar-view-option" style={{ color: "var(--view-switch-color)" }} aria-label={`${item.label}视图`} aria-pressed={view === item.value} onClick={() => onChange(item.value)}>
+                    <button
+                        type="button"
+                        className="canvas-topbar-view-option"
+                        style={{ color: "var(--view-switch-color)" }}
+                        aria-label={translateStudio("studioCopy.sd572bb283442", { p0: item.label })}
+                        aria-pressed={view === item.value}
+                        onClick={() => onChange(item.value)}
+                    >
                         {item.icon}
                     </button>
                 </CanvasTopBarTooltip>
@@ -322,6 +350,6 @@ function MenuLabel({ text, shortcut }: { text: string; shortcut: string }) {
 }
 
 function canvasTitleInputSize(value: string) {
-    const visualLength = Array.from(value || "画布名称").reduce((length, character) => length + (character.codePointAt(0)! > 0xff ? 2 : 1), 0);
+    const visualLength = Array.from(value || translateStudio("library.tasks.detail.canvas")).reduce((length, character) => length + (character.codePointAt(0)! > 0xff ? 2 : 1), 0);
     return Math.min(30, Math.max(5, visualLength));
 }

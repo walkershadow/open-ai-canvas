@@ -56,18 +56,18 @@ var (
 
 	youmindCategoryLink = regexp.MustCompile(`\[([^\]]+)\]\(https://youmind\.com/[^)]*\?categories=([a-z0-9-]+)\)`)
 	youmindBlockSplit   = regexp.MustCompile(`\n### No\. \d+:`)
-	youmindPrompt       = regexp.MustCompile(`#### 📝 提示词\s*\n+` + "```" + `[a-z]*\s*\n([\s\S]*?)\n` + "```")
+	youmindPrompt       = regexp.MustCompile(`#### 📝 (?:提示词|Prompt)\s*\n+` + "```" + `[a-z]*\s*\n([\s\S]*?)\n` + "```")
 	youmindImage        = regexp.MustCompile(`<img src="(https?:[^"]+)"`)
-	youmindDescription  = regexp.MustCompile(`#### 📖 描述\s*\n+([\s\S]*?)\n+#### 📝 提示词`)
+	youmindDescription  = regexp.MustCompile(`#### 📖 (?:描述|Description)\s*\n+([\s\S]*?)\n+#### 📝 (?:提示词|Prompt)`)
 	youmindID           = regexp.MustCompile(`youmind\.com/[^)]*\?id=(\d+)`)
-	youmindAuthor       = regexp.MustCompile(`- \*\*作者:\*\*\s*\[([^\]]+)\]`)
-	youmindSourceURL    = regexp.MustCompile(`- \*\*来源:\*\*\s*\[[^\]]+\]\((https?:[^)]+)\)`)
+	youmindAuthor       = regexp.MustCompile(`- \*\*(?:作者|Author):\*\*\s*\[([^\]]+)\]`)
+	youmindSourceURL    = regexp.MustCompile(`- \*\*(?:来源|Source):\*\*\s*\[[^\]]+\]\((https?:[^)]+)\)`)
 	youmindPublished    = regexp.MustCompile(`- \*\*发布时间:\*\*\s*(\d{4})年(\d{1,2})月(\d{1,2})日`)
 )
 
 type fetchFunc func(ctx context.Context, rawURL string, maxBytes int64) ([]byte, error)
 
-// batch 是一个来源本次解析的结果：upstream 是上游可用条目数，entries 只含正文为中文的条目。
+// batch retains upstream content in either language, with English variants when available.
 type batch struct {
 	upstream   int
 	entries    []model.InspirationFeedEntry
@@ -93,6 +93,8 @@ type seedanceCase struct {
 	Slug              string   `json:"slug"`
 	Title             string   `json:"title"`
 	Summary           string   `json:"summary"`
+	TitleEn           string   `json:"titleEn"`
+	SummaryEn         string   `json:"summaryEn"`
 	PosterURL         string   `json:"posterUrl"`
 	PromptFull        string   `json:"promptFull"`
 	Tags              []string `json:"tags"`
@@ -137,8 +139,7 @@ func decodeSeedanceCases(data []byte) ([]seedanceCase, error) {
 	return wrapped.Cases, err
 }
 
-// buildSeedanceBatch 只收中文标题的条目（与静态目录一致），再从中挑出正文已是中文的。
-// 描述只用中文摘要；英文摘要里常混着样板文字，留空后由前端按静态目录的做法补上分类名。
+// buildSeedanceBatch preserves the source prompt and upstream English metadata.
 func buildSeedanceBatch(cases []seedanceCase, assignments map[string]string) (batch, error) {
 	result := batch{}
 	seen := map[string]bool{}
@@ -146,33 +147,39 @@ func buildSeedanceBatch(cases []seedanceCase, assignments map[string]string) (ba
 		slug := strings.TrimSpace(item.Slug)
 		title := strings.TrimSpace(item.Title)
 		prompt := strings.TrimSpace(item.PromptFull)
-		if slug == "" || strings.TrimSpace(item.PosterURL) == "" || prompt == "" || !hasHan(title) || excludedSeedanceSlugs[slug] {
+		if slug == "" || title == "" || strings.TrimSpace(item.PosterURL) == "" || prompt == "" || excludedSeedanceSlugs[slug] {
 			continue
 		}
 		result.upstream++
 		image, ok := httpsURL(item.PosterURL)
 		id := "seedance:" + slug
-		if !ok || len(id) > maxIDLength || seen[id] || !chineseText(prompt) {
+		if !ok || len(id) > maxIDLength || seen[id] {
 			continue
 		}
 		seen[id] = true
 		entry := model.InspirationFeedEntry{
-			ID:          id,
-			SourceID:    "seedance",
-			Mode:        "video",
-			Title:       clipText(title, titleLimit),
-			Image:       image,
-			Prompt:      prompt,
-			Category:    categoryCode(assignments[slug]),
-			Tags:        cleanTags(item.Tags),
-			Credit:      clipText(item.Creator, creditLimit),
-			SourceURL:   optionalURL(item.SourceURL),
-			PublishedAt: parseTimestamp(item.SourcePublishedAt),
+			ID:             id,
+			SourceID:       "seedance",
+			Mode:           "video",
+			Title:          clipText(title, titleLimit),
+			Image:          image,
+			Prompt:         prompt,
+			OriginalPrompt: prompt,
+			Category:       categoryCode(assignments[slug]),
+			Tags:           cleanTags(item.Tags),
+			Credit:         clipText(item.Creator, creditLimit),
+			SourceURL:      optionalURL(item.SourceURL),
+			PublishedAt:    parseTimestamp(item.SourcePublishedAt),
 		}
-		if hasHan(item.Summary) {
-			entry.Description = clipText(item.Summary, descriptionLimit)
+		entry.Description = clipText(item.Summary, descriptionLimit)
+		if !chineseText(prompt) {
+			englishTitle := strings.TrimSpace(item.TitleEn)
+			if englishTitle == "" {
+				englishTitle = title
+			}
+			entry.English = &model.InspirationEnglish{Title: englishTitle, Description: item.SummaryEn, Prompt: prompt, Provenance: "upstream"}
 		}
-		result.entries = append(result.entries, withContentHash(entry))
+		result.entries = append(result.entries, withContentHash(translatedEnglish(entry)))
 	}
 	if result.upstream == 0 {
 		return batch{}, errors.New("cases.json 没有可用条目，上游格式可能已变化")
@@ -192,6 +199,30 @@ func loadYoumind(ctx context.Context, fetch fetchFunc) (batch, error) {
 			return batch{}, err
 		}
 		parsed := parseYoumindReadme(string(data))
+		englishData, err := fetch(ctx, githubRaw+repo+"/main/README.md", maxReadmeBytes)
+		if err != nil {
+			return batch{}, err
+		}
+		english := parseEnglishYoumind(string(englishData))
+		existing := map[string]bool{}
+		for _, entry := range parsed.entries {
+			existing[entry.ID] = true
+		}
+		for _, entry := range parseYoumindReadme(string(englishData)).entries {
+			if !existing[entry.ID] {
+				parsed.entries = append(parsed.entries, entry)
+				parsed.upstream++
+			}
+		}
+		for i := range parsed.entries {
+			entry := &parsed.entries[i]
+			entry.OriginalPrompt = entry.Prompt
+			if version, ok := english[entry.ID]; ok {
+				entry.English = &version
+				entry.OriginalPrompt = version.Prompt
+			}
+			*entry = withContentHash(translatedEnglish(*entry))
+		}
 		if parsed.upstream == 0 {
 			return batch{}, fmt.Errorf("%s 的 README_zh.md 没有解析出条目，上游格式可能已变化", repo)
 		}
@@ -247,7 +278,7 @@ func parseYoumindReadme(markdown string) batch {
 		}
 		result.upstream++
 		image, ok := httpsURL(rawImage)
-		if !ok || !chineseText(prompt) {
+		if !ok {
 			continue
 		}
 		entry := model.InspirationFeedEntry{
@@ -379,7 +410,7 @@ func firstSubmatch(pattern *regexp.Regexp, text string) string {
 
 // withContentHash 记录条目内容的摘要，同步时内容没变就不改写数据库。
 func withContentHash(entry model.InspirationFeedEntry) model.InspirationFeedEntry {
-	payload, _ := json.Marshal([]any{entry.SourceID, entry.Mode, entry.Title, entry.Description, entry.Image, entry.Prompt, entry.Category, entry.Tags, entry.Credit, entry.SourceURL, entry.PublishedAt})
+	payload, _ := json.Marshal([]any{entry.SourceID, entry.Mode, entry.Title, entry.Description, entry.Image, entry.Prompt, entry.OriginalPrompt, entry.English, entry.Category, entry.Tags, entry.Credit, entry.SourceURL, entry.PublishedAt})
 	digest := sha256.Sum256(payload)
 	entry.ContentHash = hex.EncodeToString(digest[:])
 	return entry

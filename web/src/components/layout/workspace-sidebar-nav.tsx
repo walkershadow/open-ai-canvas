@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Popover } from "antd";
 import { ChevronRight, ChevronsUpDown, CircleUserRound, History as HistoryIcon, Image as ImageIcon, PanelLeftClose, PanelLeftOpen, ShoppingBag, Users, Video, Wallet, FileText } from "lucide-react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
@@ -68,7 +69,7 @@ function buildNav(features: FeatureAvailability, t: TFunction, canUseSkills: boo
                 { ...toolItem("create", "/", t), id: "home", title: t("nav.sidebar.home") },
                 { ...toolItem("assets", "/assets", t), title: t("nav.sidebar.assets") },
                 { ...toolItem("canvas", "/canvas", t), title: t("nav.sidebar.canvas") },
-                ...(features.teamsEnabled ? [{ id: "teams", title: "公司与团队", icon: Users, to: "/teams" }] : []),
+                ...(features.teamsEnabled ? [{ id: "teams", title: translateStudio("studioCopy.s10aa79dff193"), icon: Users, to: "/teams" }] : []),
                 ...(features.shortDramaEnabled ? [{ ...toolItem("projects", "/projects", t), title: t("nav.sidebar.projects") }] : []),
                 ...(features.ecommerceEnabled ? [{ id: "ecommerce", title: t("nav.sidebar.ecommerce"), icon: ShoppingBag, to: "/ecommerce" }] : []),
             ],
@@ -375,8 +376,8 @@ export function WorkspaceSidebarNav({ collapsed, onNavigate, onOpenSearch, onExp
                           ...personalNav.groups[0].items
                               .filter((item) => item.id === "canvas" || item.id === "assets" || (features.creditsEnabled && item.id === "home"))
                               .map((item) => ({ ...item, to: `${base}${item.id === "home" ? "/create" : item.to}` })),
-                          { id: "team-members", title: "成员与邀请", icon: Users, to: `${base}/members` },
-                          ...(features.creditsEnabled ? [{ id: "team-wallet", title: "团队积分", icon: Wallet, to: `${base}/wallet` }] : []),
+                          { id: "team-members", title: translateStudio("studioCopy.sb9cac159b8d3"), icon: Users, to: `${base}/members` },
+                          ...(features.creditsEnabled ? [{ id: "team-wallet", title: translateStudio("studioCopy.s00a308274f47"), icon: Wallet, to: `${base}/wallet` }] : []),
                       ],
                   },
               ],

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { App, Button, Input, Modal, Tag } from "antd";
 import { AntTooltip as Tooltip } from "@/components/ui/base/tooltip/ant-tooltip";
@@ -282,10 +283,10 @@ export function CanvasNodeToolbar({
     const copyImagePrompt = (target: CanvasNodeData) => {
         const prompt = nodeGenerationPrompt(target).trim();
         if (!prompt) {
-            message.warning("暂无可复制的提示词");
+            message.warning(translateStudio("studioCopy.s24bfcfccb9d7"));
             return;
         }
-        copyText(prompt, "提示词已复制");
+        copyText(prompt, translateStudio("studioCopy.s07ccffa34aa4"));
     };
     const imageTools = buildImageToolbarTools(node, {
         onUpload,
@@ -405,7 +406,15 @@ export function CanvasNodeToolbar({
     const workspaceTools = narrow ? [] : inGroup("workspace");
     const utilityTools = narrow ? [] : inGroup("utility");
     const moreTools = [...(narrow ? [...primary.filter((tool) => !primaryTools.includes(tool)), ...inGroup("workspace"), ...inGroup("utility")] : []), ...inGroup("more")];
-    const processMenuLabel = compact ? "工具" : isVideo ? "视频工具" : isImage ? "图片工具" : isAudio ? "音频处理" : "文本调整";
+    const processMenuLabel = compact
+        ? translateStudio("studioCopy.s5ca6730d4415")
+        : isVideo
+          ? translateStudio("studioCopy.sd2442cb204fa")
+          : isImage
+            ? translateStudio("studioCopy.s3c27a4183966")
+            : isAudio
+              ? translateStudio("studioCopy.s8e13cd2fc482")
+              : translateStudio("studioCopy.s17592381e378");
     const handleMenuOpenChange = (menuId: string, open: boolean) => {
         setOpenMenuId((current) => (open ? menuId : current === menuId ? null : current));
         if (open) onKeep(node.id);
@@ -434,7 +443,7 @@ export function CanvasNodeToolbar({
         >
             <div
                 role="toolbar"
-                aria-label="节点快捷工具"
+                aria-label={translateStudio("studioCopy.s208520488c53")}
                 className="canvas-node-toolbar-dock flex h-11 max-w-full items-center gap-0.5 overflow-visible rounded-[var(--dock-radius-tight)] border px-2 backdrop-blur-2xl"
                 style={{ ...dockStyle, borderColor: "color-mix(in srgb, currentColor 8%, transparent)" }}
             >
@@ -443,8 +452,12 @@ export function CanvasNodeToolbar({
                 ))}
                 {/* 直接编辑类（primary）与生成/调整菜单分组，长工具条更易扫读。 */}
                 {primaryTools.length > 0 && (adjustTools.length || cameraTools.length || showImagePresets || processTools.length) ? <span aria-hidden className="aceternity-dock-separator mx-1 h-5 w-px shrink-0" /> : null}
-                {adjustTools.length ? <NodeDockMenuButton mediaMenu menuId="adjust" label="画面调整" icon={<Palette className="size-3.5" />} tools={adjustTools} openMenuId={openMenuId} onOpenChange={handleMenuOpenChange} /> : null}
-                {cameraTools.length ? <NodeDockMenuButton mediaMenu menuId="camera" label="镜头" icon={<Camera className="size-3.5" />} tools={cameraTools} openMenuId={openMenuId} onOpenChange={handleMenuOpenChange} /> : null}
+                {adjustTools.length ? (
+                    <NodeDockMenuButton mediaMenu menuId="adjust" label={translateStudio("studioCopy.s74bffa0e4898")} icon={<Palette className="size-3.5" />} tools={adjustTools} openMenuId={openMenuId} onOpenChange={handleMenuOpenChange} />
+                ) : null}
+                {cameraTools.length ? (
+                    <NodeDockMenuButton mediaMenu menuId="camera" label={translateStudio("studioCopy.sbec5dd6e9068")} icon={<Camera className="size-3.5" />} tools={cameraTools} openMenuId={openMenuId} onOpenChange={handleMenuOpenChange} />
+                ) : null}
                 {showImagePresets ? <CanvasNineGridPicker toolbar iconOnly={compact} open={openMenuId === "sheet"} onOpenChange={(open) => handleMenuOpenChange("sheet", open)} onSelect={(id, label, icon) => onNineGrid(node, id, label, icon)} /> : null}
                 {processTools.length ? (
                     <NodeDockMenuButton
@@ -467,7 +480,17 @@ export function CanvasNodeToolbar({
                     <NodeDockToolButton key={tool.id} tool={tool} iconOnly />
                 ))}
                 {moreTools.length ? (
-                    <NodeDockMenuButton mediaMenu={isImage || isVideo} menuId="more" label="更多" icon={<Ellipsis className="size-3.5" />} tools={moreTools} openMenuId={openMenuId} onOpenChange={handleMenuOpenChange} placement="topRight" iconOnly />
+                    <NodeDockMenuButton
+                        mediaMenu={isImage || isVideo}
+                        menuId="more"
+                        label={translateStudio("studioCopy.s38844b135cf7")}
+                        icon={<Ellipsis className="size-3.5" />}
+                        tools={moreTools}
+                        openMenuId={openMenuId}
+                        onOpenChange={handleMenuOpenChange}
+                        placement="topRight"
+                        iconOnly
+                    />
                 ) : null}
             </div>
         </div>
@@ -585,7 +608,7 @@ function NodeDockMenuButton({
     const inspected = tools.find((tool) => tool.id === inspectedId) ?? tools.find((tool) => !tool.disabled) ?? tools[0];
     const sections = new Map<string, ToolbarTool[]>();
     for (const tool of tools) {
-        const section = tool.danger ? "危险操作" : tool.section || "常用操作";
+        const section = tool.danger ? translateStudio("studioCopy.scd84121acb17") : tool.section || translateStudio("studioCopy.se0782ab38fa3");
         const group = sections.get(section);
         if (group) group.push(tool);
         else sections.set(section, [tool]);
@@ -755,22 +778,22 @@ export function CanvasNodeInfoModal({
     const batchCount = node?.type === CanvasNodeType.Image ? node.metadata?.batchChildIds?.length || 0 : 0;
     const nodeTypeLabel =
         node?.type === CanvasNodeType.Text
-            ? "文本"
+            ? translateStudio("studioCopy.sdd81861811e5")
             : node?.type === CanvasNodeType.Script
-              ? "分镜脚本"
+              ? translateStudio("studioCopy.s4b81fe4792ec")
               : node?.type === CanvasNodeType.Skill
-                ? "技能"
+                ? translateStudio("studioCopy.s99aea2f9131a")
                 : node?.type === CanvasNodeType.Image
-                  ? "图片"
+                  ? translateStudio("studioCopy.sd24c10d37db0")
                   : node?.type === CanvasNodeType.Video
-                    ? "视频"
+                    ? translateStudio("studioCopy.sc20f7618d330")
                     : node?.type === CanvasNodeType.Audio
-                      ? "音频"
+                      ? translateStudio("studioCopy.s296c632ec857")
                       : node?.type === CanvasNodeType.Drawing
-                        ? "绘图"
+                        ? translateStudio("studioCopy.sae0faa3203a9")
                         : node?.type === CanvasNodeType.Frame
-                          ? "背板"
-                          : "生成配置";
+                          ? translateStudio("studioCopy.s165ef1ff9181")
+                          : translateStudio("studioCopy.s6c8ceaa91eff");
     useEffect(() => {
         setAssetTags(node?.metadata?.assetTags || []);
         setAssetTagInput("");
@@ -807,7 +830,7 @@ export function CanvasNodeInfoModal({
     const title = (
         <div className="canvas-node-inspector-title">
             <div className="min-w-0">
-                <div className="text-[var(--fs-heading-lg)] font-semibold">节点信息</div>
+                <div className="text-[var(--fs-heading-lg)] font-semibold">{translateStudio("studioCopy.s7f09c51b8909")}</div>
                 {node ? <div className="canvas-node-inspector-id">{node.id}</div> : null}
             </div>
         </div>
@@ -820,22 +843,22 @@ export function CanvasNodeInfoModal({
                     <div className="thin-scrollbar canvas-node-inspector-scroll">
                         <section className="canvas-node-inspector-section">
                             <div className="canvas-node-inspector-section-heading">
-                                <span>基础信息</span>
+                                <span>{translateStudio("studioCopy.s15a81b9294c7")}</span>
                                 <em>{node.metadata?.status || "idle"}</em>
                             </div>
                             <div className="canvas-node-inspector-facts">
-                                <InfoRow label="类型" value={nodeTypeLabel} />
-                                <InfoRow label="尺寸" value={`${Math.round(node.width)} x ${Math.round(node.height)}`} />
-                                <InfoRow label="位置" value={`${Math.round(node.position.x)}, ${Math.round(node.position.y)}`} />
-                                {batchCount > 1 ? <InfoRow label="图片组" value={`${batchCount} 张`} /> : null}
-                                {imageBytes ? <InfoRow label="图片大小" value={formatBytes(imageBytes)} /> : null}
+                                <InfoRow label={translateStudio("studioCopy.sba40014ff496")} value={nodeTypeLabel} />
+                                <InfoRow label={translateStudio("studioCopy.s246df7d8db84")} value={`${Math.round(node.width)} x ${Math.round(node.height)}`} />
+                                <InfoRow label={translateStudio("studioCopy.s1fb4d574da92")} value={`${Math.round(node.position.x)}, ${Math.round(node.position.y)}`} />
+                                {batchCount > 1 ? <InfoRow label={translateStudio("studioCopy.s034c930a3b8e")} value={translateStudio("studioCopy.se763e9d694e1", { p0: batchCount })} /> : null}
+                                {imageBytes ? <InfoRow label={translateStudio("studioCopy.s79352035776b")} value={formatBytes(imageBytes)} /> : null}
                             </div>
                         </section>
 
                         {node.type === CanvasNodeType.Image ? (
                             <section className="canvas-node-inspector-section">
                                 <div className="canvas-node-inspector-section-heading">
-                                    <span>项目资产分类</span>
+                                    <span>{translateStudio("studioCopy.sf17e0d04c814")}</span>
                                 </div>
                                 <div className="canvas-node-inspector-options">
                                     {assetCategoryOptions.map((option) => {
@@ -847,14 +870,14 @@ export function CanvasNodeInfoModal({
                                         );
                                     })}
                                 </div>
-                                <p className="canvas-node-inspector-help">生成后会按此分类进入项目资产；角色、场景和画风工作流会自动预填。</p>
+                                <p className="canvas-node-inspector-help">{translateStudio("studioCopy.s5604fe73db0f")}</p>
                             </section>
                         ) : null}
 
                         {nodeGenerationPrompt(node) ? (
                             <section className="canvas-node-inspector-section">
                                 <div className="canvas-node-inspector-section-heading">
-                                    <span>提示词</span>
+                                    <span>{translateStudio("studioCopy.s4b47dbae97ba")}</span>
                                 </div>
                                 <div className="canvas-node-inspector-copy canvas-node-inspector-prompt">{nodeGenerationPrompt(node)}</div>
                             </section>
@@ -863,7 +886,7 @@ export function CanvasNodeInfoModal({
                         {nodeGenerationRows(node, producedModelLabel(config, node.metadata?.producedModel)).length ? (
                             <section className="canvas-node-inspector-section">
                                 <div className="canvas-node-inspector-section-heading">
-                                    <span>生成信息</span>
+                                    <span>{translateStudio("studioCopy.sd4b2dc55816a")}</span>
                                 </div>
                                 <div className="canvas-node-inspector-facts">
                                     {nodeGenerationRows(node, producedModelLabel(config, node.metadata?.producedModel)).map((item) => (
@@ -876,12 +899,12 @@ export function CanvasNodeInfoModal({
                         {node.type === CanvasNodeType.Skill && node.metadata?.skillSnapshot ? (
                             <section className="canvas-node-inspector-section">
                                 <div className="canvas-node-inspector-section-heading">
-                                    <span>技能模板</span>
+                                    <span>{translateStudio("studioCopy.sc1b9543b77de")}</span>
                                 </div>
                                 <div className="canvas-node-inspector-copy">{node.metadata.skillSnapshot.template}</div>
                                 {node.metadata.skillSnapshot.outputContract ? (
                                     <>
-                                        <div className="canvas-node-inspector-subheading">输出约束</div>
+                                        <div className="canvas-node-inspector-subheading">{translateStudio("studioCopy.s9d3ddbf19b5a")}</div>
                                         <div className="canvas-node-inspector-copy">{node.metadata.skillSnapshot.outputContract}</div>
                                     </>
                                 ) : null}
@@ -892,18 +915,21 @@ export function CanvasNodeInfoModal({
                             <section className="canvas-node-inspector-section">
                                 <div className="canvas-node-inspector-section-heading">
                                     <div>
-                                        <span>资产标签</span>
-                                        <p>一条标签描述一个角色、环境、道具或镜头用途。</p>
+                                        <span>{translateStudio("studioCopy.s5fdf63fe1b2b")}</span>
+                                        <p>{translateStudio("studioCopy.s43c6b3212b7d")}</p>
                                     </div>
-                                    <em>{assetTags.length} 条</em>
+                                    <em>
+                                        {assetTags.length}
+                                        {translateStudio("studioCopy.sf004f1d84cf9")}
+                                    </em>
                                 </div>
                                 {readOnly ? (
-                                    <div className="canvas-node-inspector-notice">分享画布为只读，标签无法编辑。</div>
+                                    <div className="canvas-node-inspector-notice">{translateStudio("studioCopy.se79ef473e7ec")}</div>
                                 ) : (
                                     <div className="canvas-node-inspector-tag-editor">
-                                        <Input value={assetTagInput} placeholder="例如：角色: 张三" onChange={(event) => setAssetTagInput(event.target.value)} onPressEnter={addAssetTag} />
+                                        <Input value={assetTagInput} placeholder={translateStudio("studioCopy.s6fce97761d79")} onChange={(event) => setAssetTagInput(event.target.value)} onPressEnter={addAssetTag} />
                                         <Button type="primary" icon={<Plus className="size-4" />} disabled={!assetTagInput.trim()} onClick={addAssetTag}>
-                                            加入
+                                            {translateStudio("studioCopy.s451755e3831f")}
                                         </Button>
                                     </div>
                                 )}
@@ -915,7 +941,7 @@ export function CanvasNodeInfoModal({
                                             </Tag>
                                         ))
                                     ) : (
-                                        <span className="canvas-node-inspector-empty-label">{readOnly ? "暂无标签" : "还没有标签，输入后点击“加入”或按 Enter。"}</span>
+                                        <span className="canvas-node-inspector-empty-label">{readOnly ? translateStudio("studioCopy.sedff85946b15") : translateStudio("studioCopy.s07c5d98cb583")}</span>
                                     )}
                                 </div>
                             </section>
@@ -956,25 +982,25 @@ function nodeGenerationRows(node: CanvasNodeData, producedModelText: string) {
         const totalSeconds = Math.max(0, Math.round(value / 1000));
         const minutes = Math.floor(totalSeconds / 60);
         const seconds = totalSeconds % 60;
-        add("耗时", minutes ? `${minutes}分 ${seconds}秒` : `${seconds}秒`);
+        add(translateStudio("studioCopy.se77e3d58b0dc"), minutes ? translateStudio("studioCopy.sc2a52baa54ad", { p0: minutes, p1: seconds }) : translateStudio("studioCopy.s20ca30689361", { p0: seconds }));
     };
 
-    add("产出模型", producedModelText);
-    add("生成尺寸", metadata.size);
-    add("分辨率", metadata.vquality || metadata.quality);
-    add("秒数", metadata.seconds ? `${metadata.seconds} 秒` : undefined);
-    add("生成声音", metadata.generateAudio === undefined ? undefined : metadata.generateAudio === "true" ? "开启" : "关闭");
-    add("水印", metadata.watermark === undefined ? undefined : metadata.watermark === "true" ? "开启" : "关闭");
+    add(translateStudio("studioCopy.sec402e02a394"), producedModelText);
+    add(translateStudio("studioCopy.sa92072c78e5b"), metadata.size);
+    add(translateStudio("studioCopy.sb92421822c21"), metadata.vquality || metadata.quality);
+    add(translateStudio("studioCopy.s7e561b2f0972"), metadata.seconds ? translateStudio("studioCopy.s6b820b047c58", { p0: metadata.seconds }) : undefined);
+    add(translateStudio("studioCopy.sf1037c591a9e"), metadata.generateAudio === undefined ? undefined : metadata.generateAudio === "true" ? translateStudio("studioCopy.s8da97ddda990") : translateStudio("studioCopy.s3fd47edce45b"));
+    add(translateStudio("studioCopy.saa9f217c8186"), metadata.watermark === undefined ? undefined : metadata.watermark === "true" ? translateStudio("studioCopy.s8da97ddda990") : translateStudio("studioCopy.s3fd47edce45b"));
     if (metadata.references?.length) {
         const referenceNames = metadata.references
             .slice(0, 3)
             .map((reference) => reference.split("/").pop() || reference)
             .join("、");
-        add("引用素材", `${metadata.references.length} 个${referenceNames ? `（${referenceNames}${metadata.references.length > 3 ? "…" : ""}）` : ""}`);
+        add(translateStudio("studioCopy.s97e7e4a2376d"), translateStudio("studioCopy.sfc15814fd272", { p0: metadata.references.length, p1: referenceNames ? `（${referenceNames}${metadata.references.length > 3 ? "…" : ""}）` : "" }));
     }
-    addTime("创建时间", metadata.taskCreatedAt);
-    addTime("开始时间", metadata.taskStartedAt);
-    addTime("完成时间", metadata.taskCompletedAt);
+    addTime(translateStudio("studioCopy.s07ec86e0f1d4"), metadata.taskCreatedAt);
+    addTime(translateStudio("studioCopy.s6a9906c79f26"), metadata.taskStartedAt);
+    addTime(translateStudio("studioCopy.s9a62e0a4ea3a"), metadata.taskCompletedAt);
     addDuration(metadata.taskDurationMs);
     return rows;
 }

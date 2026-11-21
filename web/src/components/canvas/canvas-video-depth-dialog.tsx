@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 
 import { AppModal } from "@/components/ui/product/app-modal";
@@ -38,7 +39,7 @@ function DepthEditor({ node, config, onClose, onConfirm }: Props) {
                 if (!controller.signal.aborted) setQuote(next);
             })
             .catch((error: unknown) => {
-                if (!controller.signal.aborted) setQuoteError(error instanceof Error ? error.message : "无法获取积分报价");
+                if (!controller.signal.aborted) setQuoteError(error instanceof Error ? error.message : translateStudio("studioCopy.s4dbcacd68800"));
             });
         return () => controller.abort();
     }, [creditsEnabled, quoteRequest]);
@@ -47,15 +48,17 @@ function DepthEditor({ node, config, onClose, onConfirm }: Props) {
         <AppModal
             open
             centered
-            title="相对深度视频"
+            title={translateStudio("studioCopy.s8509e9462cd2")}
             width={520}
             onCancel={onClose}
-            okText="开始处理"
+            okText={translateStudio("studioCopy.s66b2dbc6cbdc")}
             okButtonProps={{ disabled: !ready || (creditsEnabled && (!quote || Boolean(quoteError))) }}
             onOk={() => ready && onConfirm({ model })}
             footer={(_, { OkBtn, CancelBtn }) => (
                 <div className="flex items-center justify-between gap-3">
-                    <span className="text-left text-xs text-muted-foreground">{creditsEnabled ? (quote ? modelQuoteDescription(quote) : quoteError || (quoteRequest ? "正在计算积分…" : "源视频时长未知，无法报价")) : ""}</span>
+                    <span className="text-left text-xs text-muted-foreground">
+                        {creditsEnabled ? (quote ? modelQuoteDescription(quote) : quoteError || (quoteRequest ? translateStudio("studioCopy.sa8484085e8fc") : translateStudio("studioCopy.s6ccaf25f21cd"))) : ""}
+                    </span>
                     <div className="flex shrink-0 gap-2">
                         <CancelBtn />
                         <OkBtn />
@@ -63,13 +66,23 @@ function DepthEditor({ node, config, onClose, onConfirm }: Props) {
                 </div>
             )}
         >
-            <p className="mb-4 text-sm text-muted-foreground">逐帧生成相对深度视频，用于动作与运镜参考。确认后创建连接原视频的结果节点，原视频保留。</p>
-            <p className="mb-4 text-sm text-muted-foreground">源视频最长 {maxSeconds} 秒，分辨率不超过 2K。输出为 HEVC 视频，部分浏览器可能无法直接播放，可下载使用。</p>
-            {node.metadata?.durationMs ? <p className="mb-4 text-sm">源视频：{(node.metadata.durationMs / 1000).toFixed(1)} 秒</p> : null}
-            {models.length > 1 ? <Select aria-label="深度处理模型" className="mb-4 w-full" value={model} onChange={setModel} options={models.map((value) => ({ value, label: modelDisplayName(config, value) }))} /> : null}
+            <p className="mb-4 text-sm text-muted-foreground">{translateStudio("studioCopy.s9bda9cce1ea3")}</p>
+            <p className="mb-4 text-sm text-muted-foreground">
+                {translateStudio("studioCopy.s2c2eb4d5de58")}
+                {maxSeconds}
+                {translateStudio("studioCopy.sf1503ac14f83")}
+            </p>
+            {node.metadata?.durationMs ? (
+                <p className="mb-4 text-sm">
+                    {translateStudio("studioCopy.saa5e8c835d99")}
+                    {(node.metadata.durationMs / 1000).toFixed(1)}
+                    {translateStudio("studioCopy.s9dcdc2b289b9")}
+                </p>
+            ) : null}
+            {models.length > 1 ? <Select aria-label={translateStudio("studioCopy.s13e87830ce06")} className="mb-4 w-full" value={model} onChange={setModel} options={models.map((value) => ({ value, label: modelDisplayName(config, value) }))} /> : null}
             {!models.length ? (
                 <p role="alert" className="text-sm text-destructive">
-                    管理员尚未配置可用的相对深度模型。
+                    {translateStudio("studioCopy.s59509797e93c")}
                 </p>
             ) : null}
             {sourceError ? (
@@ -82,7 +95,7 @@ function DepthEditor({ node, config, onClose, onConfirm }: Props) {
                     {quoteError}
                 </p>
             ) : null}
-            {creditsEnabled ? <p className="mt-4 text-xs text-muted-foreground">按秒计费时按源视频时长预扣，完成后按实际输出时长结算，多退少补。</p> : null}
+            {creditsEnabled ? <p className="mt-4 text-xs text-muted-foreground">{translateStudio("studioCopy.s2adc0fc9b124")}</p> : null}
         </AppModal>
     );
 }

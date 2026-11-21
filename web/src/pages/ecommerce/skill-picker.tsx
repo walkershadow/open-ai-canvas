@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useUserStore } from "@/stores/use-user-store";
 import { useSkillAdministrationAccess, useSkillLibraryAccess } from "@/lib/skill-access";
 import { App, Button, Checkbox, Input, Modal, Segmented } from "antd";
@@ -57,7 +58,7 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
     useEffect(() => {
         if (!open) return;
         void refresh().catch((cause) => {
-            if (isCurrent()) message.error(cause instanceof Error ? cause.message : "技能库加载失败");
+            if (isCurrent()) message.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.s81b7339ecb82"));
         });
     }, [open, refresh, isCurrent]);
     useEffect(() => {
@@ -74,7 +75,7 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
                     setHasMore(result.hasMore);
                 })
                 .catch((cause) => {
-                    if (active && isCurrent()) message.error(cause instanceof Error ? cause.message : "公开技能加载失败");
+                    if (active && isCurrent()) message.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.s0a451ba8ef05"));
                 })
                 .finally(() => {
                     if (active && isCurrent()) setLoading(false);
@@ -100,7 +101,7 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
         const current = selection.current;
         if (current.includes(id)) onChange(current.filter((value) => value !== id));
         else if (current.length < 8) onChange([...current, id]);
-        else message.warning("每轮最多选择 8 个 Skills");
+        else message.warning(translateStudio("studioCopy.s17997feb6152"));
     };
     const install = async (skill: Skill) => {
         if (!isCurrent()) return;
@@ -111,9 +112,9 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
             await refresh();
             if (!isCurrent()) return;
             toggle(skill.skillId);
-            message.success(`已加入并选择 ${skill.skillName}`);
+            message.success(translateStudio("studioCopy.s5f8982897f16", { p0: skill.skillName }));
         } catch (cause) {
-            if (isCurrent()) message.error(cause instanceof Error ? cause.message : "安装技能失败");
+            if (isCurrent()) message.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.s5af119dcf413"));
         } finally {
             if (isCurrent()) setInstalling("");
         }
@@ -128,7 +129,7 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
             setOffset(result.nextOffset);
             setHasMore(result.hasMore);
         } catch (cause) {
-            if (isCurrent()) message.error(cause instanceof Error ? cause.message : "加载更多技能失败");
+            if (isCurrent()) message.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.sc0fc326fadc1"));
         } finally {
             if (isCurrent()) setLoading(false);
         }
@@ -136,15 +137,15 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
     const upload = async (file: File) => {
         if (!canManage || uploadLock.current || disabled || !isCurrent()) return;
         if (!/\.(md|markdown|zip)$/i.test(file.name)) {
-            message.error("请上传 Markdown 文件或 ZIP 技能包");
+            message.error(translateStudio("studioCopy.s3afbdcf076eb"));
             return;
         }
         if (file.size > 20 * 1024 * 1024) {
-            message.error("技能文件不能超过 20 MB");
+            message.error(translateStudio("studioCopy.s364481e1c9a0"));
             return;
         }
         if (selection.current.length >= 8) {
-            message.warning("每轮最多选择 8 个 Skills，请先取消一个");
+            message.warning(translateStudio("studioCopy.se99cebd988ac"));
             return;
         }
         uploadLock.current = true;
@@ -159,9 +160,9 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
             setTab("mine");
             setQuery("");
             setCategory("");
-            message.success(canSelect ? "Skill 已上传并加入本轮策划" : "Skill 已保存到个人库，本轮已选满，请取消一个后再选择");
+            message.success(canSelect ? translateStudio("studioCopy.s067806d4d1c6") : translateStudio("studioCopy.s975822b55173"));
         } catch (cause) {
-            if (isCurrent()) message.error(cause instanceof Error ? cause.message : "技能上传失败");
+            if (isCurrent()) message.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.s8c6f6357ed81"));
         } finally {
             uploadLock.current = false;
             if (isCurrent()) setUploading(false);
@@ -169,9 +170,9 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
     };
     return (
         <div className="ecommerce-field">
-            <span>Skills · 策划方法</span>
+            <span>{translateStudio("studioCopy.s335f433e0f3e")}</span>
             <Button block icon={<BookOpen size={15} />} disabled={disabled} onClick={() => setOpen(true)}>
-                {selected.length ? `已选择 ${selected.length} 个 Skills` : "选择 Skills"}
+                {selected.length ? translateStudio("studioCopy.s3db857a98a08", { p0: selected.length }) : translateStudio("studioCopy.s4b274f464305")}
             </Button>
             {canManage ? (
                 <>
@@ -180,7 +181,7 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
                         type="file"
                         accept=".md,.markdown,.zip"
                         hidden
-                        aria-label="上传策划 Skill 文件"
+                        aria-label={translateStudio("studioCopy.sb7245147574c")}
                         onChange={(event) => {
                             const file = event.target.files?.[0];
                             event.target.value = "";
@@ -188,31 +189,31 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
                         }}
                     />
                     <Button block icon={<Upload size={15} />} disabled={disabled || selected.length >= 8} loading={uploading} onClick={() => fileInput.current?.click()}>
-                        上传 Skills
+                        {translateStudio("studioCopy.scc2d1eb6e905")}
                     </Button>
-                    <small className="ecommerce-model-note">支持 Markdown / ZIP，保存到个人技能库。Agent 读取所选技能后策划，生成前可逐张修改文案与提示词。</small>
+                    <small className="ecommerce-model-note">{translateStudio("studioCopy.s60dff9a3f21e")}</small>
                 </>
             ) : null}
-            {selected.length ? <small className="ecommerce-model-note">策划将按所选技能编写图片方案与提示词；修改后需重新策划。</small> : null}
-            <Modal title="选择策划 Skills" open={open} onCancel={() => setOpen(false)} footer={<Button onClick={() => setOpen(false)}>完成</Button>} width={780} destroyOnHidden>
+            {selected.length ? <small className="ecommerce-model-note">{translateStudio("studioCopy.sb9a564c2c124")}</small> : null}
+            <Modal title={translateStudio("studioCopy.s24f92e8b35c1")} open={open} onCancel={() => setOpen(false)} footer={<Button onClick={() => setOpen(false)}>{translateStudio("studioCopy.sc0b3fbff51cc")}</Button>} width={780} destroyOnHidden>
                 <div className="ecommerce-skill-controls">
                     <Segmented
                         value={tab}
                         options={[
-                            { label: `我的技能 (${installed.length})`, value: "mine" },
-                            { label: "公开技能", value: "public" },
+                            { label: translateStudio("studioCopy.s39fb7daad7f4", { p0: installed.length }), value: "mine" },
+                            { label: translateStudio("studioCopy.s3e4438ed6468"), value: "public" },
                         ]}
                         onChange={(value) => {
                             setTab(value as "mine" | "public");
                             setQuery("");
                         }}
                     />
-                    <Button aria-label="刷新已安装 Skills" icon={<RefreshCw size={14} />} onClick={() => void refresh()} />
+                    <Button aria-label={translateStudio("studioCopy.sef6c99d11063")} icon={<RefreshCw size={14} />} onClick={() => void refresh()} />
                 </div>
                 <Input
                     prefix={<Search size={15} />}
-                    aria-label="搜索 Skills"
-                    placeholder="搜索技能名称或说明"
+                    aria-label={translateStudio("studioCopy.s4ce2f89fe6fb")}
+                    placeholder={translateStudio("studioCopy.s72342e2d0071")}
                     value={query}
                     onChange={(event) => {
                         setQuery(event.target.value);
@@ -221,14 +222,14 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
                 />
                 {curationError ? (
                     <Button type="link" onClick={retryCuration}>
-                        分类加载失败，重试
+                        {translateStudio("studioCopy.s277019fae4cc")}
                     </Button>
                 ) : null}
                 <div className="ecommerce-skill-browser">
-                    <nav className="ecommerce-skill-categories" aria-label="技能分类">
-                        <strong>技能分类</strong>
+                    <nav className="ecommerce-skill-categories" aria-label={translateStudio("studioCopy.s63443790ce09")}>
+                        <strong>{translateStudio("studioCopy.s63443790ce09")}</strong>
                         <button type="button" aria-pressed={!category} onClick={() => setCategory("")}>
-                            全部技能
+                            {translateStudio("studioCopy.se7b1605b4942")}
                         </button>
                         {categories.map((item) => (
                             <button
@@ -252,11 +253,11 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
                                   .map((id) => (
                                       <div className="ecommerce-skill-row" key={id}>
                                           <div>
-                                              <strong>已失效的 Skill</strong>
-                                              <small>该技能已移除或不可用，请取消选择。</small>
+                                              <strong>{translateStudio("studioCopy.s3f92359b419c")}</strong>
+                                              <small>{translateStudio("studioCopy.s44dfd62087fe")}</small>
                                           </div>
                                           <Button size="small" onClick={() => toggle(id)}>
-                                              移除
+                                              {translateStudio("studioCopy.s6135d4159e89")}
                                           </Button>
                                       </div>
                                   ))
@@ -265,28 +266,30 @@ function AuthorizedEcommerceSkillPicker({ selected, onChange, disabled }: Props)
                             <div className="ecommerce-skill-row" key={skill.skillId}>
                                 <div>
                                     <strong>{skill.skillName}</strong>
-                                    <small>{skill.description || "暂无说明"}</small>
+                                    <small>{skill.description || translateStudio("studioCopy.s71083097a94f")}</small>
                                 </div>
                                 {installed.some((item) => item.skillId === skill.skillId) ? (
                                     <Checkbox checked={selected.includes(skill.skillId)} disabled={!selected.includes(skill.skillId) && selected.length >= 8} onChange={() => toggle(skill.skillId)}>
-                                        使用
+                                        {translateStudio("studioCopy.scdfd0b34e491")}
                                     </Checkbox>
                                 ) : (
                                     <Button size="small" loading={installing === skill.skillId} disabled={selected.length >= 8} onClick={() => void install(skill)}>
-                                        加入并使用
+                                        {translateStudio("studioCopy.sd92dfc4e9b0b")}
                                     </Button>
                                 )}
                             </div>
                         ))}
-                        {!filtered.length && !loading ? <p className="ecommerce-skill-empty">{tab === "mine" ? "技能库暂无匹配项，可从公开技能中加入。" : "没有匹配的公开技能。"}</p> : null}
+                        {!filtered.length && !loading ? <p className="ecommerce-skill-empty">{tab === "mine" ? translateStudio("studioCopy.sa50965847c1d") : translateStudio("studioCopy.s1e3e493d0d9a")}</p> : null}
                     </div>
                 </div>
                 {tab === "public" && hasMore ? (
                     <Button block loading={loading} onClick={() => void loadMore()}>
-                        加载更多
+                        {translateStudio("studioCopy.saf90a08fec8e")}
                     </Button>
                 ) : null}
-                <p className="ecommerce-skill-count">本轮使用 {selected.length} / 8 个 Skills</p>
+                <p className="ecommerce-skill-count">
+                    {translateStudio("studioCopy.sbeade09e9a1c")} {selected.length} {translateStudio("studioCopy.s7db56679b7bf")}
+                </p>
             </Modal>
         </div>
     );

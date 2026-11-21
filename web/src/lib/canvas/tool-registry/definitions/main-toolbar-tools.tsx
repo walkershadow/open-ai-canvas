@@ -1,20 +1,21 @@
+import { translate as translateStudio } from "@/i18n";
 import { PanelsTopLeft, Eraser, FolderOpen, Hand, MousePointer2, Palette, PersonStanding, Plus, Redo2, Trash2, Undo2 } from "lucide-react";
 
 import { registerToolbarTools, type ToolDefinition } from "@/lib/canvas/tool-registry";
 import type { CanvasToolMode } from "@/types/canvas";
 
 const canvasModeOptions = [
-    { id: "box-select", label: "区域选择", icon: <MousePointer2 />, value: "box-select" },
-    { id: "move", label: "抓手工具", icon: <Hand />, value: "move" },
+    { id: "box-select", label: translateStudio("studioCopy.s1d48993136c6"), icon: <MousePointer2 />, value: "box-select" },
+    { id: "move", label: translateStudio("studioCopy.s5d32bbe03019"), icon: <Hand />, value: "move" },
 ];
 
 export const mainToolbarTools: ToolDefinition[] = [
-    { id: "tool-workspace", toolbar: "main", category: "navigation", label: "工作区", icon: <PanelsTopLeft />, defaultVisible: true, defaultOrder: 65, run: (ctx) => ctx.handlers.onOpenWorkspace?.() },
+    { id: "tool-workspace", toolbar: "main", category: "navigation", label: translateStudio("studioCopy.s37979829426b"), icon: <PanelsTopLeft />, defaultVisible: true, defaultOrder: 65, run: (ctx) => ctx.handlers.onOpenWorkspace?.() },
     {
         id: "tool-canvas-mode",
         toolbar: "main",
         category: "navigation",
-        label: "抓手 / 框选",
+        label: translateStudio("studioCopy.sbb9e8ca15c48"),
         icon: <MousePointer2 />,
         defaultVisible: true,
         defaultOrder: 10,
@@ -29,7 +30,7 @@ export const mainToolbarTools: ToolDefinition[] = [
         id: "tool-undo",
         toolbar: "main",
         category: "history",
-        label: "撤销",
+        label: translateStudio("studioCopy.s926a50b98ece"),
         icon: <Undo2 />,
         defaultVisible: true,
         defaultOrder: 30,
@@ -40,7 +41,7 @@ export const mainToolbarTools: ToolDefinition[] = [
         id: "tool-redo",
         toolbar: "main",
         category: "history",
-        label: "重做",
+        label: translateStudio("studioCopy.s03717b6f1070"),
         icon: <Redo2 />,
         defaultVisible: true,
         defaultOrder: 40,
@@ -51,7 +52,7 @@ export const mainToolbarTools: ToolDefinition[] = [
         id: "tool-add",
         toolbar: "main",
         category: "create",
-        label: "添加节点",
+        label: translateStudio("studioCopy.s771b4e0346ae"),
         icon: <Plus />,
         defaultVisible: true,
         defaultOrder: 20,
@@ -63,7 +64,7 @@ export const mainToolbarTools: ToolDefinition[] = [
         id: "tool-assets",
         toolbar: "main",
         category: "resource",
-        label: "素材库",
+        label: translateStudio("studioCopy.s89e906481e9f"),
         icon: <FolderOpen />,
         defaultVisible: true,
         defaultOrder: 25,
@@ -74,7 +75,7 @@ export const mainToolbarTools: ToolDefinition[] = [
         id: "tool-pose-library",
         toolbar: "main",
         category: "resource",
-        label: "姿势库",
+        label: translateStudio("studioCopy.sa9626e9d58d8"),
         icon: <PersonStanding />,
         defaultVisible: true,
         defaultOrder: 62,
@@ -85,7 +86,7 @@ export const mainToolbarTools: ToolDefinition[] = [
         id: "tool-style",
         toolbar: "main",
         category: "appearance",
-        label: "画布外观",
+        label: translateStudio("studioCopy.s9d028ddf341c"),
         icon: <Palette />,
         defaultVisible: true,
         defaultOrder: 70,
@@ -97,7 +98,7 @@ export const mainToolbarTools: ToolDefinition[] = [
         id: "tool-delete",
         toolbar: "main",
         category: "danger",
-        label: (ctx) => (ctx.selectedCount > 1 ? `删除 ${ctx.selectedCount} 个节点` : "删除选中节点"),
+        label: (ctx) => (ctx.selectedCount > 1 ? translateStudio("studioCopy.s60fd860a2766", { p0: ctx.selectedCount }) : translateStudio("studioCopy.s3e039288ad07")),
         icon: <Trash2 />,
         defaultVisible: true,
         defaultOrder: 90,
@@ -109,7 +110,7 @@ export const mainToolbarTools: ToolDefinition[] = [
         id: "tool-clear",
         toolbar: "main",
         category: "danger",
-        label: "清空画布",
+        label: translateStudio("studioCopy.s33d09b98d410"),
         icon: <Eraser />,
         defaultVisible: true,
         defaultOrder: 100,

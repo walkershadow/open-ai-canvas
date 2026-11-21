@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { App, Button, Input, InputNumber } from "antd";
@@ -15,10 +16,10 @@ const MAX_LOOKS = 6;
 type LookInput = DramaCastImageStyle & { lookName: string; appearance: string; imagePrompt: string; fromChapter?: number; toChapter?: number };
 
 function chapterLabel(from?: number, to?: number) {
-    if (from && to) return `第 ${from}–${to} 章`;
-    if (from) return `第 ${from} 章起`;
-    if (to) return `第 ${to} 章前`;
-    return "不限章节";
+    if (from && to) return translateStudio("studioCopy.s19cd2d2a5126", { p0: from, p1: to });
+    if (from) return translateStudio("studioCopy.s5c016b38df22", { p0: from });
+    if (to) return translateStudio("studioCopy.sa19425e4deed", { p0: to });
+    return translateStudio("studioCopy.s7a91a852d375");
 }
 
 /** 一套造型的编辑表单（新增或修改共用）。 */
@@ -36,20 +37,27 @@ function LookForm({ projectId, initial, submitting, onCancel, onSubmit }: { proj
     const valid = name.trim() && appearance.trim();
     return (
         <div className="drama-look-form">
-            <Input value={name} maxLength={60} placeholder="造型名，如 外门弟子、霸道总裁" aria-label="造型名" onChange={(event) => setName(event.target.value)} />
-            <Input.TextArea value={appearance} maxLength={1000} autoSize={{ minRows: 2, maxRows: 5 }} placeholder="这套造型的服装、发型与妆容；五官脸型沿用角色本体" aria-label="造型外观" onChange={(event) => setAppearance(event.target.value)} />
+            <Input value={name} maxLength={60} placeholder={translateStudio("studioCopy.sb112a3329a5b")} aria-label={translateStudio("studioCopy.s6c1622f1d791")} onChange={(event) => setName(event.target.value)} />
+            <Input.TextArea
+                value={appearance}
+                maxLength={1000}
+                autoSize={{ minRows: 2, maxRows: 5 }}
+                placeholder={translateStudio("studioCopy.s53e192ade07f")}
+                aria-label={translateStudio("studioCopy.s956d263c0961")}
+                onChange={(event) => setAppearance(event.target.value)}
+            />
             <CastImageFields projectId={projectId} castId={initial?.id} appearance={appearance} value={imageFields} disabled={submitting} onChange={(patch) => setImageFields((current) => ({ ...current, ...patch }))} />
-            <small>以角色本体图保持人物一致。确认只保存设定，点击“生成造型图”才调用模型。</small>
+            <small>{translateStudio("studioCopy.s9266b550bf4e")}</small>
             <div className="drama-look-form-range">
-                <span>默认适用</span>
-                <InputNumber size="small" min={0} precision={0} value={from} placeholder="起始章" aria-label="起始章" onChange={(value) => setFrom(value)} />
-                <span>至</span>
-                <InputNumber size="small" min={0} precision={0} value={to} placeholder="结束章" aria-label="结束章" onChange={(value) => setTo(value)} />
-                <small>0 或留空表示该端不限；对应章节的分集默认用这套造型</small>
+                <span>{translateStudio("studioCopy.s2d4d8c540ceb")}</span>
+                <InputNumber size="small" min={0} precision={0} value={from} placeholder={translateStudio("studioCopy.s0d7a3e72696a")} aria-label={translateStudio("studioCopy.s0d7a3e72696a")} onChange={(value) => setFrom(value)} />
+                <span>{translateStudio("studioCopy.s65edbf9f1c67")}</span>
+                <InputNumber size="small" min={0} precision={0} value={to} placeholder={translateStudio("studioCopy.s64ca7b6d0bc7")} aria-label={translateStudio("studioCopy.s64ca7b6d0bc7")} onChange={(value) => setTo(value)} />
+                <small>{translateStudio("studioCopy.s220a1b5de1de")}</small>
             </div>
             <div className="drama-look-form-actions">
                 <Button size="small" icon={<X className="size-3.5" />} onClick={onCancel}>
-                    取消
+                    {translateStudio("studioCopy.s2cd0f3be8738")}
                 </Button>
                 <Button
                     size="small"
@@ -59,7 +67,7 @@ function LookForm({ projectId, initial, submitting, onCancel, onSubmit }: { proj
                     disabled={!valid}
                     onClick={() => onSubmit({ ...imageFields, lookName: name.trim(), appearance: appearance.trim(), imagePrompt: (imageFields.imagePrompt || "").trim(), fromChapter: from ?? 0, toChapter: to ?? 0 })}
                 >
-                    确认保存
+                    {translateStudio("studioCopy.s4a1edb18155e")}
                 </Button>
             </div>
         </div>
@@ -79,49 +87,52 @@ export function CastLooks({ projectId, character, looks, restyle, onChanged }: {
     const fileRef = useRef<HTMLInputElement>(null);
     const uploadLookRef = useRef<DramaCast | undefined>(undefined);
     const done = (text: string, affected?: number) => {
-        message.success(affected ? `${text}；${affected} 个剧情段的视频需重新生成` : text);
+        message.success(affected ? translateStudio("studioCopy.s76baa0f0a150", { p0: text, p1: affected }) : text);
         setAdding(false);
         setEditingId(undefined);
         onChanged();
     };
     const add = useMutation({
         mutationFn: (value: LookInput) => addDramaCastLook(projectId, character.id, value),
-        onSuccess: () => done("造型已保存，可上传自定义图或单独生成造型图"),
-        onError: (error) => message.error(error instanceof Error ? error.message : "添加失败"),
+        onSuccess: () => done(translateStudio("studioCopy.sb62e81b38743")),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s2ca15f1e2bb7")),
     });
     const update = useMutation({
         mutationFn: ({ id, value }: { id: string; value: LookInput }) => updateDramaCastLook(projectId, id, { ...value, restyleSegments: restyle }),
-        onSuccess: (result) => done("已更新造型", result.affectedSegments),
-        onError: (error) => message.error(error instanceof Error ? error.message : "更新失败"),
+        onSuccess: (result) => done(translateStudio("studioCopy.sf66508cf521b"), result.affectedSegments),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.sec99e5c45d64")),
     });
     const remove = useMutation({
         mutationFn: (id: string) => deleteDramaCastLook(projectId, id, restyle),
-        onSuccess: (result) => done("已删除造型，引用它的镜头回到角色本体", result.affectedSegments),
-        onError: (error) => message.error(error instanceof Error ? error.message : "删除失败"),
+        onSuccess: (result) => done(translateStudio("studioCopy.sf8291b06fb4d"), result.affectedSegments),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.sc228558cf257")),
     });
     const generate = useMutation({
         mutationFn: async (look: DramaCast) => {
             if (look.locked) await updateDramaCast(projectId, look.id, { locked: false });
             return regenerateDramaCast(projectId, look.id, restyle);
         },
-        onSuccess: (result) => done("已请求生成造型图", result.affectedSegments),
-        onError: (error) => message.error(error instanceof Error ? error.message : "生成失败"),
+        onSuccess: (result) => done(translateStudio("studioCopy.se0ea9be2559f"), result.affectedSegments),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s470f92db3d64")),
     });
     const upload = useMutation({
         mutationFn: async ({ look, file }: { look: DramaCast; file: File }) => {
             const resource = await uploadResourceFile(file, "image", { fileName: file.name });
             return setDramaCastImage(projectId, look.id, resource.id, restyle);
         },
-        onSuccess: (result) => done("自定义造型图已保存并锁定", result.affectedSegments),
-        onError: (error) => message.error(error instanceof Error ? error.message : "上传失败"),
+        onSuccess: (result) => done(translateStudio("studioCopy.s243287ec79c5"), result.affectedSegments),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("library.assets.batch.uploadFailed")),
     });
     const busy = add.isPending || update.isPending || remove.isPending || generate.isPending || upload.isPending;
     return (
         <div className="drama-field">
             <div className="drama-field-label">
-                <span>造型 · 妆造</span>
+                <span>{translateStudio("studioCopy.se02a055a1d86")}</span>
                 <small>
-                    角色本体即基础造型；额外妆造最多 {MAX_LOOKS} 套（{looks.length}/{MAX_LOOKS}）
+                    {translateStudio("studioCopy.s19bec91ef989")}
+                    {MAX_LOOKS}
+                    {translateStudio("studioCopy.s902a53d07aab")}
+                    {looks.length}/{MAX_LOOKS}）
                 </small>
             </div>
             <div className="drama-looks">
@@ -131,26 +142,32 @@ export function CastLooks({ projectId, character, looks, restyle, onChanged }: {
                     ) : (
                         <div key={look.id} className="drama-look-item">
                             <div className="drama-look">
-                                <button type="button" className="drama-look-thumb" disabled={!look.imageResourceId} aria-label={`放大查看${look.lookName || "造型"}的参考图`} onClick={() => setPreviewLook(look)}>
-                                    {look.imageResourceId ? <MediaThumb resourceId={look.imageResourceId} alt={look.lookName || "造型"} /> : <Shirt className="size-4 opacity-40" />}
-                                    {mediaBusy(look.imageStatus) ? <span className="drama-look-busy" aria-label="参考图生成中" /> : null}
-                                    {look.imageStatus === "failed" ? <AlertCircle className="size-3.5 text-[var(--status-error)]" aria-label="参考图生成失败" /> : null}
+                                <button
+                                    type="button"
+                                    className="drama-look-thumb"
+                                    disabled={!look.imageResourceId}
+                                    aria-label={translateStudio("studioCopy.s30155f06f3f0", { p0: look.lookName || translateStudio("studioCopy.s345897933b2d") })}
+                                    onClick={() => setPreviewLook(look)}
+                                >
+                                    {look.imageResourceId ? <MediaThumb resourceId={look.imageResourceId} alt={look.lookName || translateStudio("studioCopy.s345897933b2d")} /> : <Shirt className="size-4 opacity-40" />}
+                                    {mediaBusy(look.imageStatus) ? <span className="drama-look-busy" aria-label={translateStudio("studioCopy.s8ffe34dc84c3")} /> : null}
+                                    {look.imageStatus === "failed" ? <AlertCircle className="size-3.5 text-[var(--status-error)]" aria-label={translateStudio("studioCopy.s97a3666c8b9c")} /> : null}
                                 </button>
                                 <span className="drama-look-body">
-                                    <b className="truncate">{look.lookName || "未命名造型"}</b>
+                                    <b className="truncate">{look.lookName || translateStudio("studioCopy.s50ef161256d9")}</b>
                                     <small>{chapterLabel(look.lookFromChapter, look.lookToChapter)}</small>
                                     <small>
                                         {look.imageStatus === "draft"
-                                            ? "已保存，待生成或上传"
+                                            ? translateStudio("studioCopy.s79820fd6496e")
                                             : look.imageStatus === ""
-                                              ? "还没有造型图，点右侧生成或上传"
+                                              ? translateStudio("studioCopy.s50dee6d134b0")
                                               : look.imageStatus === "failed"
-                                                ? "造型图失败，可重试生成"
+                                                ? translateStudio("studioCopy.see5880703179")
                                                 : look.locked
-                                                  ? "自定义图已锁定"
+                                                  ? translateStudio("studioCopy.sd39c736ffb2c")
                                                   : look.imagePrompt
-                                                    ? "使用自定义提示词"
-                                                    : "按外观描述生成"}
+                                                    ? translateStudio("studioCopy.sf1d3720d98f1")
+                                                    : translateStudio("studioCopy.s3cce46b07324")}
                                     </small>
                                 </span>
                                 <span className="drama-look-actions">
@@ -160,22 +177,45 @@ export function CastLooks({ projectId, character, looks, restyle, onChanged }: {
                                         icon={<Play className="size-3.5" />}
                                         loading={generate.isPending && generate.variables?.id === look.id}
                                         disabled={busy || mediaBusy(look.imageStatus) || character.imageStatus !== "ready" || !character.imageResourceId}
-                                        title={!character.imageResourceId || character.imageStatus !== "ready" ? "请先生成或上传角色本体参考图，造型图需要以它为底图" : look.imageResourceId ? "按已保存提示词重新生成造型图" : "生成这套造型的参考图"}
-                                        aria-label={`${look.imageResourceId ? "重新生成" : "生成"}造型图 ${look.lookName || ""}`}
+                                        title={
+                                            !character.imageResourceId || character.imageStatus !== "ready"
+                                                ? translateStudio("studioCopy.s8784fc284e2c")
+                                                : look.imageResourceId
+                                                  ? translateStudio("studioCopy.s2b98bd1d8c7b")
+                                                  : translateStudio("studioCopy.s76073a1a2816")
+                                        }
+                                        aria-label={translateStudio("studioCopy.scf3608fb339d", {
+                                            p0: look.imageResourceId ? translateStudio("studioCopy.s3221a042ea36") : translateStudio("account.welcome.chapters.motion.label"),
+                                            p1: look.lookName || "",
+                                        })}
                                         onClick={() => {
-                                            if (look.locked) modal.confirm({ title: "重新生成造型图？", content: "将解锁当前自定义图，并按已保存的提示词生成新图。", okText: "解锁并生成", cancelText: "取消", onOk: () => generate.mutateAsync(look) });
+                                            if (look.locked)
+                                                modal.confirm({
+                                                    title: translateStudio("studioCopy.sc153f16433fe"),
+                                                    content: translateStudio("studioCopy.sdad6b867fe3b"),
+                                                    okText: translateStudio("studioCopy.s20f0e5c849ca"),
+                                                    cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
+                                                    onOk: () => generate.mutateAsync(look),
+                                                });
                                             else generate.mutate(look);
                                         }}
                                     >
-                                        {look.imageResourceId ? "重新生成" : "生成造型图"}
+                                        {look.imageResourceId ? translateStudio("studioCopy.s3221a042ea36") : translateStudio("studioCopy.scf3b516f73cf")}
                                     </Button>
-                                    <Button size="small" type="text" icon={<Pencil className="size-3.5" />} aria-label={`编辑造型 ${look.lookName}`} disabled={busy || mediaBusy(look.imageStatus)} onClick={() => setEditingId(look.id)} />
-                                    <Button size="small" type="text" icon={<Trash2 className="size-3.5" />} aria-label={`删除造型 ${look.lookName}`} disabled={busy} onClick={() => remove.mutate(look.id)} />
+                                    <Button
+                                        size="small"
+                                        type="text"
+                                        icon={<Pencil className="size-3.5" />}
+                                        aria-label={translateStudio("studioCopy.sa52b3a59b42a", { p0: look.lookName })}
+                                        disabled={busy || mediaBusy(look.imageStatus)}
+                                        onClick={() => setEditingId(look.id)}
+                                    />
+                                    <Button size="small" type="text" icon={<Trash2 className="size-3.5" />} aria-label={translateStudio("studioCopy.s454a3c07869e", { p0: look.lookName })} disabled={busy} onClick={() => remove.mutate(look.id)} />
                                 </span>
                             </div>
                             <div className="drama-look-form-actions">
                                 <Button size="small" icon={<Library className="size-3.5" />} disabled={busy || mediaBusy(look.imageStatus)} onClick={() => setLibraryLook(look)}>
-                                    素材库
+                                    {translateStudio("library.assets.page.title")}
                                 </Button>
                                 <Button
                                     size="small"
@@ -186,7 +226,7 @@ export function CastLooks({ projectId, character, looks, restyle, onChanged }: {
                                         fileRef.current?.click();
                                     }}
                                 >
-                                    自定义图
+                                    {translateStudio("studioCopy.s1ff093098056")}
                                 </Button>
                             </div>
                         </div>
@@ -196,7 +236,7 @@ export function CastLooks({ projectId, character, looks, restyle, onChanged }: {
                     <LookForm projectId={projectId} submitting={add.isPending} onCancel={() => setAdding(false)} onSubmit={(value) => add.mutate(value)} />
                 ) : looks.length < MAX_LOOKS ? (
                     <Button size="small" icon={<Plus className="size-3.5" />} disabled={busy} onClick={() => setAdding(true)}>
-                        添加造型
+                        {translateStudio("studioCopy.s959cb9de4e4b")}
                     </Button>
                 ) : null}
             </div>
@@ -211,13 +251,19 @@ export function CastLooks({ projectId, character, looks, restyle, onChanged }: {
                     const look = uploadLookRef.current;
                     if (!file || !look) return;
                     if (!file.type.startsWith("image/") || file.size > 20 * 1024 * 1024) {
-                        message.error("请选择不超过 20 MB 的图片");
+                        message.error(translateStudio("studioCopy.sb184df5bf195"));
                         return;
                     }
-                    modal.confirm({ title: `采用「${look.lookName}」的自定义图？`, content: "确认后保存并锁定这张图片，不调用模型生成。", okText: "确认保存", cancelText: "取消", onOk: () => upload.mutateAsync({ look, file }) });
+                    modal.confirm({
+                        title: translateStudio("studioCopy.s163192bed557", { p0: look.lookName }),
+                        content: translateStudio("studioCopy.s6e873e54f20d"),
+                        okText: translateStudio("studioCopy.s4a1edb18155e"),
+                        cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
+                        onOk: () => upload.mutateAsync({ look, file }),
+                    });
                 }}
             />
-            {previewLook?.imageResourceId ? <CanvasImagePreview storageKey={`resource:${previewLook.imageResourceId}`} alt={previewLook.lookName || "造型"} onClose={() => setPreviewLook(undefined)} /> : null}
+            {previewLook?.imageResourceId ? <CanvasImagePreview storageKey={`resource:${previewLook.imageResourceId}`} alt={previewLook.lookName || translateStudio("studioCopy.s345897933b2d")} onClose={() => setPreviewLook(undefined)} /> : null}
             {libraryLook ? (
                 <CastLibraryPicker
                     open
@@ -225,7 +271,7 @@ export function CastLooks({ projectId, character, looks, restyle, onChanged }: {
                     onClose={() => setLibraryLook(undefined)}
                     onPick={async (resourceId) => {
                         const result = await setDramaCastImage(projectId, libraryLook.id, resourceId, restyle);
-                        done("自定义造型图已保存并锁定", result.affectedSegments);
+                        done(translateStudio("studioCopy.s243287ec79c5"), result.affectedSegments);
                     }}
                 />
             ) : null}

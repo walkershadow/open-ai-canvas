@@ -1,16 +1,17 @@
+import { translate as translateStudio } from "@/i18n";
 import type { PluginManifest } from "@/lib/plugins/plugin-types";
 
 const permissionLabels: Record<string, string> = {
-    "canvas.read": "读取画布",
-    "canvas.write": "修改画布",
-    "asset.read": "读取素材",
-    "asset.search": "搜索素材",
-    "asset.import": "导入素材",
-    "asset.upload": "上传素材",
-    "generation.run": "调用生成",
-    "ai.text": "调用已配置的文本/视觉理解模型",
+    "canvas.read": translateStudio("studioCopy.s43677fcc9314"),
+    "canvas.write": translateStudio("studioCopy.s90a3fa29afbe"),
+    "asset.read": translateStudio("studioCopy.s82af3e722543"),
+    "asset.search": translateStudio("studioCopy.se4c3a0ab0b17"),
+    "asset.import": translateStudio("studioCopy.s31e6150da2b3"),
+    "asset.upload": translateStudio("studioCopy.s493ee58f81f5"),
+    "generation.run": translateStudio("studioCopy.s55fcc332aed6"),
+    "ai.text": translateStudio("studioCopy.sfb57673f5829"),
+    "external.open": translateStudio("studioCopy.sf5740423f2e9"),
     "media.read": "读取输入媒体",
-    "external.open": "打开外部详情",
 };
 
 export function pluginPermissionLabel(permission: string) {
@@ -24,14 +25,14 @@ export function getPluginDocumentation(manifest: PluginManifest) {
     return [
         `# ${manifest.name}`,
         "",
-        manifest.description || "该插件没有提供简介。",
+        manifest.description || translateStudio("studioCopy.sa26f7a1292f4"),
         "",
-        "## 插件信息",
+        translateStudio("studioCopy.s6a1875cedc8f"),
         "",
-        `- 作者：${manifest.author || "未声明"}`,
-        `- 版本：${manifest.version}`,
-        `- 能力：${capabilities.join("、") || "未声明"}`,
+        translateStudio("studioCopy.s43041b2fe731", { p0: manifest.author || "未声明" }),
+        translateStudio("studioCopy.s87cdfd806ed2", { p0: manifest.version }),
+        translateStudio("studioCopy.se70e58f25283", { p0: capabilities.join("、") || "未声明" }),
         "",
-        manifest.contributes?.providers?.length ? "> 此插件没有提供接入文档。请联系插件作者补充 `documentation`，不要仅凭清单字段推测上游接口。" : "> 该插件当前没有单独的使用文档。",
+        manifest.contributes?.providers?.length ? translateStudio("studioCopy.sf5ab0aa89fb8") : translateStudio("studioCopy.s9d70bf75063d"),
     ].join("\n");
 }

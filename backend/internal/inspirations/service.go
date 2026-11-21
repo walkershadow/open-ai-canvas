@@ -122,7 +122,7 @@ type SyncState struct {
 // SourceResult 是单个来源在一次同步里的结果。
 type SourceResult struct {
 	SourceID string `json:"sourceId"`
-	// Upstream 是上游可用的条目数，Accepted 是其中正文为中文、予以收录的条目数。
+	// Upstream 是上游可用条目数，Accepted 是通过内容与链接校验的收录条目数。
 	Upstream int    `json:"upstream"`
 	Accepted int    `json:"accepted"`
 	Created  int    `json:"created"`

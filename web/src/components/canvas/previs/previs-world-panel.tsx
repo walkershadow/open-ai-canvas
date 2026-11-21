@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { InputNumber, Slider, Switch } from "antd";
 import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Globe2, Shuffle, Snowflake, Sun, type LucideIcon } from "lucide-react";
 
@@ -15,10 +16,10 @@ export function PrevisWorldPanel({ world, onChange }: { world?: PrevisWorld; onC
         return (
             <div className="pv-world-empty">
                 <Globe2 className="size-6" aria-hidden />
-                <div className="pv-world-empty__title">开启世界环境</div>
-                <p className="pv-world-empty__text">用真实天空、太阳和天气照明场景，地面扩展到 1–4 km，远处有连绵山体。适合外景、城市与大场面。</p>
+                <div className="pv-world-empty__title">{translateStudio("studioCopy.s009f5a87141e")}</div>
+                <p className="pv-world-empty__text">{translateStudio("studioCopy.s4aa030ac9223")}</p>
                 <button type="button" className="pv-btn pv-btn--accent" onClick={() => onChange({ ...PREVIS_DEFAULT_WORLD })}>
-                    开启世界环境
+                    {translateStudio("studioCopy.s009f5a87141e")}
                 </button>
             </div>
         );
@@ -26,9 +27,9 @@ export function PrevisWorldPanel({ world, onChange }: { world?: PrevisWorld; onC
     const patch = (value: Partial<PrevisWorld>) => onChange({ ...world, ...value });
     return (
         <div className="pv-world">
-            <InspectorGroup title="光照" hint={formatPrevisTimeOfDay(world.timeOfDay)}>
+            <InspectorGroup title={translateStudio("studioCopy.sdf6e19b493c2")} hint={formatPrevisTimeOfDay(world.timeOfDay)}>
                 <Slider className="pv-world__time" min={0} max={24} step={0.25} value={world.timeOfDay} tooltip={{ formatter: (value) => formatPrevisTimeOfDay(value ?? 0) }} onChange={(timeOfDay) => patch({ timeOfDay })} />
-                <div className="pv-world__presets" role="group" aria-label="时间预设">
+                <div className="pv-world__presets" role="group" aria-label={translateStudio("studioCopy.secc57cf31cc2")}>
                     {PREVIS_TIME_PRESETS.map((preset) => {
                         const active = Math.abs(world.timeOfDay - preset.value) < 0.3;
                         return (
@@ -39,8 +40,8 @@ export function PrevisWorldPanel({ world, onChange }: { world?: PrevisWorld; onC
                     })}
                 </div>
             </InspectorGroup>
-            <InspectorGroup title="天气" hint={PREVIS_WEATHER_OPTIONS.find((item) => item.value === world.weather)?.label}>
-                <div className="pv-world__weather" role="group" aria-label="天气">
+            <InspectorGroup title={translateStudio("studioCopy.s4d947325473f")} hint={PREVIS_WEATHER_OPTIONS.find((item) => item.value === world.weather)?.label}>
+                <div className="pv-world__weather" role="group" aria-label={translateStudio("studioCopy.s4d947325473f")}>
                     {PREVIS_WEATHER_OPTIONS.map((option) => {
                         const Icon = WEATHER_ICONS[option.value];
                         const active = world.weather === option.value;
@@ -53,8 +54,8 @@ export function PrevisWorldPanel({ world, onChange }: { world?: PrevisWorld; onC
                     })}
                 </div>
             </InspectorGroup>
-            <InspectorGroup title="远景" hint={PREVIS_GROUND_OPTIONS.find((item) => item.value === world.ground)?.label}>
-                <div className="pv-world__grounds" role="group" aria-label="远景地表">
+            <InspectorGroup title={translateStudio("studioCopy.s813c670d5c33")} hint={PREVIS_GROUND_OPTIONS.find((item) => item.value === world.ground)?.label}>
+                <div className="pv-world__grounds" role="group" aria-label={translateStudio("studioCopy.sf3daf5de4f96")}>
                     {PREVIS_GROUND_OPTIONS.map((option) => {
                         const active = world.ground === option.value;
                         return (
@@ -66,12 +67,12 @@ export function PrevisWorldPanel({ world, onChange }: { world?: PrevisWorld; onC
                     })}
                 </div>
                 <label className="previs-inspector-toggle">
-                    <span>远山</span>
+                    <span>{translateStudio("studioCopy.sfad55058ad89")}</span>
                     <Switch size="small" checked={world.horizon} onChange={(horizon) => patch({ horizon })} />
                 </label>
             </InspectorGroup>
-            <InspectorGroup title="地面" hint={`${world.groundSize / 1000} km`}>
-                <div className="pv-world__segmented" role="group" aria-label="地面范围">
+            <InspectorGroup title={translateStudio("studioCopy.sc9a0955518c9")} hint={`${world.groundSize / 1000} km`}>
+                <div className="pv-world__segmented" role="group" aria-label={translateStudio("studioCopy.s70c1a1cebb1f")}>
                     {PREVIS_GROUND_SIZES.map((option) => (
                         <button key={option.value} type="button" aria-pressed={world.groundSize === option.value} className={world.groundSize === option.value ? "is-active" : ""} onClick={() => patch({ groundSize: option.value })}>
                             {option.label}
@@ -79,9 +80,9 @@ export function PrevisWorldPanel({ world, onChange }: { world?: PrevisWorld; onC
                     ))}
                 </div>
             </InspectorGroup>
-            <div className="previs-inspector-note">世界环境由太阳与天光照明，场景里的方向光、环境光暂停生效，点光与聚光照常工作。</div>
+            <div className="previs-inspector-note">{translateStudio("studioCopy.s8ef50ce59e5b")}</div>
             <button type="button" className="pv-world__off" onClick={() => onChange(undefined)}>
-                关闭世界环境
+                {translateStudio("studioCopy.s3ad575c65373")}
             </button>
         </div>
     );
@@ -95,8 +96,8 @@ export function PrevisLayoutInspectorGroup({ object, onUpdate }: { object: Previ
     // 模板 / 种子 / 范围 / 密度一变，实例序号整体重排，已拆出的序号失效，必须清空。
     const patch = (value: Partial<PrevisLayout>) => onUpdate({ layout: { ...layout, ...value, removed: undefined } });
     return (
-        <InspectorGroup title="布景" hint={info?.name}>
-            <div className="pv-world__presets" role="group" aria-label="布景模板">
+        <InspectorGroup title={translateStudio("studioCopy.s625110a576fa")} hint={info?.name}>
+            <div className="pv-world__presets" role="group" aria-label={translateStudio("studioCopy.sacd6fbc08bfa")}>
                 {PREVIS_LAYOUT_TEMPLATES.map((template) => (
                     <button
                         key={template.id}
@@ -111,29 +112,35 @@ export function PrevisLayoutInspectorGroup({ object, onUpdate }: { object: Previ
                 ))}
             </div>
             <div className="pv-world__row">
-                <span>随机性</span>
+                <span>{translateStudio("studioCopy.scca02483dfdb")}</span>
                 <button type="button" className="pv-btn" onClick={() => patch({ seed: Math.floor(Math.random() * 1_000_000) })}>
                     <Shuffle className="size-3.5" aria-hidden />
-                    换一版
+                    {translateStudio("studioCopy.se40fc66ebcee")}
                 </button>
                 <span className="pv-world__seed">#{layout.seed}</span>
             </div>
             <div className="pv-world__row pv-world__row--slider">
-                <span>范围</span>
+                <span>{translateStudio("studioCopy.sae72b532f4b8")}</span>
                 <Slider min={info?.minSize ?? 50} max={info?.maxSize ?? 1200} step={10} value={layout.size} onChange={(size) => patch({ size })} />
                 <span className="pv-world__value">{Math.round(layout.size)}m</span>
             </div>
             <div className="pv-world__row pv-world__row--slider">
-                <span>密度</span>
+                <span>{translateStudio("studioCopy.s4bd29b339038")}</span>
                 <Slider min={0.2} max={1} step={0.05} value={layout.density} onChange={(density) => patch({ density })} />
                 <span className="pv-world__value">{Math.round(layout.density * 100)}%</span>
             </div>
             <label className="previs-inspector-toggle">
-                <span>街上路人</span>
+                <span>{translateStudio("studioCopy.s28ab5b1bc753")}</span>
                 <Switch size="small" checked={layout.crowd} onChange={(crowd) => patch({ crowd })} />
             </label>
-            {layout.removed?.length ? <div className="previs-inspector-note">已拆出 {layout.removed.length} 个实例为独立对象。调整上面的参数会重新生成整片布景，已拆出的对象保留。</div> : null}
-            <div className="previs-inspector-note">在视口里点击任意一栋建筑或一棵树，会把它拆出来单独编辑；拖动空地是旋转视角，不会挪动整片布景。整体移动请用坐标轴。</div>
+            {layout.removed?.length ? (
+                <div className="previs-inspector-note">
+                    {translateStudio("studioCopy.s2bb0dfe56086")}
+                    {layout.removed.length}
+                    {translateStudio("studioCopy.s6941f3a7dab5")}
+                </div>
+            ) : null}
+            <div className="previs-inspector-note">{translateStudio("studioCopy.sbeff72cece71")}</div>
         </InspectorGroup>
     );
 }
@@ -191,19 +198,24 @@ export function PrevisPropVariantGroup({ object, onUpdate }: { object: PrevisObj
     if (!prop) return null;
     const size = resolvePrevisPropSize(object.propId, object.params);
     return (
-        <InspectorGroup title={prop.params ? "参数" : "道具"} hint={size ? `${prop.name} · ${formatPrevisSize(size)}` : prop.name}>
+        <InspectorGroup title={prop.params ? translateStudio("studioCopy.s9634fb0832be") : translateStudio("studioCopy.s7483f8ec95d8")} hint={size ? `${prop.name} · ${formatPrevisSize(size)}` : prop.name}>
             <PrevisPropParamFields propId={object.propId} params={object.params} onChange={(params) => onUpdate({ params })} />
             {prop.variants ? (
                 <div className="pv-world__row">
-                    <span>造型</span>
+                    <span>{translateStudio("studioCopy.s345897933b2d")}</span>
                     <button type="button" className="pv-btn" onClick={() => onUpdate({ variant: ((object.variant ?? 0) + 1) % 8 })}>
                         <Shuffle className="size-3.5" aria-hidden />
-                        换个造型
+                        {translateStudio("studioCopy.sa6e1d116458f")}
                     </button>
                     <span className="pv-world__seed">{(object.variant ?? 0) + 1} / 8</span>
                 </div>
             ) : null}
-            {prop.accent ? <div className="previs-inspector-note">下方「外观」颜色作用于{prop.accent}。</div> : null}
+            {prop.accent ? (
+                <div className="previs-inspector-note">
+                    {translateStudio("studioCopy.sef52063773d6")}
+                    {prop.accent}。
+                </div>
+            ) : null}
         </InspectorGroup>
     );
 }

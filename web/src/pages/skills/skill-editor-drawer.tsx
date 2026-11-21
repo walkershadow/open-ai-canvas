@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Button, Form, Input } from "antd";
 import { AppDrawer } from "@/components/ui/product/app-drawer";
 import { Select } from "@/components/ui/base/select";
@@ -47,8 +48,8 @@ export function SkillEditorDrawer({
     const initialMarkdownUrl = skill?.markdownUrl || skill?.sourceUrl || "";
     // 内置技能的 markdownUrl 是包内相对路径；后台未改动时原样保留，不按外链校验。
     const markdownUrlRules = admin
-        ? [{ validator: (_: unknown, value?: string) => (!value || value === initialMarkdownUrl || HTTP_URL_PATTERN.test(value) ? Promise.resolve() : Promise.reject(new Error("请输入有效的 HTTP(S) 链接"))) }]
-        : [{ type: "url" as const, message: "请输入有效的 HTTP(S) 链接" }];
+        ? [{ validator: (_: unknown, value?: string) => (!value || value === initialMarkdownUrl || HTTP_URL_PATTERN.test(value) ? Promise.resolve() : Promise.reject(new Error(translateStudio("studioCopy.s6a7c1a0a3a3e")))) }]
+        : [{ type: "url" as const, message: translateStudio("studioCopy.s6a7c1a0a3a3e") }];
 
     useEffect(() => {
         if (!open) return;
@@ -70,7 +71,14 @@ export function SkillEditorDrawer({
             onClose();
             return;
         }
-        modal.confirm({ title: "放弃未保存的修改？", content: "当前填写内容不会保留。", okText: "放弃修改", okButtonProps: { danger: true }, cancelText: "继续编辑", onOk: onClose });
+        modal.confirm({
+            title: translateStudio("studioCopy.s01aeaa37eede"),
+            content: translateStudio("studioCopy.s8e60178729eb"),
+            okText: translateStudio("studioCopy.s9b7824cefa1e"),
+            okButtonProps: { danger: true },
+            cancelText: translateStudio("account.settings.prompts.switchCancel"),
+            onOk: onClose,
+        });
     };
 
     const submit = async (values: SkillFormValues) => {
@@ -93,10 +101,10 @@ export function SkillEditorDrawer({
                       ? await updateSkill(skill.skillId, input)
                       : await createSkill(input);
             setDirty(false);
-            message.success(skill ? "技能已更新" : "技能已创建");
+            message.success(skill ? translateStudio("studioCopy.sefe5ab9ffa37") : translateStudio("studioCopy.saa3ee5405434"));
             onSaved(result.skill);
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "技能保存失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s4a235e396703"));
         } finally {
             setSaving(false);
         }
@@ -105,11 +113,11 @@ export function SkillEditorDrawer({
     const draftFromIdea = async () => {
         const idea = draftIdea.trim();
         if (!idea) {
-            message.warning("请先描述你想沉淀的技能");
+            message.warning(translateStudio("studioCopy.sc8a2210025ba"));
             return;
         }
         if (!useConfigStore.getState().isAiConfigReady(effectiveConfig, effectiveConfig.model)) {
-            message.info("尚未配置可用的文本模型，请先到设置页配置");
+            message.info(translateStudio("studioCopy.s6ab77fd90c55"));
             navigateToSettings({ section: "models", continueCreation: true });
             return;
         }
@@ -123,9 +131,9 @@ export function SkillEditorDrawer({
                 ...(draft.tag ? { tag: draft.tag } : {}),
             });
             setDirty(true);
-            message.success("草稿已生成，请检查并调整后保存");
+            message.success(translateStudio("studioCopy.s1472cb78cd0a"));
         } catch (error) {
-            message.error(error instanceof Error ? `起草失败：${error.message}` : "起草失败");
+            message.error(error instanceof Error ? translateStudio("studioCopy.s264d422cf3af", { p0: error.message }) : translateStudio("studioCopy.s21fc6c5444cd"));
         } finally {
             setDrafting(false);
         }
@@ -138,11 +146,11 @@ export function SkillEditorDrawer({
             open={open}
             size={720}
             mask={{ closable: !dirty }}
-            title={admin ? "编辑技能信息" : skill ? "编辑技能" : "创建技能"}
+            title={admin ? translateStudio("studioCopy.sd7821b038923") : skill ? translateStudio("studioCopy.s149fb4a102a3") : translateStudio("studioCopy.s04bcc5bd9b5e")}
             onClose={requestClose}
             extra={
                 <Button type="primary" loading={saving} icon={<Save className="size-4" />} onClick={() => form.submit()}>
-                    保存技能
+                    {translateStudio("studioCopy.sc6b2eecaf242")}
                 </Button>
             }
         >
@@ -152,79 +160,69 @@ export function SkillEditorDrawer({
                 <div className="mb-4 rounded-xl border bg-foreground/[.02] p-3">
                     <div className="mb-2 flex items-center gap-2 text-sm font-medium">
                         <PenLine className="size-4" />
-                        AI 起草
-                        <span className="font-normal text-foreground/45">描述想法，一键生成名称、简介与指令草稿（可再编辑）</span>
+                        {translateStudio("studioCopy.s911e1c58e3c8")}
+                        <span className="font-normal text-foreground/45">{translateStudio("studioCopy.s97c7ed52ff5c")}</span>
                     </div>
-                    <Input.TextArea
-                        value={draftIdea}
-                        onChange={(event) => setDraftIdea(event.target.value)}
-                        autoSize={{ minRows: 3, maxRows: 6 }}
-                        maxLength={2000}
-                        showCount
-                        disabled={drafting}
-                        placeholder="例如：我要一个竖屏短剧分镜技能——输入剧本段落，输出按景别排列的分镜表，每个镜头包含画面、台词、时长与转场…"
-                    />
+                    <Input.TextArea value={draftIdea} onChange={(event) => setDraftIdea(event.target.value)} autoSize={{ minRows: 3, maxRows: 6 }} maxLength={2000} showCount disabled={drafting} placeholder={translateStudio("studioCopy.s4e78207c4980")} />
                     <div className="mt-2 flex items-center justify-between gap-2">
-                        <span className="text-xs text-foreground/45">将使用你的文本模型生成一次草稿</span>
+                        <span className="text-xs text-foreground/45">{translateStudio("studioCopy.sc2aa2561200d")}</span>
                         <Button type="primary" loading={drafting} disabled={!draftIdea.trim()} icon={<PenLine className="size-4" />} onClick={() => void draftFromIdea()}>
-                            生成草稿
+                            {translateStudio("studioCopy.sb04ba5990f87")}
                         </Button>
                     </div>
                 </div>
             ) : (
-                <div className="mb-4 rounded-xl border bg-foreground/[.02] p-3 text-sm leading-6 text-foreground/58">
-                    这是多文件技能包。这里仅编辑名称、简介、分类和展示信息；正文与附属文件请在技能卡片的“编辑”工作台中修改，GitHub 技能请在仓库修改后执行同步。
-                </div>
+                <div className="mb-4 rounded-xl border bg-foreground/[.02] p-3 text-sm leading-6 text-foreground/58">{translateStudio("studioCopy.sdbc411091991")}</div>
             )}
             <Form form={form} layout="vertical" requiredMark="optional" onFinish={submit} onValuesChange={() => setDirty(true)}>
                 <div className="grid gap-x-4 sm:grid-cols-2">
                     <Form.Item
                         name="skillName"
-                        label="技能名称"
+                        label={translateStudio("studioCopy.s939f41f5c276")}
                         rules={[
-                            { required: true, message: "请填写技能名称" },
-                            { max: 80, message: "最多 80 个字符" },
+                            { required: true, message: translateStudio("studioCopy.s9f9ff2aef28a") },
+                            { max: 80, message: translateStudio("studioCopy.s09ea78920fe4") },
                         ]}
                     >
-                        <Input maxLength={80} showCount placeholder="例如：短剧导演分镜" autoComplete="off" />
+                        <Input maxLength={80} showCount placeholder={translateStudio("studioCopy.scb9865a24216")} autoComplete="off" />
                     </Form.Item>
-                    <Form.Item name="tag" label="技能分类" rules={[{ required: true, message: "请选择技能分类" }]}>
+                    <Form.Item name="tag" label={translateStudio("studioCopy.s63443790ce09")} rules={[{ required: true, message: translateStudio("studioCopy.sdae2cf45c8b6") }]}>
                         <Select options={fallbackSkillCategories.map(({ value, label }) => ({ value, label }))} />
                     </Form.Item>
                 </div>
 
                 <Form.Item
                     name="description"
-                    label="技能简介"
+                    label={translateStudio("studioCopy.s549b78fa50af")}
                     rules={[
-                        { required: true, message: "请填写技能简介" },
-                        { max: 500, message: "最多 500 个字符" },
+                        { required: true, message: translateStudio("studioCopy.s71a4e73240ee") },
+                        { max: 500, message: translateStudio("studioCopy.s06e754381f60") },
                     ]}
                 >
-                    <Input.TextArea autoSize={{ minRows: 3, maxRows: 6 }} maxLength={500} showCount placeholder="说明适用场景、输入条件和最终产出" />
+                    <Input.TextArea autoSize={{ minRows: 3, maxRows: 6 }} maxLength={500} showCount placeholder={translateStudio("studioCopy.s147bd6aa9f5e")} />
                 </Form.Item>
 
                 {!isPackageSkill && !infoOnly ? (
                     <Form.Item
                         name="instruction"
-                        label="技能指令"
+                        label={translateStudio("studioCopy.s4883034623cc")}
                         rules={[
-                            { required: true, message: "请填写技能指令" },
-                            { max: 100000, message: "最多 100000 个字符" },
+                            { required: true, message: translateStudio("studioCopy.sf9dc1ae51104") },
+                            { max: 100000, message: translateStudio("studioCopy.s071e6c913159") },
                         ]}
-                        extra="单文件技能会作为 SKILL.md 安装，Agent 按任务需要读取。"
+                        extra={translateStudio("studioCopy.s690d53ec6b58")}
                     >
-                        <Input.TextArea className="font-mono text-xs leading-5" autoSize={{ minRows: 14, maxRows: 28 }} maxLength={100000} showCount placeholder="使用 Markdown 编写角色、约束、流程、检查清单和输出格式" />
+                        <Input.TextArea className="font-mono text-xs leading-5" autoSize={{ minRows: 14, maxRows: 28 }} maxLength={100000} showCount placeholder={translateStudio("studioCopy.s71ce4837ec74")} />
                     </Form.Item>
                 ) : null}
 
                 <div className={infoOnly ? "grid gap-x-4" : "grid gap-x-4 sm:grid-cols-[minmax(0,1fr)_180px]"}>
-                    <Form.Item name="markdownUrl" label={isPackageSkill ? "来源地址" : "Markdown 地址"} rules={markdownUrlRules}>
+                    <Form.Item name="markdownUrl" label={isPackageSkill ? translateStudio("studioCopy.s27284d95287f") : translateStudio("studioCopy.s6b4908fc9ef2")} rules={markdownUrlRules}>
                         <Input type="url" inputMode="url" spellCheck={false} placeholder="https://example.com/SKILL.md" />
                     </Form.Item>
                     {!infoOnly ? (
-                        <Form.Item name="is_public" label="公开状态" valuePropName="checked" extra="公开后其他用户可以加入使用。">
-                            <Switch checkedChildren="公开" unCheckedChildren="私有" />
+                        <Form.Item name="is_public" label={translateStudio("studioCopy.s853a55f3eea0")} valuePropName="checked" extra={translateStudio("studioCopy.s3449ea58e50e")}>
+                            <Switch checkedChildren={translateStudio("studioCopy.s7a73baf0ce9a")} unCheckedChildren={translateStudio("studioCopy.s94df451074d7")} />
                         </Form.Item>
                     ) : null}
                 </div>
@@ -235,22 +233,22 @@ export function SkillEditorDrawer({
                             <div className="mb-3 flex items-center justify-between">
                                 <div>
                                     <h3 id="skill-media-title" className="text-sm font-medium">
-                                        展示媒体
+                                        {translateStudio("studioCopy.sa44d1492c6a5")}
                                     </h3>
-                                    <p className="mt-1 text-xs text-foreground/50">可选，最多 8 个公开图片或视频链接。</p>
+                                    <p className="mt-1 text-xs text-foreground/50">{translateStudio("studioCopy.sa7b2f345389e")}</p>
                                 </div>
                                 <Button disabled={fields.length >= 8} icon={<Plus className="size-4" />} onClick={() => add(emptyMedia())}>
-                                    添加媒体
+                                    {translateStudio("studioCopy.sb1f7b04f705b")}
                                 </Button>
                             </div>
                             <div className="space-y-2">
                                 {fields.map((field) => (
                                     <div key={field.key} className="grid grid-cols-[112px_minmax(0,1fr)_36px] gap-2">
-                                        <Form.Item {...field} name={[field.name, "type"]} className="mb-0" rules={[{ required: true, message: "选择类型" }]}>
+                                        <Form.Item {...field} name={[field.name, "type"]} className="mb-0" rules={[{ required: true, message: translateStudio("studioCopy.sd16388bd5c75") }]}>
                                             <Select
                                                 options={[
-                                                    { value: "image", label: "图片" },
-                                                    { value: "video", label: "视频" },
+                                                    { value: "image", label: translateStudio("studioCopy.sd24c10d37db0") },
+                                                    { value: "video", label: translateStudio("studioCopy.sc20f7618d330") },
                                                 ]}
                                             />
                                         </Form.Item>
@@ -259,13 +257,13 @@ export function SkillEditorDrawer({
                                             name={[field.name, "showcaseUrl"]}
                                             className="mb-0"
                                             rules={[
-                                                { required: true, message: "请填写媒体链接" },
-                                                { type: "url", message: "链接格式无效" },
+                                                { required: true, message: translateStudio("studioCopy.sd56b879a68f7") },
+                                                { type: "url", message: translateStudio("studioCopy.s651be54e0e54") },
                                             ]}
                                         >
                                             <Input type="url" inputMode="url" spellCheck={false} placeholder="https://example.com/media" />
                                         </Form.Item>
-                                        <Button aria-label="移除媒体" title="移除媒体" icon={<Minus className="size-4" />} onClick={() => remove(field.name)} />
+                                        <Button aria-label={translateStudio("studioCopy.s4ca02937279a")} title={translateStudio("studioCopy.s4ca02937279a")} icon={<Minus className="size-4" />} onClick={() => remove(field.name)} />
                                         <Form.Item {...field} name={[field.name, "showcaseUri"]} hidden>
                                             <Input />
                                         </Form.Item>
@@ -276,8 +274,8 @@ export function SkillEditorDrawer({
                     )}
                 </Form.List>
 
-                <Form.Item name="extraInfo" label="补充信息" className="mt-5" rules={[{ max: 2000, message: "最多 2000 个字符" }]}>
-                    <Input.TextArea autoSize={{ minRows: 2, maxRows: 5 }} maxLength={2000} showCount placeholder="版本说明、依赖工具或使用注意事项" />
+                <Form.Item name="extraInfo" label={translateStudio("studioCopy.sdbf4d7a56557")} className="mt-5" rules={[{ max: 2000, message: translateStudio("studioCopy.s943b35b81bdd") }]}>
+                    <Input.TextArea autoSize={{ minRows: 2, maxRows: 5 }} maxLength={2000} showCount placeholder={translateStudio("studioCopy.s0005c0f3c9d7")} />
                 </Form.Item>
             </Form>
         </AppDrawer>
@@ -285,9 +283,9 @@ export function SkillEditorDrawer({
 }
 
 function adminInfoNotice(skill: Skill | null) {
-    const base = "这里只修改名称、简介、分类和展示信息；正文与附属文件请在技能工作台中编辑。公开状态由作者决定，不在后台修改。";
-    if (skill?.sourceType === "builtin") return `${base}保存后，系统升级时不再用内置版本覆盖这些信息。`;
-    if (skill?.sourceType === "github") return `${base}保存后，GitHub 同步不再覆盖名称和简介，文件内容仍以仓库为准。`;
+    const base = translateStudio("studioCopy.s13e1edba5152");
+    if (skill?.sourceType === "builtin") return translateStudio("studioCopy.sf2af29e93fa3", { p0: base });
+    if (skill?.sourceType === "github") return translateStudio("studioCopy.s8d0d578653fb", { p0: base });
     return base;
 }
 

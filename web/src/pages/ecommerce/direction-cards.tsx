@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { ArrowUpRight, Check, PencilLine, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavCreateIcon, RefreshIcon, StyleLibraryIcon } from "@/components/ui/ecommerce-icons";
@@ -38,10 +39,10 @@ function directionSpecs(direction: EcommerceCreativeDirection) {
     const visual = direction.visual;
     if (!visual) return [];
     return [
-        ["布景", visual.scene],
-        ["布光", visual.lighting],
-        ["镜头", visual.camera],
-        ["字体", visual.typography],
+        [translateStudio("studioCopy.s625110a576fa"), visual.scene],
+        [translateStudio("studioCopy.s5906dc73b526"), visual.lighting],
+        [translateStudio("studioCopy.sbec5dd6e9068"), visual.camera],
+        [translateStudio("studioCopy.s078838da4218"), visual.typography],
     ]
         .filter((entry): entry is [string, string] => Boolean(entry[1]?.trim()))
         .slice(0, 3);
@@ -51,16 +52,28 @@ function directionSpecs(direction: EcommerceCreativeDirection) {
 export function DirectionEditor({ index, value, className, onChange, onCancel, onSave }: { index: number; value: EcommerceStyleRewrite; className: string; onChange: (value: EcommerceStyleRewrite) => void; onCancel: () => void; onSave: () => void }) {
     return (
         <div className={className}>
-            <input aria-label={`第 ${index + 1} 个风格名称`} value={value.name} maxLength={40} placeholder="风格名称，例如：电音派对" onChange={(event) => onChange({ ...value, name: event.target.value })} />
-            <textarea aria-label={`第 ${index + 1} 个风格描述`} value={value.description} maxLength={500} placeholder="描述布景、配色、光线与字体，小夜会按它重做整套视觉" onChange={(event) => onChange({ ...value, description: event.target.value })} />
+            <input
+                aria-label={translateStudio("studioCopy.sc7f3ac018fc6", { p0: index + 1 })}
+                value={value.name}
+                maxLength={40}
+                placeholder={translateStudio("studioCopy.scc6cd8c0abc2")}
+                onChange={(event) => onChange({ ...value, name: event.target.value })}
+            />
+            <textarea
+                aria-label={translateStudio("studioCopy.se03ad8c90a38", { p0: index + 1 })}
+                value={value.description}
+                maxLength={500}
+                placeholder={translateStudio("studioCopy.sa73fda6f5927")}
+                onChange={(event) => onChange({ ...value, description: event.target.value })}
+            />
             <div className="commerce-direction-edit-actions">
                 <button type="button" onClick={onCancel}>
                     <X size={14} />
-                    取消
+                    {translateStudio("studioCopy.s2cd0f3be8738")}
                 </button>
                 <button type="button" disabled={!value.name.trim() && !value.description.trim()} onClick={onSave}>
                     <Check size={14} />
-                    保存
+                    {translateStudio("studioCopy.sa3030bf8f16d")}
                 </button>
             </div>
         </div>
@@ -147,7 +160,7 @@ export function CommerceDirectionCards({
         setEditing(undefined);
     };
     return (
-        <section className={`flylep-directions-stage commerce-direction-message${followup ? " is-followup" : ""}`} aria-label={followup ? "为你推荐" : "为你的商品推荐四个设计方向"}>
+        <section className={`flylep-directions-stage commerce-direction-message${followup ? " is-followup" : ""}`} aria-label={followup ? translateStudio("studioCopy.s1795a8edfa43") : translateStudio("studioCopy.scd5879deabb8")}>
             <header className="commerce-direction-header">
                 <span className="commerce-direction-symbol">
                     <Sparkles size={18} aria-hidden="true" />
@@ -156,28 +169,29 @@ export function CommerceDirectionCards({
                     {followup ? (
                         <>
                             <NavCreateIcon size={16} />
-                            为你推荐
+                            {translateStudio("studioCopy.s1795a8edfa43")}
                         </>
                     ) : (
-                        "选择视觉方向"
+                        translateStudio("studioCopy.s451d259b2b42")
                     )}
                 </h2>
                 {onOpenLibrary ? (
-                    <button type="button" className="commerce-direction-library" aria-label="打开风格库" title="按分类挑选更多风格，或写下你自己的风格" disabled={disabled || degraded || outdated} onClick={onOpenLibrary}>
+                    <button
+                        type="button"
+                        className="commerce-direction-library"
+                        aria-label={translateStudio("studioCopy.s0fae2602bf1d")}
+                        title={translateStudio("studioCopy.sbf1916e1dfcc")}
+                        disabled={disabled || degraded || outdated}
+                        onClick={onOpenLibrary}
+                    >
                         <StyleLibraryIcon size={15} />
-                        <span>风格库</span>
+                        <span>{translateStudio("studioCopy.s7062b2c214ad")}</span>
                         {libraryCount ? <span className="commerce-count-badge is-neutral">{libraryCount + items.length}</span> : null}
                     </button>
                 ) : null}
             </header>
             <p className="commerce-direction-intro">
-                {outdated
-                    ? "这是上一轮的推荐。商品资料已更新，可发送新需求或换一组方向。"
-                    : degraded
-                      ? "知识检索暂不可用，请稍后重新推荐。"
-                      : followup
-                        ? "这一套已完成。换一种视觉语言，继续探索商品的另一面。"
-                        : "根据商品外观与品类，准备了四套反差鲜明的视觉方案。点右上角铅笔可以改写风格，选定后配色、布景与光线将贯穿整套图片。"}
+                {outdated ? translateStudio("studioCopy.s9058998c6eef") : degraded ? translateStudio("studioCopy.s8d6e92df4bce") : followup ? translateStudio("studioCopy.sec005387bd1c") : translateStudio("studioCopy.s8a3dfe6ff941")}
             </p>
             <div className="flylep-directions-grid">
                 {items.map((direction, index) =>
@@ -197,8 +211,8 @@ export function CommerceDirectionCards({
                             <button
                                 type="button"
                                 className="commerce-direction-edit"
-                                aria-label={`编辑第 ${index + 1} 个风格`}
-                                title="改写这个风格"
+                                aria-label={translateStudio("studioCopy.sb649c6d43583", { p0: index + 1 })}
+                                title={translateStudio("studioCopy.sa2c333402e07")}
                                 disabled={disabled || degraded || outdated}
                                 onClick={() => setEditing({ id: direction.id, value: { name: direction.name, description: directionDescription(direction) } })}
                             >
@@ -211,7 +225,7 @@ export function CommerceDirectionCards({
             <footer>
                 <button type="button" onClick={onRefresh} disabled={disabled}>
                     <RefreshIcon size={15} />
-                    换一组方向
+                    {translateStudio("studioCopy.se0bd6be7d005")}
                 </button>
                 <button
                     type="button"
@@ -222,7 +236,7 @@ export function CommerceDirectionCards({
                         if (item) onChoose(item);
                     }}
                 >
-                    {degraded ? "请重新推荐" : !selectedId ? "先选择一个方向" : "按此风格生成"}
+                    {degraded ? translateStudio("studioCopy.sdda5dbec3628") : !selectedId ? translateStudio("studioCopy.s1a91072a5f97") : translateStudio("studioCopy.saa5c29cff1ce")}
                     <ArrowUpRight size={14} />
                 </button>
             </footer>

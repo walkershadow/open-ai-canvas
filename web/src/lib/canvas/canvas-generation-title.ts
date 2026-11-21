@@ -1,4 +1,4 @@
-import { getNodeSpec } from "@/constant/canvas";
+import { getNodeSpec, getNodeDefaultTitle } from "@/constant/canvas";
 import { isBuiltinCanvasNodeType, type CanvasNodeData } from "@/types/canvas";
 import { canvasPromptSummaryText } from "./canvas-resource-references";
 
@@ -16,7 +16,7 @@ export function manualNodeTitle(node: CanvasNodeData | undefined) {
     const metadata = node.metadata;
     if (metadata?.manualTitle !== undefined) return metadata.manualTitle ? node.title : undefined;
     if (metadata?.content || metadata?.storageKey || metadata?.taskId || metadata?.copiedFromNodeId || metadata?.versionOfNodeId) return undefined;
-    return isBuiltinCanvasNodeType(node.type) && node.title !== getNodeSpec(node.type).title ? node.title : undefined;
+    return isBuiltinCanvasNodeType(node.type) && node.title !== getNodeSpec(node.type).title && node.title !== getNodeDefaultTitle(node.type, "en-US") ? node.title : undefined;
 }
 
 export function buildImageGenerationNodeTitle(prompt: string, sourceNode?: CanvasNodeData, outputIndex?: number, outputCount = 1) {

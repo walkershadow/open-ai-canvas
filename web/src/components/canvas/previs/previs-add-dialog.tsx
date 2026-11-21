@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Canvas, useThree } from "@react-three/fiber";
 import { Grid, OrbitControls } from "@react-three/drei";
 import { ColorPicker, Modal, Slider } from "antd";
@@ -42,11 +43,11 @@ export type PrevisAddResult =
     { kind: "actor"; objects: PrevisObject[] } | { kind: "prop"; objects: PrevisObject[]; arranged?: boolean } | { kind: "layout"; objects: PrevisObject[] } | { kind: "light"; light: PrevisLight } | { kind: "camera"; camera: PrevisCamera };
 
 const TABS: Array<{ kind: PrevisAddKind; label: string; icon: typeof UserRound }> = [
-    { kind: "actor", label: "角色", icon: UserRound },
-    { kind: "prop", label: "道具", icon: Box },
-    { kind: "layout", label: "搭世界", icon: Building2 },
-    { kind: "light", label: "灯光", icon: Lightbulb },
-    { kind: "camera", label: "机位", icon: Camera },
+    { kind: "actor", label: translateStudio("studioCopy.sc47b54e84e79"), icon: UserRound },
+    { kind: "prop", label: translateStudio("studioCopy.s7483f8ec95d8"), icon: Box },
+    { kind: "layout", label: translateStudio("studioCopy.s11c4567c4aed"), icon: Building2 },
+    { kind: "light", label: translateStudio("studioCopy.s3b579010a041"), icon: Lightbulb },
+    { kind: "camera", label: translateStudio("studioCopy.sf43578c9ee0f"), icon: Camera },
 ];
 
 const ACTOR_SWATCHES = ["#2f7de1", "#d84949", "#dfae3f", "#34a276", "#8b5cf6", "#f97316", "#06b6d4", "#8a93a0"];
@@ -147,23 +148,23 @@ export function PrevisAddDialog({
     const confirmLabel =
         kind === "actor"
             ? crowd
-                ? "加入 9 个角色"
-                : `加入「${actorTemplate.label}」`
+                ? translateStudio("studioCopy.s3d64f547345d")
+                : translateStudio("studioCopy.s7dc52f1c1114", { p0: actorTemplate.label })
             : kind === "prop"
               ? previewProps.length > 1
-                  ? `加入 ${previewProps.length} 个「${prop.name}」`
-                  : `加入「${prop.name}」`
+                  ? translateStudio("studioCopy.s8c2adf4e43e2", { p0: previewProps.length, p1: prop.name })
+                  : translateStudio("studioCopy.s7dc52f1c1114", { p0: prop.name })
               : kind === "layout"
-                ? `搭建「${layoutTemplate.name}」`
+                ? translateStudio("studioCopy.s700c8e565ff0", { p0: layoutTemplate.name })
                 : kind === "light"
-                  ? `加入「${lightPreset.label}」`
-                  : `加入「${cameraPreset.label}」机位`;
+                  ? translateStudio("studioCopy.s7dc52f1c1114", { p0: lightPreset.label })
+                  : translateStudio("studioCopy.s25c814e649d9", { p0: cameraPreset.label });
     const categoryItems = PREVIS_PROP_CATALOG.filter((item) => item.category === propCategory);
 
     return (
-        <Modal open={open} onCancel={onClose} footer={null} width={880} title="添加到场景" destroyOnHidden rootClassName="previs-add-dialog-root" centered>
+        <Modal open={open} onCancel={onClose} footer={null} width={880} title={translateStudio("studioCopy.sdfc4ce8d4398")} destroyOnHidden rootClassName="previs-add-dialog-root" centered>
             <div className="previs-add-dialog">
-                <div className="previs-add-dialog__tabs" role="tablist" aria-label="添加类型">
+                <div className="previs-add-dialog__tabs" role="tablist" aria-label={translateStudio("studioCopy.se57232c3abf8")}>
                     {TABS.map((tab) => (
                         <button key={tab.kind} type="button" role="tab" aria-selected={kind === tab.kind} className={`previs-add-dialog__tab ${kind === tab.kind ? "is-active" : ""}`} onClick={() => setKind(tab.kind)}>
                             <tab.icon className="size-4" />
@@ -188,10 +189,10 @@ export function PrevisAddDialog({
                                         />
                                     ))}
                                 </OptionGrid>
-                                <OptionSection title="颜色">
+                                <OptionSection title={translateStudio("studioCopy.s070a8016fcc3")}>
                                     <Swatches colors={ACTOR_SWATCHES} value={actorColor} onChange={setActorColor} />
                                 </OptionSection>
-                                <OptionSection title="初始姿势">
+                                <OptionSection title={translateStudio("studioCopy.s44e83d6e2df4")}>
                                     <div className="previs-add-dialog__chips">
                                         {poseOptions.slice(0, 12).map((option) => (
                                             <button key={option.value} type="button" className={`previs-add-dialog__chip ${actorPose === option.value ? "is-active" : ""}`} onClick={() => setActorPose(option.value)}>
@@ -203,11 +204,11 @@ export function PrevisAddDialog({
                                 <label className="previs-add-dialog__check">
                                     <input type="checkbox" checked={crowd} onChange={(event) => setCrowd(event.target.checked)} />
                                     <Users className="size-3.5" />
-                                    一次加入 3×3 群众
+                                    {translateStudio("studioCopy.s6fc9e3053b61")}
                                 </label>
                                 <button type="button" className="previs-add-dialog__link" onClick={onUploadModel}>
                                     <FileUp className="size-3.5" />
-                                    上传自己的角色模型（.glb / .gltf）
+                                    {translateStudio("studioCopy.s1a4dd8aa6862")}
                                 </button>
                             </>
                         ) : kind === "prop" ? (
@@ -232,20 +233,20 @@ export function PrevisAddDialog({
                                     ))}
                                 </OptionGrid>
                                 {prop.params ? (
-                                    <OptionSection title="参数">
+                                    <OptionSection title={translateStudio("studioCopy.s9634fb0832be")}>
                                         <PrevisPropParamFields propId={prop.id} params={propParams} onChange={setPropParams} />
                                     </OptionSection>
                                 ) : null}
-                                <OptionSection title={arrayCount > 1 ? `批量摆放 · ${arrayCount} 个` : "批量摆放"}>
+                                <OptionSection title={arrayCount > 1 ? translateStudio("studioCopy.s064b879de2c5", { p0: arrayCount }) : translateStudio("studioCopy.s660ac9b144e6")}>
                                     <div className="pv-param-fields">
                                         <div className="pv-world__row pv-world__row--slider">
-                                            <span>数量</span>
+                                            <span>{translateStudio("studioCopy.s5e29d121dda0")}</span>
                                             <Slider min={1} max={30} value={arrayCount} onChange={setArrayCount} />
                                             <span className="pv-world__value">{arrayCount}</span>
                                         </div>
                                         {arrayCount > 1 ? (
                                             <>
-                                                <div className="pv-world__presets" role="group" aria-label="排布方式">
+                                                <div className="pv-world__presets" role="group" aria-label={translateStudio("studioCopy.sc7c238bc1315")}>
                                                     {PREVIS_ARRAY_PATTERNS.map((item) => (
                                                         <button
                                                             key={item.value}
@@ -259,14 +260,20 @@ export function PrevisAddDialog({
                                                     ))}
                                                 </div>
                                                 <div className="pv-world__row pv-world__row--slider">
-                                                    <span>间距</span>
+                                                    <span>{translateStudio("studioCopy.s13b7d58c17fa")}</span>
                                                     <Slider min={1} max={Math.max(40, defaultSpacing * 3)} step={0.5} value={arraySpacing ?? defaultSpacing} onChange={setArraySpacing} />
                                                     <span className="pv-world__value">{arraySpacing ?? defaultSpacing}m</span>
                                                 </div>
                                                 <div className="pv-world__row pv-world__row--slider">
-                                                    <span>错落</span>
+                                                    <span>{translateStudio("studioCopy.s255baa99772e")}</span>
                                                     <Slider min={0} max={1} step={0.05} value={arrayVary} onChange={setArrayVary} />
-                                                    <button type="button" className="pv-btn" aria-label="换一组" title="换一组浮动" onClick={() => setArraySeed(Math.floor(Math.random() * 1_000_000))}>
+                                                    <button
+                                                        type="button"
+                                                        className="pv-btn"
+                                                        aria-label={translateStudio("studioCopy.sb0ab7b921388")}
+                                                        title={translateStudio("studioCopy.s3521e49a0c95")}
+                                                        onClick={() => setArraySeed(Math.floor(Math.random() * 1_000_000))}
+                                                    >
                                                         <Shuffle className="size-3.5" />
                                                     </button>
                                                 </div>
@@ -275,13 +282,13 @@ export function PrevisAddDialog({
                                     </div>
                                 </OptionSection>
                                 {prop.accent ? (
-                                    <OptionSection title={`颜色 · ${prop.accent}`}>
+                                    <OptionSection title={translateStudio("studioCopy.s9215a0ffa652", { p0: prop.accent })}>
                                         <Swatches colors={PROP_SWATCHES} value={propColor} onChange={setPropColor} />
                                     </OptionSection>
                                 ) : null}
                                 <button type="button" className="previs-add-dialog__link" onClick={onUploadModel}>
                                     <FileUp className="size-3.5" />
-                                    上传本地模型（.glb / .gltf）
+                                    {translateStudio("studioCopy.s3e030356d984")}
                                 </button>
                             </>
                         ) : kind === "layout" ? (
@@ -300,24 +307,24 @@ export function PrevisAddDialog({
                                         />
                                     ))}
                                 </OptionGrid>
-                                <OptionSection title={`范围 · ${Math.round(layoutSize)}m 见方`}>
+                                <OptionSection title={translateStudio("studioCopy.s6e6e8d8bb030", { p0: Math.round(layoutSize) })}>
                                     <Slider min={layoutTemplate.minSize} max={layoutTemplate.maxSize} step={10} value={layoutSize} onChange={setLayoutSize} />
                                 </OptionSection>
-                                <OptionSection title={`密度 · ${Math.round(layoutDensity * 100)}%`}>
+                                <OptionSection title={translateStudio("studioCopy.sabf55069fe52", { p0: Math.round(layoutDensity * 100) })}>
                                     <Slider min={0.2} max={1} step={0.05} value={layoutDensity} onChange={setLayoutDensity} />
                                 </OptionSection>
                                 <div className="previs-add-dialog__row">
                                     <label className="previs-add-dialog__check">
                                         <input type="checkbox" checked={layoutCrowd} onChange={(event) => setLayoutCrowd(event.target.checked)} />
                                         <Users className="size-3.5" />
-                                        街上生成路人
+                                        {translateStudio("studioCopy.scd1a64e50732")}
                                     </label>
                                     <button type="button" className="pv-btn" onClick={() => setLayoutSeed(Math.floor(Math.random() * 1_000_000))}>
                                         <Shuffle className="size-3.5" />
-                                        换一版
+                                        {translateStudio("studioCopy.se40fc66ebcee")}
                                     </button>
                                 </div>
-                                <div className="previs-add-dialog__preview-note previs-add-dialog__preview-note--inline">布景作为一个整体加入场景中心；建议同时在右侧「世界」开启天空与天气。</div>
+                                <div className="previs-add-dialog__preview-note previs-add-dialog__preview-note--inline">{translateStudio("studioCopy.s28143de6d55b")}</div>
                             </>
                         ) : kind === "light" ? (
                             <OptionGrid>
@@ -334,7 +341,15 @@ export function PrevisAddDialog({
                         )}
                     </div>
                     <div className="previs-add-dialog__preview">
-                        <div className="previs-add-dialog__preview-label">{kind === "camera" ? "机位画面预览" : kind === "light" ? "灯光效果预览（参考演员）" : kind === "layout" ? "布景鸟瞰 · 拖动旋转、滚轮缩放" : "预览 · 拖动旋转"}</div>
+                        <div className="previs-add-dialog__preview-label">
+                            {kind === "camera"
+                                ? translateStudio("studioCopy.s2c90d09bffaa")
+                                : kind === "light"
+                                  ? translateStudio("studioCopy.sfefce3108f4a")
+                                  : kind === "layout"
+                                    ? translateStudio("studioCopy.s8fa93f7dbdc0")
+                                    : translateStudio("studioCopy.sc7421170f0ec")}
+                        </div>
                         <Canvas key={kind === "layout" ? "layout" : "stage"} shadows dpr={[1, 1.75]} camera={{ position: [2.6, 1.7, 3.4], fov: 40, far: 8000 }} gl={{ antialias: true, preserveDrawingBuffer: false }}>
                             <color attach="background" args={["#d8dde3"]} />
                             <Suspense fallback={null}>
@@ -351,13 +366,13 @@ export function PrevisAddDialog({
                                 {kind === "camera" ? <CameraPreview camera={previewCamera} /> : null}
                             </Suspense>
                         </Canvas>
-                        {kind === "prop" ? <div className="previs-add-dialog__preview-note">灰色人偶为 1.83m 身高参考</div> : null}
+                        {kind === "prop" ? <div className="previs-add-dialog__preview-note">{translateStudio("studioCopy.s8e5bdc6dae77")}</div> : null}
                     </div>
                 </div>
                 <div className="previs-add-dialog__footer">
-                    <span className="previs-add-dialog__footer-hint">加入后会放在视口中心附近，自动避开已有对象，可再拖动调整。</span>
+                    <span className="previs-add-dialog__footer-hint">{translateStudio("studioCopy.s3fd3c063d8e3")}</span>
                     <button type="button" className="pv-btn" onClick={onClose}>
-                        取消
+                        {translateStudio("studioCopy.s2cd0f3be8738")}
                     </button>
                     <button type="button" className="pv-btn pv-btn--accent" onClick={confirm}>
                         {confirmLabel}
@@ -421,14 +436,28 @@ function Swatches({ colors, value, onChange }: { colors: string[]; value: string
     return (
         <div className="previs-add-dialog__swatches">
             {colors.map((color) => (
-                <button key={color} type="button" aria-label={`颜色 ${color}`} aria-pressed={value === color} className={`previs-add-dialog__swatch ${value === color ? "is-active" : ""}`} style={{ background: color }} onClick={() => onChange(color)} />
+                <button
+                    key={color}
+                    type="button"
+                    aria-label={translateStudio("studioCopy.s14a0ee07bb8e", { p0: color })}
+                    aria-pressed={value === color}
+                    className={`previs-add-dialog__swatch ${value === color ? "is-active" : ""}`}
+                    style={{ background: color }}
+                    onClick={() => onChange(color)}
+                />
             ))}
             <ColorPicker size="small" value={value} disabledAlpha getPopupContainer={(node) => node.parentElement ?? document.body} onChange={(color) => onChange(color.toHexString())}>
-                <button type="button" aria-label="自定义颜色" aria-pressed={custom} className={`previs-add-dialog__swatch previs-add-dialog__swatch--custom ${custom ? "is-active" : ""}`} style={custom ? { background: value } : undefined} />
+                <button
+                    type="button"
+                    aria-label={translateStudio("studioCopy.s781b07fdcb56")}
+                    aria-pressed={custom}
+                    className={`previs-add-dialog__swatch previs-add-dialog__swatch--custom ${custom ? "is-active" : ""}`}
+                    style={custom ? { background: value } : undefined}
+                />
             </ColorPicker>
             <input
                 className="previs-add-dialog__hex"
-                aria-label="十六进制颜色"
+                aria-label={translateStudio("studioCopy.sa1c2723caa06")}
                 value={draft}
                 maxLength={7}
                 spellCheck={false}

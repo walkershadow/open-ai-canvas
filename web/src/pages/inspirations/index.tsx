@@ -1,3 +1,6 @@
+import { translate as translateStudio } from "@/i18n";
+import { currentLocale } from "@/i18n";
+import { localizeInspiration } from "@/lib/inspirations/localize";
 import { App, Button, Dropdown } from "antd";
 import { ChevronDown, Download, Heart, Import, MoreHorizontal, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2 } from "lucide-react";
 import { ListSearchInput } from "@/components/ui/base/list-search-input";
@@ -18,6 +21,7 @@ import { useUserStore } from "@/stores/use-user-store";
 import { InspirationCover, InspirationDetailModal } from "./inspiration-detail-modal";
 import { InspirationEditorModal, type InspirationCategoryChoice } from "./inspiration-editor-modal";
 import "./inspirations.css";
+import { translate } from "@/i18n";
 
 type SourceFilter = "all" | InspirationSourceId;
 type ViewFilter = "all" | "favorites" | "hidden";
@@ -29,14 +33,14 @@ type CategoryChoice = InspirationCategoryChoice & { count: number };
 /** 来源筛选的顺序。必须覆盖 inspirationSources 里全部有内容的来源，漏掉就会有条目筛不到。 */
 const SOURCE_ORDER: InspirationSourceId[] = ["original", "chatgpt-prompts", "seedance", "haohaoxue", "youmind"];
 const VIEW_OPTIONS: { label: string; value: ViewFilter }[] = [
-    { label: "全部", value: "all" },
-    { label: "收藏", value: "favorites" },
-    { label: "已隐藏", value: "hidden" },
+    { label: translateStudio("studioCopy.s5c55a67935af"), value: "all" },
+    { label: translateStudio("studioCopy.s60a53514eb92"), value: "favorites" },
+    { label: translateStudio("studioCopy.s1f1bc0d5105c"), value: "hidden" },
 ];
 const SORT_OPTIONS = [
-    { label: "每日推荐", value: "daily" },
-    { label: "最新上架", value: "latest" },
-    { label: "按标题", value: "title" },
+    { label: translateStudio("studioCopy.sb8169ba39af1"), value: "daily" },
+    { label: translateStudio("studioCopy.sb28dac403f8b"), value: "latest" },
+    { label: translateStudio("studioCopy.s807d777eb3e6"), value: "title" },
 ];
 
 /** 标签页隔夜后回到前台时换成新的一天，推荐顺序随之轮换，不必刷新页面。 */
@@ -134,7 +138,7 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
                 if (!cancelled) setCatalog(loaded);
             })
             .catch((error) => {
-                if (!cancelled) setLoadError(error instanceof Error ? error.message : "灵感目录加载失败");
+                if (!cancelled) setLoadError(error instanceof Error ? error.message : translateStudio("studioCopy.s80b1cbee27e8"));
             });
         return () => {
             cancelled = true;
@@ -157,7 +161,7 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
     const hiddenItems = useMemo(() => {
         if (!catalog) return [];
         const hiddenSet = new Set(hidden);
-        return catalog.entries.filter((item) => hiddenSet.has(catalogIdOf(item)));
+        return catalog.entries.filter((item) => hiddenSet.has(catalogIdOf(item))).map((item) => localizeInspiration(item));
     }, [catalog, hidden]);
 
     const categoryLabels = useMemo(() => {
@@ -171,7 +175,7 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
     const categoryLabel = useCallback(
         (item: CreationInspiration) => {
             const code = item.category?.trim();
-            if (!code) return "未分类";
+            if (!code) return translateStudio("studioCopy.s54b89f901274");
             return categoryLabels.get(item.sourceId ?? "original")?.get(code) ?? code;
         },
         [categoryLabels],
@@ -218,10 +222,10 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
         () =>
             (
                 [
-                    { label: "全部", value: "all" },
-                    { label: "图片", value: "image" },
-                    { label: "视频", value: "video" },
-                    { label: "文本", value: "text" },
+                    { label: translateStudio("studioCopy.s5c55a67935af"), value: "all" },
+                    { label: translateStudio("studioCopy.sd24c10d37db0"), value: "image" },
+                    { label: translateStudio("studioCopy.sc20f7618d330"), value: "video" },
+                    { label: translateStudio("studioCopy.sdd81861811e5"), value: "text" },
                 ] as const
             ).map((option) => ({
                 value: option.value,
@@ -231,7 +235,7 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
                         {catalog ? <span className="inspiration-mode-count app-segmented-count">{modeCounts[option.value].toLocaleString("zh-CN")}</span> : null}
                     </>
                 ),
-                title: catalog ? `${option.label} ${modeCounts[option.value]} 条` : option.label,
+                title: catalog ? translateStudio("studioCopy.s56f94c3eda0a", { p0: option.label, p1: modeCounts[option.value] }) : option.label,
             })),
         [catalog, modeCounts],
     );
@@ -249,7 +253,7 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
             const haystack = [item.title, item.description, item.category, categoryLabel(item), ...(item.tags ?? [])].join(" ").toLowerCase();
             return haystack.includes(keyword);
         });
-        if (sort === "title") return [...filtered].sort((left, right) => left.title.localeCompare(right.title, "zh-Hans-CN"));
+        if (sort === "title") return [...filtered].sort((left, right) => left.title.localeCompare(right.title, currentLocale()));
         // 自建条目固定在最前，刚建好的条目不会被打散到后面几页；内置条目按当天顺序轮换，上新排在前面。
         const own = filtered.filter((item) => isCustomInspiration(catalogIdOf(item)));
         const builtIn = filtered.filter((item) => !isCustomInspiration(catalogIdOf(item)));
@@ -286,8 +290,8 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
     const handleCopy = useCallback(
         (text: string, label: string) => {
             void navigator.clipboard.writeText(text).then(
-                () => message.success(`${label}已复制`),
-                () => message.error("复制失败，请手动选中文本"),
+                () => message.success(translateStudio("studioCopy.s1acc516d06d3", { p0: label })),
+                () => message.error(translateStudio("studioCopy.s75ec1b3caa0a")),
             );
         },
         [message],
@@ -299,15 +303,15 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
             const isCustom = isCustomInspiration(id);
             modal.confirm({
                 className: "workspace-modal workspace-modal-compact",
-                title: isCustom ? "删除这条灵感？" : "从库中隐藏这条灵感？",
-                content: isCustom ? `「${item.title}」会从本地灵感库移除，此操作不可撤销。` : `「${item.title}」来自外部目录，不能真正删除；隐藏后可用「已隐藏」视图恢复，重新导入外部目录也不会让它复现。`,
-                okText: isCustom ? "删除" : "隐藏",
+                title: isCustom ? translateStudio("studioCopy.s3374c5ac5366") : translateStudio("studioCopy.s95b3b75d3ad1"),
+                content: isCustom ? translateStudio("studioCopy.sc7250b61d696", { p0: item.title }) : translateStudio("studioCopy.s082a6d6c4fdd", { p0: item.title }),
+                okText: isCustom ? translateStudio("studioCopy.s2f9daa828907") : translateStudio("studioCopy.s145219e726b8"),
                 okButtonProps: { danger: true },
-                cancelText: "保留",
+                cancelText: translateStudio("studioCopy.s670ec25af841"),
                 onOk: () => {
                     removeEntry(id);
                     if (detail && catalogIdOf(detail) === id) setDetail(null);
-                    message.success(isCustom ? "已删除" : "已隐藏");
+                    message.success(isCustom ? translateStudio("studioCopy.s077a6d37719a") : translateStudio("studioCopy.s1f1bc0d5105c"));
                 },
             });
         },
@@ -318,7 +322,7 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
         (draft: Parameters<typeof createEntry>[0]) => {
             if (editing) {
                 updateEntry(catalogIdOf(editing), draft);
-                message.success("已保存修改");
+                message.success(translateStudio("studioCopy.s1045a8e6978f"));
                 setDetail((current) => (current && catalogIdOf(current) === catalogIdOf(editing) ? { ...current, ...draft } : current));
                 setEditing(null);
                 return;
@@ -333,23 +337,23 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
             setSort("daily");
             setSearch("");
             setPage(1);
-            message.success("灵感已创建");
+            message.success(translateStudio("studioCopy.sf7659d2ea264"));
         },
         [createEntry, editing, message, updateEntry],
     );
 
     const handleExport = useCallback(() => {
         downloadText(exportPayload(), exportFileName());
-        message.success("已导出本地改动（自建条目 / 改写 / 隐藏 / 收藏）");
+        message.success(translateStudio("studioCopy.sbd059688b71b"));
     }, [exportPayload, message]);
 
     const handleImportFile = useCallback(
         async (file: File) => {
             try {
                 const result = importPayload(await file.text());
-                message.success(`导入完成：新增 ${result.created}，覆盖 ${result.updated}${result.skipped ? `，跳过 ${result.skipped} 条无效数据` : ""}`);
+                message.success(translateStudio("studioCopy.s9be2d32f0635", { p0: result.created, p1: result.updated, p2: result.skipped ? translateStudio("studioCopy.sa9fadf3d9e8a", { p0: result.skipped }) : "" }));
             } catch (error) {
-                message.error(error instanceof Error ? error.message : "导入失败");
+                message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s01aaebc96af1"));
             }
         },
         [importPayload, message],
@@ -370,8 +374,8 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
         <section ref={sectionRef} id="creation-inspirations" className="inspiration-hall" aria-labelledby="inspiration-hall-title">
             <header className="inspiration-hall-header">
                 <div>
-                    <h2 id="inspiration-hall-title">灵感大厅</h2>
-                    <p>每天换一批推荐，新上架的排在前面。点开查看完整提示词，用喜欢的创意继续创作。</p>
+                    <h2 id="inspiration-hall-title">{translate("studio.hall")}</h2>
+                    <p>{translate("studio.hallDescription")}</p>
                 </div>
                 <div className="inspiration-hall-actions">
                     <Button
@@ -382,15 +386,15 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
                             setEditorOpen(true);
                         }}
                     >
-                        新建灵感
+                        {translateStudio("studioCopy.se2acafcfee74")}
                     </Button>
                     <Dropdown
                         trigger={["click"]}
                         placement="bottomRight"
                         menu={{
                             items: [
-                                { key: "import", label: "导入灵感", icon: <Import className="size-4" />, disabled: !hydrated },
-                                { key: "export", label: "导出本地灵感", icon: <Download className="size-4" />, disabled: !hydrated },
+                                { key: "import", label: translateStudio("studioCopy.scb6808d485ff"), icon: <Import className="size-4" />, disabled: !hydrated },
+                                { key: "export", label: translateStudio("studioCopy.sc0001c71c7ed"), icon: <Download className="size-4" />, disabled: !hydrated },
                             ],
                             onClick: ({ key }) => {
                                 if (key === "import") importRef.current?.click();
@@ -398,37 +402,38 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
                             },
                         }}
                     >
-                        <Button type="text" icon={<MoreHorizontal className="size-4" />} aria-label="更多灵感管理操作" title="更多操作" />
+                        <Button type="text" icon={<MoreHorizontal className="size-4" />} aria-label={translateStudio("studioCopy.sea226068619b")} title={translateStudio("studioCopy.s9f07d2ce4115")} />
                     </Dropdown>
                 </div>
             </header>
 
             <div className="inspiration-hall-toolbar">
-                <SegmentedControl options={modeOptions} value={modeFilter} onChange={(value) => setModeFilter(value as ModeFilter)} ariaLabel="按创作类型筛选灵感" className="inspiration-hall-modes" />
-                <ListSearchInput placeholder="搜索标题、描述或标签" aria-label="搜索灵感" value={search} onValueChange={setSearch} className="inspiration-hall-search" />
+                <SegmentedControl options={modeOptions} value={modeFilter} onChange={(value) => setModeFilter(value as ModeFilter)} ariaLabel={translateStudio("studioCopy.s809eac71ed15")} className="inspiration-hall-modes" />
+                <ListSearchInput placeholder={translateStudio("studioCopy.sb98a75877b42")} aria-label={translateStudio("studioCopy.s4e9d3ece163e")} value={search} onValueChange={setSearch} className="inspiration-hall-search" />
                 <Button type="text" icon={<SlidersHorizontal className="size-4" />} aria-expanded={filtersOpen} aria-controls="inspiration-hall-filters" onClick={() => setFiltersOpen((open) => !open)} className="inspiration-hall-filter-toggle">
-                    更多筛选{advancedFilterCount ? ` · ${advancedFilterCount}` : ""}
+                    {translateStudio("studioCopy.sdbdccc3594d6")}
+                    {advancedFilterCount ? ` · ${advancedFilterCount}` : ""}
                     <ChevronDown className={filtersOpen ? "is-open" : undefined} aria-hidden="true" />
                 </Button>
                 <span className="inspiration-hall-count" role="status">
-                    {catalog && hydrated ? `共 ${visible.length.toLocaleString("zh-CN")} 条${freshCount ? ` · 本周上新 ${freshCount.toLocaleString("zh-CN")} 条` : ""}` : ""}
+                    {catalog && hydrated ? translateStudio("studioCopy.sede2c86a33b1", { p0: visible.length.toLocaleString("zh-CN"), p1: freshCount ? translateStudio("studioCopy.se0946c1e6f33", { p0: freshCount.toLocaleString("zh-CN") }) : "" }) : ""}
                 </span>
             </div>
 
             {filtersOpen ? (
-                <div id="inspiration-hall-filters" className="inspiration-hall-filters" role="group" aria-label="灵感进阶筛选">
+                <div id="inspiration-hall-filters" className="inspiration-hall-filters" role="group" aria-label={translateStudio("studioCopy.s8de848ed3315")}>
                     <div className="inspiration-hall-field">
-                        <span>浏览范围</span>
-                        <Select options={VIEW_OPTIONS} value={view} onChange={(value) => setView(value as ViewFilter)} ariaLabel="按全部、收藏或隐藏状态筛选灵感" />
+                        <span>{translateStudio("studioCopy.s80226b7aa57e")}</span>
+                        <Select options={VIEW_OPTIONS} value={view} onChange={(value) => setView(value as ViewFilter)} ariaLabel={translateStudio("studioCopy.s260a03d1a654")} />
                     </div>
                     {inspirationSourcesVisible ? (
                         <div className="inspiration-hall-field">
-                            <span>来源</span>
+                            <span>{translateStudio("studioCopy.sa488e93d69cc")}</span>
                             <Select
                                 options={[
-                                    { label: "全部来源", value: "all" },
+                                    { label: translateStudio("studioCopy.s9f357adb6100"), value: "all" },
                                     ...SOURCE_ORDER.filter((key) => (sourceCounts.get(key) ?? 0) > 0).map((key) => ({
-                                        label: `${inspirationSources[key].name ?? inspirationSources[key].label} (${sourceCounts.get(key) ?? 0})`,
+                                        label: `${inspirationSourceOf({ sourceId: key } as CreationInspiration).name ?? inspirationSourceOf({ sourceId: key } as CreationInspiration).label} (${sourceCounts.get(key) ?? 0})`,
                                         value: key,
                                     })),
                                 ]}
@@ -437,28 +442,28 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
                                     setSource(value as SourceFilter);
                                     setCategory("all");
                                 }}
-                                ariaLabel="按来源筛选灵感"
+                                ariaLabel={translateStudio("studioCopy.s0a29f3a991d9")}
                             />
                         </div>
                     ) : null}
                     <div className="inspiration-hall-field">
-                        <span>分类</span>
+                        <span>{translateStudio("studioCopy.s515559957fd3")}</span>
                         <Select
                             showSearch
                             optionFilterProp="label"
-                            options={[{ label: "全部分类", value: "all" }, ...categoryChoices.map((choice) => ({ value: choice.value, label: `${choice.label} (${choice.count})` }))]}
+                            options={[{ label: translateStudio("studioCopy.sa1054434857f"), value: "all" }, ...categoryChoices.map((choice) => ({ value: choice.value, label: `${choice.label} (${choice.count})` }))]}
                             value={category}
                             onChange={setCategory}
-                            ariaLabel="按分类筛选灵感"
+                            ariaLabel={translateStudio("studioCopy.sd4619f98eef2")}
                         />
                     </div>
                     <div className="inspiration-hall-field">
-                        <span>排序</span>
-                        <Select options={SORT_OPTIONS} value={sort} onChange={(value) => setSort(value as SortKey)} ariaLabel="灵感排序" />
+                        <span>{translateStudio("studioCopy.sa96c9a854190")}</span>
+                        <Select options={SORT_OPTIONS} value={sort} onChange={(value) => setSort(value as SortKey)} ariaLabel={translateStudio("studioCopy.s20a785f2842b")} />
                     </div>
                     {hasFilters ? (
                         <Button type="text" icon={<RotateCcw className="size-4" />} onClick={resetFilters} className="inspiration-hall-reset">
-                            重置筛选
+                            {translateStudio("studioCopy.s13a431e59b65")}
                         </Button>
                     ) : null}
                 </div>
@@ -468,9 +473,9 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
                 {!shouldLoadCatalog ? (
                     <div className="inspiration-hall-deferred" aria-hidden="true" />
                 ) : loadError ? (
-                    <WorkspaceErrorState title="灵感目录加载失败" description={loadError} onRetry={() => setReloadKey((key) => key + 1)} />
+                    <WorkspaceErrorState title={translateStudio("studioCopy.s80b1cbee27e8")} description={loadError} onRetry={() => setReloadKey((key) => key + 1)} />
                 ) : !catalog || !hydrated ? (
-                    <WorkspaceLoadingState label="正在准备灵感" rows={3} />
+                    <WorkspaceLoadingState label={translateStudio("studioCopy.sa9f29e5358cb")} rows={3} />
                 ) : paged.length ? (
                     <>
                         <div className="inspiration-gallery">
@@ -488,7 +493,7 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
                                         onToggleFavorite={() => toggleFavorite(id)}
                                         onRestore={() => {
                                             restoreEntry(id);
-                                            message.success("灵感已恢复显示");
+                                            message.success(translateStudio("studioCopy.s9f005232e9d9"));
                                         }}
                                         onEdit={() => {
                                             setEditing(item);
@@ -505,9 +510,17 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
                     <WorkspaceState
                         icon="empty"
                         kind={hasFilters ? "no-results" : "first-use"}
-                        title={hasFilters && search.trim() ? `没有找到与“${search.trim()}”相关的灵感` : view === "favorites" ? "还没有收藏" : view === "hidden" ? "没有隐藏的条目" : "没有符合条件的灵感"}
-                        description={view === "favorites" ? "点卡片右上角的爱心，把喜欢的创意留在这里。" : "试试其他类型、分类或关键词。"}
-                        action={hasFilters ? <Button onClick={resetFilters}>清除筛选</Button> : undefined}
+                        title={
+                            hasFilters && search.trim()
+                                ? translateStudio("studioCopy.s9654243b4d23", { p0: search.trim() })
+                                : view === "favorites"
+                                  ? translateStudio("studioCopy.s45bd81dd675c")
+                                  : view === "hidden"
+                                    ? translateStudio("studioCopy.sbae5a4444e41")
+                                    : translateStudio("studioCopy.s6502cf1a3596")
+                        }
+                        description={view === "favorites" ? translateStudio("studioCopy.s65f84947fbd1") : translateStudio("studioCopy.s87b875a39205")}
+                        action={hasFilters ? <Button onClick={resetFilters}>{translateStudio("studioCopy.s657d9cbf45ec")}</Button> : undefined}
                     />
                 )}
             </div>
@@ -576,14 +589,14 @@ function InspirationCard({
     onDelete: () => void;
 }) {
     const [menuOpen, setMenuOpen] = useState(false);
-    const favoriteLabel = favorite ? "取消收藏" : "收藏";
+    const favoriteLabel = favorite ? translateStudio("studioCopy.sdca60869e7d2") : translateStudio("studioCopy.s60a53514eb92");
     return (
         <article className="inspiration-card">
-            <button type="button" className="inspiration-card-open" aria-label={`查看灵感：${item.title}`} aria-haspopup="dialog" onClick={onOpen}>
+            <button type="button" className="inspiration-card-open" aria-label={translateStudio("studioCopy.s99719cbeba72", { p0: item.title })} aria-haspopup="dialog" onClick={onOpen}>
                 <span className="inspiration-card-cover">
                     <InspirationCover key={item.image} image={item.image} />
-                    {isFreshInspiration(item, Date.now()) ? <span className="inspiration-card-new">新</span> : null}
-                    {showSources ? <span className="inspiration-card-source">{inspirationSourceOf(item)?.label ?? "未标注来源"}</span> : null}
+                    {isFreshInspiration(item, Date.now()) ? <span className="inspiration-card-new">{translateStudio("studioCopy.s3cc493bc5b3b")}</span> : null}
+                    {showSources ? <span className="inspiration-card-source">{inspirationSourceOf(item)?.label ?? translateStudio("studioCopy.s44f150c6bfef")}</span> : null}
                 </span>
                 <span className="inspiration-card-body">
                     <strong className="inspiration-card-title">{item.title}</strong>
@@ -604,8 +617,8 @@ function InspirationCard({
                     </button>
                 </Tooltip>
                 {hidden ? (
-                    <Tooltip title="恢复显示">
-                        <button type="button" data-icon-only className="inspiration-card-action" aria-label={`恢复显示：${item.title}`} onClick={onRestore}>
+                    <Tooltip title={translateStudio("studioCopy.s38f0f1404f1a")}>
+                        <button type="button" data-icon-only className="inspiration-card-action" aria-label={translateStudio("studioCopy.s875abe521b05", { p0: item.title })} onClick={onRestore}>
                             <span aria-hidden="true">
                                 <RotateCcw className="size-3.5" />
                             </span>
@@ -619,12 +632,18 @@ function InspirationCard({
                         onOpenChange={setMenuOpen}
                         menu={{
                             items: [
-                                { key: "edit", icon: <Pencil className="size-3.5" />, label: "编辑", onClick: onEdit },
-                                { key: "delete", icon: <Trash2 className="size-3.5" />, label: isCustomInspiration(catalogIdOf(item)) ? "删除" : "隐藏", danger: true, onClick: onDelete },
+                                { key: "edit", icon: <Pencil className="size-3.5" />, label: translateStudio("studioCopy.s051836569928"), onClick: onEdit },
+                                {
+                                    key: "delete",
+                                    icon: <Trash2 className="size-3.5" />,
+                                    label: isCustomInspiration(catalogIdOf(item)) ? translateStudio("studioCopy.s2f9daa828907") : translateStudio("studioCopy.s145219e726b8"),
+                                    danger: true,
+                                    onClick: onDelete,
+                                },
                             ],
                         }}
                     >
-                        <button type="button" data-icon-only className="inspiration-card-action" aria-label={`更多灵感操作：${item.title}`} aria-haspopup="menu" aria-expanded={menuOpen}>
+                        <button type="button" data-icon-only className="inspiration-card-action" aria-label={translateStudio("studioCopy.s086a8f637ee5", { p0: item.title })} aria-haspopup="menu" aria-expanded={menuOpen}>
                             <span aria-hidden="true">
                                 <MoreHorizontal className="size-3.5" />
                             </span>

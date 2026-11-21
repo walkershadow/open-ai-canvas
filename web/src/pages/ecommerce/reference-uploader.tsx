@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Plus, X } from "lucide-react";
 import { Popover, Select } from "antd";
 import { useRef, useState } from "react";
@@ -9,11 +10,11 @@ import { COMMERCE_IMAGE_ACCEPT, mightContainCommerceImage, readCommerceImageTran
 import "./reference-uploader.css";
 
 export const referenceRoleOptions = [
-    { value: "primary", label: "商品主图" },
-    { value: "detail", label: "细节参考" },
-    { value: "sku", label: "SKU 参考" },
-    { value: "logo", label: "品牌 Logo" },
-    { value: "package", label: "包装图" },
+    { value: "primary", label: translateStudio("studioCopy.sf9a6f733f727") },
+    { value: "detail", label: translateStudio("studioCopy.s0bc888815328") },
+    { value: "sku", label: translateStudio("studioCopy.s986c3eb802e0") },
+    { value: "logo", label: translateStudio("studioCopy.sa7fa9b0a33ed") },
+    { value: "package", label: translateStudio("studioCopy.s3728323513fe") },
 ];
 
 export function ReferenceUploader({
@@ -45,11 +46,11 @@ export function ReferenceUploader({
     const full = references.length >= maxReferences;
     const run = async (action: () => void | Promise<void>, files: File[] = []) => {
         if (uploading || lock.current) {
-            setError("图片正在上传，请完成后再添加");
+            setError(translateStudio("studioCopy.s585b353aacad"));
             return;
         }
         if (full) {
-            setError("参考图片已达上限，请先移除部分图片");
+            setError(translateStudio("studioCopy.s27a987e5b361"));
             return;
         }
         lock.current = true;
@@ -60,7 +61,7 @@ export function ReferenceUploader({
         try {
             await action();
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "图片添加失败，请重试");
+            setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s3e54faa0442c"));
         } finally {
             lock.current = false;
             setPending(false);
@@ -72,17 +73,17 @@ export function ReferenceUploader({
         const thumbnail = (
             <CachedResourceImage
                 storageKey={resourceStorageKey(ref.resourceId)}
-                alt={ref.name || "商品参考图"}
+                alt={ref.name || translateStudio("studioCopy.scf7b6e13d4ec")}
                 loading="lazy"
                 decoding="async"
                 draggable
-                onDragStart={(event) => writeCommerceImageTransfer(event.dataTransfer, { resourceId: ref.resourceId, name: ref.name || "商品参考图", url: resourceFileUrl(ref.resourceId) })}
-                fallback={<span className="commerce-reference-item-image-fallback" aria-label="图片暂不可用" />}
-                loadingFallback={<span className="commerce-reference-item-image-fallback" aria-label="正在读取图片" />}
+                onDragStart={(event) => writeCommerceImageTransfer(event.dataTransfer, { resourceId: ref.resourceId, name: ref.name || translateStudio("studioCopy.scf7b6e13d4ec"), url: resourceFileUrl(ref.resourceId) })}
+                fallback={<span className="commerce-reference-item-image-fallback" aria-label={translateStudio("studioCopy.s62cab5ebabfe")} />}
+                loadingFallback={<span className="commerce-reference-item-image-fallback" aria-label={translateStudio("studioCopy.sdf1d3ca46a04")} />}
             />
         );
         return (
-            <div className="commerce-reference-item" key={`${ref.resourceId}-${index}`} title={compact ? undefined : ref.name || `商品参考图 ${index + 1}`}>
+            <div className="commerce-reference-item" key={`${ref.resourceId}-${index}`} title={compact ? undefined : ref.name || translateStudio("studioCopy.s9437a4d66eeb", { p0: index + 1 })}>
                 {/* 紧凑模式缩略图很小，悬停时放大预览，便于确认上传的是哪张商品图。 */}
                 {compact ? (
                     <Popover
@@ -92,8 +93,8 @@ export function ReferenceUploader({
                         classNames={{ root: "commerce-reference-preview-popover" }}
                         content={
                             <figure className="commerce-reference-preview">
-                                <CachedResourceImage storageKey={resourceStorageKey(ref.resourceId)} alt={ref.name || "商品参考图预览"} decoding="async" />
-                                <figcaption>{ref.name || `商品参考图 ${index + 1}`}</figcaption>
+                                <CachedResourceImage storageKey={resourceStorageKey(ref.resourceId)} alt={ref.name || translateStudio("studioCopy.s929d5f299fc6")} decoding="async" />
+                                <figcaption>{ref.name || translateStudio("studioCopy.s9437a4d66eeb", { p0: index + 1 })}</figcaption>
                             </figure>
                         }
                     >
@@ -105,7 +106,7 @@ export function ReferenceUploader({
                 <div className="commerce-reference-item-actions">
                     {!compact ? (
                         <Select
-                            aria-label={`第 ${index + 1} 张素材角色`}
+                            aria-label={translateStudio("studioCopy.sb3faa3f7ab59", { p0: index + 1 })}
                             size="small"
                             value={ref.role}
                             options={referenceRoleOptions}
@@ -114,8 +115,8 @@ export function ReferenceUploader({
                             onChange={(role: EcommerceReferenceRole) => onChange(references.map((item, i) => (i === index ? { ...item, role } : item)))}
                         />
                     ) : null}
-                    <CommerceHint text="从本次创作中移除这张商品参考图。">
-                        <button className="commerce-reference-remove" type="button" aria-label={`移除第 ${index + 1} 张参考图`} disabled={busy} onClick={() => onChange(references.filter((_, i) => i !== index))}>
+                    <CommerceHint text={translateStudio("studioCopy.sc5e70c1fb406")}>
+                        <button className="commerce-reference-remove" type="button" aria-label={translateStudio("studioCopy.s4925923f8c15", { p0: index + 1 })} disabled={busy} onClick={() => onChange(references.filter((_, i) => i !== index))}>
                             <X size={13} />
                         </button>
                     </CommerceHint>
@@ -124,13 +125,25 @@ export function ReferenceUploader({
         );
     });
     const addTile = (
-        <CommerceHint text="上传本地商品主图或细节图，支持一次添加多张，也可直接拖入或粘贴。">
+        <CommerceHint text={translateStudio("studioCopy.se3188cf705ce")}>
             <label className={`commerce-reference-add ${busy ? "is-uploading" : ""}`}>
                 {busy ? <span className="commerce-reference-spinner" aria-hidden="true" /> : <Plus size={25} strokeWidth={1.5} aria-hidden="true" />}
-                <span>{busy ? "上传中…" : full ? "参考图已满" : dragging ? "松开添加" : references.length ? "继续添加" : compact ? "商品图" : "上传或拖入商品图"}</span>
+                <span>
+                    {busy
+                        ? translateStudio("studioCopy.sce1c9d61565f")
+                        : full
+                          ? translateStudio("studioCopy.s127831b7aeeb")
+                          : dragging
+                            ? translateStudio("studioCopy.s76b28755012d")
+                            : references.length
+                              ? translateStudio("studioCopy.s1f1167a9f7b5")
+                              : compact
+                                ? translateStudio("studioCopy.s2b05cc6bb787")
+                                : translateStudio("studioCopy.s4bac9633636c")}
+                </span>
                 <input
                     type="file"
-                    aria-label="添加商品参考图"
+                    aria-label={translateStudio("studioCopy.s6c85890723f1")}
                     accept={COMMERCE_IMAGE_ACCEPT}
                     multiple
                     disabled={busy || full}
@@ -146,7 +159,7 @@ export function ReferenceUploader({
     return (
         <section
             className={`commerce-reference-dropzone${dragging ? " is-dragging" : ""}${compact ? " is-compact" : ""}`}
-            aria-label="商品参考图片上传区"
+            aria-label={translateStudio("studioCopy.scaaa9f6cf6de")}
             tabIndex={0}
             aria-busy={busy}
             aria-describedby="commerce-reference-help"
@@ -186,27 +199,27 @@ export function ReferenceUploader({
             {/* 紧凑模式由外层区块提供标题与说明，这里不再重复。 */}
             {compact ? null : (
                 <>
-                    <strong>自己的商品图</strong>
-                    <p className="commerce-reference-help">上传你的商品主图、细节、包装或 Logo，可一次添加多张。需要借鉴的风格与排版图片请放在下方。</p>
+                    <strong>{translateStudio("studioCopy.s2be75d9968af")}</strong>
+                    <p className="commerce-reference-help">{translateStudio("studioCopy.s5147a1f77f9e")}</p>
                 </>
             )}
-            <div className="commerce-reference-list" aria-label="商品参考图片">
+            <div className="commerce-reference-list" aria-label={translateStudio("studioCopy.sbdfe0a56a070")}>
                 {compact ? addTile : null}
                 {tiles}
                 {previews.map((item, index) => (
                     <div className="commerce-reference-item is-pending" key={`${item.url}-${index}`}>
-                        <img src={item.url} alt={`正在上传 ${item.name}`} />
+                        <img src={item.url} alt={translateStudio("studioCopy.s45e10a49a59f", { p0: item.name })} />
                         <span className="commerce-reference-pending-pulse" aria-hidden="true" />
                     </div>
                 ))}
                 {!compact ? addTile : null}
             </div>
             <p id="commerce-reference-help" className={compact ? "sr-only" : "commerce-reference-help"}>
-                可拖入微信、电脑、网页图片，或把右侧生成图拖到这里。点击此区域后按 Ctrl+V 粘贴图片。
+                {translateStudio("studioCopy.s62fd1ef953a1")}
             </p>
             {busy ? (
                 <p className="commerce-reference-status" role="status">
-                    {uploadProgress || "正在添加图片…"}
+                    {uploadProgress || translateStudio("studioCopy.sebbeec0c9eff")}
                 </p>
             ) : null}
             {error ? (

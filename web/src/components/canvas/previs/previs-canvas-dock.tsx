@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Camera, ChartGantt, Check, ChevronUp, Focus, MousePointer2, Move3d, Rotate3d, Route, Scale3d, Scan, SlidersHorizontal, type LucideIcon } from "lucide-react";
@@ -41,17 +42,17 @@ export type PrevisCanvasDockProps = {
 };
 
 const TOOLS: Array<{ mode: TransformMode; label: string; icon: LucideIcon }> = [
-    { mode: "select", label: "选择", icon: MousePointer2 },
-    { mode: "translate", label: "移动", icon: Move3d },
-    { mode: "rotate", label: "旋转", icon: Rotate3d },
-    { mode: "scale", label: "缩放", icon: Scale3d },
+    { mode: "select", label: translateStudio("studioCopy.sc11330b85234"), icon: MousePointer2 },
+    { mode: "translate", label: translateStudio("studioCopy.sfc6bb436b8ca"), icon: Move3d },
+    { mode: "rotate", label: translateStudio("studioCopy.s68eb90fa809e"), icon: Rotate3d },
+    { mode: "scale", label: translateStudio("studioCopy.sb762aec769a3"), icon: Scale3d },
 ];
 
 /** 常用取景直接摆在工具条上，其余正交视图收进「更多」。 */
 const QUICK_VIEWS: Array<{ mode: PrevisViewMode; label: string }> = [
     { mode: "free", label: "3D" },
-    { mode: "camera", label: "机位" },
-    { mode: "top", label: "俯视" },
+    { mode: "camera", label: translateStudio("studioCopy.sf43578c9ee0f") },
+    { mode: "top", label: translateStudio("studioCopy.s6bed5124a74b") },
 ];
 
 /**
@@ -78,17 +79,25 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
             document.removeEventListener("keydown", closeOnEscape);
         };
     }, [openMenu]);
-    const trajectoryLabel = props.trajectoryDrawing ? "结束绘制" : props.trajectoryKind === "camera" ? "画运镜" : props.trajectoryKind === "actor" ? "画走位" : props.trajectoryKind === "object" ? "画路径" : "画轨迹";
+    const trajectoryLabel = props.trajectoryDrawing
+        ? translateStudio("studioCopy.s10e059962cc3")
+        : props.trajectoryKind === "camera"
+          ? translateStudio("studioCopy.sced924c239fc")
+          : props.trajectoryKind === "actor"
+            ? translateStudio("studioCopy.s0ebb11b0a3b8")
+            : props.trajectoryKind === "object"
+              ? translateStudio("studioCopy.sa0f4d74c00a0")
+              : translateStudio("studioCopy.s01209c483927");
     const trajectoryTitle =
         props.trajectoryKind === "camera"
-            ? "为选中的摄影机画运镜路径"
+            ? translateStudio("studioCopy.s6f86e4fd35aa")
             : props.trajectoryKind === "actor"
-              ? "为选中的演员画走位；右键地面可直接打点、生成 A→B 移动"
+              ? translateStudio("studioCopy.see38ed27f9f2")
               : props.trajectoryKind === "object"
-                ? "为选中的道具画移动路径"
-                : "没有选中对象：画下的是参考轨迹，之后可套用给人物或摄影机";
+                ? translateStudio("studioCopy.sd9de3f77db58")
+                : translateStudio("studioCopy.s83d31c21b6cf");
     const quickActive = QUICK_VIEWS.some((item) => item.mode === props.viewMode);
-    const moreLabel = quickActive ? "更多" : (PREVIS_VIEW_MODES.find((item) => item.mode === props.viewMode)?.label ?? "更多");
+    const moreLabel = quickActive ? translateStudio("studioCopy.s38844b135cf7") : (PREVIS_VIEW_MODES.find((item) => item.mode === props.viewMode)?.label ?? translateStudio("studioCopy.s38844b135cf7"));
     const currentAspect = previsAspectOption(props.aspectRatio);
     // 外层只负责定位和承载弹层；内层 .pv-dock 窄屏时横向滚动。
     // 滚动容器会把 overflow-y 一并算成 auto，弹层若放在里面会被裁掉、点不到。
@@ -99,7 +108,7 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                     <motion.div
                         key="aspect"
                         role="dialog"
-                        aria-label="画幅比例"
+                        aria-label={translateStudio("studioCopy.s703c0bc5eb76")}
                         initial={{ opacity: 0, y: 10, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 6, scale: 0.98 }}
@@ -107,10 +116,10 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                         className="pv-dock__menu pv-dock__menu--aspect"
                     >
                         <div className="pv-dock__menu-title">
-                            <span>画幅比例</span>
-                            <small>决定机位取景与输出尺寸</small>
+                            <span>{translateStudio("studioCopy.s703c0bc5eb76")}</span>
+                            <small>{translateStudio("studioCopy.s9f15c7b158ab")}</small>
                         </div>
-                        <div className="pv-dock__aspect-grid" role="radiogroup" aria-label="画幅比例">
+                        <div className="pv-dock__aspect-grid" role="radiogroup" aria-label={translateStudio("studioCopy.s703c0bc5eb76")}>
                             {PREVIS_ASPECT_RATIOS.map((item) => {
                                 const checked = item.value === currentAspect.value;
                                 return (
@@ -139,7 +148,7 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                     <motion.div
                         key="view"
                         role="dialog"
-                        aria-label="取景模式"
+                        aria-label={translateStudio("studioCopy.s26e27f54d1e5")}
                         initial={{ opacity: 0, y: 10, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 6, scale: 0.98 }}
@@ -147,10 +156,10 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                         className="pv-dock__menu"
                     >
                         <div className="pv-dock__menu-title">
-                            <span>取景</span>
-                            <small>只改变观察方式，不写入场景</small>
+                            <span>{translateStudio("studioCopy.sa7fd182df020")}</span>
+                            <small>{translateStudio("studioCopy.s744c08a02ab1")}</small>
                         </div>
-                        <div className="pv-dock__view-grid" role="radiogroup" aria-label="取景模式">
+                        <div className="pv-dock__view-grid" role="radiogroup" aria-label={translateStudio("studioCopy.s26e27f54d1e5")}>
                             {PREVIS_VIEW_MODES.map((item) => {
                                 const checked = item.mode === props.viewMode;
                                 return (
@@ -174,7 +183,7 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                         {props.cameras.length ? (
                             <>
                                 <div className="pv-dock__menu-title is-sub">
-                                    <span>机位</span>
+                                    <span>{translateStudio("studioCopy.sf43578c9ee0f")}</span>
                                 </div>
                                 <div className="pv-dock__camera-list">
                                     {props.cameras.map((camera) => {
@@ -204,8 +213,8 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                 ) : null}
             </AnimatePresence>
 
-            <div className="pv-dock" role="toolbar" aria-label="世界引擎视口工具">
-                <div className="pv-dock__group" role="radiogroup" aria-label="变换模式">
+            <div className="pv-dock" role="toolbar" aria-label={translateStudio("studioCopy.s5f39c943e7ec")}>
+                <div className="pv-dock__group" role="radiogroup" aria-label={translateStudio("studioCopy.s8ed87e67db79")}>
                     {TOOLS.map((tool) => {
                         const active = props.transformMode === tool.mode;
                         return (
@@ -231,7 +240,7 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                     <span>{trajectoryLabel}</span>
                 </button>
                 <span className="pv-dock__divider" />
-                <div className="pv-dock__views" role="radiogroup" aria-label="取景">
+                <div className="pv-dock__views" role="radiogroup" aria-label={translateStudio("studioCopy.sa7fd182df020")}>
                     {QUICK_VIEWS.map((item) => {
                         const active = props.viewMode === item.mode;
                         return (
@@ -248,7 +257,7 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                             </button>
                         );
                     })}
-                    <button type="button" aria-expanded={openMenu === "view"} title="更多取景与机位（C 切换 3D / 机位）" className={!quickActive ? "is-active" : ""} onClick={() => toggleMenu("view")}>
+                    <button type="button" aria-expanded={openMenu === "view"} title={translateStudio("studioCopy.s504defd509cb")} className={!quickActive ? "is-active" : ""} onClick={() => toggleMenu("view")}>
                         {moreLabel}
                         <ChevronUp className={`size-3 transition-transform ${openMenu === "view" ? "" : "rotate-180"}`} aria-hidden />
                     </button>
@@ -256,7 +265,7 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                 <button
                     type="button"
                     aria-expanded={openMenu === "aspect"}
-                    title={`画幅比例：${currentAspect.label}（${currentAspect.hint}）`}
+                    title={translateStudio("studioCopy.s508181df3ca8", { p0: currentAspect.label, p1: currentAspect.hint })}
                     className={`pv-dock__tool ${openMenu === "aspect" ? "is-active is-soft" : ""}`}
                     onClick={() => toggleMenu("aspect")}
                 >
@@ -264,22 +273,34 @@ export function PrevisCanvasDock(props: PrevisCanvasDockProps) {
                     <span>{currentAspect.label}</span>
                 </button>
                 <span className="pv-dock__divider" />
-                <button type="button" title="聚焦选中对象 (F)" className="pv-dock__tool" onClick={props.onFocusSelected}>
+                <button type="button" title={translateStudio("studioCopy.saab3aa2f85c5")} className="pv-dock__tool" onClick={props.onFocusSelected}>
                     <Focus aria-hidden />
-                    <span>聚焦</span>
+                    <span>{translateStudio("studioCopy.sed19bd5e2620")}</span>
                 </button>
-                <button type="button" aria-label="适配全部对象 (A)" title="适配全部对象 (A)" className="pv-dock__tool" onClick={props.onFrameScene}>
+                <button type="button" aria-label={translateStudio("studioCopy.sd73bbd1e76ac")} title={translateStudio("studioCopy.sd73bbd1e76ac")} className="pv-dock__tool" onClick={props.onFrameScene}>
                     <Scan aria-hidden />
-                    <span>全景</span>
+                    <span>{translateStudio("studioCopy.s3daa593fc128")}</span>
                 </button>
                 <span className="pv-dock__divider" />
-                <button type="button" aria-pressed={props.timelineOpen} title={props.timelineOpen ? "收起时间轴" : "打开动画时间轴"} className={`pv-dock__tool ${props.timelineOpen ? "is-active" : ""}`} onClick={props.onToggleTimeline}>
+                <button
+                    type="button"
+                    aria-pressed={props.timelineOpen}
+                    title={props.timelineOpen ? translateStudio("studioCopy.sff2fda82ef05") : translateStudio("studioCopy.s766565f75518")}
+                    className={`pv-dock__tool ${props.timelineOpen ? "is-active" : ""}`}
+                    onClick={props.onToggleTimeline}
+                >
                     <ChartGantt aria-hidden />
-                    <span>时间轴</span>
+                    <span>{translateStudio("studioCopy.s1de9cb58bf0b")}</span>
                 </button>
-                <button type="button" aria-pressed={props.inspectorOpen} title={props.inspectorOpen ? "收起属性面板" : "打开属性面板"} className={`pv-dock__tool ${props.inspectorOpen ? "is-active is-soft" : ""}`} onClick={props.onToggleInspector}>
+                <button
+                    type="button"
+                    aria-pressed={props.inspectorOpen}
+                    title={props.inspectorOpen ? translateStudio("studioCopy.sf38c502bb212") : translateStudio("studioCopy.s965ae7120f10")}
+                    className={`pv-dock__tool ${props.inspectorOpen ? "is-active is-soft" : ""}`}
+                    onClick={props.onToggleInspector}
+                >
                     <SlidersHorizontal aria-hidden />
-                    <span>属性</span>
+                    <span>{translateStudio("studioCopy.s86de52d17820")}</span>
                 </button>
             </div>
         </div>

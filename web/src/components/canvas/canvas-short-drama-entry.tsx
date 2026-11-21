@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Popover } from "antd";
 import { Link } from "react-router";
@@ -23,7 +24,7 @@ export function CanvasLinkedProjectEmptyState({ projectName, hasChapter, onAddFi
                     <div className="min-w-0">
                         <h2 className="truncate text-sm font-semibold">{projectName}</h2>
                         <p className="mt-0.5 text-[var(--fs-label)]" style={{ color: theme.node.muted }}>
-                            项目画布为空
+                            {translateStudio("studioCopy.s1e87ab94eb69")}
                         </p>
                     </div>
                 </div>
@@ -36,7 +37,7 @@ export function CanvasLinkedProjectEmptyState({ projectName, hasChapter, onAddFi
                         style={{ borderColor: theme.node.stroke, background: theme.node.fill }}
                     >
                         <Plus className="size-3.5 shrink-0" />
-                        <span className="truncate">添加首章</span>
+                        <span className="truncate">{translateStudio("studioCopy.s38ccd753897d")}</span>
                     </button>
                     <button
                         type="button"
@@ -45,11 +46,11 @@ export function CanvasLinkedProjectEmptyState({ projectName, hasChapter, onAddFi
                         style={{ borderColor: theme.node.stroke, background: theme.node.fill }}
                     >
                         <Images className="size-3.5 shrink-0" />
-                        <span className="truncate">项目资产</span>
+                        <span className="truncate">{translateStudio("studioCopy.s2897ecd9f194")}</span>
                     </button>
                     <button type="button" onClick={onAddText} className="flex h-9 min-w-0 items-center justify-center gap-1 rounded-md border px-2 text-[var(--fs-label)] font-medium" style={{ borderColor: theme.node.stroke, background: theme.node.fill }}>
                         <Type className="size-3.5 shrink-0" />
-                        <span className="truncate">新建文本</span>
+                        <span className="truncate">{translateStudio("studioCopy.s017b0649496c")}</span>
                     </button>
                 </div>
             </div>
@@ -69,9 +70,12 @@ export function CanvasDramaEmptyState({ dramaName, studioPath, episodeLabel, onP
                         <Clapperboard className="size-4" />
                     </span>
                     <div className="min-w-0">
-                        <h2 className="truncate text-sm font-semibold">{dramaName} · 精修画布</h2>
+                        <h2 className="truncate text-sm font-semibold">
+                            {dramaName}
+                            {translateStudio("studioCopy.s89ddd0762cf3")}
+                        </h2>
                         <p className="mt-0.5 text-[var(--fs-label)]" style={{ color: theme.node.muted }}>
-                            从左侧短剧侧栏投送设定、剧情段或成片；精修后在节点工具栏点“采用到短剧”写回。
+                            {translateStudio("studioCopy.s4e854f05e9ce")}
                         </p>
                     </div>
                 </div>
@@ -82,26 +86,27 @@ export function CanvasDramaEmptyState({ dramaName, studioPath, episodeLabel, onP
                         onClick={onProjectEpisode}
                         className="flex h-9 min-w-0 items-center justify-center gap-1 rounded-md border px-2 text-[var(--fs-label)] font-medium disabled:opacity-35"
                         style={actionStyle}
-                        title={onProjectEpisode ? `把${episodeLabel || "第一集"}的剧情段投送到画布` : "还没有可投送的剧情段"}
+                        title={onProjectEpisode ? translateStudio("studioCopy.s32b394abbb16", { p0: episodeLabel || translateStudio("studioCopy.s2cee65f1e54b") }) : translateStudio("studioCopy.s2927763d7535")}
                     >
                         <LayoutGrid className="size-3.5 shrink-0" />
-                        <span className="truncate">投送{episodeLabel || "第一集"}</span>
+                        <span className="truncate">
+                            {translateStudio("studioCopy.s581cd890553a")}
+                            {episodeLabel || translateStudio("studioCopy.s2cee65f1e54b")}
+                        </span>
                     </button>
                     <Link to={studioPath} className="flex h-9 min-w-0 items-center justify-center gap-1 rounded-md border px-2 text-[var(--fs-label)] font-medium" style={actionStyle}>
                         <FolderKanban className="size-3.5 shrink-0" />
-                        <span className="truncate">打开制作台</span>
+                        <span className="truncate">{translateStudio("studioCopy.s876671b61230")}</span>
                     </Link>
                     <button type="button" onClick={onAddText} className="flex h-9 min-w-0 items-center justify-center gap-1 rounded-md border px-2 text-[var(--fs-label)] font-medium" style={actionStyle}>
                         <Type className="size-3.5 shrink-0" />
-                        <span className="truncate">新建文本</span>
+                        <span className="truncate">{translateStudio("studioCopy.s017b0649496c")}</span>
                     </button>
                 </div>
             </div>
         </div>
     );
 }
-
-const ENTRY_SUGGESTIONS = ["一个外卖员意外捡到会说话的猫", "都市甜宠：总裁和实习生的契约婚姻", "古风悬疑：雨夜古宅里的第三声钟响"];
 
 export function CanvasShortDramaEmptyState({
     onCreatePipeline,
@@ -121,6 +126,7 @@ export function CanvasShortDramaEmptyState({
 }) {
     const theme = canvasThemes[useActiveTheme()];
     const [prompt, setPrompt] = useState("");
+    const suggestions = [translateStudio("studioCopy.s3af19c88d114"), translateStudio("studioCopy.s71844aa26c99"), translateStudio("studioCopy.se23e960c14e6")];
     const stageRef = useRef<HTMLDivElement>(null);
     const entryStyle = {
         "--canvas-entry-text": theme.node.text,
@@ -143,12 +149,13 @@ export function CanvasShortDramaEmptyState({
             <div className="canvas-entry-shell" data-canvas-no-zoom data-canvas-wheel-scroll>
                 <span className="canvas-entry-eyebrow">
                     <Clapperboard aria-hidden="true" />
-                    AI 短剧工作台
+                    {translateStudio("studioCopy.sa587a3392bf7")}
                 </span>
                 <h2 className="canvas-entry-title">
-                    让灵感，<strong>开始成片。</strong>
+                    {translateStudio("studioCopy.se5f4549fed57")}
+                    <strong>{translateStudio("studioCopy.sa50422a15100")}</strong>
                 </h2>
-                <p className="canvas-entry-subtitle">写下一句故事，Agent 帮你拆剧本、定角色、出分镜和视频。</p>
+                <p className="canvas-entry-subtitle">{translateStudio("studioCopy.s672b55e2819b")}</p>
                 <form
                     className="canvas-entry-composer"
                     onSubmit={(event) => {
@@ -159,8 +166,8 @@ export function CanvasShortDramaEmptyState({
                     <textarea
                         value={prompt}
                         rows={2}
-                        placeholder="描述你想拍的故事…"
-                        aria-label="描述你想拍的故事"
+                        placeholder={translateStudio("studioCopy.s6becab662f62")}
+                        aria-label={translateStudio("studioCopy.s7c71005698bf")}
                         onChange={(event) => setPrompt(event.target.value)}
                         onKeyDown={(event) => {
                             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -172,16 +179,16 @@ export function CanvasShortDramaEmptyState({
                     <div className="canvas-entry-composer-bar">
                         <button type="button" className="canvas-entry-ghost" onClick={onUpload}>
                             <Upload aria-hidden="true" />
-                            导入素材
+                            {translateStudio("studioCopy.s31e6150da2b3")}
                         </button>
-                        <span className="canvas-entry-hint">Enter 发送 · Shift+Enter 换行</span>
-                        <button type="submit" className="canvas-entry-send" disabled={!prompt.trim()} aria-label="交给 Agent">
+                        <span className="canvas-entry-hint">{translateStudio("studioCopy.s9223c3eef15c")}</span>
+                        <button type="submit" className="canvas-entry-send" disabled={!prompt.trim()} aria-label={translateStudio("studioCopy.s03c88f07d483")}>
                             <ArrowUp aria-hidden="true" />
                         </button>
                     </div>
                 </form>
-                <div className="canvas-entry-suggestions" role="list" aria-label="灵感示例">
-                    {ENTRY_SUGGESTIONS.map((item) => (
+                <div className="canvas-entry-suggestions" role="list" aria-label={translateStudio("studioCopy.sbe51e2551380")}>
+                    {suggestions.map((item) => (
                         <button key={item} type="button" role="listitem" onClick={() => setPrompt(item)}>
                             {item}
                         </button>
@@ -191,29 +198,29 @@ export function CanvasShortDramaEmptyState({
                     <button type="button" onClick={onCreatePipeline}>
                         <Workflow aria-hidden="true" />
                         <span>
-                            <strong>自己创作</strong>
-                            <small>按短剧流程搭好节点</small>
+                            <strong>{translateStudio("studioCopy.s434ed6bf3347")}</strong>
+                            <small>{translateStudio("studioCopy.se44a5f47ef84")}</small>
                         </span>
                     </button>
                     <button type="button" onClick={onAddScript}>
                         <Clapperboard aria-hidden="true" />
                         <span>
-                            <strong>空白分镜</strong>
-                            <small>直接写分镜表</small>
+                            <strong>{translateStudio("studioCopy.s3288eb9ef848")}</strong>
+                            <small>{translateStudio("studioCopy.s11df4ea0e888")}</small>
                         </span>
                     </button>
                     <button type="button" onClick={onAddText}>
                         <Type aria-hidden="true" />
                         <span>
-                            <strong>新建文本</strong>
-                            <small>先记下想法</small>
+                            <strong>{translateStudio("studioCopy.s017b0649496c")}</strong>
+                            <small>{translateStudio("studioCopy.s59221bc8a4e6")}</small>
                         </span>
                     </button>
                     <button type="button" onClick={onStartFreeform}>
                         <LayoutGrid aria-hidden="true" />
                         <span>
-                            <strong>空白画布</strong>
-                            <small>不预设流程</small>
+                            <strong>{translateStudio("studioCopy.s3a1a36d03856")}</strong>
+                            <small>{translateStudio("studioCopy.sbd9986a9a42f")}</small>
                         </span>
                     </button>
                 </div>
@@ -277,9 +284,9 @@ export function CanvasFreeformEmptyState({ commands }: { commands: CanvasCreateC
                 data-canvas-no-zoom
                 style={{ background: theme.node.fill, borderColor: theme.node.edge, boxShadow: theme.node.shadow, color: theme.node.text }}
             >
-                <h2 className="text-base font-semibold">自由空白画布</h2>
+                <h2 className="text-base font-semibold">{translateStudio("studioCopy.s218c1b8eef71")}</h2>
                 <p className="mt-1 text-xs" style={{ color: theme.node.muted }}>
-                    不预设流程，从任意一种素材开始创作。
+                    {translateStudio("studioCopy.se414e9bffdaa")}
                 </p>
                 <Popover
                     arrow={false}
@@ -295,7 +302,7 @@ export function CanvasFreeformEmptyState({ commands }: { commands: CanvasCreateC
                 >
                     <button
                         type="button"
-                        aria-label="添加第一项"
+                        aria-label={translateStudio("studioCopy.s4be24e77bf91")}
                         className="mt-7 grid size-14 place-items-center rounded-full border outline-none transition-opacity duration-150 hover:opacity-85 focus-visible:ring-2 motion-reduce:transition-none"
                         style={{ background: theme.toolbar.panel, borderColor: theme.node.edge, color: theme.node.text, boxShadow: theme.node.shadow, "--tw-ring-color": theme.accent.primary } as CSSProperties}
                     >
@@ -303,7 +310,7 @@ export function CanvasFreeformEmptyState({ commands }: { commands: CanvasCreateC
                     </button>
                 </Popover>
                 <p className="mt-4 text-[var(--fs-label)]" style={{ color: theme.node.muted }}>
-                    点击 + 添加文本、图片、视频、音频或导入素材
+                    {translateStudio("studioCopy.se344d4414136")}
                 </p>
             </div>
         </div>
@@ -371,7 +378,7 @@ export function CanvasShortDramaGuide({ progress, collapsed, onToggle, onSkip, o
                     onClick={onSkip}
                 >
                     <X className="size-3" />
-                    跳过导引
+                    {translateStudio("studioCopy.sa94dc87bf60c")}
                 </button>
             ) : null}
             <button
@@ -379,7 +386,7 @@ export function CanvasShortDramaGuide({ progress, collapsed, onToggle, onSkip, o
                 className="grid size-8 shrink-0 place-items-center rounded-md outline-none transition hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/10"
                 style={{ color: theme.node.muted, "--tw-ring-color": theme.accent.primary } as CSSProperties}
                 onClick={onToggle}
-                aria-label="折叠短剧流程"
+                aria-label={translateStudio("studioCopy.s1a0015bffe23")}
             >
                 <ChevronUp className="size-3.5" />
             </button>
@@ -394,9 +401,9 @@ export function CanvasStylePlaceholderNodeContent({ onChoose }: { onChoose: () =
             <span className="grid size-10 place-items-center rounded-md" style={{ background: `${theme.accent.primary}16`, color: theme.accent.primary }}>
                 <Palette className="size-5" />
             </span>
-            <div className="mt-3 text-sm font-semibold">项目画风</div>
+            <div className="mt-3 text-sm font-semibold">{translateStudio("studioCopy.s833a2441c4b2")}</div>
             <div className="mt-1 text-xs" style={{ color: theme.node.muted }}>
-                待选择
+                {translateStudio("studioCopy.s04fbe1f84206")}
             </div>
             <button
                 type="button"
@@ -409,7 +416,7 @@ export function CanvasStylePlaceholderNodeContent({ onChoose }: { onChoose: () =
                 }}
             >
                 <Palette className="size-3.5" />
-                选择画风
+                {translateStudio("studioCopy.s05b113ef55ea")}
             </button>
         </div>
     );
@@ -425,11 +432,11 @@ export function CanvasStoryInputNodeContent({ node, onEdit }: { node: CanvasNode
                     <span className="grid size-8 shrink-0 place-items-center rounded-md" style={{ background: theme.toolbar.itemHover, color: theme.node.muted }}>
                         <AlignLeft className="size-4" />
                     </span>
-                    <span className="truncate text-sm font-semibold">故事梗概</span>
+                    <span className="truncate text-sm font-semibold">{translateStudio("studioCopy.sea343db322e5")}</span>
                 </div>
             </div>
             <div className="mt-4 min-h-0 flex-1 overflow-hidden border-t pt-3 text-xs leading-6" style={{ borderColor: theme.node.stroke, color: content ? theme.node.muted : theme.node.placeholder }}>
-                {content || "写下题材、角色、冲突和结局方向…"}
+                {content || translateStudio("studioCopy.se12ea836c497")}
             </div>
             <button
                 type="button"
@@ -442,7 +449,7 @@ export function CanvasStoryInputNodeContent({ node, onEdit }: { node: CanvasNode
                 }}
             >
                 <Pencil className="size-3.5" />
-                编辑故事
+                {translateStudio("studioCopy.s806a833c566e")}
             </button>
         </div>
     );

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, InputNumber, Select } from "antd";
 import { Route, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -34,13 +35,21 @@ export function PrevisTravelSection({ object, markers, playhead, shotDuration, o
                             className="pv-travel__select"
                             value={from}
                             onChange={setFrom}
-                            options={[{ value: "current", label: "当前位置" }, ...markers.map((marker) => ({ value: marker.id, label: `点 ${marker.label}` }))]}
-                            aria-label="起点"
+                            options={[{ value: "current", label: translateStudio("studioCopy.s6be6c8248ec6") }, ...markers.map((marker) => ({ value: marker.id, label: translateStudio("studioCopy.s902018b7f806", { p0: marker.label }) }))]}
+                            aria-label={translateStudio("studioCopy.s5491701e1c3a")}
                         />
                         <span className="pv-travel__arrow">→</span>
-                        <Select size="small" className="pv-travel__select" value={to} onChange={setTo} placeholder="终点" options={markers.map((marker) => ({ value: marker.id, label: `点 ${marker.label}` }))} aria-label="终点" />
+                        <Select
+                            size="small"
+                            className="pv-travel__select"
+                            value={to}
+                            onChange={setTo}
+                            placeholder={translateStudio("studioCopy.s129b7f6241e0")}
+                            options={markers.map((marker) => ({ value: marker.id, label: translateStudio("studioCopy.s902018b7f806", { p0: marker.label }) }))}
+                            aria-label={translateStudio("studioCopy.s129b7f6241e0")}
+                        />
                     </div>
-                    <div className="pv-world__presets" role="group" aria-label="移动方式">
+                    <div className="pv-world__presets" role="group" aria-label={translateStudio("studioCopy.s27e70500f5c8")}>
                         {PREVIS_TRAVEL_STYLES.map((item) => (
                             <button key={item.value} type="button" aria-pressed={style === item.value} className={`pv-world__chip ${style === item.value ? "is-active" : ""}`} onClick={() => setStyle(item.value)}>
                                 {item.label}
@@ -48,22 +57,25 @@ export function PrevisTravelSection({ object, markers, playhead, shotDuration, o
                         ))}
                     </div>
                     <div className="pv-travel__row">
-                        <span className="pv-travel__hint">{start.toFixed(1)}s 起，用时</span>
-                        <InputNumber size="small" min={0.1} max={remaining} step={0.5} value={duration} suffix="秒" onChange={(value) => value !== null && setDuration(value)} />
+                        <span className="pv-travel__hint">
+                            {start.toFixed(1)}
+                            {translateStudio("studioCopy.s897cfd6debb1")}
+                        </span>
+                        <InputNumber size="small" min={0.1} max={remaining} step={0.5} value={duration} suffix={translateStudio("studioCopy.s9dcdc2b289b9")} onChange={(value) => value !== null && setDuration(value)} />
                         <Button size="small" type="primary" icon={<Route className="size-3.5" />} disabled={!target || target.id === origin?.id} onClick={apply}>
                             {resolvePrevisTravelStyle(style).verb}
                         </Button>
                     </div>
                 </>
             ) : (
-                <div className="previs-inspector-note">在视口里右键地面打标记点（A、B…），就能在这里让演员从 A 点跑 / 飞 / 闪现到 B 点；也可以直接右键「生成移动」。</div>
+                <div className="previs-inspector-note">{translateStudio("studioCopy.s6292109a8757")}</div>
             )}
             {travels.length ? (
                 <ul className="pv-travel__list">
                     {travels.map((travel) => (
                         <li key={travel.id}>
                             <span>{describePrevisTravel(travel)}</span>
-                            <button type="button" aria-label="删除这段移动" title="删除这段移动" onClick={() => onUpdate(removePrevisActorTravel(object, travel.id))}>
+                            <button type="button" aria-label={translateStudio("studioCopy.sbbbba7984577")} title={translateStudio("studioCopy.sbbbba7984577")} onClick={() => onUpdate(removePrevisActorTravel(object, travel.id))}>
                                 <Trash2 className="size-3.5" />
                             </button>
                         </li>

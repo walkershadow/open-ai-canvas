@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { nanoid } from "nanoid";
 import { Color, Euler, Quaternion } from "three";
 
@@ -29,12 +30,12 @@ export const PREVIS_LEGACY_DEFAULT_ACTOR_COLOR = "#f1f3f5";
 export const PREVIS_ACTOR_COLORS = ["#2f7de1", "#d84949", "#dfae3f", "#34a276", "#8b5cf6", "#e879f9", "#f97316", "#06b6d4", "#84cc16", "#ec4899", "#a78bfa", "#fb7185", "#22d3ee", "#4ade80", "#facc15", "#f472b6", "#818cf8", "#34d399"] as const;
 
 export const PREVIS_ACTOR_ARCHETYPES = [
-    { value: "adult", label: "大人" },
-    { value: "child", label: "小孩" },
-    { value: "elderly", label: "老人" },
-    { value: "man", label: "男人" },
-    { value: "woman", label: "女人" },
-    { value: "monster", label: "怪兽" },
+    { value: "adult", label: translateStudio("studioCopy.s44dd6014a532") },
+    { value: "child", label: translateStudio("studioCopy.s88e5ff9c39ad") },
+    { value: "elderly", label: translateStudio("studioCopy.s94c14736de4e") },
+    { value: "man", label: translateStudio("studioCopy.sa68402d40477") },
+    { value: "woman", label: translateStudio("studioCopy.s7148666b21d6") },
+    { value: "monster", label: translateStudio("studioCopy.sf6ffd1246982") },
 ] as const;
 
 export function previsActorProfileForArchetype(archetype: PrevisActorArchetype = "adult"): PrevisActorProfile {
@@ -55,7 +56,7 @@ export function previsActorProfileForArchetype(archetype: PrevisActorArchetype =
 }
 
 export function previsActorArchetypeLabel(archetype?: PrevisObject["archetype"]) {
-    return PREVIS_ACTOR_ARCHETYPES.find((item) => item.value === archetype)?.label || "大人";
+    return PREVIS_ACTOR_ARCHETYPES.find((item) => item.value === archetype)?.label || translateStudio("studioCopy.s44dd6014a532");
 }
 
 export function resolvePrevisActorColor(color?: string) {
@@ -65,7 +66,7 @@ export function resolvePrevisActorColor(color?: string) {
 
 export const previsIdentityTransform = (position: PrevisVec3 = [0, 0, 0]): PrevisTransform => ({ position, rotation: [0, 0, 0], scale: [1, 1, 1] });
 
-export function createPrevisScene(title = "未命名场景"): PrevisScene {
+export function createPrevisScene(title = translateStudio("studioCopy.se5bd38f46b7c")): PrevisScene {
     const now = new Date().toISOString();
     const camera = createPrevisCamera();
     const shotId = nanoid();
@@ -77,17 +78,21 @@ export function createPrevisScene(title = "未命名场景"): PrevisScene {
         environmentIntensity: 0.7,
         environment: { mode: "color" },
         gridVisible: true,
-        objects: [createPrevisActor("演员 1", [0, 0, 0])],
+        objects: [createPrevisActor(translateStudio("studioCopy.s1457be35bc2e"), [0, 0, 0])],
         cameras: [camera],
-        lights: [createPrevisLight("directional", "主光", [4, 6, 4], 2.4), createPrevisLight("directional", "轮廓光", [-4, 3, -2], 1.1), createPrevisLight("ambient", "环境光", [0, 0, 0], 0.65)],
-        shots: [{ id: shotId, name: "镜头 1", cameraId: camera.id, duration: 5, fps: 24, aspectRatio: "9:16", shotSize: "medium", cameraMove: "static", prompt: "" }],
+        lights: [
+            createPrevisLight("directional", translateStudio("studioCopy.s39ec490c5cd8"), [4, 6, 4], 2.4),
+            createPrevisLight("directional", translateStudio("studioCopy.sf45076c644ca"), [-4, 3, -2], 1.1),
+            createPrevisLight("ambient", translateStudio("studioCopy.s0c171b220f38"), [0, 0, 0], 0.65),
+        ],
+        shots: [{ id: shotId, name: translateStudio("studioCopy.se27356dc869d"), cameraId: camera.id, duration: 5, fps: 24, aspectRatio: "9:16", shotSize: "medium", cameraMove: "static", prompt: "" }],
         activeShotId: shotId,
         createdAt: now,
         updatedAt: now,
     };
 }
 
-export function createPrevisObject(primitive: PrevisObject["primitive"] = "box", name = "新对象", position: PrevisVec3 = [0, 0.5, 0], color = "#8795a5"): PrevisObject {
+export function createPrevisObject(primitive: PrevisObject["primitive"] = "box", name = translateStudio("studioCopy.s590832b0cdcc"), position: PrevisVec3 = [0, 0.5, 0], color = "#8795a5"): PrevisObject {
     return {
         id: nanoid(),
         name,
@@ -104,7 +109,7 @@ export function createPrevisObject(primitive: PrevisObject["primitive"] = "box",
     };
 }
 
-export function createPrevisActor(name = "演员", position: PrevisVec3 = [0, 0, 0], color: string = PREVIS_ACTOR_COLORS[0], archetype: PrevisObject["archetype"] = "adult"): PrevisObject {
+export function createPrevisActor(name = translateStudio("studioCopy.s64c9568e6a84"), position: PrevisVec3 = [0, 0, 0], color: string = PREVIS_ACTOR_COLORS[0], archetype: PrevisObject["archetype"] = "adult"): PrevisObject {
     return {
         ...createPrevisObject("box", name, position, color),
         kind: "actor",
@@ -140,7 +145,7 @@ export function createPrevisLayoutObject(input: { name: string; layout: PrevisLa
     return { ...createPrevisObject("box", input.name, [0, 0, 0], "#8795a5"), kind: "layout", primitive: undefined, layout: input.layout };
 }
 
-export function createPrevisCamera(name = "主摄影机"): PrevisCamera {
+export function createPrevisCamera(name = translateStudio("studioCopy.se655b2aef84d")): PrevisCamera {
     return { id: nanoid(), name, transform: previsIdentityTransform([4.8, 2.7, 6.8]), target: [0, 1, 0], focalLength: 35, fov: 50, aperture: 2.8, focusDistance: 5, near: 0.05, far: 500, keyframes: [], motionPath: undefined };
 }
 
@@ -151,7 +156,7 @@ export function resolvePrevisAspectRatio(value?: PrevisAspectRatio) {
 }
 
 export function uniquePrevisName(existing: readonly string[], requested: string) {
-    const base = requested.trim() || "对象";
+    const base = requested.trim() || translateStudio("studioCopy.s53f92c063963");
     if (!existing.includes(base)) return base;
     let index = 2;
     while (existing.includes(`${base} ${index}`)) index += 1;
@@ -336,55 +341,55 @@ export function previsBoneLabel(bone: string) {
     return (
         (
             {
-                hips: "骨盆",
-                spine: "脊柱",
-                chest: "胸腔",
-                neck: "颈部",
-                head: "头部",
-                leftShoulder: "左肩",
-                leftUpperArm: "左上臂",
-                leftLowerArm: "左前臂",
-                leftHand: "左手",
-                rightShoulder: "右肩",
-                rightUpperArm: "右上臂",
-                rightLowerArm: "右前臂",
-                rightHand: "右手",
-                leftUpperLeg: "左大腿",
-                leftLowerLeg: "左小腿",
-                leftFoot: "左脚",
-                rightUpperLeg: "右大腿",
-                rightLowerLeg: "右小腿",
-                rightFoot: "右脚",
-                leftThumb1: "左拇指·根",
-                leftThumb2: "左拇指·中",
-                leftThumb3: "左拇指·尖",
-                leftIndex1: "左食指·根",
-                leftIndex2: "左食指·中",
-                leftIndex3: "左食指·尖",
-                leftMiddle1: "左中指·根",
-                leftMiddle2: "左中指·中",
-                leftMiddle3: "左中指·尖",
-                leftRing1: "左无名指·根",
-                leftRing2: "左无名指·中",
-                leftRing3: "左无名指·尖",
-                leftPinky1: "左小指·根",
-                leftPinky2: "左小指·中",
-                leftPinky3: "左小指·尖",
-                rightThumb1: "右拇指·根",
-                rightThumb2: "右拇指·中",
-                rightThumb3: "右拇指·尖",
-                rightIndex1: "右食指·根",
-                rightIndex2: "右食指·中",
-                rightIndex3: "右食指·尖",
-                rightMiddle1: "右中指·根",
-                rightMiddle2: "右中指·中",
-                rightMiddle3: "右中指·尖",
-                rightRing1: "右无名指·根",
-                rightRing2: "右无名指·中",
-                rightRing3: "右无名指·尖",
-                rightPinky1: "右小指·根",
-                rightPinky2: "右小指·中",
-                rightPinky3: "右小指·尖",
+                hips: translateStudio("studioCopy.s8eb41020975b"),
+                spine: translateStudio("studioCopy.sab137b0fb341"),
+                chest: translateStudio("studioCopy.sd6687f5fb129"),
+                neck: translateStudio("studioCopy.s16a569a44d76"),
+                head: translateStudio("studioCopy.sae549a2e68a7"),
+                leftShoulder: translateStudio("studioCopy.s97516055bb41"),
+                leftUpperArm: translateStudio("studioCopy.s5f55b2c1eca5"),
+                leftLowerArm: translateStudio("studioCopy.sec1bf109f6bc"),
+                leftHand: translateStudio("studioCopy.sdd393f376304"),
+                rightShoulder: translateStudio("studioCopy.s5238c795e0e2"),
+                rightUpperArm: translateStudio("studioCopy.s2998085b6e1a"),
+                rightLowerArm: translateStudio("studioCopy.sf988b857c065"),
+                rightHand: translateStudio("studioCopy.sf4fdd40c6b4c"),
+                leftUpperLeg: translateStudio("studioCopy.sc6ebc8b32a07"),
+                leftLowerLeg: translateStudio("studioCopy.s13a94485b94f"),
+                leftFoot: translateStudio("studioCopy.se9193b45a2f6"),
+                rightUpperLeg: translateStudio("studioCopy.s661625652fbc"),
+                rightLowerLeg: translateStudio("studioCopy.s772fe62ea22c"),
+                rightFoot: translateStudio("studioCopy.s4c38c81ac40b"),
+                leftThumb1: translateStudio("studioCopy.se455536f53c0"),
+                leftThumb2: translateStudio("studioCopy.s9eb4e70cdaad"),
+                leftThumb3: translateStudio("studioCopy.s7c0c004877bc"),
+                leftIndex1: translateStudio("studioCopy.se98b484118e5"),
+                leftIndex2: translateStudio("studioCopy.se024240b9422"),
+                leftIndex3: translateStudio("studioCopy.s07dd27ff8f74"),
+                leftMiddle1: translateStudio("studioCopy.sd47b49f75c3e"),
+                leftMiddle2: translateStudio("studioCopy.s65fb3893a5b4"),
+                leftMiddle3: translateStudio("studioCopy.sd37a19b29db0"),
+                leftRing1: translateStudio("studioCopy.sd7c9aa9f3cca"),
+                leftRing2: translateStudio("studioCopy.sa53ca5cd353e"),
+                leftRing3: translateStudio("studioCopy.s9e36209ce143"),
+                leftPinky1: translateStudio("studioCopy.saf4ec553efb6"),
+                leftPinky2: translateStudio("studioCopy.s36fc60ac7398"),
+                leftPinky3: translateStudio("studioCopy.sf151871a32d0"),
+                rightThumb1: translateStudio("studioCopy.s45fe2869b365"),
+                rightThumb2: translateStudio("studioCopy.s83a3b331e1c9"),
+                rightThumb3: translateStudio("studioCopy.s2906c6d98ccd"),
+                rightIndex1: translateStudio("studioCopy.s3db721b2cac2"),
+                rightIndex2: translateStudio("studioCopy.sda84ccc86131"),
+                rightIndex3: translateStudio("studioCopy.s948920c22baf"),
+                rightMiddle1: translateStudio("studioCopy.se55037b34c3b"),
+                rightMiddle2: translateStudio("studioCopy.s7260f0da513e"),
+                rightMiddle3: translateStudio("studioCopy.s35b2fb608ae6"),
+                rightRing1: translateStudio("studioCopy.s376f3efc3bdb"),
+                rightRing2: translateStudio("studioCopy.s3a7166266b41"),
+                rightRing3: translateStudio("studioCopy.s902f4550f95c"),
+                rightPinky1: translateStudio("studioCopy.s7afea3149b6d"),
+                rightPinky2: translateStudio("studioCopy.s3f1b0ce50694"),
+                rightPinky3: translateStudio("studioCopy.scdb5affc061d"),
             } as Record<string, string>
         )[bone] || bone
     );
@@ -393,27 +398,27 @@ export function previsBoneLabel(bone: string) {
 export function previsPoseLabel(pose: PrevisPose) {
     return (
         {
-            neutral: "自然",
-            stand: "站立",
-            t_pose: "T 型",
-            walk: "行走",
-            run: "跑步",
-            sit: "坐姿",
-            squat: "蹲下",
-            kneel_single: "单膝跪",
-            kneel_double: "双膝跪",
-            hands_hips: "叉腰",
-            lean: "倚靠",
-            bow: "鞠躬",
-            think: "思考",
-            fight: "格斗",
-            kick: "踢球",
-            throw: "投掷",
-            push: "推进",
-            wave: "招手",
-            reach: "伸手",
-            arms_crossed: "抱臂",
-            phone: "看手机",
+            neutral: translateStudio("studioCopy.s4f1240839836"),
+            stand: translateStudio("studioCopy.s464fbc400e8a"),
+            t_pose: translateStudio("studioCopy.s221adf01ca40"),
+            walk: translateStudio("studioCopy.s65b5d7cf7468"),
+            run: translateStudio("studioCopy.s591052c73349"),
+            sit: translateStudio("studioCopy.s9f5a6eca3399"),
+            squat: translateStudio("studioCopy.s8054d404ca33"),
+            kneel_single: translateStudio("studioCopy.s4eb4619ed2d2"),
+            kneel_double: translateStudio("studioCopy.s23209eb3a1c8"),
+            hands_hips: translateStudio("studioCopy.sb7e82098b30a"),
+            lean: translateStudio("studioCopy.sd5fe330b48b2"),
+            bow: translateStudio("studioCopy.s9dd94a11d9c7"),
+            think: translateStudio("studioCopy.s8cf0105d35ee"),
+            fight: translateStudio("studioCopy.s6efa526f558b"),
+            kick: translateStudio("studioCopy.s07fb68a19df0"),
+            throw: translateStudio("studioCopy.s9d1ca4b9b361"),
+            push: translateStudio("studioCopy.se0ff6ac57af5"),
+            wave: translateStudio("studioCopy.s7c9e37acfca5"),
+            reach: translateStudio("studioCopy.sdeb264fd6ee4"),
+            arms_crossed: translateStudio("studioCopy.s82cd57f39aaf"),
+            phone: translateStudio("studioCopy.s1ffb4cfdd290"),
         } as Record<PrevisPose, string>
     )[pose];
 }
@@ -467,18 +472,18 @@ export function previsPoseBoneDeltas(pose: PrevisPose): Partial<Record<PrevisHum
 export function previsColorLabel(value: string) {
     const hsl = { h: 0, s: 0, l: 0 };
     new Color(value).getHSL(hsl);
-    if (hsl.l >= 0.86 && hsl.s <= 0.2) return "白色";
-    if (hsl.l <= 0.18) return "黑色";
-    if (hsl.s <= 0.16) return hsl.l >= 0.52 ? "浅灰色" : "深灰色";
+    if (hsl.l >= 0.86 && hsl.s <= 0.2) return translateStudio("studioCopy.sf56e7eff58bf");
+    if (hsl.l <= 0.18) return translateStudio("studioCopy.sed7d2c54184b");
+    if (hsl.s <= 0.16) return hsl.l >= 0.52 ? translateStudio("studioCopy.se7f192b2d7e8") : translateStudio("studioCopy.sff95d5030390");
     const hue = hsl.h * 360;
-    if (hue < 18 || hue >= 345) return "红色";
-    if (hue < 48) return "橙色";
-    if (hue < 72) return "黄色";
-    if (hue < 165) return "绿色";
-    if (hue < 195) return "青色";
-    if (hue < 255) return "蓝色";
-    if (hue < 290) return "紫色";
-    return "粉色";
+    if (hue < 18 || hue >= 345) return translateStudio("studioCopy.s789f61dbfcc7");
+    if (hue < 48) return translateStudio("studioCopy.saa1e899dd357");
+    if (hue < 72) return translateStudio("studioCopy.sd451c07d739b");
+    if (hue < 165) return translateStudio("studioCopy.s30c83dc25b12");
+    if (hue < 195) return translateStudio("studioCopy.sd76f2cfec994");
+    if (hue < 255) return translateStudio("studioCopy.s67035e6b7f82");
+    if (hue < 290) return translateStudio("studioCopy.s2ed9c6fabac2");
+    return translateStudio("studioCopy.sdbd379b39f0d");
 }
 
 function poseQuaternion(x: number, y: number, z: number): PrevisQuat {

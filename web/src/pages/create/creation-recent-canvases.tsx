@@ -114,7 +114,7 @@ export function CreationRecentCanvases({ onRequireLogin }: { onRequireLogin: () 
                                 <span className="creation-canvas-copy">
                                     <strong>{project.title || t("create.recent.untitledCanvas")}</strong>
                                     <small>
-                                        {t("create.recent.nodeCount", { count: project.nodeCount })} · <RelativeTime value={project.updatedAt} />
+                                        {t("studio.nodeCount", { count: project.nodeCount })} · <RelativeTime value={project.updatedAt} />
                                     </small>
                                 </span>
                             </Link>

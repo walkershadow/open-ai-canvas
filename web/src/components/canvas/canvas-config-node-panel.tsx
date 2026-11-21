@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Input, InputNumber, Segmented, Slider } from "antd";
 import { Tooltip } from "@/components/ui/base/tooltip";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -71,20 +72,20 @@ type WorkflowSelectOption = {
 };
 
 const videoOperationOptions: Array<{ label: string; value: CanvasVideoEditOperation }> = [
-    { label: "文生视频", value: "text_to_video" },
-    { label: "图生视频", value: "image_to_video" },
-    { label: "全模态参考", value: "reference_to_video" },
-    { label: "视频续写", value: "extend" },
-    { label: "局部修改", value: "inpaint" },
-    { label: "元素替换", value: "replace_element" },
-    { label: "运镜调整", value: "camera_motion" },
-    { label: "风格迁移", value: "style_transfer" },
-    { label: "音频生视频", value: "audio_to_video" },
-    { label: "版本对比", value: "compare_versions" },
+    { label: translateStudio("studioCopy.s0ea604fc4a26"), value: "text_to_video" },
+    { label: translateStudio("studioCopy.s840231c9f408"), value: "image_to_video" },
+    { label: translateStudio("studioCopy.s885f1a3a47c7"), value: "reference_to_video" },
+    { label: translateStudio("studioCopy.s6042c5e9e4e0"), value: "extend" },
+    { label: translateStudio("studioCopy.sa8785a41828d"), value: "inpaint" },
+    { label: translateStudio("studioCopy.s4189fcea4294"), value: "replace_element" },
+    { label: translateStudio("studioCopy.sd3b5668bea7a"), value: "camera_motion" },
+    { label: translateStudio("studioCopy.s1eb36e02abf9"), value: "style_transfer" },
+    { label: translateStudio("studioCopy.sce8c82b6b325"), value: "audio_to_video" },
+    { label: translateStudio("studioCopy.s775e93f78b48"), value: "compare_versions" },
 ];
 
 function capabilityLabel(capability: RunningHubCapability) {
-    return capability === "video" ? "视频" : capability === "audio" ? "音频" : "图片";
+    return capability === "video" ? translateStudio("studioCopy.sc20f7618d330") : capability === "audio" ? translateStudio("studioCopy.s296c632ec857") : translateStudio("studioCopy.sd24c10d37db0");
 }
 
 function runningHubWorkflowKind(workflow: RunningHubWorkflow): RunningHubWorkflowKind {
@@ -183,8 +184,8 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
     const runningHubApps = runningHubEntries.filter((item) => item.kind === "app");
     const runningHubWorkflows = runningHubEntries.filter((item) => item.kind === "workflow");
     const runningHubOptions: WorkflowSelectOption[] = [
-        ...(runningHubApps.length ? [{ label: <WorkflowOptionGroupLabel label="AI 应用" count={runningHubApps.length} />, options: runningHubApps }] : []),
-        ...(runningHubWorkflows.length ? [{ label: <WorkflowOptionGroupLabel label="工作流" count={runningHubWorkflows.length} />, options: runningHubWorkflows }] : []),
+        ...(runningHubApps.length ? [{ label: <WorkflowOptionGroupLabel label={translateStudio("studioCopy.sa68d50421144")} count={runningHubApps.length} />, options: runningHubApps }] : []),
+        ...(runningHubWorkflows.length ? [{ label: <WorkflowOptionGroupLabel label={translateStudio("studioCopy.sc71d0bca46eb")} count={runningHubWorkflows.length} />, options: runningHubWorkflows }] : []),
     ];
     const chipStyle = { background: theme.node.fill, color: theme.node.text };
     const hasAnyInput = Boolean(inputSummary.textCount || inputSummary.imageCount || inputSummary.videoCount || inputSummary.audioCount || inputSummary.characterCount);
@@ -199,15 +200,15 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
             : "") ||
         (workflowProvider === "runninghub"
             ? !workflowProviderPluginEnabled(runtimeStatuses, "runninghub")
-                ? "RunningHub 工作流插件未启用"
+                ? translateStudio("studioCopy.s837c4916a49a")
                 : !globalConfig.runningHub.enabled
-                  ? "请先在设置中启用 RunningHub"
+                  ? translateStudio("studioCopy.sf3d2752a8a1c")
                   : !node.metadata?.runningHubWorkflowId
-                    ? `请选择${capabilityLabel(workflowCapability)}工作流或 App`
+                    ? translateStudio("studioCopy.s3528e29ca501", { p0: capabilityLabel(workflowCapability) })
                     : !selectedRunningHubWorkflow
-                      ? "当前画布引用的 RunningHub 条目已不存在，请重新选择"
+                      ? translateStudio("studioCopy.s9d6534339504")
                       : selectedRunningHubCapability !== workflowCapability
-                        ? `当前条目用途为${capabilityLabel(selectedRunningHubCapability || "image")}，请切换画布模式或重新选择条目`
+                        ? translateStudio("studioCopy.s0624d65a5270", { p0: capabilityLabel(selectedRunningHubCapability || "image") })
                         : undefined
             : undefined);
     const canGenerate = (hasComposerContent || (mode === "audio" ? inputSummary.textCount > 0 : hasAnyInput)) && !capabilityError;
@@ -215,10 +216,10 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
     return (
         <div className="canvas-config-node-panel thin-scrollbar flex h-full w-full cursor-move flex-col gap-4 overflow-y-auto px-4 pb-4 pt-8 text-sm" style={{ color: theme.node.text }} onWheel={(event) => event.stopPropagation()}>
             <div className="flex min-h-9 items-center justify-between gap-3">
-                <div className="shrink-0 text-sm font-semibold">{simpleMode ? "快速生成" : workflowProvider === "model" ? "生成配置" : "工作流生成"}</div>
+                <div className="shrink-0 text-sm font-semibold">{simpleMode ? translateStudio("studioCopy.s893819bb34b0") : workflowProvider === "model" ? translateStudio("studioCopy.s6c8ceaa91eff") : translateStudio("studioCopy.s61ba7caf0e2e")}</div>
                 {simpleMode ? (
                     <span className="rounded-md px-2 py-1 text-[var(--fs-tiny)]" style={{ background: theme.node.fill, color: theme.node.muted }}>
-                        自动配置
+                        {translateStudio("studioCopy.s83550872e202")}
                     </span>
                 ) : (
                     <div className="cursor-default" data-canvas-no-zoom onMouseDown={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
@@ -233,7 +234,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
                                     label: (
                                         <span className="inline-flex items-center gap-1">
                                             <ImageIcon className="size-3.5" />
-                                            生图
+                                            {translateStudio("studioCopy.s79f2577b0e0a")}
                                         </span>
                                     ),
                                 },
@@ -242,7 +243,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
                                     label: (
                                         <span className="inline-flex items-center gap-1">
                                             <Video className="size-3.5" />
-                                            视频
+                                            {translateStudio("studioCopy.sc20f7618d330")}
                                         </span>
                                     ),
                                 },
@@ -251,7 +252,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
                                     label: (
                                         <span className="inline-flex items-center gap-1">
                                             <Music2 className="size-3.5" />
-                                            音频
+                                            {translateStudio("studioCopy.s296c632ec857")}
                                         </span>
                                     ),
                                 },
@@ -262,11 +263,11 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
             </div>
 
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <InputChip label="提示词" value={`${inputSummary.textCount} 个`} style={chipStyle} />
-                <InputChip label="参考图" value={`${inputSummary.imageCount} 张`} style={chipStyle} />
-                <InputChip label="参考视频" value={`${inputSummary.videoCount} 个`} style={chipStyle} />
-                <InputChip label="参考音频" value={`${inputSummary.audioCount} 个`} style={chipStyle} />
-                {inputSummary.characterCount ? <InputChip label="角色卡" value={`${inputSummary.characterCount} 个`} style={chipStyle} /> : null}
+                <InputChip label={translateStudio("studioCopy.s4b47dbae97ba")} value={translateStudio("studioCopy.s337122621469", { p0: inputSummary.textCount })} style={chipStyle} />
+                <InputChip label={translateStudio("studioCopy.se8a1ec993427")} value={translateStudio("studioCopy.se763e9d694e1", { p0: inputSummary.imageCount })} style={chipStyle} />
+                <InputChip label={translateStudio("studioCopy.s6ae00de796e0")} value={translateStudio("studioCopy.s337122621469", { p0: inputSummary.videoCount })} style={chipStyle} />
+                <InputChip label={translateStudio("studioCopy.s244b7fda3072")} value={translateStudio("studioCopy.s337122621469", { p0: inputSummary.audioCount })} style={chipStyle} />
+                {inputSummary.characterCount ? <InputChip label={translateStudio("studioCopy.sb2fc88ef97b3")} value={translateStudio("studioCopy.s337122621469", { p0: inputSummary.characterCount })} style={chipStyle} /> : null}
             </div>
 
             <button
@@ -280,9 +281,9 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
                     {simpleMode ? <MessageSquare className="size-3.5" /> : <SlidersHorizontal className="size-3.5" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                    <span className="block text-[var(--fs-label)] font-semibold">{simpleMode ? "编辑生成内容" : "组装提示词"}</span>
+                    <span className="block text-[var(--fs-label)] font-semibold">{simpleMode ? translateStudio("studioCopy.s9dc97d493a78") : translateStudio("studioCopy.s2a1083839501")}</span>
                     <span className="block truncate text-[var(--fs-tiny)]" style={{ color: theme.node.muted }}>
-                        {hasComposerContent ? "已填写，可继续编辑或引用素材" : "输入提示词，或用 @ 引用连接素材"}
+                        {hasComposerContent ? translateStudio("studioCopy.s9e964655c70b") : translateStudio("studioCopy.sdfa9d1b85f06")}
                     </span>
                 </span>
                 <ChevronDown className="size-3.5 -rotate-90 opacity-45 transition-opacity duration-150 group-hover:opacity-80" />
@@ -293,31 +294,31 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
                     <div
                         className="flex h-9 min-w-0 items-center gap-2 rounded-lg border px-2 text-[var(--fs-label)]"
                         style={{ background: theme.node.fill, borderColor: theme.node.stroke, color: theme.node.text }}
-                        title="已连接的图片、视频和音频会按当前工作流字段映射自动传入"
+                        title={translateStudio("studioCopy.s6aee107bc69d")}
                     >
                         <ImageIcon className="size-3.5 shrink-0 opacity-75" />
-                        <span className="shrink-0 font-medium">全能参考</span>
-                        <span className="min-w-0 truncate opacity-60">已连接媒体自动映射</span>
+                        <span className="shrink-0 font-medium">{translateStudio("studioCopy.s47c8726b74ff")}</span>
+                        <span className="min-w-0 truncate opacity-60">{translateStudio("studioCopy.sd5cde7fb9104")}</span>
                     </div>
                 </div>
             ) : null}
 
             {simpleMode ? (
                 <div className="rounded-lg px-3 py-2 text-[var(--fs-label)]" style={{ background: theme.node.fill, color: theme.node.muted }}>
-                    将使用当前默认模型与生成参数
+                    {translateStudio("studioCopy.sf88ed2c01af0")}
                 </div>
             ) : (
                 <div className="flex min-w-0 flex-col gap-3">
                     <div className="flex items-center gap-3" data-canvas-no-zoom onMouseDown={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
                         <span className="shrink-0 text-[var(--fs-tiny)] font-medium" style={{ color: theme.node.muted }}>
-                            生成来源
+                            {translateStudio("studioCopy.s279fff1a6d84")}
                         </span>
                         <Segmented
                             block
                             size="small"
                             className="canvas-config-provider min-w-0 flex-1"
                             value={workflowProvider}
-                            options={[{ label: "模型", value: "model" }, ...(workflowProviderPluginEnabled(runtimeStatuses, "runninghub") ? [{ label: "RunningHub", value: "runninghub" }] : [])]}
+                            options={[{ label: translateStudio("studioCopy.sc98e118e0a43"), value: "model" }, ...(workflowProviderPluginEnabled(runtimeStatuses, "runninghub") ? [{ label: "RunningHub", value: "runninghub" }] : [])]}
                             onChange={(value) => {
                                 const nextProvider = value as "model" | "runninghub";
                                 if (nextProvider === "model") {
@@ -325,7 +326,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
                                     return;
                                 }
                                 if (nextProvider === "runninghub") {
-                                    onConfigChange(node.id, { workflowProvider: "runninghub", workflowTitle: "RunningHub 工作流", workflowParameters: {} });
+                                    onConfigChange(node.id, { workflowProvider: "runninghub", workflowTitle: translateStudio("studioCopy.s010a4bb6dc04"), workflowParameters: {} });
                                 }
                             }}
                         />
@@ -335,8 +336,12 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
                             <Select<string, WorkflowSelectOption>
                                 className="canvas-compact-control !h-9 w-full"
                                 value={selectedRunningHubWorkflow ? runningHubWorkflowEntryKey(selectedRunningHubWorkflow) : undefined}
-                                title={selectedRunningHubWorkflow ? `${selectedRunningHubWorkflow.kind === "app" ? "App" : "工作流"} · ${selectedRunningHubWorkflow.title || selectedRunningHubWorkflow.workflowId}` : undefined}
-                                placeholder={`选择${capabilityLabel(workflowCapability)}工作流或 App`}
+                                title={
+                                    selectedRunningHubWorkflow
+                                        ? `${selectedRunningHubWorkflow.kind === "app" ? "App" : translateStudio("studioCopy.sc71d0bca46eb")} · ${selectedRunningHubWorkflow.title || selectedRunningHubWorkflow.workflowId}`
+                                        : undefined
+                                }
+                                placeholder={translateStudio("studioCopy.s2273ca8d3789", { p0: capabilityLabel(workflowCapability) })}
                                 showSearch
                                 options={runningHubOptions}
                                 optionFilterProp="label"
@@ -345,7 +350,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
                                     const workflow = runningHubEntries.find((item) => item.value === selected.value);
                                     return <WorkflowSelectedLabel kind={workflow?.kind || "workflow"} label={workflow?.label || String(selected.label || "")} />;
                                 }}
-                                notFoundContent={`暂无${capabilityLabel(workflowCapability)}工作流`}
+                                notFoundContent={translateStudio("studioCopy.s13fc3feed3b7", { p0: capabilityLabel(workflowCapability) })}
                                 popupMatchSelectWidth={false}
                                 virtual={false}
                                 listHeight={320}
@@ -377,13 +382,13 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, onConfigC
                     {isRunning ? (
                         <>
                             <LoaderCircle className="size-4 animate-spin" />
-                            <span>生成中</span>
+                            <span>{translateStudio("studioCopy.s969ef41f7e5b")}</span>
                         </>
                     ) : (
                         <>
-                            <span>生成</span>
+                            <span>{translateStudio("studioCopy.s1ad1463fe16f")}</span>
                             <Play className="size-4" />
-                            <span>开始生成</span>
+                            <span>{translateStudio("studioCopy.s59dd45d315c9")}</span>
                         </>
                     )}
                 </span>
@@ -427,17 +432,20 @@ export function WorkflowParameterControls({
         <div className="flex min-w-0 flex-col gap-2 rounded-lg px-2 py-2" style={{ background: theme.node.fill }} data-canvas-no-zoom onMouseDown={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
             <div className="flex h-7 min-w-0 items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2 text-[var(--fs-tiny)]" style={{ color: theme.node.muted }}>
-                    <span className="font-semibold">工作流参数</span>
-                    <span>{fields.length} 项</span>
+                    <span className="font-semibold">{translateStudio("studioCopy.s713817099b36")}</span>
+                    <span>
+                        {fields.length}
+                        {translateStudio("studioCopy.s49ccde43a154")}
+                    </span>
                 </div>
-                <Tooltip title={expanded ? "折叠工作流参数" : "展开工作流参数"}>
+                <Tooltip title={expanded ? translateStudio("studioCopy.s84b71accf3a1") : translateStudio("studioCopy.s8f742cbc8977")}>
                     <Button
                         type="text"
                         size="small"
                         className="!size-7 !shrink-0 !p-0"
                         icon={<ChevronDown className={`size-3.5 transition-transform ${expanded ? "" : "-rotate-90"}`} />}
                         aria-expanded={expanded}
-                        aria-label={expanded ? "折叠工作流参数" : "展开工作流参数"}
+                        aria-label={expanded ? translateStudio("studioCopy.s84b71accf3a1") : translateStudio("studioCopy.s8f742cbc8977")}
                         onMouseDown={(event) => event.stopPropagation()}
                         onClick={() => setExpanded((current) => !current)}
                     />
@@ -520,7 +528,7 @@ export function WorkflowParameterControls({
                               <div className={field.randomEnabled ? "grid min-w-0 grid-cols-[minmax(0,1fr)_28px] items-center gap-1" : "min-w-0"}>
                                   {control}
                                   {field.randomEnabled ? (
-                                      <Tooltip title={randomEnabled ? "每次生成使用随机值，点击改为固定值" : "当前使用固定值，点击恢复随机"}>
+                                      <Tooltip title={randomEnabled ? translateStudio("studioCopy.sb429be353b0f") : translateStudio("studioCopy.s88904d187e22")}>
                                           <Button
                                               type="text"
                                               size="small"

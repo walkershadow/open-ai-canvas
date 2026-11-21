@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { agentNodeEntranceDelay } from "@/lib/canvas/agent-canvas-entrance";
@@ -398,10 +399,10 @@ export const CanvasNode = React.memo(function CanvasNode({
                                 event.stopPropagation();
                                 onOpenTextEditor?.(data);
                             }}
-                            aria-label="放大编辑文本"
+                            aria-label={translateStudio("studioCopy.s1c2b2875e7ee")}
                         >
                             <Maximize2 className="size-3.5" />
-                            放大编辑
+                            {translateStudio("studioCopy.s857b73853b9e")}
                         </button>
                     </div>
                 ) : null}
@@ -425,28 +426,40 @@ export const CanvasNode = React.memo(function CanvasNode({
                 {showChrome && isBatchChild && !readOnly && (hasImageContent || data.metadata?.status === "error") && (hovered || isSelected) ? (
                     <div className="absolute inset-x-0 bottom-2 z-[var(--node-z-overlay)] flex justify-center" onMouseDown={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
                         <div className="flex items-center gap-0.5 rounded-[var(--r-md)] border px-1 py-1 backdrop-blur-xl" style={{ background: `${theme.toolbar.panel}e6`, borderColor: theme.toolbar.border }}>
-                            {hasImageContent ? <BatchChildActionButton theme={theme} label="下载图片" icon={<Download className="size-3.5" />} onClick={() => downloadNode?.(data)} /> : null}
-                            {hasImageContent ? <BatchChildActionButton theme={theme} label="创建副本" icon={<Copy className="size-3.5" />} onClick={() => duplicateNode?.(data)} /> : null}
+                            {hasImageContent ? <BatchChildActionButton theme={theme} label={translateStudio("studioCopy.s8894375c4014")} icon={<Download className="size-3.5" />} onClick={() => downloadNode?.(data)} /> : null}
+                            {hasImageContent ? <BatchChildActionButton theme={theme} label={translateStudio("studioCopy.sf6825f1e73a1")} icon={<Copy className="size-3.5" />} onClick={() => duplicateNode?.(data)} /> : null}
                             {hasImageContent && !data.metadata?.imageLayer && !data.metadata?.layerExtraction ? (
                                 <BatchChildActionButton
                                     theme={theme}
-                                    label={batchPrimary ? "当前主图" : "设为主图"}
+                                    label={batchPrimary ? translateStudio("studioCopy.s9afde9b183f3") : translateStudio("studioCopy.s5713527328d7")}
                                     icon={<Star className={`size-3.5 ${batchPrimary ? "fill-current" : ""}`} style={{ color: theme.accent.primary }} />}
                                     onClick={() => onSetBatchPrimary?.(data)}
                                 />
                             ) : null}
-                            {data.metadata?.status === "error" && canResyncTask ? <BatchChildActionButton theme={theme} label="重新获取结果" icon={<RefreshCw className="size-3.5" />} onClick={() => onReloadResource?.(data)} /> : null}
-                            {data.metadata?.status === "error" ? (
-                                <BatchChildActionButton theme={theme} label={data.metadata?.taskCanRecoverMedia ? "重新保存" : "重新生成"} icon={<RotateCcw className="size-3.5" />} onClick={() => onRetry?.(data)} />
+                            {data.metadata?.status === "error" && canResyncTask ? (
+                                <BatchChildActionButton theme={theme} label={translateStudio("studioCopy.s76f94fc9d4f9")} icon={<RefreshCw className="size-3.5" />} onClick={() => onReloadResource?.(data)} />
                             ) : null}
-                            {data.metadata?.status === "error" ? <BatchChildActionButton theme={theme} label="删除" icon={<Trash2 className="size-3.5" />} danger onClick={() => deleteNode?.(data)} /> : null}
+                            {data.metadata?.status === "error" ? (
+                                <BatchChildActionButton
+                                    theme={theme}
+                                    label={data.metadata?.taskCanRecoverMedia ? translateStudio("studioCopy.se188062da724") : translateStudio("studioCopy.s3221a042ea36")}
+                                    icon={<RotateCcw className="size-3.5" />}
+                                    onClick={() => onRetry?.(data)}
+                                />
+                            ) : null}
+                            {data.metadata?.status === "error" ? <BatchChildActionButton theme={theme} label={translateStudio("studioCopy.s2f9daa828907")} icon={<Trash2 className="size-3.5" />} danger onClick={() => deleteNode?.(data)} /> : null}
                         </div>
                     </div>
                 ) : null}
                 {/* 批次主图位（折叠根节点封面）常驻下载按钮 */}
                 {showChrome && isBatchRoot && hasImageContent && !readOnly && (!data.metadata?.imageLayerGroup?.compositeStatus || data.metadata.imageLayerGroup.compositeStatus === "ready") ? (
                     <div className="absolute bottom-2 right-2 z-[var(--node-z-overlay)]" onMouseDown={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
-                        <BatchChildActionButton theme={theme} label={data.metadata?.imageLayerGroup ? "下载合成图" : "下载主图"} icon={<Download className="size-3.5" />} onClick={() => downloadNode?.(data)} />
+                        <BatchChildActionButton
+                            theme={theme}
+                            label={data.metadata?.imageLayerGroup ? translateStudio("studioCopy.scfab32fc6c48") : translateStudio("studioCopy.sedca8edf1bdb")}
+                            icon={<Download className="size-3.5" />}
+                            onClick={() => downloadNode?.(data)}
+                        />
                     </div>
                 ) : null}
                 {showChrome && (assetTags.length || showProducedModel || (showImageInfo && hasImageContent)) ? (
@@ -578,7 +591,7 @@ function ResourceStorageBadge({ storageKey, active, theme }: { storageKey?: stri
 function MediaVersionBadge({ node, theme, onOpen }: { node: CanvasNodeData; theme: CanvasTheme; onOpen: () => void }) {
     const total = node.metadata?.mediaVersions?.length || 0;
     const current = currentMediaVersion(node);
-    const label = current ? `当前 V${current.number}，共 ${total} 个版本，打开版本历史` : `共 ${total} 个历史版本，打开版本历史`;
+    const label = current ? translateStudio("studioCopy.s4df9d2af5dc0", { p0: current.number, p1: total }) : translateStudio("studioCopy.s89f522f2c70c", { p0: total });
     return (
         <button
             type="button"
@@ -604,7 +617,7 @@ function MediaVersionBadge({ node, theme, onOpen }: { node: CanvasNodeData; them
 
 // 精修画布：短剧侧已有更新的版本（例如流水线重新生成或在制作台上传），点击换成短剧当前的媒体。
 function DramaStaleBadge({ theme, onRefresh }: { theme: CanvasTheme; onRefresh?: () => void }) {
-    const label = "短剧侧已更新，点击同步最新版本";
+    const label = translateStudio("studioCopy.sed2073128e00");
     return (
         <button
             type="button"
@@ -621,14 +634,18 @@ function DramaStaleBadge({ theme, onRefresh }: { theme: CanvasTheme; onRefresh?:
             onPointerDown={(event) => event.stopPropagation()}
         >
             <span className="size-1.5 rounded-full" style={{ background: "var(--status-warning)" }} aria-hidden />
-            <span className="leading-none">短剧已更新</span>
+            <span className="leading-none">{translateStudio("studioCopy.s6bcf782327a3")}</span>
         </button>
     );
 }
 
 function NodeLockBadge({ theme }: { theme: CanvasTheme }) {
     return (
-        <span className="pointer-events-none grid size-7 shrink-0 place-items-center rounded-md border backdrop-blur" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.muted }} title="节点已锁定">
+        <span
+            className="pointer-events-none grid size-7 shrink-0 place-items-center rounded-md border backdrop-blur"
+            style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.muted }}
+            title={translateStudio("studioCopy.s3ce840f98731")}
+        >
             <Lock className="size-3.5" />
         </span>
     );
@@ -641,7 +658,7 @@ function BatchToggleBadge({ count, expanded, theme, onToggle }: { count: number;
             className="canvas-node-tool-button inline-flex h-7 shrink-0 items-center gap-1 rounded-md border px-2 text-[var(--fs-tiny)] font-semibold backdrop-blur-md"
             style={{ background: `${theme.toolbar.panel}d9`, borderColor: `${theme.toolbar.border}cc`, color: theme.node.text }}
             aria-expanded={expanded}
-            aria-label={expanded ? "收起图片组" : "展开图片组"}
+            aria-label={expanded ? translateStudio("studioCopy.s08d7b34bfa35") : translateStudio("studioCopy.scd63e8f78bdb")}
             onClick={(event) => {
                 event.stopPropagation();
                 onToggle();
@@ -663,7 +680,7 @@ function BatchPrimaryBadge({ visible, selected, theme, onSelect }: { visible: bo
             type="button"
             className={`canvas-node-tool-button inline-flex h-7 shrink-0 items-center gap-1 rounded-md border px-2 text-[var(--fs-tiny)] font-medium backdrop-blur-md transition-opacity ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
             style={{ background: theme.toolbar.panel, borderColor: selected ? theme.accent.primary : theme.toolbar.border, color: selected ? theme.accent.primary : theme.node.text }}
-            aria-label={selected ? "当前主图" : "设置为主图"}
+            aria-label={selected ? translateStudio("studioCopy.s9afde9b183f3") : translateStudio("studioCopy.s1f23ebc793ba")}
             aria-pressed={selected}
             onClick={(event) => {
                 event.stopPropagation();
@@ -673,7 +690,7 @@ function BatchPrimaryBadge({ visible, selected, theme, onSelect }: { visible: bo
             onPointerDown={(event) => event.stopPropagation()}
         >
             <Star className={`size-3 ${selected ? "fill-current" : ""}`} style={{ color: theme.accent.primary }} />
-            {selected ? "当前主图" : "主图"}
+            {selected ? translateStudio("studioCopy.s9afde9b183f3") : translateStudio("studioCopy.sc6a6d590a95d")}
         </button>
     );
 }
@@ -803,7 +820,7 @@ function NodeExternalHeader({
                             if (event.key === "Enter") event.currentTarget.blur();
                             if (event.key === "Escape") onCancel();
                         }}
-                        aria-label="节点名称"
+                        aria-label={translateStudio("studioCopy.s452c173a0686")}
                     />
                 ) : editable ? (
                     <button
@@ -811,7 +828,7 @@ function NodeExternalHeader({
                         className="group flex min-w-0 flex-1 items-center gap-1 rounded px-0.5 text-xs font-medium outline-none transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-1"
                         style={{ opacity: active ? 1 : 0.78, outlineColor: theme.node.muted }}
                         onClick={onEdit}
-                        aria-label={`编辑节点名称：${node.title}`}
+                        aria-label={translateStudio("studioCopy.s4b1983796562", { p0: node.title })}
                     >
                         <span className="min-w-0 flex-1 truncate" title={node.title}>
                             {node.title}
@@ -875,7 +892,7 @@ function NodeStatusBadge({ status }: { status: "loading" | "success" | "error" }
         return (
             <div className="canvas-node-status-chip" data-tone="loading" role="status">
                 <span className="canvas-node-status-chip-dot" aria-hidden="true" />
-                生成中
+                {translateStudio("studioCopy.s969ef41f7e5b")}
             </div>
         );
     }
@@ -883,14 +900,14 @@ function NodeStatusBadge({ status }: { status: "loading" | "success" | "error" }
         return (
             <div className="canvas-node-status-chip" data-tone="error">
                 <AlertCircle aria-hidden="true" strokeWidth={2} />
-                生成失败
+                {translateStudio("studioCopy.s470f92db3d64")}
             </div>
         );
     }
     return (
         <div className="canvas-node-status-chip" data-tone="success" role="status">
             <Check aria-hidden="true" strokeWidth={2.5} />
-            已完成
+            {translateStudio("studioCopy.sf28461bb49c8")}
         </div>
     );
 }
@@ -947,7 +964,7 @@ function ConnectionSideRail({ side, scale, theme, visible, onPointerDown }: { si
                 resetHandle();
             }}
             onPointerDown={(event) => onPointerDown(event, 0.5)}
-            aria-label={`${side === "left" ? "输入" : "输出"}连接点，单击创建节点或拖动连线`}
+            aria-label={translateStudio("studioCopy.s8edaa77e064a", { p0: side === "left" ? translateStudio("studioCopy.s2087c777c06f") : translateStudio("studioCopy.sfb04addb4c26") })}
         >
             <span
                 ref={handleRef}

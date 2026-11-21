@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 节点提示词面板的参考素材区：已连接参考的缩略图货架、自动 @ 引用工具与拖拽排序。
 
 import { Image as AntImage, Popover } from "antd";
@@ -40,8 +41,8 @@ export function ReferenceToolsPopover({
             content={
                 <div className="space-y-2">
                     <div>
-                        <div className="text-sm font-medium leading-5">智能引用</div>
-                        <div className="mt-0.5 text-xs leading-4 text-black/50 dark:text-white/50">输入素材序号或名称后按 Tab，可快速引用</div>
+                        <div className="text-sm font-medium leading-5">{translateStudio("studioCopy.s951589f8ad65")}</div>
+                        <div className="mt-0.5 text-xs leading-4 text-black/50 dark:text-white/50">{translateStudio("studioCopy.s03bd46260b0b")}</div>
                     </div>
                     <div className="flex min-h-6 items-center justify-between gap-3">
                         <div className="flex items-center gap-2 text-sm">
@@ -52,7 +53,7 @@ export function ReferenceToolsPopover({
                             type="button"
                             role="switch"
                             aria-checked={autoLinkEnabled}
-                            aria-label={autoLinkEnabled ? "关闭 AutoLink" : "开启 AutoLink"}
+                            aria-label={autoLinkEnabled ? translateStudio("studioCopy.s60db21e903c5") : translateStudio("studioCopy.s482826193aef")}
                             className="canvas-reference-autolink-switch relative inline-flex h-5 w-9 items-center rounded-full border transition-colors"
                             style={{ background: autoLinkEnabled ? `${accent}14` : "transparent", borderColor: autoLinkEnabled ? accent : "color-mix(in srgb, currentColor 22%, transparent)", color: accent }}
                             onClick={() => onAutoLinkEnabledChange(!autoLinkEnabled)}
@@ -68,21 +69,26 @@ export function ReferenceToolsPopover({
                         onClick={onAutoMention}
                     >
                         <AtSign className="size-3.5" />
-                        一键引用全文
+                        {translateStudio("studioCopy.s215fb9b76fbc")}
                     </button>
                 </div>
             }
         >
-            <button type="button" className={`canvas-node-composer-settings-trigger canvas-node-composer-reference-tools-trigger inline-flex shrink-0 items-center gap-1 ${compact ? "is-compact" : ""}`} aria-label="打开智能引用" title="智能引用">
+            <button
+                type="button"
+                className={`canvas-node-composer-settings-trigger canvas-node-composer-reference-tools-trigger inline-flex shrink-0 items-center gap-1 ${compact ? "is-compact" : ""}`}
+                aria-label={translateStudio("studioCopy.s012c9225d74a")}
+                title={translateStudio("studioCopy.s951589f8ad65")}
+            >
                 <SlidersHorizontal className="size-3.5" />
-                {!compact ? <span>引用</span> : null}
+                {!compact ? <span>{translateStudio("studioCopy.se0ec651f0dae")}</span> : null}
             </button>
         </Popover>
     );
 }
 
 export function referenceShelfHeading(references: CanvasResourceReference[]) {
-    const label = references.every((reference) => reference.kind === "image" || reference.kind === "character") ? "参考图" : "参考素材";
+    const label = references.every((reference) => reference.kind === "image" || reference.kind === "character") ? translateStudio("studioCopy.se8a1ec993427") : translateStudio("studioCopy.s2ce6edaf49f2");
     return `${label} · ${references.length}`;
 }
 
@@ -134,7 +140,7 @@ export function ConnectedReferenceShelf({
 
     return (
         <>
-            <div className="canvas-node-composer-references" role="group" aria-label="已连接素材">
+            <div className="canvas-node-composer-references" role="group" aria-label={translateStudio("studioCopy.s5abea8f52654")}>
                 <div className="canvas-node-composer-references-track thin-scrollbar">
                     {activeReferences.map((reference, index) => {
                         const canPreview = Boolean(reference.previewUrl) && (reference.kind === "image" || reference.kind === "character" || reference.kind === "video");
@@ -208,8 +214,8 @@ export function ConnectedReferenceShelf({
                                         type="button"
                                         className="canvas-node-reference-drag-handle"
                                         draggable
-                                        title={`拖动调整 ${reference.label} 的顺序`}
-                                        aria-label={`调整 ${reference.label} 的顺序；使用左右方向键也可移动`}
+                                        title={translateStudio("studioCopy.s1dffdc801efb", { p0: reference.label })}
+                                        aria-label={translateStudio("studioCopy.sa51450e5977d", { p0: reference.label })}
                                         onDragStart={(event) => {
                                             setDraggedReferenceId(reference.nodeId);
                                             event.dataTransfer.effectAllowed = "move";
@@ -233,8 +239,8 @@ export function ConnectedReferenceShelf({
                                     type="button"
                                     className="canvas-node-reference-preview"
                                     style={{ background: theme.toolbar.itemHover, color: theme.node.text, outlineColor: theme.node.activeStroke }}
-                                    title={canPreview ? `预览 ${reference.title}` : `插入 @${reference.label}`}
-                                    aria-label={canPreview ? `预览 ${reference.title}` : `插入 @${reference.label}`}
+                                    title={canPreview ? translateStudio("studioCopy.s5c6b155b9669", { p0: reference.title }) : translateStudio("studioCopy.s7b83c90c7c56", { p0: reference.label })}
+                                    aria-label={canPreview ? translateStudio("studioCopy.s5c6b155b9669", { p0: reference.title }) : translateStudio("studioCopy.s7b83c90c7c56", { p0: reference.label })}
                                     onClick={() => (canPreview ? setImagePreview(reference) : onInsert(reference))}
                                 >
                                     <ReferenceThumbnail reference={reference} />
@@ -244,7 +250,13 @@ export function ConnectedReferenceShelf({
                                         </span>
                                     ) : null}
                                 </button>
-                                <button type="button" className="canvas-node-reference-label" aria-label={`插入 @${reference.label}`} title={`插入 @${reference.label}`} onClick={() => onInsert(reference)}>
+                                <button
+                                    type="button"
+                                    className="canvas-node-reference-label"
+                                    aria-label={translateStudio("studioCopy.s7b83c90c7c56", { p0: reference.label })}
+                                    title={translateStudio("studioCopy.s7b83c90c7c56", { p0: reference.label })}
+                                    onClick={() => onInsert(reference)}
+                                >
                                     <span className="opacity-55">@</span>
                                     <span className="truncate">{reference.displayLabel || reference.title || reference.label}</span>
                                 </button>
@@ -253,8 +265,8 @@ export function ConnectedReferenceShelf({
                                         type="button"
                                         className="canvas-node-reference-remove"
                                         style={{ background: theme.toolbar.panel, borderColor: theme.node.stroke, color: theme.node.text }}
-                                        title="移除参考并删除连接"
-                                        aria-label={`移除参考 ${reference.label}`}
+                                        title={translateStudio("studioCopy.sa4aca8d7e62d")}
+                                        aria-label={translateStudio("studioCopy.s51114830fbd3", { p0: reference.label })}
                                         onClick={(event) => {
                                             event.stopPropagation();
                                             onRemove(reference);

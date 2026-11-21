@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, Tag } from "antd";
@@ -44,7 +45,7 @@ export function TeamInvitationCenter() {
         onSuccess: async (invitation) => {
             if (invitation.status === "accepted") setAcceptedTeam(invitation.teamId);
             await queryClient.invalidateQueries({ queryKey: teamKeys.all(userId) });
-            message.success(invitation.status === "accepted" ? "已加入团队" : "邀请已处理");
+            message.success(invitation.status === "accepted" ? translateStudio("studioCopy.sad5d41a026f8") : translateStudio("studioCopy.s48a15a64e36e"));
         },
         onError: (error) => message.error(error.message),
     });
@@ -54,27 +55,29 @@ export function TeamInvitationCenter() {
             {!invitations.isError && invitations.data?.length && !open ? (
                 <div className="fixed bottom-5 right-5 z-40 rounded-xl border border-border bg-background p-3 shadow-lg">
                     <Button icon={<UserPlus className="size-4" />} onClick={() => setOpen(true)}>
-                        你有 {invitations.data.length} 个团队邀请
+                        {translateStudio("studioCopy.s533fa2b46a36")} {invitations.data.length} {translateStudio("studioCopy.s55de543b0e90")}
                     </Button>
                 </div>
             ) : null}
-            <AppModal centered title="团队邀请" open={open} onCancel={() => setOpen(false)} width={520} footer={null}>
+            <AppModal centered title={translateStudio("studioCopy.s46292d8167d7")} open={open} onCancel={() => setOpen(false)} width={520} footer={null}>
                 <div className="max-h-[62dvh] space-y-4 overflow-y-auto overscroll-contain">
-                    <p className="text-sm text-foreground/60">接受后可进入相应的公司或小组，与成员共享素材。</p>
+                    <p className="text-sm text-foreground/60">{translateStudio("studioCopy.s98e3fa5ab927")}</p>
                     {acceptedTeam ? (
                         <Alert
                             type="success"
-                            title="已加入团队"
+                            title={translateStudio("studioCopy.sad5d41a026f8")}
                             action={
                                 <Link to={`/teams/${encodeURIComponent(acceptedTeam)}`} onClick={() => setOpen(false)}>
-                                    进入团队
+                                    {translateStudio("studioCopy.sc905d3e7f165")}
                                 </Link>
                             }
                         />
                     ) : null}
-                    {invitations.isError ? <Alert type="error" title="邀请读取失败" description={invitations.error.message} action={<Button onClick={() => void invitations.refetch()}>重试</Button>} /> : null}
-                    {invitations.isPending ? <p role="status">正在读取邀请…</p> : null}
-                    {invitations.data?.length === 0 ? <p className="rounded-xl border border-dashed border-border p-8 text-center text-foreground/60">暂无待处理邀请</p> : null}
+                    {invitations.isError ? (
+                        <Alert type="error" title={translateStudio("studioCopy.s5eb4d47834eb")} description={invitations.error.message} action={<Button onClick={() => void invitations.refetch()}>{translateStudio("studioCopy.sb8784c8dd563")}</Button>} />
+                    ) : null}
+                    {invitations.isPending ? <p role="status">{translateStudio("studioCopy.scb3c54c7dc6f")}</p> : null}
+                    {invitations.data?.length === 0 ? <p className="rounded-xl border border-dashed border-border p-8 text-center text-foreground/60">{translateStudio("studioCopy.sa8f699b6c439")}</p> : null}
                     {!invitations.isError &&
                         invitations.data?.map((invitation) => (
                             <article key={invitation.id} className="space-y-3 rounded-xl border border-border p-4">
@@ -83,13 +86,17 @@ export function TeamInvitationCenter() {
                                         {invitation.parentName ? `${invitation.parentName} / ` : ""}
                                         {invitation.teamName}
                                     </strong>
-                                    <Tag>成员</Tag>
+                                    <Tag>{translateStudio("studioCopy.s6e6d6ddbb7c1")}</Tag>
                                 </div>
-                                <p className="text-sm">{invitation.inviterName} 邀请你加入团队</p>
-                                <p className="text-xs text-foreground/60">有效期至 {new Date(invitation.expiresAt).toLocaleString()}</p>
+                                <p className="text-sm">
+                                    {invitation.inviterName} {translateStudio("studioCopy.sda25e3df424d")}
+                                </p>
+                                <p className="text-xs text-foreground/60">
+                                    {translateStudio("studioCopy.s4874fa5d4b3a")} {new Date(invitation.expiresAt).toLocaleString()}
+                                </p>
                                 <div className="flex justify-end gap-2">
                                     <Button disabled={respond.isPending} onClick={() => respond.mutate({ id: invitation.id, action: "reject" })}>
-                                        拒绝
+                                        {translateStudio("studioCopy.s136de7a8c46f")}
                                     </Button>
                                     <Button
                                         type="primary"
@@ -97,7 +104,7 @@ export function TeamInvitationCenter() {
                                         disabled={respond.isPending}
                                         onClick={() => respond.mutate({ id: invitation.id, action: "accept" })}
                                     >
-                                        接受邀请
+                                        {translateStudio("studioCopy.sa34e26a2e1d9")}
                                     </Button>
                                 </div>
                             </article>

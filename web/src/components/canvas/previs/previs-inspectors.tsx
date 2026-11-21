@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 世界引擎右侧检查器：物体、灯光、镜头、变换与骨骼旋转字段，以及场景列表的小控件。
 
 import {
@@ -56,14 +57,14 @@ function ActorMotionSection({ object, playhead, onUpdate }: { object: PrevisObje
     const patch = (id: string, value: Partial<PrevisActorMotion>) => onUpdate({ motions: motions.map((item) => (item.id === id ? { ...item, ...value } : item)) });
     const remove = (id: string) => onUpdate({ motions: motions.filter((item) => item.id !== id) });
     return (
-        <section className="previs-pose-section" aria-label="动作库">
+        <section className="previs-pose-section" aria-label={translateStudio("studioCopy.s594f6b7f046a")}>
             <div className="previs-pose-grid">
                 {PREVIS_MOTION_IDS.map((id) => (
                     <button
                         key={id}
                         type="button"
                         className="previs-pose-button"
-                        title={`${previsMotionLabel(id)}（${PREVIS_MOTIONS[id].layer === "upper" ? "上半身，可叠加走路" : "整身"}）`}
+                        title={`${previsMotionLabel(id)}（${PREVIS_MOTIONS[id].layer === "upper" ? translateStudio("studioCopy.s49c3d7479fca") : translateStudio("studioCopy.sa7c579970387")}）`}
                         onClick={(event) => {
                             releasePrevisFocusAfterPointer(event);
                             add(id);
@@ -73,21 +74,47 @@ function ActorMotionSection({ object, playhead, onUpdate }: { object: PrevisObje
                     </button>
                 ))}
             </div>
-            <div className="text-[var(--fs-tiny)] opacity-55">走位移动时会自动迈步和跑动，无需添加「走」「跑」。</div>
+            <div className="text-[var(--fs-tiny)] opacity-55">{translateStudio("studioCopy.sefb43c6fb33e")}</div>
             {sorted.length ? (
                 <ul className="previs-motion-list">
                     {sorted.map((item) => {
                         const conflict = previsMotionsOverlap(motions, item, item.id);
                         return (
                             <li key={item.id} className={`previs-motion-row ${conflict ? "is-conflict" : ""}`}>
-                                <span className="previs-motion-row__name" title={conflict ? "与同层动作时间重叠，后添加的会覆盖前者" : undefined}>
+                                <span className="previs-motion-row__name" title={conflict ? translateStudio("studioCopy.sb53f43a8db0c") : undefined}>
                                     {previsMotionLabel(item.motion)}
-                                    {conflict ? <TriangleAlert role="img" aria-label="动作时间重叠" className="ml-1 inline-block size-3.5 align-[-0.125em] text-[var(--status-warning)]" /> : null}
+                                    {conflict ? <TriangleAlert role="img" aria-label={translateStudio("studioCopy.sdd2f78f1e194")} className="ml-1 inline-block size-3.5 align-[-0.125em] text-[var(--status-warning)]" /> : null}
                                 </span>
-                                <InputNumber size="small" aria-label="开始秒" min={0} max={60} step={0.1} value={item.start} addonAfter="s" onChange={(start) => patch(item.id, { start: Math.max(0, Number(start) || 0) })} />
-                                <InputNumber size="small" aria-label="时长秒" min={0.2} max={60} step={0.1} value={item.duration} addonAfter="长" onChange={(duration) => patch(item.id, { duration: Math.max(0.2, Number(duration) || 0.2) })} />
-                                <Slider className="previs-motion-row__intensity" aria-label="幅度" min={0.2} max={1.6} step={0.05} value={item.intensity ?? 1} onChange={(intensity) => patch(item.id, { intensity })} />
-                                <button type="button" className="previs-motion-row__remove" aria-label={`删除动作 ${previsMotionLabel(item.motion)}`} onClick={() => remove(item.id)}>
+                                <InputNumber
+                                    size="small"
+                                    aria-label={translateStudio("studioCopy.sfee2076675e1")}
+                                    min={0}
+                                    max={60}
+                                    step={0.1}
+                                    value={item.start}
+                                    addonAfter="s"
+                                    onChange={(start) => patch(item.id, { start: Math.max(0, Number(start) || 0) })}
+                                />
+                                <InputNumber
+                                    size="small"
+                                    aria-label={translateStudio("studioCopy.s04c1647c43dd")}
+                                    min={0.2}
+                                    max={60}
+                                    step={0.1}
+                                    value={item.duration}
+                                    addonAfter={translateStudio("studioCopy.s597ae23d84d4")}
+                                    onChange={(duration) => patch(item.id, { duration: Math.max(0.2, Number(duration) || 0.2) })}
+                                />
+                                <Slider
+                                    className="previs-motion-row__intensity"
+                                    aria-label={translateStudio("studioCopy.sec01a9a0dc04")}
+                                    min={0.2}
+                                    max={1.6}
+                                    step={0.05}
+                                    value={item.intensity ?? 1}
+                                    onChange={(intensity) => patch(item.id, { intensity })}
+                                />
+                                <button type="button" className="previs-motion-row__remove" aria-label={translateStudio("studioCopy.sc0fa32b5885c", { p0: previsMotionLabel(item.motion) })} onClick={() => remove(item.id)}>
                                     <Trash2 className="size-3" />
                                 </button>
                             </li>
@@ -113,7 +140,7 @@ function normalizePrevisHexColor(value: string, fallback = "#ffffff") {
     return trimmed;
 }
 
-function HexColorInput({ value, onChange, label = "十六进制颜色" }: { value: string; onChange: (value: string) => void; label?: string }) {
+function HexColorInput({ value, onChange, label = translateStudio("studioCopy.sa1c2723caa06") }: { value: string; onChange: (value: string) => void; label?: string }) {
     const normalized = normalizePrevisHexColor(value);
     const [draft, setDraft] = useState(normalized);
     useEffect(() => setDraft(normalized), [normalized]);
@@ -130,50 +157,50 @@ function HexColorInput({ value, onChange, label = "十六进制颜色" }: { valu
 }
 
 export const poseOptions: Array<{ label: string; value: PrevisPose }> = [
-    { label: "站立", value: "stand" },
-    { label: "T 型", value: "t_pose" },
-    { label: "行走", value: "walk" },
-    { label: "跑步", value: "run" },
-    { label: "坐姿", value: "sit" },
-    { label: "蹲下", value: "squat" },
-    { label: "单膝跪", value: "kneel_single" },
-    { label: "双膝跪", value: "kneel_double" },
-    { label: "叉腰", value: "hands_hips" },
-    { label: "倚靠", value: "lean" },
-    { label: "鞠躬", value: "bow" },
-    { label: "思考", value: "think" },
-    { label: "格斗", value: "fight" },
-    { label: "踢球", value: "kick" },
-    { label: "投掷", value: "throw" },
-    { label: "推进", value: "push" },
-    { label: "招手", value: "wave" },
-    { label: "伸手", value: "reach" },
-    { label: "抱臂", value: "arms_crossed" },
-    { label: "看手机", value: "phone" },
+    { label: translateStudio("studioCopy.s464fbc400e8a"), value: "stand" },
+    { label: translateStudio("studioCopy.s221adf01ca40"), value: "t_pose" },
+    { label: translateStudio("studioCopy.s65b5d7cf7468"), value: "walk" },
+    { label: translateStudio("studioCopy.s591052c73349"), value: "run" },
+    { label: translateStudio("studioCopy.s9f5a6eca3399"), value: "sit" },
+    { label: translateStudio("studioCopy.s8054d404ca33"), value: "squat" },
+    { label: translateStudio("studioCopy.s4eb4619ed2d2"), value: "kneel_single" },
+    { label: translateStudio("studioCopy.s23209eb3a1c8"), value: "kneel_double" },
+    { label: translateStudio("studioCopy.sb7e82098b30a"), value: "hands_hips" },
+    { label: translateStudio("studioCopy.sd5fe330b48b2"), value: "lean" },
+    { label: translateStudio("studioCopy.s9dd94a11d9c7"), value: "bow" },
+    { label: translateStudio("studioCopy.s8cf0105d35ee"), value: "think" },
+    { label: translateStudio("studioCopy.s6efa526f558b"), value: "fight" },
+    { label: translateStudio("studioCopy.s07fb68a19df0"), value: "kick" },
+    { label: translateStudio("studioCopy.s9d1ca4b9b361"), value: "throw" },
+    { label: translateStudio("studioCopy.se0ff6ac57af5"), value: "push" },
+    { label: translateStudio("studioCopy.s7c9e37acfca5"), value: "wave" },
+    { label: translateStudio("studioCopy.sdeb264fd6ee4"), value: "reach" },
+    { label: translateStudio("studioCopy.s82cd57f39aaf"), value: "arms_crossed" },
+    { label: translateStudio("studioCopy.s1ffb4cfdd290"), value: "phone" },
 ];
 
 export const poseEditBones: PrevisHumanoidBone[] = ["head", "spine", "leftUpperArm", "leftLowerArm", "rightUpperArm", "rightLowerArm", "leftUpperLeg", "rightUpperLeg"];
 
 export const shotSizeOptions = [
-    { label: "大远景", value: "extreme_wide" },
-    { label: "远景", value: "wide" },
-    { label: "全身景", value: "full" },
-    { label: "中景", value: "medium" },
-    { label: "近景", value: "close_up" },
-    { label: "大特写", value: "extreme_close_up" },
+    { label: translateStudio("studioCopy.s6c8fdaea6bfd"), value: "extreme_wide" },
+    { label: translateStudio("studioCopy.s813c670d5c33"), value: "wide" },
+    { label: translateStudio("studioCopy.s50499054487c"), value: "full" },
+    { label: translateStudio("studioCopy.s9f5579e35c8b"), value: "medium" },
+    { label: translateStudio("studioCopy.s4c5520c4cf6f"), value: "close_up" },
+    { label: translateStudio("studioCopy.s30a5ac89867c"), value: "extreme_close_up" },
 ];
 
 export const cameraMoveOptions = [
-    { label: "固定", value: "static" },
-    { label: "推进", value: "push_in" },
-    { label: "拉远", value: "pull_out" },
-    { label: "左摇", value: "pan_left" },
-    { label: "右摇", value: "pan_right" },
-    { label: "上摇", value: "tilt_up" },
-    { label: "下摇", value: "tilt_down" },
-    { label: "左环绕", value: "orbit_left" },
-    { label: "右环绕", value: "orbit_right" },
-    { label: "手持", value: "handheld" },
+    { label: translateStudio("studioCopy.sd4b3f49cd2e4"), value: "static" },
+    { label: translateStudio("studioCopy.se0ff6ac57af5"), value: "push_in" },
+    { label: translateStudio("studioCopy.sbd4091831155"), value: "pull_out" },
+    { label: translateStudio("studioCopy.s32f456659419"), value: "pan_left" },
+    { label: translateStudio("studioCopy.s973cb1d8a74b"), value: "pan_right" },
+    { label: translateStudio("studioCopy.se05255ee6c54"), value: "tilt_up" },
+    { label: translateStudio("studioCopy.sb8a32b03922d"), value: "tilt_down" },
+    { label: translateStudio("studioCopy.sbab58d692599"), value: "orbit_left" },
+    { label: translateStudio("studioCopy.sfba7f439415b"), value: "orbit_right" },
+    { label: translateStudio("studioCopy.s4d678069287d"), value: "handheld" },
 ];
 
 type ObjectInspectorTab = "animate" | "pose" | "props";
@@ -255,9 +282,9 @@ export function ObjectInspector({
     const boneKeyCount = object.boneTracks?.reduce((sum, track) => sum + track.keyframes.length, 0) || 0;
 
     const tabs: Array<{ id: ObjectInspectorTab; label: string }> = [
-        ...(capabilities.timeline ? [{ id: "animate" as const, label: "动画" }] : []),
-        { id: "props", label: "属性" },
-        ...(isActor && capabilities.bones ? [{ id: "pose" as const, label: "姿态" }] : []),
+        ...(capabilities.timeline ? [{ id: "animate" as const, label: translateStudio("studioCopy.sb15435ced2c9") }] : []),
+        { id: "props", label: translateStudio("studioCopy.s86de52d17820") },
+        ...(isActor && capabilities.bones ? [{ id: "pose" as const, label: translateStudio("studioCopy.sc8228f7c40cd") }] : []),
     ];
     const [tab, setTab] = useState<ObjectInspectorTab>(tabs[0].id);
     // 换对象或换模式时回到该模式的首个标签：进入动画默认看动画步骤。
@@ -267,7 +294,7 @@ export function ObjectInspector({
     return (
         <Inspector title={object.name} onTitleChange={(name) => onUpdate({ name })} onDuplicate={onDuplicate} onDelete={onDelete}>
             {tabs.length > 1 ? (
-                <div className="previs-inspector-tabs" role="tablist" aria-label="属性分类">
+                <div className="previs-inspector-tabs" role="tablist" aria-label={translateStudio("studioCopy.s35cacddedd9d")}>
                     {tabs.map((item) => (
                         <button key={item.id} type="button" role="tab" aria-selected={activeTab === item.id} className={`previs-inspector-tab ${activeTab === item.id ? "is-active" : ""}`} onClick={() => setTab(item.id)}>
                             {item.label}
@@ -280,14 +307,14 @@ export function ObjectInspector({
                 <>
                     {isActor ? (
                         <div className="previs-anim-guide">
-                            <GuideStep index={1} title="走位" done={hasPath} hint="在俯视图的地面上按住拖出路线，演员会沿路线自动迈步；路线越长走得越快，过快会自动变成跑。">
+                            <GuideStep index={1} title={translateStudio("studioCopy.sf39ab61cbce5")} done={hasPath} hint={translateStudio("studioCopy.s0bbf6c5b3f0c")}>
                                 <div className="previs-anim-guide__actions">
                                     <Button size="small" type={pathDrawing ? "primary" : "default"} icon={<Route className="size-3.5" />} onClick={onToggleDrawPath}>
-                                        {pathDrawing ? "取消绘制" : hasPath ? "重新画走位" : "画走位路径"}
+                                        {pathDrawing ? translateStudio("studioCopy.s4d086cb81c8c") : hasPath ? translateStudio("studioCopy.s954aad3188dd") : translateStudio("studioCopy.s580c6689a07d")}
                                     </Button>
                                     {hasPath && !object.motionPath ? (
                                         <Button size="small" type="text" onClick={onClearPath}>
-                                            清除走位
+                                            {translateStudio("studioCopy.s413921cf72d9")}
                                         </Button>
                                     ) : null}
                                 </div>
@@ -303,26 +330,26 @@ export function ObjectInspector({
                                     onUpdate={onUpdate}
                                 />
                             </GuideStep>
-                            <GuideStep index={2} title="A 点 → B 点" done={Boolean(object.travels?.length)} hint="走、跑、冲刺、跳跃、飞行、御剑、悬浮、闪现：选起点终点和用时，从播放头开始。">
+                            <GuideStep index={2} title={translateStudio("studioCopy.s7cab703105c2")} done={Boolean(object.travels?.length)} hint={translateStudio("studioCopy.sbfa67513e696")}>
                                 <PrevisTravelSection object={object} markers={markers} playhead={playhead} shotDuration={shotDuration} onUpdate={onUpdate} />
                             </GuideStep>
                             {isPrevisStandardActor(object) ? (
-                                <GuideStep index={3} title="动作" done={motionCount > 0} hint={`先把时间轴上的播放头拖到动作开始的时间（现在是 ${playhead.toFixed(1)}s），再点下面的动作。招手、说话等上半身动作可以边走边做。`}>
+                                <GuideStep index={3} title={translateStudio("studioCopy.sbe37d84119d6")} done={motionCount > 0} hint={translateStudio("studioCopy.s51f2609bf873", { p0: playhead.toFixed(1) })}>
                                     <ActorMotionSection object={object} playhead={playhead} onUpdate={onUpdate} />
                                 </GuideStep>
                             ) : null}
-                            <GuideStep index={isPrevisStandardActor(object) ? 4 : 3} title="预览" hint="播放整段镜头，看走位和动作是否自然；满意后在顶栏导出白膜视频。">
+                            <GuideStep index={isPrevisStandardActor(object) ? 4 : 3} title={translateStudio("studioCopy.s13d61fea9f17")} hint={translateStudio("studioCopy.s070ba634e926")}>
                                 <Button size="small" block icon={playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />} onClick={onTogglePlay}>
-                                    {playing ? "暂停" : "播放预览"}
+                                    {playing ? translateStudio("studioCopy.s8d12fc0d4eb2") : translateStudio("studioCopy.s40b2fd213cef")}
                                 </Button>
                             </GuideStep>
                         </div>
                     ) : (
                         <>
-                            <InspectorGroup title="路径" hint="可飞行、悬空">
+                            <InspectorGroup title={translateStudio("studioCopy.s77e1ea5c5688")} hint={translateStudio("studioCopy.s0e9d40207439")}>
                                 <div className="previs-anim-guide__actions">
                                     <Button size="small" type={pathDrawing ? "primary" : "default"} icon={<Route className="size-3.5" />} onClick={onToggleDrawPath}>
-                                        {pathDrawing ? "取消绘制" : object.motionPath ? "重新画路径" : "画路径"}
+                                        {pathDrawing ? translateStudio("studioCopy.s4d086cb81c8c") : object.motionPath ? translateStudio("studioCopy.s02be546fd304") : translateStudio("studioCopy.sa0f4d74c00a0")}
                                     </Button>
                                 </div>
                                 <PrevisPathSection
@@ -337,24 +364,24 @@ export function ObjectInspector({
                                     onUpdate={onUpdate}
                                 />
                             </InspectorGroup>
-                            <div className="previs-inspector-note">也可以用关键帧：把播放头拖到某个时间，移动道具后点「记录关键帧」；在另一个时间再摆一次，中间会自动补间。</div>
+                            <div className="previs-inspector-note">{translateStudio("studioCopy.sc4190d3d09d0")}</div>
                         </>
                     )}
                     {motionClips.length ? (
-                        <InspectorGroup title="模型自带动作">
+                        <InspectorGroup title={translateStudio("studioCopy.sb1c502077ae5")}>
                             <Select
                                 className="w-full"
                                 size="small"
                                 value={object.activeMotionClipId || ""}
-                                options={[{ label: "静态姿势", value: "" }, ...motionClips.map((clip) => ({ label: clip.name, value: clip.id }))]}
+                                options={[{ label: translateStudio("studioCopy.s51de4b76a685"), value: "" }, ...motionClips.map((clip) => ({ label: clip.name, value: clip.id }))]}
                                 onChange={(activeMotionClipId) => onUpdate({ activeMotionClipId: activeMotionClipId || undefined })}
                             />
                             {activeMotionClip ? (
                                 <div className="grid grid-cols-2 gap-2">
-                                    <Field label="播放速度">
+                                    <Field label={translateStudio("studioCopy.sc114a632b201")}>
                                         <InputNumber className="w-full" size="small" min={0.1} max={4} step={0.1} value={activeMotionClip.playbackRate} onChange={(playbackRate) => updateActiveMotion({ playbackRate: playbackRate || 1 })} />
                                     </Field>
-                                    <Field label="循环">
+                                    <Field label={translateStudio("studioCopy.sad3221dd6681")}>
                                         <Switch checked={activeMotionClip.loop} onChange={(loop) => updateActiveMotion({ loop })} />
                                     </Field>
                                 </div>
@@ -364,13 +391,17 @@ export function ObjectInspector({
                     {/* 记录关键帧属于动画模式；摆场不默认制造关键帧。 */}
                     {capabilities.keyframes ? (
                         <details className="previs-inspector-advanced" open={!isActor}>
-                            <summary>{isActor ? "高级：手动关键帧" : "关键帧"}</summary>
+                            <summary>{isActor ? translateStudio("studioCopy.s0c90f48689b4") : translateStudio("studioCopy.s178fd037ae24")}</summary>
                             <div className="previs-inspector-advanced__body">
                                 <Button size="small" block icon={<Focus className="size-3.5" />} onClick={onAddKeyframe}>
-                                    {selectedBone ? `在 ${playhead.toFixed(1)}s 记录当前部位` : `在 ${playhead.toFixed(1)}s 记录关键帧`}
+                                    {selectedBone ? translateStudio("studioCopy.s5681ce60849c", { p0: playhead.toFixed(1) }) : translateStudio("studioCopy.s6b235ea1beff", { p0: playhead.toFixed(1) })}
                                 </Button>
                                 <div className="previs-inspector-note">
-                                    位置 {object.keyframes.length} 帧 · 骨骼 {boneKeyCount} 帧。打开时间轴上的「自动关键帧」后，拖动对象会直接在播放头处记帧。
+                                    {translateStudio("studioCopy.s1fb4d574da92")}
+                                    {object.keyframes.length}
+                                    {translateStudio("studioCopy.s6a8ea18d2198")}
+                                    {boneKeyCount}
+                                    {translateStudio("studioCopy.sab69ae2f18ee")}
                                 </div>
                             </div>
                         </details>
@@ -379,7 +410,7 @@ export function ObjectInspector({
             ) : null}
 
             {activeTab === "pose" ? (
-                <InspectorGroup title="姿势" hint={previsPoseLabel(object.pose || "stand")}>
+                <InspectorGroup title={translateStudio("studioCopy.s94049dba4d26")} hint={previsPoseLabel(object.pose || "stand")}>
                     <div className="previs-pose-grid">
                         {poseOptions.map((option) => (
                             <button key={option.value} type="button" className={`previs-pose-button ${object.pose === option.value && !object.activeMotionClipId ? "is-active" : ""}`} title={option.label} onClick={() => applyPose(option.value)}>
@@ -388,12 +419,12 @@ export function ObjectInspector({
                         ))}
                     </div>
                     {poseBones.length ? (
-                        <Field label="身体部位微调（也可直接点视口里的关节）">
+                        <Field label={translateStudio("studioCopy.s51d4211bda5f")}>
                             <Select
                                 className="w-full"
                                 size="small"
                                 allowClear
-                                placeholder="选择身体部位"
+                                placeholder={translateStudio("studioCopy.s7a5f1b4b179f")}
                                 value={selectedBone || undefined}
                                 options={poseBones.map((bone) => ({ label: previsBoneLabel(bone), value: bone }))}
                                 onChange={(bone) => onSelectBone(bone || null)}
@@ -404,12 +435,12 @@ export function ObjectInspector({
                         <>
                             <BoneRotationFields rotation={selectedBoneRotation} onChange={onBoneRotationStage} onChangeComplete={onBoneRotationCommit} />
                             <Button size="small" block onClick={resetSelectedBone}>
-                                重置当前部位
+                                {translateStudio("studioCopy.s57914abfb9f7")}
                             </Button>
                         </>
                     ) : null}
                     <Button size="small" block onClick={() => applyPose("stand")}>
-                        重置姿态
+                        {translateStudio("studioCopy.s11103eafc409")}
                     </Button>
                 </InspectorGroup>
             ) : null}
@@ -418,27 +449,37 @@ export function ObjectInspector({
                 <>
                     {/* 摆场模式没有「动画」页，但视口里仍画着这条路径：删除入口必须在这里。 */}
                     {!capabilities.timeline && object.motionPath ? (
-                        <InspectorGroup title={isActor ? "走位" : "路径"} hint="切到「动画」调整">
+                        <InspectorGroup title={isActor ? translateStudio("studioCopy.sf39ab61cbce5") : translateStudio("studioCopy.s77e1ea5c5688")} hint={translateStudio("studioCopy.s57bf564fd43d")}>
                             <div className="pv-path__head">
                                 <span className="previs-inspector-note">
-                                    有一条{isActor ? "走位" : "移动"}路径（{object.motionPath.points.length} 个点）
+                                    {translateStudio("studioCopy.sa9158eaf65d2")}
+                                    {isActor ? translateStudio("studioCopy.sf39ab61cbce5") : translateStudio("studioCopy.sfc6bb436b8ca")}
+                                    {translateStudio("studioCopy.s4cce6a738b53")}
+                                    {object.motionPath.points.length}
+                                    {translateStudio("studioCopy.s7e1b255db622")}
                                 </span>
                                 <Button size="small" danger icon={<Trash2 className="size-3.5" />} onClick={onClearPath}>
-                                    删除路径
+                                    {translateStudio("studioCopy.s752848e8042f")}
                                 </Button>
                             </div>
                         </InspectorGroup>
                     ) : null}
-                    <InspectorGroup title="位置" hint={isActor ? "Y 为脚底离地高度" : undefined}>
-                        <TransformFields transform={rendered} onChange={onTransformEdit} scaleLabel={isActor ? "比例" : "尺寸"} scaleUnit={isActor ? "×" : "倍"} scaleAxisLabels={isActor ? undefined : ["W", "H", "D"]} />
+                    <InspectorGroup title={translateStudio("studioCopy.s1fb4d574da92")} hint={isActor ? translateStudio("studioCopy.s77c687e5a489") : undefined}>
+                        <TransformFields
+                            transform={rendered}
+                            onChange={onTransformEdit}
+                            scaleLabel={isActor ? translateStudio("studioCopy.s82a59f3d1c16") : translateStudio("studioCopy.s246df7d8db84")}
+                            scaleUnit={isActor ? "×" : translateStudio("studioCopy.s16729fb40af5")}
+                            scaleAxisLabels={isActor ? undefined : ["W", "H", "D"]}
+                        />
                         <Button size="small" block disabled={grounded} onClick={() => onTransformEdit(dropPrevisObjectToGround({ ...object, transform: rendered, keyframes: [] }).transform)}>
-                            贴地
+                            {translateStudio("studioCopy.s1cd7fc7d71f9")}
                         </Button>
                     </InspectorGroup>
                     {isActor || object.kind === "layout" ? null : <PrevisObjectSizeGroup object={object} rendered={rendered} onTransformEdit={onTransformEdit} />}
                     {isActor ? (
-                        <InspectorGroup title="体型">
-                            <Field label="角色原型">
+                        <InspectorGroup title={translateStudio("studioCopy.sc8900ba2f5a4")}>
+                            <Field label={translateStudio("studioCopy.s15ce08bd22eb")}>
                                 <Select
                                     className="w-full"
                                     size="small"
@@ -447,23 +488,37 @@ export function ObjectInspector({
                                     onChange={(archetype: PrevisActorArchetype) => onUpdate({ archetype, actorProfile: previsActorProfileForArchetype(archetype) })}
                                 />
                             </Field>
-                            <ProfileSlider label="身高" min={0.5} max={1.5} value={profile.height} suffix={`${(profile.height * PREVIS_MANNEQUIN_HEIGHT).toFixed(2)}m`} onChange={(height) => updateProfile({ height })} />
-                            <ProfileSlider label="肩宽" min={0.6} max={1.5} value={profile.shoulderWidth} onChange={(shoulderWidth) => updateProfile({ shoulderWidth })} />
-                            <ProfileSlider label="躯干" min={0.7} max={1.3} value={profile.torsoRatio} onChange={(torsoRatio) => updateProfile({ torsoRatio })} />
-                            <ProfileSlider label="头部" min={0.7} max={1.5} value={profile.headRatio} onChange={(headRatio) => updateProfile({ headRatio })} />
+                            <ProfileSlider
+                                label={translateStudio("studioCopy.s2763b73dd129")}
+                                min={0.5}
+                                max={1.5}
+                                value={profile.height}
+                                suffix={`${(profile.height * PREVIS_MANNEQUIN_HEIGHT).toFixed(2)}m`}
+                                onChange={(height) => updateProfile({ height })}
+                            />
+                            <ProfileSlider label={translateStudio("studioCopy.s1cee23f073a9")} min={0.6} max={1.5} value={profile.shoulderWidth} onChange={(shoulderWidth) => updateProfile({ shoulderWidth })} />
+                            <ProfileSlider label={translateStudio("studioCopy.s89e702ec48ab")} min={0.7} max={1.3} value={profile.torsoRatio} onChange={(torsoRatio) => updateProfile({ torsoRatio })} />
+                            <ProfileSlider label={translateStudio("studioCopy.sae549a2e68a7")} min={0.7} max={1.5} value={profile.headRatio} onChange={(headRatio) => updateProfile({ headRatio })} />
                         </InspectorGroup>
                     ) : null}
                     {object.kind === "layout" ? <PrevisLayoutInspectorGroup object={object} onUpdate={onUpdate} /> : null}
                     {object.kind === "prop" ? <PrevisPropVariantGroup object={object} onUpdate={onUpdate} /> : null}
-                    <InspectorGroup title="外观">
-                        {object.kind === "layout" ? null : <ColorRow value={object.color} swatches={isActor ? PREVIS_ACTOR_SWATCHES : undefined} label={isActor ? "角色十六进制颜色" : "十六进制颜色"} onChange={(color) => onUpdate({ color })} />}
+                    <InspectorGroup title={translateStudio("studioCopy.s86a63f23a076")}>
+                        {object.kind === "layout" ? null : (
+                            <ColorRow
+                                value={object.color}
+                                swatches={isActor ? PREVIS_ACTOR_SWATCHES : undefined}
+                                label={isActor ? translateStudio("studioCopy.s7d9483cd5a81") : translateStudio("studioCopy.sa1c2723caa06")}
+                                onChange={(color) => onUpdate({ color })}
+                            />
+                        )}
                         <div className="previs-inspector-toggles">
                             <label className="previs-inspector-toggle">
-                                <span>可见</span>
+                                <span>{translateStudio("studioCopy.s41417f490b88")}</span>
                                 <Switch checked={object.visible} onChange={(visible) => onUpdate({ visible })} />
                             </label>
                             <label className="previs-inspector-toggle">
-                                <span>投射阴影</span>
+                                <span>{translateStudio("studioCopy.seddb92cad478")}</span>
                                 <Switch checked={object.castShadow} onChange={(castShadow) => onUpdate({ castShadow })} />
                             </label>
                         </div>
@@ -496,12 +551,12 @@ function PrevisObjectSizeGroup({ object, rendered, onTransformEdit }: { object: 
         onTransformEdit({ ...rendered, position: [rendered.position[0], rendered.position[1] + Math.max(0, value) - base, rendered.position[2]] });
     };
     return (
-        <InspectorGroup title="尺寸 · 米" hint={`${width.toFixed(2)} × ${height.toFixed(2)} × ${depth.toFixed(2)}`}>
+        <InspectorGroup title={translateStudio("studioCopy.s2fd01584c36c")} hint={`${width.toFixed(2)} × ${height.toFixed(2)} × ${depth.toFixed(2)}`}>
             <div className="grid grid-cols-2 gap-2">
-                <Field label="高（等比缩放）">
+                <Field label={translateStudio("studioCopy.sb2c638422955")}>
                     <InputNumber className="w-full" size="small" min={0.01} max={2000} step={0.1} value={Number(height.toFixed(2))} suffix="m" onChange={setHeight} />
                 </Field>
-                <Field label="离地高度">
+                <Field label={translateStudio("studioCopy.s373c5a11cb2f")}>
                     <InputNumber className="w-full" size="small" min={0} max={2000} step={0.1} value={Number(Math.max(0, base).toFixed(2))} suffix="m" onChange={setBase} />
                 </Field>
             </div>
@@ -512,13 +567,13 @@ function PrevisObjectSizeGroup({ object, rendered, onTransformEdit }: { object: 
 /** 引导步骤：编号 + 标题 + 一句话说明 + 操作。完成后编号变成对勾。 */
 function GuideStep({ index, title, hint, done = false, children }: { index: number; title: string; hint: string; done?: boolean; children: ReactNode }) {
     return (
-        <section className={`previs-anim-step ${done ? "is-done" : ""}`} aria-label={`第 ${index} 步：${title}`}>
+        <section className={`previs-anim-step ${done ? "is-done" : ""}`} aria-label={translateStudio("studioCopy.s6ef97f6e0dd4", { p0: index, p1: title })}>
             <div className="previs-anim-step__head">
                 <span className="previs-anim-step__index" aria-hidden="true">
                     {done ? <Check className="size-3" /> : index}
                 </span>
                 <span className="previs-anim-step__title">{title}</span>
-                {done ? <span className="previs-anim-step__state">已设置</span> : <span className="previs-anim-step__state">可选</span>}
+                {done ? <span className="previs-anim-step__state">{translateStudio("studioCopy.se025f1ff7199")}</span> : <span className="previs-anim-step__state">{translateStudio("studioCopy.s537352400c49")}</span>}
             </div>
             <p className="previs-anim-step__hint">{hint}</p>
             {children}
@@ -535,7 +590,7 @@ function ColorRow({ value, swatches, label, onChange }: { value: string; swatche
                     type="button"
                     className={`previs-actor-color ${value.toLowerCase() === color ? "is-active" : ""}`}
                     style={{ background: color }}
-                    aria-label={`设置颜色 ${color}`}
+                    aria-label={translateStudio("studioCopy.sd796e222794e", { p0: color })}
                     aria-pressed={value.toLowerCase() === color}
                     onClick={() => onChange(color)}
                 />
@@ -549,31 +604,31 @@ function ColorRow({ value, swatches, label, onChange }: { value: string; swatche
 }
 
 const LIGHT_TYPE_OPTIONS = [
-    { label: "方向光（太阳）", value: "directional" },
-    { label: "点光源（灯泡）", value: "point" },
-    { label: "聚光灯", value: "spot" },
-    { label: "环境光", value: "ambient" },
+    { label: translateStudio("studioCopy.s829d581c57c3"), value: "directional" },
+    { label: translateStudio("studioCopy.sddf789554920"), value: "point" },
+    { label: translateStudio("studioCopy.s80c213d63602"), value: "spot" },
+    { label: translateStudio("studioCopy.s0c171b220f38"), value: "ambient" },
 ];
 
 export function LightInspector({ light, onUpdate, onDelete }: { light: PrevisLight; onUpdate: (patch: Partial<PrevisLight>) => void; onDelete: () => void }) {
     return (
         <Inspector title={light.name} onTitleChange={(name) => onUpdate({ name })} onDelete={onDelete}>
-            <InspectorGroup title="灯光">
-                <Field label="类型">
+            <InspectorGroup title={translateStudio("studioCopy.s3b579010a041")}>
+                <Field label={translateStudio("studioCopy.sba40014ff496")}>
                     <Select className="w-full" size="small" value={light.type} options={LIGHT_TYPE_OPTIONS} onChange={(type) => onUpdate({ type })} />
                 </Field>
-                <ProfileSlider label="强度" min={0} max={10} step={0.1} value={light.intensity} suffix={light.intensity.toFixed(1)} onChange={(intensity) => onUpdate({ intensity })} />
-                <ColorRow value={light.color} swatches={LIGHT_SWATCHES} label="灯光十六进制颜色" onChange={(color) => onUpdate({ color })} />
+                <ProfileSlider label={translateStudio("studioCopy.sa2846644a638")} min={0} max={10} step={0.1} value={light.intensity} suffix={light.intensity.toFixed(1)} onChange={(intensity) => onUpdate({ intensity })} />
+                <ColorRow value={light.color} swatches={LIGHT_SWATCHES} label={translateStudio("studioCopy.s1b7ee0d82d72")} onChange={(color) => onUpdate({ color })} />
                 {light.type !== "ambient" ? (
                     <label className="previs-inspector-toggle">
-                        <span>投射阴影</span>
+                        <span>{translateStudio("studioCopy.seddb92cad478")}</span>
                         <Switch checked={light.castShadow} onChange={(castShadow) => onUpdate({ castShadow })} />
                     </label>
                 ) : null}
             </InspectorGroup>
             {light.type !== "ambient" ? (
-                <InspectorGroup title="位置">
-                    <Vec3Field label="位置" unit="m" value={light.transform.position} onChange={(position) => onUpdate({ transform: { ...light.transform, position } })} />
+                <InspectorGroup title={translateStudio("studioCopy.s1fb4d574da92")}>
+                    <Vec3Field label={translateStudio("studioCopy.s1fb4d574da92")} unit="m" value={light.transform.position} onChange={(position) => onUpdate({ transform: { ...light.transform, position } })} />
                 </InspectorGroup>
             ) : null}
         </Inspector>
@@ -584,9 +639,9 @@ const LIGHT_SWATCHES: readonly string[] = ["#ffffff", "#ffe2b8", "#ffc58a", "#9c
 
 type CameraMotionTab = "technique" | "recipe" | "path";
 const CAMERA_MOTION_TABS: Array<{ id: CameraMotionTab; label: string; hint: string }> = [
-    { id: "technique", label: "手法", hint: "推拉摇移、环绕、跟拍等单个手法，从播放头加一段" },
-    { id: "recipe", label: "大师手法", hint: "一键套用整套多段运镜" },
-    { id: "path", label: "画路径", hint: "在视口里画摄影机经过的路线" },
+    { id: "technique", label: translateStudio("studioCopy.s373a9ef4a6a7"), hint: translateStudio("studioCopy.s4a2fd3a00bf0") },
+    { id: "recipe", label: translateStudio("studioCopy.s147152fdc206"), hint: translateStudio("studioCopy.s5915a1b8059b") },
+    { id: "path", label: translateStudio("studioCopy.sa0f4d74c00a0"), hint: translateStudio("studioCopy.s82ee287c28e8") },
 ];
 const FOCAL_PRESETS = [18, 24, 35, 50, 85, 135];
 
@@ -639,15 +694,15 @@ export function ShotInspector({
     }, [hasCameraPath]);
     return (
         <Inspector title={shot.name} onTitleChange={(name) => onUpdateShot({ name })}>
-            <InspectorGroup title="画面">
-                <Field label="使用机位">
+            <InspectorGroup title={translateStudio("studioCopy.sd051df30a636")}>
+                <Field label={translateStudio("studioCopy.s3821d541965e")}>
                     <Select className="w-full" size="small" value={shot.cameraId} options={cameras.map((item) => ({ label: item.name, value: item.id }))} onChange={(cameraId) => onUpdateShot({ cameraId })} />
                 </Field>
                 <div className="grid grid-cols-2 gap-2">
-                    <Field label="景别">
+                    <Field label={translateStudio("studioCopy.sa17a09842c33")}>
                         <Select className="w-full" size="small" value={shot.shotSize} options={shotSizeOptions} onChange={(shotSize: PrevisShotSize) => onUpdateShot({ shotSize })} />
                     </Field>
-                    <Field label="画幅">
+                    <Field label={translateStudio("studioCopy.s9b7a0bf8b525")}>
                         <Select
                             className="w-full"
                             size="small"
@@ -656,18 +711,18 @@ export function ShotInspector({
                             onChange={(aspectRatio: PrevisAspectRatio) => onUpdateShot({ aspectRatio })}
                         />
                     </Field>
-                    <Field label="时长">
-                        <InputNumber className="w-full" size="small" min={0.5} max={60} step={0.5} value={shot.duration} addonAfter="秒" onChange={(value) => onUpdateShot({ duration: value || 5 })} />
+                    <Field label={translateStudio("studioCopy.s04a95e0654d3")}>
+                        <InputNumber className="w-full" size="small" min={0.5} max={60} step={0.5} value={shot.duration} addonAfter={translateStudio("studioCopy.s9dcdc2b289b9")} onChange={(value) => onUpdateShot({ duration: value || 5 })} />
                     </Field>
-                    <Field label="帧率">
+                    <Field label={translateStudio("studioCopy.sf9404bf335bc")}>
                         <Select className="w-full" size="small" value={shot.fps} options={[24, 25, 30].map((fps) => ({ label: `${fps} fps`, value: fps }))} onChange={(fps: 24 | 25 | 30) => onUpdateShot({ fps })} />
                     </Field>
                 </div>
             </InspectorGroup>
             {camera ? (
                 <>
-                    <InspectorGroup title="镜头" hint={`${camera.focalLength}mm · f/${camera.aperture}`}>
-                        <div className="previs-focal-chips" role="group" aria-label="常用焦段">
+                    <InspectorGroup title={translateStudio("studioCopy.sbec5dd6e9068")} hint={`${camera.focalLength}mm · f/${camera.aperture}`}>
+                        <div className="previs-focal-chips" role="group" aria-label={translateStudio("studioCopy.s3c0c11da6415")}>
                             {FOCAL_PRESETS.map((value) => (
                                 <button key={value} type="button" className={`previs-focal-chip ${camera.focalLength === value ? "is-active" : ""}`} aria-pressed={camera.focalLength === value} onClick={() => setFocal(value)}>
                                     {value}
@@ -675,35 +730,35 @@ export function ShotInspector({
                             ))}
                         </div>
                         <div className="grid grid-cols-3 gap-2">
-                            <Field label="焦距">
+                            <Field label={translateStudio("studioCopy.s9084e1064dab")}>
                                 <InputNumber className="w-full" size="small" min={12} max={200} value={camera.focalLength} onChange={(focalLength) => setFocal(focalLength || 35)} />
                             </Field>
-                            <Field label="光圈 f/">
+                            <Field label={translateStudio("studioCopy.s12440e9dd225")}>
                                 <InputNumber className="w-full" size="small" min={0.7} max={32} step={0.1} value={camera.aperture} onChange={(aperture) => onUpdateCamera({ aperture: aperture || 2.8 })} />
                             </Field>
-                            <Field label="对焦 m">
+                            <Field label={translateStudio("studioCopy.s01befc914b11")}>
                                 <InputNumber className="w-full" size="small" min={0.1} max={200} step={0.1} value={camera.focusDistance} onChange={(focusDistance) => onUpdateCamera({ focusDistance: focusDistance || 5 })} />
                             </Field>
                         </div>
                     </InspectorGroup>
-                    <InspectorGroup title="机位">
+                    <InspectorGroup title={translateStudio("studioCopy.sf43578c9ee0f")}>
                         <Button size="small" block icon={<Camera className="size-3.5" />} onClick={onAlignCameraToView}>
-                            摄影机对齐当前视图
+                            {translateStudio("studioCopy.sc7bd4e634c75")}
                         </Button>
-                        <div className="previs-inspector-note">在 3D 视图里转到想要的角度，点上面的按钮，机位就移到这里。</div>
+                        <div className="previs-inspector-note">{translateStudio("studioCopy.sb689115b4733")}</div>
                         <details className="previs-inspector-advanced">
-                            <summary>精确坐标</summary>
+                            <summary>{translateStudio("studioCopy.sd33c62ce1cca")}</summary>
                             <div className="previs-inspector-advanced__body">
-                                <Vec3Field label="摄影机位置" unit="m" value={camera.transform.position} onChange={(position) => onUpdateCamera({ transform: { ...camera.transform, position } })} />
-                                <Vec3Field label="焦点" unit="m" value={camera.target} onChange={(target) => onUpdateCamera({ target })} />
+                                <Vec3Field label={translateStudio("studioCopy.s9d479173ecb9")} unit="m" value={camera.transform.position} onChange={(position) => onUpdateCamera({ transform: { ...camera.transform, position } })} />
+                                <Vec3Field label={translateStudio("studioCopy.sb4929391ad6f")} unit="m" value={camera.target} onChange={(target) => onUpdateCamera({ target })} />
                             </div>
                         </details>
                     </InspectorGroup>
                 </>
             ) : null}
-            <InspectorGroup title="运镜" hint={capabilities.timeline ? undefined : "切到「动画」编排运镜"}>
+            <InspectorGroup title={translateStudio("studioCopy.scfcc288e1d3d")} hint={capabilities.timeline ? undefined : translateStudio("studioCopy.s648f33fb7131")}>
                 {/* 已有运镜放在最上面：删除不必翻过下方整块添加区。 */}
-                {camera && !capabilities.timeline && (camera.moves?.length || camera.motionPath) ? <div className="previs-inspector-note">切到「动画」可添加或调整运镜，这里也能直接删除。</div> : null}
+                {camera && !capabilities.timeline && (camera.moves?.length || camera.motionPath) ? <div className="previs-inspector-note">{translateStudio("studioCopy.scb5f9ff99e26")}</div> : null}
                 {camera ? <PrevisCameraMotionList camera={camera} scene={scene} onChange={onUpdateCamera} onSeek={onSeek} /> : null}
                 {(capabilities.timeline && camera) || camera?.moves?.length ? null : <Select className="w-full" size="small" value={shot.cameraMove} options={cameraMoveOptions} onChange={(cameraMove: PrevisCameraMove) => onUpdateShot({ cameraMove })} />}
                 {/* 动画模式的路径编辑区自带参考轨迹列表；摆场模式只在这里列出并删除。 */}
@@ -711,7 +766,7 @@ export function ShotInspector({
                 {capabilities.timeline && camera ? (
                     <>
                         {/* 三种加运镜的方式一次只摊开一种，参数不再上下堆在一起。 */}
-                        <div className="pv-motion-tabs" role="tablist" aria-label="添加运镜的方式">
+                        <div className="pv-motion-tabs" role="tablist" aria-label={translateStudio("studioCopy.s0c92cb448e9d")}>
                             {CAMERA_MOTION_TABS.map((item) => (
                                 <button key={item.id} type="button" role="tab" aria-selected={motionTab === item.id} title={item.hint} onClick={() => setMotionTab(item.id)}>
                                     {item.label}
@@ -721,7 +776,7 @@ export function ShotInspector({
                         {motionTab === "path" ? (
                             <>
                                 <Button size="small" block type={pathDrawing ? "primary" : "default"} icon={<Route className="size-3.5" />} onClick={onToggleDrawPath}>
-                                    {pathDrawing ? "取消绘制" : camera.motionPath ? "重新画运镜路径" : "在视口里画运镜路径"}
+                                    {pathDrawing ? translateStudio("studioCopy.s4d086cb81c8c") : camera.motionPath ? translateStudio("studioCopy.s63e64b8017c9") : translateStudio("studioCopy.s7f8aa4e67000")}
                                 </Button>
                                 <PrevisPathSection
                                     owner={camera}
@@ -743,20 +798,20 @@ export function ShotInspector({
                         )}
                         {capabilities.keyframes ? (
                             <details className="previs-inspector-advanced">
-                                <summary>高级：手动关键帧</summary>
+                                <summary>{translateStudio("studioCopy.s0c90f48689b4")}</summary>
                                 <div className="previs-inspector-advanced__body">
                                     <Button size="small" block icon={<Focus className="size-3.5" />} onClick={onAddCameraKeyframe}>
-                                        记录摄影机关键帧
+                                        {translateStudio("studioCopy.s9b747df5b929")}
                                     </Button>
-                                    <div className="previs-inspector-note">在不同时间把机位摆到不同位置并分别记录，中间会自动补间。</div>
+                                    <div className="previs-inspector-note">{translateStudio("studioCopy.s23eba915d3cb")}</div>
                                 </div>
                             </details>
                         ) : null}
                     </>
                 ) : null}
             </InspectorGroup>
-            <InspectorGroup title="镜头意图">
-                <Input.TextArea autoSize={{ minRows: 2, maxRows: 6 }} value={shot.prompt} placeholder="人物表演、动作、叙事目标…会写进生成提示词" onChange={(event) => onUpdateShot({ prompt: event.target.value })} />
+            <InspectorGroup title={translateStudio("studioCopy.sfd59c31b819c")}>
+                <Input.TextArea autoSize={{ minRows: 2, maxRows: 6 }} value={shot.prompt} placeholder={translateStudio("studioCopy.s02fabf54767c")} onChange={(event) => onUpdateShot({ prompt: event.target.value })} />
             </InspectorGroup>
         </Inspector>
     );
@@ -768,12 +823,12 @@ export function Inspector({ title, children, onTitleChange, onDuplicate, onDelet
             <div className="flex items-center gap-2">
                 <Input variant="borderless" value={title} className="min-w-0 flex-1 px-0 font-medium" onChange={(event) => onTitleChange(event.target.value)} />
                 {onDuplicate ? (
-                    <IconButton label="复制" onClick={onDuplicate}>
+                    <IconButton label={translateStudio("studioCopy.s63d90d977348")} onClick={onDuplicate}>
                         <Copy className="size-4" />
                     </IconButton>
                 ) : null}
                 {onDelete ? (
-                    <IconButton label="删除" onClick={onDelete}>
+                    <IconButton label={translateStudio("studioCopy.s2f9daa828907")} onClick={onDelete}>
                         <Trash2 className="size-4" />
                     </IconButton>
                 ) : null}
@@ -792,7 +847,7 @@ const RAD_TO_DEG = 180 / Math.PI;
 export function TransformFields({
     transform,
     onChange,
-    scaleLabel = "缩放",
+    scaleLabel = translateStudio("studioCopy.sb762aec769a3"),
     scaleUnit,
     scaleAxisLabels,
 }: {
@@ -805,8 +860,8 @@ export function TransformFields({
     const degrees = transform.rotation.map((value) => value * RAD_TO_DEG) as PrevisVec3;
     return (
         <>
-            <Vec3Field label="位置" unit="m" value={transform.position} onChange={(position) => onChange({ ...transform, position })} />
-            <Vec3Field label="旋转" unit="°" value={degrees} step={5} precision={1} onChange={(rotation) => onChange({ ...transform, rotation: rotation.map((value) => value / RAD_TO_DEG) as PrevisVec3 })} />
+            <Vec3Field label={translateStudio("studioCopy.s1fb4d574da92")} unit="m" value={transform.position} onChange={(position) => onChange({ ...transform, position })} />
+            <Vec3Field label={translateStudio("studioCopy.s68eb90fa809e")} unit="°" value={degrees} step={5} precision={1} onChange={(rotation) => onChange({ ...transform, rotation: rotation.map((value) => value / RAD_TO_DEG) as PrevisVec3 })} />
             <Vec3Field label={scaleLabel} unit={scaleUnit} value={transform.scale} step={0.1} axisLabels={scaleAxisLabels} onChange={(scale) => onChange({ ...transform, scale })} />
         </>
     );
@@ -858,7 +913,7 @@ export function BoneRotationFields({ rotation, onChange, onChangeComplete }: { r
         onChange(nextRotation);
     };
     return (
-        <Field label="骨骼旋转（局部角度 °）">
+        <Field label={translateStudio("studioCopy.s46b58535b777")}>
             <div className="space-y-2">
                 {degrees.map((value, index) => (
                     <div key={index} className="grid grid-cols-[18px_minmax(0,1fr)_48px] items-center gap-2">
@@ -968,8 +1023,8 @@ export function SceneRow({ active, icon, label, onClick, onDelete }: { active?: 
             {onDelete ? (
                 <button
                     type="button"
-                    aria-label={`删除 ${label}`}
-                    title={`删除 ${label}`}
+                    aria-label={translateStudio("studioCopy.s389b1195ca8f", { p0: label })}
+                    title={translateStudio("studioCopy.s389b1195ca8f", { p0: label })}
                     className="grid size-6 shrink-0 place-items-center rounded opacity-60 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
                     onClick={(event) => {
                         event.stopPropagation();

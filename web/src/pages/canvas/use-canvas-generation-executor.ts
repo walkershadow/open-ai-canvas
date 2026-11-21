@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { translate } from "@/i18n";
 import { isCanvasNodeGenerating } from "@/lib/canvas/canvas-node-task-state";
 import { useCallback, useRef, type Dispatch, type SetStateAction } from "react";
@@ -159,7 +160,7 @@ export function useCanvasGenerationExecutor({
                                               ...node.metadata,
                                               ...canvasGenerationPromptMetadata(prompt, prompt),
                                               status: NODE_STATUS_LOADING,
-                                              taskStage: "正在准备参考素材",
+                                              taskStage: translateStudio("studioCopy.sd3cf99af5d4e"),
                                               taskProgress: 0,
                                               taskCreatedAt: new Date().toISOString(),
                                               errorDetails: undefined,
@@ -326,7 +327,7 @@ export function useCanvasGenerationExecutor({
                                               prompt,
                                               composerContent: prompt,
                                               status: NODE_STATUS_LOADING,
-                                              taskStage: "正在准备生成任务",
+                                              taskStage: translateStudio("studioCopy.s0eb0f2823afb"),
                                               taskProgress: 0,
                                               taskCreatedAt: new Date().toISOString(),
                                               errorDetails: undefined,

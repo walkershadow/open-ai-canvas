@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 素材库的展示格式化：摘要、尺寸、时长、时间、下载名与搜索文本。纯函数。
 
 import { formatBytes } from "@/lib/image-utils";
@@ -37,13 +38,13 @@ export const assetCategoryIcons: Record<AssetCategory, LucideIcon> = {
  * 像素尺寸、大小和格式留在素材档案里（见 assetSummaryDetail 与 assetArchiveFacts）。
  */
 export function assetSummary(asset: LibraryAsset, audioSampleRate?: number) {
-    if (asset.kind === "entity") return asset.category === "environment" || asset.category === "prop" ? String(asset.data.definition.description || "待生成图片") : characterAssetSummary(asset);
+    if (asset.kind === "entity") return asset.category === "environment" || asset.category === "prop" ? String(asset.data.definition.description || translateStudio("studioCopy.sa3ba91c19eb5")) : characterAssetSummary(asset);
     if (asset.kind === "text") return asset.data.content;
     if (asset.kind === "audio") return [formatAssetClock(asset.data.durationMs) || formatAssetDuration(asset.data.durationMs), formatAudioSampleRate(audioSampleRate)].filter(Boolean).join(" · ");
     if (asset.kind === "model") return `${asset.data.fileName} · ${formatBytes(asset.data.bytes)} · ${asset.data.mimeType}`;
     const tier = asset.kind === "video" ? videoResolutionTierLabel(asset.data.width, asset.data.height) : imageResolutionTierLabel(asset.data.width, asset.data.height);
     const spec = [tier, mediaAspectRatioLabel(asset.data.width, asset.data.height)].filter(Boolean).join(" · ");
-    return spec || `尺寸未知 · ${formatBytes(asset.data.bytes)}`;
+    return spec || translateStudio("studioCopy.se930df03971f", { p0: formatBytes(asset.data.bytes) });
 }
 
 /** 卡片摘要悬停提示：补上像素尺寸、文件大小和格式，不必打开档案也能核对。 */
@@ -58,7 +59,7 @@ export function assetSummaryDetail(asset: LibraryAsset, audioSampleRate?: number
 
 export function assetSizeLabel(width: number, height: number) {
     // 旧版本后端把未知尺寸写成 1×1 占位；1 像素的边长不是真实媒体尺寸，同样按未知显示。
-    return width > 1 && height > 1 ? `${width}x${height}` : "未知";
+    return width > 1 && height > 1 ? `${width}x${height}` : translateStudio("studioCopy.s4d8c1c5b4283");
 }
 
 export function assetSearchText(asset: LibraryAsset) {
@@ -69,19 +70,29 @@ export function assetSearchText(asset: LibraryAsset) {
 export function assetProjectLabel(asset: LibraryAsset) {
     const projectName = asset.metadata?.projectName;
     if (typeof projectName === "string" && projectName.trim()) return projectName;
-    return Array.isArray(asset.metadata?.projectIds) && asset.metadata.projectIds.length ? "已关联项目" : "未关联项目";
+    return Array.isArray(asset.metadata?.projectIds) && asset.metadata.projectIds.length ? translateStudio("studioCopy.sd19ca596fd62") : translateStudio("studioCopy.s46062b1acaff");
 }
 
 export function assetKindLabel(kind: AssetKind, category?: string) {
-    if (kind === "entity" && (category === "environment" || category === "prop")) return `${assetCategoryLabel(category)}设定`;
-    return kind === "image" ? "图片" : kind === "video" ? "视频" : kind === "audio" ? "音频" : kind === "model" ? "3D 模型" : kind === "entity" ? "角色" : "文本";
+    if (kind === "entity" && (category === "environment" || category === "prop")) return translateStudio("studioCopy.sa6b17a7bdf45", { p0: assetCategoryLabel(category) });
+    return kind === "image"
+        ? translateStudio("studioCopy.sd24c10d37db0")
+        : kind === "video"
+          ? translateStudio("studioCopy.sc20f7618d330")
+          : kind === "audio"
+            ? translateStudio("studioCopy.s296c632ec857")
+            : kind === "model"
+              ? translateStudio("studioCopy.s5ce6e20ed7d2")
+              : kind === "entity"
+                ? translateStudio("studioCopy.sc47b54e84e79")
+                : translateStudio("studioCopy.sdd81861811e5");
 }
 
 export function assetDownloadLabel(asset: LibraryAsset) {
-    if (asset.kind === "video") return "下载视频";
-    if (asset.kind === "audio") return "下载音频";
-    if (asset.kind === "model") return "下载模型";
-    return "下载图片";
+    if (asset.kind === "video") return translateStudio("studioCopy.seec15b2c1bab");
+    if (asset.kind === "audio") return translateStudio("studioCopy.se927f127ac22");
+    if (asset.kind === "model") return translateStudio("studioCopy.sbac3414011d0");
+    return translateStudio("studioCopy.s8894375c4014");
 }
 
 export function readAssetGridDensity(): AssetGridDensity {
@@ -100,8 +111,8 @@ export function assetCountMap<T extends { label: string; value: string }>(option
 }
 
 export function formatAssetDuration(durationMs?: number) {
-    if (!durationMs) return "时长未知";
-    return `${Math.round(durationMs / 100) / 10} 秒`;
+    if (!durationMs) return translateStudio("studioCopy.s68d816633537");
+    return translateStudio("studioCopy.s6b820b047c58", { p0: Math.round(durationMs / 100) / 10 });
 }
 
 export function formatAssetClock(durationMs?: number) {

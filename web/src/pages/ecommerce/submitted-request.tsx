@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { projectDraft, type EcommerceDraft, type EcommercePlan, type EcommerceProject } from "@/services/api/ecommerce";
 import { resourceFileUrl, resourceStorageKey } from "@/services/api/resources";
@@ -21,9 +22,10 @@ export function CommerceSubmittedRequest({ draft }: { draft: EcommerceDraft | nu
     const references = draft.references.filter((ref) => ref.role !== "model");
     const count = draft.imageType === "sku" ? draft.skus.reduce((sum, sku) => sum + sku.count, 0) : draft.count;
     return (
-        <div className="commerce-request-message" aria-label="已发送的商品需求">
+        <div className="commerce-request-message" aria-label={translateStudio("studioCopy.s4d4cc71925d8")}>
             <small>
-                特惠通道 · {labelOf(languages, draft.language)} · {labelOf(platforms, draft.platform)} · {modelOptionName(draft.imageModel)} · {draft.resolution.toUpperCase()} · {imageSizeLabel(draft.ratio)} · {count} 张
+                {translateStudio("studioCopy.se0d41626f54a")} {labelOf(languages, draft.language)} · {labelOf(platforms, draft.platform)} · {modelOptionName(draft.imageModel)} · {draft.resolution.toUpperCase()} · {imageSizeLabel(draft.ratio)} · {count}{" "}
+                {translateStudio("studioCopy.sf56a049fcc23")}
             </small>
             {draft.instruction ? <div className="commerce-request-bubble">{draft.instruction}</div> : null}
             {references.length ? (
@@ -32,11 +34,11 @@ export function CommerceSubmittedRequest({ draft }: { draft: EcommerceDraft | nu
                         <CachedResourceImage
                             key={`${ref.resourceId}-${index}`}
                             storageKey={resourceStorageKey(ref.resourceId)}
-                            alt={`第 ${index + 1} 张商品参考图`}
+                            alt={translateStudio("studioCopy.sb3dba109841c", { p0: index + 1 })}
                             loading="lazy"
                             decoding="async"
                             draggable
-                            onDragStart={(event) => writeCommerceImageTransfer(event.dataTransfer, { resourceId: ref.resourceId, name: ref.name || `商品参考图 ${index + 1}`, url: resourceFileUrl(ref.resourceId) })}
+                            onDragStart={(event) => writeCommerceImageTransfer(event.dataTransfer, { resourceId: ref.resourceId, name: ref.name || translateStudio("studioCopy.s9437a4d66eeb", { p0: index + 1 }), url: resourceFileUrl(ref.resourceId) })}
                         />
                     ))}
                 </div>

@@ -1,3 +1,5 @@
+import { translate as translateStudio } from "@/i18n";
+import { studioDisplayText, skillDisplayText } from "@/lib/studio-display-text";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -29,13 +31,13 @@ export function defaultAssetSettings(catalog?: DramaAssetSchemeCatalog): DramaAs
 export type AssetPreviewSample = { characterName: string; characterAppearance: string; sceneName: string; sceneAppearance: string; propName: string; propAppearance: string; style: string; rules: string };
 
 const FALLBACK_SAMPLE: AssetPreviewSample = {
-    characterName: "主角",
-    characterAppearance: "（作品圣经建立后自动填入角色外貌）",
-    sceneName: "主场景",
-    sceneAppearance: "（作品圣经建立后自动填入环境描述）",
-    propName: "关键道具",
-    propAppearance: "（作品圣经建立后自动填入道具外观）",
-    style: "写实电影感",
+    characterName: translateStudio("studioCopy.sffe5afc5549f"),
+    characterAppearance: translateStudio("studioCopy.s63abb8e7cbd5"),
+    sceneName: translateStudio("studioCopy.sb3c2ecb2fd1b"),
+    sceneAppearance: translateStudio("studioCopy.s602c9a4772e4"),
+    propName: translateStudio("studioCopy.s8755ac1ad44c"),
+    propAppearance: translateStudio("studioCopy.s1437a83357dc"),
+    style: translateStudio("studioCopy.s03f0d6930a93"),
     rules: "",
 };
 
@@ -99,7 +101,7 @@ export function AssetSchemePicker({
     const [importOpen, setImportOpen] = useState(false);
     const editorRef = useRef<TextAreaRef>(null);
     const preview = { ...FALLBACK_SAMPLE, ...Object.fromEntries(Object.entries(sample || {}).filter(([, item]) => item)) } as AssetPreviewSample;
-    if (!catalog || !value) return <div className="drama-assets is-loading">正在读取参考图方案…</div>;
+    if (!catalog || !value) return <div className="drama-assets is-loading">{translateStudio("studioCopy.sf72ab44796a7")}</div>;
     // imageModel 是角色参考图实际使用的图片模型；能力未知（模型列表未加载）时不做限制，交给服务端保存时校验。
     // 道具与场景固定 16:9，能列入短剧模型目录的图片模型都给得出。
     const ratios = imageModel?.imageRatios;
@@ -132,7 +134,14 @@ export function AssetSchemePicker({
             });
         const characterModified = scheme ? value.characterPrompt.trim() !== scheme.characterPrompt.trim() : true;
         if (target && characterModified) {
-            modal.confirm({ title: `切换为「${target.name}」？`, content: "当前角色提示词有修改，切换后会替换为该方案的默认提示词。", okText: "切换", cancelText: "保留当前", centered: true, onOk: apply });
+            modal.confirm({
+                title: translateStudio("studioCopy.sdfaa400ef2b8", { p0: target.name }),
+                content: translateStudio("studioCopy.s061f6708837d"),
+                okText: translateStudio("canvasB.mediaVersion.switch"),
+                cancelText: translateStudio("studioCopy.s470100783625"),
+                centered: true,
+                onOk: apply,
+            });
             return;
         }
         apply();
@@ -150,21 +159,21 @@ export function AssetSchemePicker({
 
     const schemes: Array<{ mode: DramaAssetMode; name: string; description: string; ratio: string }> = [
         ...catalog.schemes,
-        { mode: "custom", name: "自定义", description: "自己写约束或从技能导入，例如团队的资产卡规范；可自选参考图画幅。", ratio: value.mode === "custom" ? value.characterRatio : "自选" },
+        { mode: "custom", name: translateStudio("studioCopy.s4eafa9e925b3"), description: translateStudio("studioCopy.sac2fe6e9cd5c"), ratio: value.mode === "custom" ? value.characterRatio : translateStudio("studioCopy.s98ccf4fad39a") },
     ];
 
     return (
-        <section className={cn("drama-assets", layout === "compact" && "is-compact")} aria-label="参考图方案">
-            <div className="drama-assets-schemes" role="radiogroup" aria-label="角色参考图方案">
+        <section className={cn("drama-assets", layout === "compact" && "is-compact")} aria-label={translateStudio("studioCopy.s3d7a7d95ab51")}>
+            <div className="drama-assets-schemes" role="radiogroup" aria-label={translateStudio("studioCopy.s432eb186fd53")}>
                 {schemes.map((item) => (
                     <button key={item.mode} type="button" role="radio" aria-checked={value.mode === item.mode} className="drama-assets-scheme" onClick={() => chooseMode(item.mode)}>
                         <SchemeGlyph mode={item.mode} />
                         <span className="drama-assets-scheme-copy">
                             <strong>
-                                {item.name}
+                                {studioDisplayText(item.name)}
                                 <em>{item.ratio}</em>
                             </strong>
-                            <span>{item.description}</span>
+                            <span>{studioDisplayText(item.description)}</span>
                         </span>
                         {value.mode === item.mode ? (
                             <span className="drama-assets-check" aria-hidden>
@@ -176,8 +185,8 @@ export function AssetSchemePicker({
             </div>
             {value.mode === "custom" ? (
                 <div className="drama-assets-ratio">
-                    <span>角色参考图画幅</span>
-                    <div className="drama-tabs" role="radiogroup" aria-label="角色参考图画幅">
+                    <span>{translateStudio("studioCopy.sb1f503cdb32d")}</span>
+                    <div className="drama-tabs" role="radiogroup" aria-label={translateStudio("studioCopy.sb1f503cdb32d")}>
                         {CUSTOM_RATIOS.map((ratio) => {
                             const unsupported = Boolean(ratios && !ratios.includes(ratio));
                             return (
@@ -188,7 +197,7 @@ export function AssetSchemePicker({
                                     className="drama-tab"
                                     aria-checked={value.characterRatio === ratio}
                                     disabled={unsupported && value.characterRatio !== ratio}
-                                    title={unsupported ? "所选图片模型没有接近这个画幅的尺寸" : undefined}
+                                    title={unsupported ? translateStudio("studioCopy.s3210a256d528") : undefined}
                                     onClick={() => onChange({ ...value, characterRatio: ratio })}
                                 >
                                     {ratio}
@@ -196,46 +205,50 @@ export function AssetSchemePicker({
                             );
                         })}
                     </div>
-                    <small>画幅通过尺寸参数发给图片模型；模型给不出接近的尺寸时不能选择</small>
+                    <small>{translateStudio("studioCopy.s65c5b7581903")}</small>
                 </div>
             ) : null}
             {ratioProblems.length ? (
                 <p className="drama-assets-warning" role="alert">
                     <TriangleAlert className="size-3.5" />
-                    角色参考图所用的图片模型给不出 {ratioProblems.join("、")} 画幅，保存时会被拒绝。请在上方换用能指定这个尺寸的角色图片模型{value.mode === "custom" ? "，或改角色参考图画幅" : ""}。
+                    {translateStudio("studioCopy.sfe27849e2128")}
+                    {ratioProblems.join("、")}
+                    {translateStudio("studioCopy.s036aba2c0ebe")}
+                    {value.mode === "custom" ? translateStudio("studioCopy.se46c369874c4") : ""}。
                 </p>
             ) : null}
 
             <div className="drama-assets-editor">
+                <p className="text-xs text-foreground/50">{translateStudio("studio.promptOriginalNotice")}</p>
                 <div className="drama-assets-editor-head">
-                    <div className="drama-tabs" role="tablist" aria-label="提示词对象">
+                    <div className="drama-tabs" role="tablist" aria-label={translateStudio("studioCopy.sb17738690eeb")}>
                         <button type="button" role="tab" className="drama-tab" aria-selected={tab === "character"} onClick={() => setTab("character")}>
-                            角色提示词
+                            {translateStudio("studioCopy.s420e5f407c6d")}
                         </button>
                         <button type="button" role="tab" className="drama-tab" aria-selected={tab === "scene"} onClick={() => setTab("scene")}>
-                            场景提示词
+                            {translateStudio("studioCopy.s9c8728653665")}
                         </button>
                         <button type="button" role="tab" className="drama-tab" aria-selected={tab === "prop"} onClick={() => setTab("prop")}>
-                            道具提示词
+                            {translateStudio("studioCopy.s53a14ba2c69e")}
                         </button>
                     </div>
-                    {modified ? <span className="drama-assets-badge">已修改</span> : <span className="drama-assets-badge is-muted">默认</span>}
+                    {modified ? <span className="drama-assets-badge">{translateStudio("studioCopy.s682d211b7142")}</span> : <span className="drama-assets-badge is-muted">{translateStudio("library.skills.curation.icons.shapes")}</span>}
                     <div className="ml-auto flex gap-2">
                         {canUseSkills && (
                             <Button size="small" type="text" icon={<BookMarked className="size-3.5" />} onClick={() => setImportOpen(true)}>
-                                从技能导入
+                                {translateStudio("studioCopy.sc7a7154c3746")}
                             </Button>
                         )}
                         <Button size="small" type="text" icon={<RotateCcw className="size-3.5" />} disabled={!modified} onClick={() => setPrompt(defaultPrompt)}>
-                            恢复默认
+                            {translateStudio("studioCopy.sba2e93e73037")}
                         </Button>
                     </div>
                 </div>
-                <div className="drama-assets-variables" aria-label="插入变量">
-                    <span>插入变量</span>
+                <div className="drama-assets-variables" aria-label={translateStudio("studioCopy.sf2326a33d384")}>
+                    <span>{translateStudio("studioCopy.sf2326a33d384")}</span>
                     {variables.map((variable) => (
                         <button key={variable} type="button" onClick={() => insertVariable(variable)}>
-                            {variable.slice(2, -2)}
+                            {studioDisplayText(variable.slice(2, -2))}
                         </button>
                     ))}
                 </div>
@@ -246,28 +259,41 @@ export function AssetSchemePicker({
                     showCount
                     autoSize={{ minRows: layout === "compact" ? 5 : 6, maxRows: 16 }}
                     onChange={(event) => setPrompt(event.target.value)}
-                    aria-label={`${subject}参考图提示词`}
+                    aria-label={translateStudio("studioCopy.s39ff1accb47c", { p0: studioDisplayText(subject) })}
                     status={unknown.length ? "error" : undefined}
                 />
                 {unknown.length ? (
                     <p className="drama-assets-warning">
                         <TriangleAlert className="size-3.5" />
-                        不支持的变量：{unknown.join("、")}。保存时会被拒绝，可用变量见上方。
+                        {translateStudio("studioCopy.s0cdac6e4dac1")}
+                        {unknown.join("、")}
+                        {translateStudio("studioCopy.sa085e1003dd7")}
                     </p>
                 ) : null}
                 {canUseSkills && tab === "character" && value.sourceSkillName ? (
                     <p className="drama-assets-source">
                         <Blocks className="size-3.5" />
-                        约束来自技能「{value.sourceSkillName}」{value.sourcePath ? ` · ${value.sourcePath}` : ""}
+                        {translateStudio("studioCopy.s0ab7c93b810b")}
+                        {value.sourceSkillName}」{value.sourcePath ? ` · ${value.sourcePath}` : ""}
                     </p>
                 ) : null}
                 <div className="drama-assets-preview">
                     <div className="drama-assets-preview-head">
                         <Eye className="size-3.5" />
-                        实际发送预览<span>以「{sampleName}」为例</span>
+                        {translateStudio("studioCopy.s58657f416eb5")}
+                        <span>
+                            {translateStudio("studioCopy.s3e21707a0972")}
+                            {sampleName}
+                            {translateStudio("studioCopy.s381def80c829")}
+                        </span>
                     </div>
                     <p>{rendered}</p>
-                    {tab === "character" && scheme ? <small>参考图版式说明：{scheme.frameHint}</small> : null}
+                    {tab === "character" && scheme ? (
+                        <small>
+                            {translateStudio("studioCopy.s6be0d008df70")}
+                            {studioDisplayText(scheme.frameHint)}
+                        </small>
+                    ) : null}
                 </div>
             </div>
             {canUseSkills && (
@@ -312,10 +338,10 @@ function SkillPromptImportModal({ open, subject, onClose, onImport }: { open: bo
         const selected = selection && contentRef.current && contentRef.current.contains(selection.anchorNode) ? selection.toString() : "";
         const text = whole ? content : selected;
         if (!text.trim()) {
-            message.info("先在右侧原文中选中要导入的段落");
+            message.info(translateStudio("studioCopy.s2609db9b8772"));
             return;
         }
-        if (text.length > PROMPT_LIMIT) message.warning(`内容超过 ${PROMPT_LIMIT} 字，已截断；建议只选中资产卡相关的段落`);
+        if (text.length > PROMPT_LIMIT) message.warning(translateStudio("studioCopy.s006db38b2fae", { p0: PROMPT_LIMIT }));
         onImport({ text: text.slice(0, PROMPT_LIMIT), skillId, skillName: skill?.skillName || "", path });
     };
 
@@ -324,13 +350,13 @@ function SkillPromptImportModal({ open, subject, onClose, onImport }: { open: bo
             <div className="drama-skill-import">
                 <header className="drama-skill-import-head">
                     <div>
-                        <strong>从技能导入参考图约束</strong>
-                        <span>选择技能里的规范文档，选中资产卡相关段落导入；导入后仍可编辑。</span>
+                        <strong>{translateStudio("studioCopy.s5bb3d44604cf")}</strong>
+                        <span>{translateStudio("studioCopy.s409326aa20ed")}</span>
                     </div>
                 </header>
                 <div className="drama-skill-import-body">
                     <aside>
-                        <Input size="small" prefix={<Search className="size-3.5" />} allowClear placeholder="搜索已添加的技能" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
+                        <Input size="small" prefix={<Search className="size-3.5" />} allowClear placeholder={translateStudio("studioCopy.sa255b2880691")} value={keyword} onChange={(event) => setKeyword(event.target.value)} />
                         <div className="drama-skill-import-list thin-scrollbar">
                             {skills.map((item) => (
                                 <button
@@ -342,15 +368,15 @@ function SkillPromptImportModal({ open, subject, onClose, onImport }: { open: bo
                                         setPath("");
                                     }}
                                 >
-                                    <strong>{item.skillName}</strong>
-                                    <span>{item.description || "—"}</span>
+                                    <strong>{skillDisplayText(item)}</strong>
+                                    <span>{skillDisplayText(item, "description") || "—"}</span>
                                 </button>
                             ))}
-                            {!skillsQuery.isLoading && !skills.length ? <ImportEmpty>还没有添加技能，可在「技能」页面添加后再导入。</ImportEmpty> : null}
+                            {!skillsQuery.isLoading && !skills.length ? <ImportEmpty>{translateStudio("studioCopy.s7288cc3f8983")}</ImportEmpty> : null}
                         </div>
                     </aside>
                     <aside>
-                        <div className="drama-skill-import-caption">{skill ? `${skill.skillName} · ${files.length} 份文本` : "文件"}</div>
+                        <div className="drama-skill-import-caption">{skill ? translateStudio("studioCopy.s794bf5a0920d", { p0: skill.skillName, p1: files.length }) : translateStudio("studioCopy.s39932f24fe11")}</div>
                         <div className="drama-skill-import-list thin-scrollbar">
                             {files.map((file) => (
                                 <button key={file.path} type="button" className="is-file" aria-pressed={file.path === path} onClick={() => setPath(file.path)}>
@@ -358,30 +384,41 @@ function SkillPromptImportModal({ open, subject, onClose, onImport }: { open: bo
                                     <span title={file.path}>{file.path}</span>
                                 </button>
                             ))}
-                            {skillId && !filesQuery.isLoading && !files.length ? <ImportEmpty>这个技能没有可导入的文本文件。</ImportEmpty> : null}
-                            {!skillId ? <ImportEmpty>先在左侧选择技能</ImportEmpty> : null}
+                            {skillId && !filesQuery.isLoading && !files.length ? <ImportEmpty>{translateStudio("studioCopy.se8c1f52b2855")}</ImportEmpty> : null}
+                            {!skillId ? <ImportEmpty>{translateStudio("studioCopy.s46559a5ec45a")}</ImportEmpty> : null}
                         </div>
                     </aside>
                     <section>
                         <div className="drama-skill-import-caption">
-                            {path || "原文"}
-                            {content ? <span>{content.length.toLocaleString("zh-CN")} 字</span> : null}
+                            {path || translateStudio("studioCopy.s354b28c85333")}
+                            {content ? (
+                                <span>
+                                    {content.length.toLocaleString("zh-CN")}
+                                    {translateStudio("studioCopy.sc55038b272b1")}
+                                </span>
+                            ) : null}
                         </div>
                         <pre ref={contentRef} className="drama-skill-import-content thin-scrollbar">
-                            {fileQuery.isLoading ? "正在读取…" : content || "选择文件后在这里查看原文，用鼠标选中需要的段落。"}
+                            {fileQuery.isLoading ? translateStudio("studioCopy.s86b6d0d63062") : content || translateStudio("studioCopy.s325c73cd0a74")}
                         </pre>
                     </section>
                 </div>
                 <footer className="drama-skill-import-foot">
                     <span>
-                        导入到{subject}提示词；未包含 {`{{${subject}名称}}`} / {`{{${subject}设定}}`} 时，会在末尾自动补上本{subject}信息。
+                        {translateStudio("studioCopy.sa9fc80773d80")}
+                        {subject}
+                        {translateStudio("studioCopy.s99a44d53f86a")}
+                        {translateStudio("studioCopy.s340bbcba48e9", { p0: subject })} / {translateStudio("studioCopy.s984958081bf7", { p0: subject })}
+                        {translateStudio("studioCopy.sa21516fd6a23")}
+                        {subject}
+                        {translateStudio("studioCopy.s9c1db022c45b")}
                     </span>
-                    <Button onClick={onClose}>取消</Button>
+                    <Button onClick={onClose}>{translateStudio("studioCopy.s2cd0f3be8738")}</Button>
                     <Button disabled={!content} onClick={() => importText(true)}>
-                        导入整份文件
+                        {translateStudio("studioCopy.s0d3687981174")}
                     </Button>
                     <Button type="primary" disabled={!content} onClick={() => importText(false)}>
-                        导入选中内容
+                        {translateStudio("studioCopy.seb43bc072a42")}
                     </Button>
                 </footer>
             </div>

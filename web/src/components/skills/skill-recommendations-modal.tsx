@@ -1,3 +1,5 @@
+import { skillDisplayText, studioDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { useUserStore } from "@/stores/use-user-store";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
 import { App, Button } from "antd";
@@ -63,7 +65,7 @@ function AdminSkillRecommendationsModal({ open, onClose, onInstalled }: SkillRec
                 setIndustryId((current) => (result.industries.some((industry) => industry.industryId === current) ? current : result.industries[0]?.industryId || ""));
             })
             .catch((cause) => {
-                if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "推荐技能读取失败");
+                if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s66a892067d69"));
             })
             .finally(() => {
                 if (!controller.signal.aborted) setLoading(false);
@@ -79,11 +81,11 @@ function AdminSkillRecommendationsModal({ open, onClose, onInstalled }: SkillRec
         try {
             const result = await installSkillRecommendations(target.industryId, skillIds);
             setData((current) => (current ? markInstalled(current, result.installed) : current));
-            if (result.installed.length) message.success(`已安装 ${result.installed.length} 个技能，Agent 会按任务自动选用`);
-            else message.info("这些技能已经在你的技能库里");
+            if (result.installed.length) message.success(translateStudio("studioCopy.sb3ab70ad8076", { p0: result.installed.length }));
+            else message.info(translateStudio("studioCopy.s2d3834feacb8"));
             onInstalled?.(result.installed);
         } catch (cause) {
-            message.error(cause instanceof Error ? cause.message : "安装推荐技能失败");
+            message.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.s6a820ff160ee"));
         } finally {
             setInstalling("");
         }
@@ -92,19 +94,19 @@ function AdminSkillRecommendationsModal({ open, onClose, onInstalled }: SkillRec
     const pendingIds = industry ? industry.skills.filter((skill) => !skill.isAdded).map((skill) => skill.skillId) : [];
 
     return (
-        <AppModal open={open} width={760} title="按行业推荐技能" className="library-modal skill-recommendations-modal" footer={null} onCancel={onClose} mask={{ closable: !installing }}>
-            <p className="mb-4 text-sm leading-6 text-foreground/55">选一个最接近你工作的行业，装上常用技能。装好后 Agent 会在任务需要时自己查找并使用，不用每次手动选择。</p>
+        <AppModal open={open} width={760} title={translateStudio("studioCopy.scbad44a6203e")} className="library-modal skill-recommendations-modal" footer={null} onCancel={onClose} mask={{ closable: !installing }}>
+            <p className="mb-4 text-sm leading-6 text-foreground/55">{translateStudio("studioCopy.s7a1ff2f6940a")}</p>
             {loading && !data ? (
                 <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground" role="status">
                     <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                    正在读取推荐技能…
+                    {translateStudio("studioCopy.sfc9193ebe12f")}
                 </div>
             ) : null}
-            {error && !data ? <WorkspaceErrorState compact title="推荐技能读取失败" description={error} onRetry={() => setReloadKey((value) => value + 1)} /> : null}
-            {data && !data.industries.length ? <p className="py-12 text-center text-sm text-muted-foreground">暂时没有可推荐的技能。</p> : null}
+            {error && !data ? <WorkspaceErrorState compact title={translateStudio("studioCopy.s66a892067d69")} description={error} onRetry={() => setReloadKey((value) => value + 1)} /> : null}
+            {data && !data.industries.length ? <p className="py-12 text-center text-sm text-muted-foreground">{translateStudio("studioCopy.sdca3c34a394d")}</p> : null}
             {data && industry ? (
                 <div className="flex min-w-0 flex-col gap-4">
-                    <div className="flex flex-wrap gap-2" role="group" aria-label="选择行业">
+                    <div className="flex flex-wrap gap-2" role="group" aria-label={translateStudio("studioCopy.s7d9d7d90fb88")}>
                         {data.industries.map((item) => {
                             const Icon = INDUSTRY_ICONS[item.icon] || Shapes;
                             const active = item.industryId === industry.industryId;
@@ -120,7 +122,7 @@ function AdminSkillRecommendationsModal({ open, onClose, onInstalled }: SkillRec
                                     )}
                                 >
                                     <Icon className="size-4" aria-hidden="true" />
-                                    {item.name}
+                                    {studioDisplayText(item.name)}
                                     <span className="text-xs text-muted-foreground">
                                         {item.installedCount}/{item.skills.length}
                                     </span>
@@ -129,27 +131,27 @@ function AdminSkillRecommendationsModal({ open, onClose, onInstalled }: SkillRec
                         })}
                     </div>
                     <div className="flex flex-wrap items-start justify-between gap-3">
-                        <p className="min-w-0 flex-1 text-sm leading-6 text-foreground/65">{industry.description}</p>
+                        <p className="min-w-0 flex-1 text-sm leading-6 text-foreground/65">{studioDisplayText(industry.description)}</p>
                         <Button type="primary" icon={<Plus className="size-4" />} disabled={!pendingIds.length || Boolean(installing)} loading={installing === `all:${industry.industryId}`} onClick={() => void install(industry, [])}>
-                            {pendingIds.length ? `全部安装（${pendingIds.length}）` : "已全部安装"}
+                            {pendingIds.length ? translateStudio("studioCopy.sf80a45557267", { p0: pendingIds.length }) : translateStudio("studioCopy.s928b18df84a1")}
                         </Button>
                     </div>
-                    <ul className="thin-scrollbar max-h-[52vh] space-y-2 overflow-y-auto pr-1" aria-label={`${industry.name}推荐技能`}>
+                    <ul className="thin-scrollbar max-h-[52vh] space-y-2 overflow-y-auto pr-1" aria-label={translateStudio("studioCopy.s3d313a850255", { p0: studioDisplayText(industry.name) })}>
                         {industry.skills.map((skill) => (
                             <li key={skill.skillId} className="flex min-w-0 items-start gap-3 rounded-xl border border-border px-4 py-3">
                                 <div className="min-w-0 flex-1">
-                                    <div className="text-sm font-medium [overflow-wrap:anywhere]">{skill.skillName}</div>
-                                    <p className="mt-1 text-xs leading-5 text-foreground/65">{skill.reason}</p>
-                                    {skill.description ? (
-                                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]" title={skill.description}>
-                                            {skill.description}
+                                    <div className="text-sm font-medium [overflow-wrap:anywhere]">{skillDisplayText(skill)}</div>
+                                    <p className="mt-1 text-xs leading-5 text-foreground/65">{studioDisplayText(skill.reason)}</p>
+                                    {skillDisplayText(skill, "description") ? (
+                                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]" title={skillDisplayText(skill, "description")}>
+                                            {skillDisplayText(skill, "description")}
                                         </p>
                                     ) : null}
                                 </div>
                                 {skill.isAdded ? (
                                     <span className="inline-flex shrink-0 items-center gap-1 py-1 text-xs text-muted-foreground">
                                         <Check className="size-3.5" aria-hidden="true" />
-                                        已安装
+                                        {translateStudio("studioCopy.sa8b6c39dcabf")}
                                     </span>
                                 ) : (
                                     <Button
@@ -158,15 +160,15 @@ function AdminSkillRecommendationsModal({ open, onClose, onInstalled }: SkillRec
                                         disabled={Boolean(installing)}
                                         loading={installing === skill.skillId}
                                         onClick={() => void install(industry, [skill.skillId])}
-                                        aria-label={`安装技能 ${skill.skillName}`}
+                                        aria-label={translateStudio("studioCopy.s728fdc16be77", { p0: skillDisplayText(skill) })}
                                     >
-                                        安装
+                                        {translateStudio("studioCopy.se8f88f51ccb0")}
                                     </Button>
                                 )}
                             </li>
                         ))}
                     </ul>
-                    <p className="text-xs leading-5 text-muted-foreground">不想让某个技能被自动使用，可以在 Agent 设置的 Skills 里把它改成「仅手动」。</p>
+                    <p className="text-xs leading-5 text-muted-foreground">{translateStudio("studioCopy.s9974f2883e46")}</p>
                 </div>
             ) : null}
         </AppModal>

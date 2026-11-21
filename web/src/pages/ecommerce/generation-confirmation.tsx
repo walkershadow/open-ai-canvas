@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Modal } from "antd";
 import { useRef, useState } from "react";
 import type { EcommerceDraft, EcommercePlan } from "@/services/api/ecommerce";
@@ -37,7 +38,7 @@ export function GenerationConfirmation({
             await onConfirm(reviewed);
             setOpen(false);
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "提交失败，请检查方案后重试");
+            setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.sdbd0897dd53a"));
         } finally {
             locked.current = false;
             setConfirming(false);
@@ -50,7 +51,11 @@ export function GenerationConfirmation({
                     {error}
                 </p>
             ) : null}
-            {!completed && plan.uncertainFacts.length ? <p className="ecommerce-confirmation-note">有 {plan.uncertainFacts.length} 项商品信息待核实。点击下方按钮，可补充资料或明确排除未核实内容后继续。</p> : null}
+            {!completed && plan.uncertainFacts.length ? (
+                <p className="ecommerce-confirmation-note">
+                    {translateStudio("studioCopy.s90ce0f66f094")} {plan.uncertainFacts.length} {translateStudio("studioCopy.s95bf935f23cb")}
+                </p>
+            ) : null}
             <Button
                 type="primary"
                 block
@@ -68,10 +73,11 @@ export function GenerationConfirmation({
                     else void submit(plan);
                 }}
             >
-                {label || (completed ? "图片任务已提交" : remaining < plan.images.length ? `继续生成剩余 ${remaining} 张` : `确认并生成 ${plan.images.length} 张`)}
+                {label ||
+                    (completed ? translateStudio("studioCopy.sea1044031e62") : remaining < plan.images.length ? translateStudio("studioCopy.sbf387d91bb24", { p0: remaining }) : translateStudio("studioCopy.sb9961a4e6967", { p0: plan.images.length }))}
             </Button>
             <Modal
-                title="生成前，核对商品信息"
+                title={translateStudio("studioCopy.s219004c1c9e8")}
                 open={open}
                 footer={null}
                 onCancel={() => {
@@ -80,7 +86,7 @@ export function GenerationConfirmation({
                 closable={!confirming}
                 maskClosable={!confirming}
             >
-                <p>以下内容尚未核实，不会自动成为商品事实。你可以补充真实资料后重新策划，或将这些内容作为禁止主张逐张提交。</p>
+                <p>{translateStudio("studioCopy.sbcd5671f4d68")}</p>
                 {error ? (
                     <p className="ecommerce-confirmation-note" role="alert">
                         {error}
@@ -94,10 +100,10 @@ export function GenerationConfirmation({
                             setOpen(false);
                         }}
                         onExclude={() => void submit(excludeCommerceFacts(plan))}
-                        excludeLabel="排除未核实主张并开始生成"
+                        excludeLabel={translateStudio("studioCopy.s62b8b9d07d4a")}
                     />
                 </div>
-                {confirming ? <p role="status">正在保存已审阅方案并提交图片任务…</p> : null}
+                {confirming ? <p role="status">{translateStudio("studioCopy.s9ce9f7db2016")}</p> : null}
             </Modal>
         </>
     );

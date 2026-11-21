@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 创作页消息流：用户消息、媒体结果、生成中占位、引用素材与预览。
 
 import { conversationTimeFormatter, type CreationMessage } from "./creation-types";
@@ -68,16 +69,27 @@ export function CreationMessageView({
     const heading =
         mode !== "text" ? (
             <>
-                {shotNumber > 0 ? <span className="creation-shot-badge">镜 {shotNumber}</span> : null}
+                {shotNumber > 0 ? (
+                    <span className="creation-shot-badge">
+                        {translateStudio("studioCopy.s601e41f3ade6")}
+                        {shotNumber}
+                    </span>
+                ) : null}
                 <span className="creation-message-mark">
                     <Orbit />
                 </span>
-                <strong>{mode === "image" ? "图像生成" : "视频生成"}</strong>
-                {item.status === "done" ? <span className="creation-message-progress-copy">你的{mode === "video" ? "视频" : "图像"}已创建</span> : null}
+                <strong>{mode === "image" ? translateStudio("create.message.imageGeneration") : translateStudio("nav.sidebar.toolboxVideo")}</strong>
+                {item.status === "done" ? (
+                    <span className="creation-message-progress-copy">
+                        {translateStudio("studioCopy.sc84459f0729f")}
+                        {mode === "video" ? translateStudio("studioCopy.sc20f7618d330") : translateStudio("studioCopy.s37e4e42c3141")}
+                        {translateStudio("studioCopy.s80bfa30db209")}
+                    </span>
+                ) : null}
                 {item.status === "done" ? (
                     <button type="button" className="creation-message-variant-action" onClick={onCreateVariant}>
                         <RefreshCw />
-                        生成同款
+                        {translateStudio("studioCopy.s86eed28106bb")}
                     </button>
                 ) : null}
                 {item.createdAt ? <time dateTime={item.createdAt}>{formatMessageTime(item.createdAt)}</time> : null}
@@ -85,7 +97,12 @@ export function CreationMessageView({
             </>
         ) : (
             <>
-                {shotNumber > 0 ? <span className="creation-shot-badge">镜 {shotNumber}</span> : null}
+                {shotNumber > 0 ? (
+                    <span className="creation-shot-badge">
+                        {translateStudio("studioCopy.s601e41f3ade6")}
+                        {shotNumber}
+                    </span>
+                ) : null}
                 <span className="creation-message-mark">
                     <Orbit />
                 </span>
@@ -111,7 +128,7 @@ export function CreationMessageView({
                         ) : (
                             <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                                 <WorkingDots dotSize={5} gap={2} />
-                                <span>正在生成…</span>
+                                <span>{translateStudio("studioCopy.sa8b8730c9611")}</span>
                             </span>
                         )}
                     </div>
@@ -140,7 +157,7 @@ export function CreationMessageView({
                     <span>{generationErrorMessage(item.error)}</span>
                     <button type="button" onClick={onRetryFailure}>
                         <RefreshCw />
-                        重新生成
+                        {translateStudio("studioCopy.s3221a042ea36")}
                     </button>
                 </div>
             ) : null}
@@ -152,12 +169,13 @@ type CreationMessageStateTone = "pending" | "syncing" | "sync" | "error" | "canc
 
 // 消息头部的状态标签：区分“生成中 / 重新连接中 / 结果待同步 / 生成失败 / 已停止”，不把页面没跟上说成生成失败。
 function creationMessageState(item: CreationMessage): { tone: CreationMessageStateTone; label: string } | null {
-    if (item.status === "pending" || item.status === "streaming") return item.syncInterrupted ? { tone: "syncing", label: "重新连接中" } : item.status === "pending" ? { tone: "pending", label: "生成中" } : null;
-    if (item.status === "cancelled") return { tone: "cancelled", label: "已停止" };
+    if (item.status === "pending" || item.status === "streaming")
+        return item.syncInterrupted ? { tone: "syncing", label: translateStudio("studioCopy.sa8a9d4d1c366") } : item.status === "pending" ? { tone: "pending", label: translateStudio("studioCopy.s969ef41f7e5b") } : null;
+    if (item.status === "cancelled") return { tone: "cancelled", label: translateStudio("studioCopy.sf006455e3baf") };
     if (item.status === "error") {
-        if (creationMessageNeedsResultSync(item)) return { tone: "sync", label: "结果待同步" };
-        if (item.mediaRecoverable) return { tone: "sync", label: "保存未完成" };
-        return isGenerationCostUncertainError(item.error) ? { tone: "sync", label: "费用待核对" } : { tone: "error", label: "生成失败" };
+        if (creationMessageNeedsResultSync(item)) return { tone: "sync", label: translateStudio("studioCopy.s7702334acd76") };
+        if (item.mediaRecoverable) return { tone: "sync", label: translateStudio("studioCopy.s8f52fe1c3c78") };
+        return isGenerationCostUncertainError(item.error) ? { tone: "sync", label: translateStudio("account.wallet.ledger.uncertain") } : { tone: "error", label: translateStudio("studioCopy.s470f92db3d64") };
     }
     return null;
 }
@@ -167,15 +185,15 @@ function CreationSyncNotice({ refreshing, onRefresh, onRetry }: { refreshing: bo
         <div className="creation-sync-notice" role="status">
             <span>
                 <CloudOff aria-hidden="true" />
-                连接中断，正在自动重连
+                {translateStudio("studioCopy.s5ad84704793d")}
             </span>
             <button type="button" onClick={onRefresh} disabled={refreshing} aria-busy={refreshing || undefined}>
                 <RefreshCw aria-hidden="true" className={refreshing ? "animate-spin" : undefined} />
-                {refreshing ? "正在刷新" : "立即刷新"}
+                {refreshing ? translateStudio("studioCopy.s30fa38552623") : translateStudio("studioCopy.s130123e01753")}
             </button>
             {/* 原任务一直拿不到（例如已在任务中心删除）时的出口；点击后会先确认再次扣费。 */}
             <button type="button" className="is-quiet" onClick={onRetry}>
-                重新生成
+                {translateStudio("studioCopy.s3221a042ea36")}
             </button>
         </div>
     );
@@ -191,9 +209,14 @@ export function CreationUserMessage({ item, shotNumber, onEditUserMessage }: { i
     return (
         <article className="creation-user-message">
             <div className="creation-user-message-meta">
-                {shotNumber > 0 ? <span className="creation-shot-badge">镜 {shotNumber}</span> : null}
+                {shotNumber > 0 ? (
+                    <span className="creation-shot-badge">
+                        {translateStudio("studioCopy.s601e41f3ade6")}
+                        {shotNumber}
+                    </span>
+                ) : null}
                 {item.createdAt ? <time dateTime={item.createdAt}>{formatMessageTime(item.createdAt)}</time> : null}
-                <strong>{user?.displayName || "你"}</strong>
+                <strong>{user?.displayName || translateStudio("create.message.you")}</strong>
                 {user ? (
                     <UserAvatar user={user} className="creation-user-avatar" />
                 ) : (
@@ -225,13 +248,13 @@ export function CreationUserMessage({ item, shotNumber, onEditUserMessage }: { i
                                     setPreviewStorageKey(attachment.storageKey);
                                     setPreviewUrl(kind === "video" ? attachment.url || "" : previewUrl);
                                 }}
-                                aria-label={previewable ? `预览 ${attachment.name || "附件"}` : attachment.name || "附件"}
+                                aria-label={previewable ? translateStudio("studioCopy.s5c6b155b9669", { p0: attachment.name || translateStudio("studioCopy.sc7225dbf105e") }) : attachment.name || translateStudio("studioCopy.sc7225dbf105e")}
                                 disabled={previewable && !previewUrl}
                             >
                                 {kind === "video" ? (
                                     <CreationSignedVideo storageKey={attachment.storageKey} src={attachment.url || ""} poster={url !== attachment.url ? url : undefined} muted playsInline preload="metadata" />
                                 ) : kind === "image" ? (
-                                    <CachedResourceImage storageKey={attachment.storageKey} src={imageUrl} alt={attachment.name || "附件"} width={44} height={44} loading="lazy" decoding="async" />
+                                    <CachedResourceImage storageKey={attachment.storageKey} src={imageUrl} alt={attachment.name || translateStudio("studioCopy.sc7225dbf105e")} width={44} height={44} loading="lazy" decoding="async" />
                                 ) : kind === "audio" ? (
                                     <Music2 />
                                 ) : (
@@ -248,13 +271,13 @@ export function CreationUserMessage({ item, shotNumber, onEditUserMessage }: { i
                 </div>
             ) : null}
             <div className="creation-user-message-actions">
-                <Tooltip title="复制提示词">
-                    <button type="button" className="creation-user-message-copy" aria-label="复制提示词" onClick={() => copyText(visiblePrompt, "提示词已复制")}>
+                <Tooltip title={translateStudio("canvasA.artCritique.copyPrompt")}>
+                    <button type="button" className="creation-user-message-copy" aria-label={translateStudio("canvasA.artCritique.copyPrompt")} onClick={() => copyText(visiblePrompt, translateStudio("studioCopy.s07ccffa34aa4"))}>
                         <Copy />
                     </button>
                 </Tooltip>
-                <Tooltip title="编辑并重新发送">
-                    <button type="button" className="creation-user-message-edit" aria-label="编辑提示词" onClick={() => onEditUserMessage(visiblePrompt)}>
+                <Tooltip title={translateStudio("studioCopy.s2db071d7b427")}>
+                    <button type="button" className="creation-user-message-edit" aria-label={translateStudio("studioCopy.sb52f59e63937")} onClick={() => onEditUserMessage(visiblePrompt)}>
                         <Pencil />
                     </button>
                 </Tooltip>
@@ -378,21 +401,21 @@ export function MediaResult({
             <CreationMediaNotice
                 tone="neutral"
                 icon={ImageOff}
-                title="暂时没有可预览的结果"
-                description={item.taskIds?.length ? "结果可能还在载入或链接已过期，重新获取不会重新生成。" : "这次生成没有返回可预览的内容。"}
+                title={translateStudio("studioCopy.s741259f4a508")}
+                description={item.taskIds?.length ? translateStudio("studioCopy.sf43ab1186efb") : translateStudio("studioCopy.sf3900ab40766")}
                 actions={
                     item.taskIds?.length ? (
                         <>
-                            <CreationNoticeButton primary icon={RefreshCw} busy={refreshingResult} busyLabel="正在获取" onClick={onRefreshResult}>
-                                重新获取结果
+                            <CreationNoticeButton primary icon={RefreshCw} busy={refreshingResult} busyLabel={translateStudio("studioCopy.s21720d0b10c0")} onClick={onRefreshResult}>
+                                {translateStudio("studioCopy.s76f94fc9d4f9")}
                             </CreationNoticeButton>
                             <CreationNoticeButton icon={RotateCcw} onClick={onRetryFailure}>
-                                重新生成
+                                {translateStudio("studioCopy.s3221a042ea36")}
                             </CreationNoticeButton>
                         </>
                     ) : (
                         <CreationNoticeButton primary icon={RotateCcw} onClick={onRetryFailure}>
-                            重新生成
+                            {translateStudio("studioCopy.s3221a042ea36")}
                         </CreationNoticeButton>
                     )
                 }
@@ -415,15 +438,15 @@ export function MediaResult({
                         setPreviewType("video");
                         setPreviewUrl(displayResultUrls[0]);
                     }}
-                    aria-label={videoState === "error" ? "视频加载失败，点击重新加载" : "预览生成视频"}
+                    aria-label={videoState === "error" ? translateStudio("studioCopy.s7c4dab832b9e") : translateStudio("studioCopy.sd0ef9c6b7e56")}
                 >
                     {displayResultUrls[0] ? (
                         <video key={`${videoKey}:${mediaAttempts[videoKey] || 0}`} muted preload="metadata" src={displayResultUrls[0]} onLoadedMetadata={() => markResultMedia(videoKey, "loaded")} onError={() => markResultMedia(videoKey, "error")} />
                     ) : null}
-                    {videoState === "error" ? <CreationResultMediaError label="视频加载失败，点击重试" /> : null}
+                    {videoState === "error" ? <CreationResultMediaError label={translateStudio("studioCopy.s0376fd121ac3")} /> : null}
                     <span>
                         <Maximize2 />
-                        预览视频
+                        {translateStudio("studioCopy.s1ccff0a824fb")}
                     </span>
                 </button>
             ) : (
@@ -441,13 +464,13 @@ export function MediaResult({
                                 setPreviewType("image");
                                 setPreviewUrl(url);
                             }}
-                            aria-label={mediaStates[key] === "error" ? "图片加载失败，点击重新加载" : mediaStates[key] === "loaded" ? "预览生成图片" : "图片加载中"}
+                            aria-label={mediaStates[key] === "error" ? translateStudio("studioCopy.s12aae5b3d23f") : mediaStates[key] === "loaded" ? translateStudio("studioCopy.sfa1f7690a997") : translateStudio("canvasB.imagePreview.loadingLabel")}
                             aria-busy={mediaStates[key] === "loaded" || mediaStates[key] === "error" ? undefined : true}
                         >
                             <img
                                 key={`${key}:${mediaAttempts[key] || 0}`}
                                 src={url}
-                                alt="生成结果"
+                                alt={translateStudio("library.tasks.detail.generated")}
                                 draggable={mediaStates[key] === "loaded"}
                                 onDragStart={(event) => {
                                     if (mediaStates[key] !== "loaded") {
@@ -465,7 +488,7 @@ export function MediaResult({
                                 }}
                                 onError={() => markResultMedia(key, "error")}
                             />
-                            {mediaStates[key] === "error" ? <CreationResultMediaError label="图片加载失败，点击重试" /> : null}
+                            {mediaStates[key] === "error" ? <CreationResultMediaError label={translateStudio("studioCopy.sd555472b8c75")} /> : null}
                             <span>
                                 <Maximize2 />
                             </span>
@@ -477,18 +500,18 @@ export function MediaResult({
                 </div>
             )}
             <div className="creation-media-actions">
-                <span>{isVideo ? "视频结果" : `${displayResultUrls.length} 张图片`}</span>
-                <Button type="link" size="small" loading={openingCanvas} disabled={!canContinueWithResults} title={canContinueWithResults ? undefined : "素材保存完成后才能转入画布"} onClick={() => onContinueCanvas(resultAssetIds)}>
-                    添加到画布
+                <span>{isVideo ? translateStudio("studioCopy.s72a0690d7464") : translateStudio("studioCopy.s89d158795f8c", { p0: displayResultUrls.length })}</span>
+                <Button type="link" size="small" loading={openingCanvas} disabled={!canContinueWithResults} title={canContinueWithResults ? undefined : translateStudio("studioCopy.sd15074630e63")} onClick={() => onContinueCanvas(resultAssetIds)}>
+                    {translateStudio("studioCopy.s675d68135324")}
                 </Button>
                 {displayResultUrls.map((url, index) => (
                     <a key={`download-${index}`} href={url} download>
                         {displayResultUrls.length > 1 ? (
-                            `下载 ${index + 1}`
+                            translateStudio("studioCopy.s805412ec91aa", { p0: index + 1 })
                         ) : (
                             <>
                                 <Download />
-                                下载
+                                {translateStudio("canvasA.assetView.download")}
                             </>
                         )}
                     </a>
@@ -538,7 +561,7 @@ export function CreationMediaPending({ item, refreshing, onRefresh, onRetry }: {
                 <span className="creation-media-pending-title" role="status">
                     {generationPhaseLabel(phase, kind, item.generationStage)}
                 </span>
-                <span className="creation-media-pending-meta">{[progress !== null ? `${progress}%` : "", item.createdAt ? `已用时 ${elapsed}` : ""].filter(Boolean).join(" · ")}</span>
+                <span className="creation-media-pending-meta">{[progress !== null ? `${progress}%` : "", item.createdAt ? translateStudio("studioCopy.s393efb39f753", { p0: elapsed }) : ""].filter(Boolean).join(" · ")}</span>
                 {hint ? <span className="creation-media-pending-hint">{hint}</span> : null}
             </span>
             <span className="creation-media-pending-foot">
@@ -576,9 +599,9 @@ function creationPendingSpecs(item: CreationMessage) {
     const settings = item.settings;
     if (!settings) return "";
     const ratio = settings.ratio && settings.ratio.toLowerCase() !== "auto" ? settings.ratio : "";
-    if (item.mode === "video") return [ratio, settings.seconds ? `${settings.seconds} 秒` : "", settings.videoQuality ? `${settings.videoQuality.replace(/p$/i, "")}P` : ""].filter(Boolean).join(" · ");
+    if (item.mode === "video") return [ratio, settings.seconds ? translateStudio("studioCopy.s6b820b047c58", { p0: settings.seconds }) : "", settings.videoQuality ? `${settings.videoQuality.replace(/p$/i, "")}P` : ""].filter(Boolean).join(" · ");
     const count = Number(settings.count) || 1;
-    return [ratio, count > 1 ? `${count} 张` : ""].filter(Boolean).join(" · ");
+    return [ratio, count > 1 ? translateStudio("studioCopy.se763e9d694e1", { p0: count }) : ""].filter(Boolean).join(" · ");
 }
 
 /**
@@ -587,17 +610,17 @@ function creationPendingSpecs(item: CreationMessage) {
  * 上游网关超时等费用不确定的失败 → 先核对再决定；后端确认失败 → 重新生成。
  */
 function CreationMediaFailure({ item, refreshing, onRefresh, onRecoverMedia, onRetry }: { item: CreationMessage; refreshing: boolean; onRefresh: () => void; onRecoverMedia: () => void; onRetry: () => void }) {
-    const reason = generationErrorMessage(item.error || "生成失败");
+    const reason = generationErrorMessage(item.error || translateStudio("studioCopy.s470f92db3d64"));
     if (item.status === "cancelled") {
         return (
             <CreationMediaNotice
                 tone="neutral"
                 icon={CircleStop}
-                title="已停止生成"
-                description={item.content && item.content !== "已停止" ? item.content : "可以调整后重新生成。"}
+                title={translateStudio("studioCopy.s47269f0d9084")}
+                description={item.content && item.content !== "已停止" ? item.content : translateStudio("studioCopy.s05c2ce1dc217")}
                 actions={
                     <CreationNoticeButton icon={RotateCcw} onClick={onRetry}>
-                        重新生成
+                        {translateStudio("studioCopy.s3221a042ea36")}
                     </CreationNoticeButton>
                 }
             />
@@ -608,16 +631,16 @@ function CreationMediaFailure({ item, refreshing, onRefresh, onRecoverMedia, onR
             <CreationMediaNotice
                 tone="warning"
                 icon={CloudOff}
-                title="结果暂未同步"
-                description="作品可能已在后台生成，只是页面没有及时拿到。重新获取不会重新生成，也不会重复扣费。"
-                detail={reason ? `原因：${reason}` : undefined}
+                title={translateStudio("studioCopy.s514fb033dac6")}
+                description={translateStudio("studioCopy.s5c00b4c61764")}
+                detail={reason ? translateStudio("studioCopy.sb5dd54a3e229", { p0: reason }) : undefined}
                 actions={
                     <>
-                        <CreationNoticeButton primary icon={RefreshCw} busy={refreshing} busyLabel="正在获取" onClick={onRefresh}>
-                            重新获取结果
+                        <CreationNoticeButton primary icon={RefreshCw} busy={refreshing} busyLabel={translateStudio("studioCopy.s21720d0b10c0")} onClick={onRefresh}>
+                            {translateStudio("studioCopy.s76f94fc9d4f9")}
                         </CreationNoticeButton>
                         <CreationNoticeButton icon={RotateCcw} onClick={onRetry}>
-                            重新生成
+                            {translateStudio("studioCopy.s3221a042ea36")}
                         </CreationNoticeButton>
                     </>
                 }
@@ -629,16 +652,16 @@ function CreationMediaFailure({ item, refreshing, onRefresh, onRecoverMedia, onR
             <CreationMediaNotice
                 tone="warning"
                 icon={AlertTriangle}
-                title="作品已生成，保存未完成"
-                description="保存到素材库时出错。重新保存会接着上次的进度，不会重新生成，也不会重复扣费。"
-                detail={reason ? `原因：${reason}` : undefined}
+                title={translateStudio("studioCopy.s57c925f72601")}
+                description={translateStudio("studioCopy.s5a226b7b8649")}
+                detail={reason ? translateStudio("studioCopy.sb5dd54a3e229", { p0: reason }) : undefined}
                 actions={
                     <>
-                        <CreationNoticeButton primary icon={RefreshCw} busy={refreshing} busyLabel="正在保存" onClick={onRecoverMedia}>
-                            重新保存
+                        <CreationNoticeButton primary icon={RefreshCw} busy={refreshing} busyLabel={translateStudio("studioCopy.s570d60206779")} onClick={onRecoverMedia}>
+                            {translateStudio("studioCopy.se188062da724")}
                         </CreationNoticeButton>
                         <CreationNoticeButton icon={RotateCcw} onClick={onRetry}>
-                            重新生成
+                            {translateStudio("studioCopy.s3221a042ea36")}
                         </CreationNoticeButton>
                     </>
                 }
@@ -652,12 +675,12 @@ function CreationMediaFailure({ item, refreshing, onRefresh, onRecoverMedia, onR
             <CreationMediaNotice
                 tone="warning"
                 icon={AlertTriangle}
-                title="上游超时，费用待核对"
-                description="这次请求可能仍在上游执行并产生费用。使用平台积分时，冻结的积分会保留到核对完成后再结算或退回；重新生成会提交新任务并再次计费。"
-                detail={reason ? `原因：${reason}` : undefined}
+                title={translateStudio("studioCopy.s12852fd27e2d")}
+                description={translateStudio("studioCopy.sbe0f28ffbb38")}
+                detail={reason ? translateStudio("studioCopy.sb5dd54a3e229", { p0: reason }) : undefined}
                 actions={
                     <CreationNoticeButton icon={RotateCcw} onClick={onRetry}>
-                        重新生成
+                        {translateStudio("studioCopy.s3221a042ea36")}
                     </CreationNoticeButton>
                 }
             />
@@ -668,11 +691,11 @@ function CreationMediaFailure({ item, refreshing, onRefresh, onRecoverMedia, onR
         <CreationMediaNotice
             tone="error"
             icon={AlertCircle}
-            title={started ? "生成失败" : "未能开始生成"}
+            title={started ? translateStudio("studioCopy.s470f92db3d64") : translateStudio("studioCopy.saf38ebd72bdb")}
             description={reason}
             actions={
                 <CreationNoticeButton primary icon={RotateCcw} onClick={onRetry}>
-                    {started ? "重新生成" : "重新编辑"}
+                    {started ? translateStudio("studioCopy.s3221a042ea36") : translateStudio("studioCopy.s1532ca4d4634")}
                 </CreationNoticeButton>
             }
         />
@@ -706,7 +729,7 @@ function CreationNoticeButton({ primary = false, icon: Icon, busy = false, busyL
 
 export function CreationMessageReferences({ references }: { references: CreationReference[] }) {
     return (
-        <div className="creation-user-message-references" aria-label="本次引用">
+        <div className="creation-user-message-references" aria-label={translateStudio("studioCopy.s67c44cead963")}>
             {references.map((reference) => {
                 const Icon = reference.kind === "skill" ? Blocks : reference.kind === "image" ? ImageIcon : reference.kind === "video" ? Film : reference.kind === "audio" ? Music2 : FileText;
                 const imageUrl = reference.kind === "image" ? resolveResourceUrl(reference.storageKey, reference.previewUrl) : reference.previewUrl;
@@ -754,7 +777,7 @@ function CreationSignedVideo({ storageKey, src = "", ...props }: Omit<VideoHTMLA
 }
 
 export function CreationMediaPreviewModal({ url, storageKey, type, onClose }: { url: string; storageKey?: string; type: "image" | "video"; onClose: () => void }) {
-    if (type === "image") return <CanvasImagePreview storageKey={storageKey} src={url} alt="媒体预览" onClose={onClose} />;
+    if (type === "image") return <CanvasImagePreview storageKey={storageKey} src={url} alt={translateStudio("studioCopy.se1ba9b6ac773")} onClose={onClose} />;
 
     return (
         <AppModal flush open={Boolean(url)} title={null} footer={null} centered destroyOnHidden width="min(1160px, calc(100vw - 32px))" onCancel={onClose} className="creation-media-preview-modal">
@@ -794,7 +817,7 @@ export function CreationAttachmentThumbnail({ item, onPreview, onRemove }: { ite
     return (
         <div className="creation-reference-card-content">
             {previewable ? (
-                <button type="button" className="creation-reference-card-preview" onClick={() => onPreview(kind === "video" ? "video" : "image", previewUrl, item.storageKey)} aria-label={`放大预览 ${item.name}`} disabled={!previewUrl}>
+                <button type="button" className="creation-reference-card-preview" onClick={() => onPreview(kind === "video" ? "video" : "image", previewUrl, item.storageKey)} aria-label={translateStudio("studioCopy.sadef3d2b71a3", { p0: item.name })} disabled={!previewUrl}>
                     {content}
                     <span aria-hidden="true">
                         <Maximize2 />
@@ -814,7 +837,7 @@ export function CreationAttachmentThumbnail({ item, onPreview, onRemove }: { ite
                     event.stopPropagation();
                     onRemove(item.id);
                 }}
-                aria-label={`移除 ${item.name}`}
+                aria-label={translateStudio("studioCopy.sa02d3171f7fe", { p0: item.name })}
             >
                 <X />
             </button>
@@ -825,9 +848,26 @@ export function CreationAttachmentThumbnail({ item, onPreview, onRemove }: { ite
 export type CreationThinking = { title: string; hint: string; steps: string[]; activity: string };
 
 export function thinkingFor(mode: CreationMode, brandName: string): CreationThinking {
-    if (mode === "image") return { title: "正在为你画这一镜", hint: `${brandName}正在理解你的构图意图，并把画面交给模型出图。`, steps: ["理解构图", "定调画风", "生成画面"], activity: "正在理解构图并把画面交给模型出图" };
-    if (mode === "text") return { title: "正在为你写这段", hint: `${brandName}正在梳理你的创作脉络，组织语言与结构。`, steps: ["梳理脉络", "组织语言", "输出段落"], activity: "正在梳理脉络并组织语言" };
-    return { title: "正在为你拍这一镜", hint: `${brandName}正在拆解你的镜头脚本，设计运镜与光线，并交给模型渲染成片。`, steps: ["拆解镜头", "设计运镜", "定调布光", "渲染成片"], activity: "正在按导演思路拆解镜头并渲染" };
+    if (mode === "image")
+        return {
+            title: translateStudio("studioCopy.s03abb0729638"),
+            hint: translateStudio("studioCopy.s60832f6b9051", { p0: brandName }),
+            steps: [translateStudio("studioCopy.s7254d1e02f66"), translateStudio("studioCopy.s168be21ee6cb"), translateStudio("studioCopy.sc656c52e55d3")],
+            activity: translateStudio("studioCopy.s055f27e5a790"),
+        };
+    if (mode === "text")
+        return {
+            title: translateStudio("studioCopy.sf7a6ddc5f04c"),
+            hint: translateStudio("studioCopy.s11dad1db6ca6", { p0: brandName }),
+            steps: [translateStudio("studioCopy.s8041114f07a3"), translateStudio("studioCopy.s64227e50a7df"), translateStudio("studioCopy.s9a3583d10d43")],
+            activity: translateStudio("studioCopy.safa8afb417ee"),
+        };
+    return {
+        title: translateStudio("studioCopy.s3143fa57fb8a"),
+        hint: translateStudio("studioCopy.s9e0eca9409fe", { p0: brandName }),
+        steps: [translateStudio("studioCopy.s1c5b4a6737a1"), translateStudio("studioCopy.s37c3f6ce3cfd"), translateStudio("studioCopy.s52d2c303aef7"), translateStudio("studioCopy.sdc3c534bf211")],
+        activity: translateStudio("studioCopy.s054845f3e047"),
+    };
 }
 
 export function formatMessageTime(value: string) {

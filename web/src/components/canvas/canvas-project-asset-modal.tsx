@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useMemo } from "react";
 
 import { AssetLibraryPickerModal, type AssetLibraryPickerItem, type AssetPickerMediaKind } from "@/components/assets/asset-library-picker-modal";
@@ -10,11 +11,11 @@ import type { ProjectAsset, ProjectDetail } from "@/services/api/projects";
 import { getRemoteAsset } from "@/services/api/user-data";
 import { useAssetStore, type Asset } from "@/stores/use-asset-store";
 
-const categoryLabels: Record<string, string> = { all: "全部资产", ...ASSET_CATEGORY_LABELS };
+const categoryLabels: Record<string, string> = { all: translateStudio("studioCopy.s036f4b70eb7f"), ...ASSET_CATEGORY_LABELS };
 
 /** 弹窗标题与底部说明：未关联项目的自由画布展示的是个人素材库，标题不能写成“项目资产”。 */
 export function projectAssetModalCopy(linkedToProject: boolean) {
-    return linkedToProject ? { title: "项目资产", note: "角色引用会在生成时解析当前角色版本" } : { title: "我的素材", note: "当前画布未关联项目，以下为你的全部素材" };
+    return linkedToProject ? { title: translateStudio("studioCopy.s2897ecd9f194"), note: translateStudio("studioCopy.sfff7cb3d04f8") } : { title: translateStudio("studioCopy.seb0cf1dfe3a1"), note: translateStudio("studioCopy.sed524bddccab") };
 }
 
 type ProjectPickerItem = { id: string; category: string; folderId?: string; project?: ProjectAsset; character?: ProjectAsset; media?: Asset };
@@ -65,16 +66,26 @@ export function CanvasProjectAssetModal({
                 const mediaKind = character ? undefined : pickerMediaKind(media?.kind || project?.mediaType);
                 return {
                     id: item.id,
-                    title: character?.title || project?.title || media?.title || "未命名资产",
+                    title: character?.title || project?.title || media?.title || translateStudio("studioCopy.sb8380ce5fd24"),
                     category: item.category,
                     folderId: item.folderId,
-                    kindLabel: character ? "角色卡" : mediaKind === "video" ? "视频" : mediaKind === "audio" ? "音频" : mediaKind === "text" ? "文本" : "图片",
+                    kindLabel: character
+                        ? translateStudio("studioCopy.sb2fc88ef97b3")
+                        : mediaKind === "video"
+                          ? translateStudio("studioCopy.sc20f7618d330")
+                          : mediaKind === "audio"
+                            ? translateStudio("studioCopy.s296c632ec857")
+                            : mediaKind === "text"
+                              ? translateStudio("studioCopy.sdd81861811e5")
+                              : translateStudio("studioCopy.sd24c10d37db0"),
                     mediaKind,
                     asset: media,
                     imageUrl: coverRepresentation ? resourceFileUrl(coverRepresentation.resourceId) : project?.mediaType === "image" && remoteResourceId ? resourceFileUrl(remoteResourceId) : undefined,
                     imageStorageKey: coverRepresentation ? `resource:${coverRepresentation.resourceId}` : remoteResourceId ? `resource:${remoteResourceId}` : undefined,
                     imageFit: character ? "contain" : "cover",
-                    description: character ? `${character.character?.visualStatus === "ready" ? "形象就绪" : "形象待完善"} · ${character.character?.voiceStatus === "ready" ? "声音已绑定" : "声音未绑定"}` : project?.previewText,
+                    description: character
+                        ? `${character.character?.visualStatus === "ready" ? translateStudio("studioCopy.se47ac7919dca") : translateStudio("studioCopy.s9a4f3fee47e3")} · ${character.character?.voiceStatus === "ready" ? translateStudio("studioCopy.s44d62fe4c3de") : translateStudio("studioCopy.s6416717c446d")}`
+                        : project?.previewText,
                     searchText: [media?.tags?.join(" ") || "", project?.previewText || ""].join(" "),
                 };
             }),
@@ -97,9 +108,9 @@ export function CanvasProjectAssetModal({
             folders={externalAssetSources.folders}
             folderActionSource="local"
             title={copy.title}
-            confirmLabel={(count) => `引入已选资产${count ? `（${count}）` : ""}`}
-            emptyTitle="此分类没有可引用资产"
-            emptyDescription={detail ? "先在项目角色与资产中完成角色确认或素材关联。" : "当前为自由画布，可先在素材库添加内容。"}
+            confirmLabel={(count) => translateStudio("studioCopy.sbed22fa463fc", { p0: count ? `（${count}）` : "" })}
+            emptyTitle={translateStudio("studioCopy.s627651be9aad")}
+            emptyDescription={detail ? translateStudio("studioCopy.s1b0aa8b32183") : translateStudio("studioCopy.s3b1ff67bc8bb")}
             footerNote={externalAssetSources.error || copy.note}
             onFolderAction={
                 onInsertFolder
@@ -120,7 +131,7 @@ export function CanvasProjectAssetModal({
                             const { asset } = await getRemoteAsset(id);
                             return toInsertPayload({ id, category: normalizeAssetCategory(asset.category), media: asset });
                         }
-                        if (!item) throw new Error("所选资产已不存在，请重新选择");
+                        if (!item) throw new Error(translateStudio("studioCopy.sf5f2ff1d3798"));
                         if (!item.project?.visual && (item.media || item.character || !item.project)) return toInsertPayload(item);
                         const { asset } = await getRemoteAsset(item.project.id);
                         return toInsertPayload({ ...item, media: asset });
@@ -168,9 +179,9 @@ export function toInsertPayload(item: ProjectPickerItem): InsertAssetPayload {
             };
         if (project.mediaType === "image" && remoteUrl)
             return { ...(asset?.kind === "image" && asset.data.storageKey === project.storageKey ? asset.data : {}), kind: "image", dataUrl: remoteUrl, storageKey: project.storageKey, title: project.title, assetId: project.id };
-        throw new Error(`“${project.title}”缺少可读取的内容`);
+        throw new Error(translateStudio("studioCopy.s2a208d8f588e", { p0: project.title }));
     }
-    if (!asset) throw new Error("项目资产不可用");
+    if (!asset) throw new Error(translateStudio("studioCopy.s1c899ee85d74"));
     if (asset.kind === "text") return { kind: "text", content: asset.data.content, title: asset.title, assetId: asset.id };
     if (asset.kind === "video")
         return {
@@ -197,7 +208,7 @@ export function toInsertPayload(item: ProjectPickerItem): InsertAssetPayload {
             assetId: asset.id,
         };
     if (asset.kind === "image") return { kind: "image", dataUrl: projectAssetMediaUrl(asset.data.storageKey, asset.data.dataUrl), storageKey: asset.data.storageKey, title: asset.title, assetId: asset.id };
-    throw new Error("当前项目资产不能直接插入画布");
+    throw new Error(translateStudio("studioCopy.s3813b37047a2"));
 }
 
 function projectAssetMediaUrl(storageKey?: string, fallback = "") {
@@ -206,7 +217,7 @@ function projectAssetMediaUrl(storageKey?: string, fallback = "") {
 }
 
 export function projectCharacterToInsertPayload(asset: ProjectAsset): InsertAssetPayload {
-    if (!asset.character) throw new Error("项目角色信息不完整");
+    if (!asset.character) throw new Error(translateStudio("studioCopy.sc34a19d62aa4"));
     const card = asset.character;
     const definition = card.definition;
     const cover =

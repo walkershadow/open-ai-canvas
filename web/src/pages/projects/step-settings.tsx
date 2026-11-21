@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useMemo } from "react";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
 import { useUserStore } from "@/stores/use-user-store";
@@ -16,15 +17,15 @@ import { PromptSkillField, type DramaSkillStep } from "./prompt-skill";
 // 单独指定的模型为空时沿用“制作模型”里的默认模型，行内显示实际会用哪个。
 
 const TEXT_STEPS: Array<{ step: DramaSkillStep; override: DramaModelOverride; label: string; hint: string }> = [
-    { step: "bible", override: "bibleText", label: "资产提取", hint: "从原文提取角色、道具、场景与全剧画面规则" },
-    { step: "script", override: "scriptText", label: "分镜拆分", hint: "每集改编为镜头表，输出最长、最慢的一步" },
-    { step: "prompt", override: "promptText", label: "视频提示词", hint: "按镜头表把每个剧情段写成完整视频提示词" },
+    { step: "bible", override: "bibleText", label: translateStudio("studioCopy.sb1f4e6fff0a5"), hint: translateStudio("studioCopy.sbdc796cd0886") },
+    { step: "script", override: "scriptText", label: translateStudio("studioCopy.s76335ad50b98"), hint: translateStudio("studioCopy.s54dc9515ae86") },
+    { step: "prompt", override: "promptText", label: translateStudio("studioCopy.s44cb4aae5051"), hint: translateStudio("studioCopy.s3630b6f8bc2f") },
 ];
 
 const IMAGE_KINDS: Array<{ kind: DramaCastKind; override: DramaModelOverride; resolution: "resolution" | "propResolution" | "sceneResolution"; label: string; hint: string }> = [
-    { kind: "character", override: "characterImage", resolution: "resolution", label: "角色", hint: "画幅按参考图方案" },
-    { kind: "prop", override: "propImage", resolution: "propResolution", label: "道具", hint: "16:9 单件展示" },
-    { kind: "scene", override: "sceneImage", resolution: "sceneResolution", label: "场景", hint: "16:9 空间全景" },
+    { kind: "character", override: "characterImage", resolution: "resolution", label: translateStudio("studioCopy.sc47b54e84e79"), hint: translateStudio("studioCopy.s1fac7b5b8f2e") },
+    { kind: "prop", override: "propImage", resolution: "propResolution", label: translateStudio("studioCopy.s7483f8ec95d8"), hint: translateStudio("studioCopy.sde88979e5254") },
+    { kind: "scene", override: "sceneImage", resolution: "sceneResolution", label: translateStudio("studioCopy.s7f72f06a8877"), hint: translateStudio("studioCopy.sa4e16c0e07c0") },
 ];
 
 export type DramaStepSkills = { bible?: DramaSkillRef; script?: DramaSkillRef; prompt?: DramaSkillRef };
@@ -45,10 +46,10 @@ function tierLabel(tier: string) {
 function OverridePicker({ capability, value, fallback, onChange }: { capability: "text" | "image"; value?: DramaModelChoice; fallback?: DramaModelChoice; onChange: (choice?: DramaModelChoice) => void }) {
     return (
         <div className="drama-step-model">
-            <DramaModelPicker capability={capability} size="sm" showPrice={false} value={value} placeholder={`跟随默认${fallback?.label ? ` · ${fallback.label}` : ""}`} onChange={onChange} />
+            <DramaModelPicker capability={capability} size="sm" showPrice={false} value={value} placeholder={translateStudio("studioCopy.sfd65674432c1", { p0: fallback?.label ? ` · ${fallback.label}` : "" })} onChange={onChange} />
             {value ? (
                 <Button size="small" type="text" onClick={() => onChange(undefined)}>
-                    跟随默认
+                    {translateStudio("studioCopy.sa44f9f9fcaca")}
                 </Button>
             ) : null}
         </div>
@@ -79,25 +80,28 @@ export function DramaTextSteps({
         if (selected) onSkillChange(selected.step, undefined);
     }, [canUseSkills, hydrated, skills, onSkillChange]);
     return (
-        <div className="drama-steps" role="list" aria-label="文字步骤">
+        <div className="drama-steps" role="list" aria-label={translateStudio("studioCopy.sf074a508d315")}>
             <div className="drama-step-row" role="listitem">
                 <div className="drama-step-label">
-                    <strong>分集规划</strong>
-                    <small>小说自动分集时把章节组织为连续剧集</small>
+                    <strong>{translateStudio("studioCopy.sea9cc0590e2b")}</strong>
+                    <small>{translateStudio("studioCopy.s820f28522f34")}</small>
                 </div>
                 <div className="drama-step-field">
-                    <span className="drama-step-caption">文本模型</span>
-                    <small className="drama-step-note">跟随制作模型{models?.text?.label ? ` · ${models.text.label}` : ""}</small>
+                    <span className="drama-step-caption">{translateStudio("studioCopy.sd027815844af")}</span>
+                    <small className="drama-step-note">
+                        {translateStudio("studioCopy.s03f1ed062a80")}
+                        {models?.text?.label ? ` · ${models.text.label}` : ""}
+                    </small>
                 </div>
                 {canUseSkills && (
                     <div className="drama-step-field">
-                        <span className="drama-step-caption">技能</span>
-                        <small className="drama-step-note">系统内置分集规则</small>
+                        <span className="drama-step-caption">{translateStudio("nav.sidebar.skills")}</span>
+                        <small className="drama-step-note">{translateStudio("studioCopy.s9866388fd74e")}</small>
                     </div>
                 )}
                 <div className="drama-step-field">
-                    <span className="drama-step-caption">思考等级</span>
-                    <Select aria-label="分集规划思考等级" value={textThinking.plan || "auto"} options={THINKING_REQUEST_OPTIONS} onChange={(value) => onThinkingChange("plan", value)} />
+                    <span className="drama-step-caption">{translateStudio("studioCopy.sa431bcd0ae89")}</span>
+                    <Select aria-label={translateStudio("studioCopy.s2dc50a9b8d85")} value={textThinking.plan || "auto"} options={THINKING_REQUEST_OPTIONS} onChange={(value) => onThinkingChange("plan", value)} />
                 </div>
             </div>
             {TEXT_STEPS.map((item) => (
@@ -107,18 +111,18 @@ export function DramaTextSteps({
                         <small>{item.hint}</small>
                     </div>
                     <div className="drama-step-field">
-                        <span className="drama-step-caption">文本模型</span>
+                        <span className="drama-step-caption">{translateStudio("studioCopy.sd027815844af")}</span>
                         <OverridePicker capability="text" value={overrideOf(models, item.override)} fallback={models?.text} onChange={(choice) => onModelsChange({ [item.override]: choice || {} })} />
                     </div>
                     {canUseSkills && (
                         <div className="drama-step-field">
-                            <span className="drama-step-caption">技能</span>
+                            <span className="drama-step-caption">{translateStudio("nav.sidebar.skills")}</span>
                             <PromptSkillField compact step={item.step} value={skills[SKILL_FIELD[item.step]]} onChange={(value) => onSkillChange(item.step, value)} />
                         </div>
                     )}
                     <div className="drama-step-field">
-                        <span className="drama-step-caption">思考等级</span>
-                        <Select aria-label={`${item.label}思考等级`} value={textThinking[item.step] || "auto"} options={THINKING_REQUEST_OPTIONS} onChange={(value) => onThinkingChange(item.step, value)} />
+                        <span className="drama-step-caption">{translateStudio("studioCopy.sa431bcd0ae89")}</span>
+                        <Select aria-label={translateStudio("studioCopy.s048958d477f7", { p0: item.label })} value={textThinking[item.step] || "auto"} options={THINKING_REQUEST_OPTIONS} onChange={(value) => onThinkingChange(item.step, value)} />
                     </div>
                 </div>
             ))}
@@ -141,7 +145,7 @@ export function DramaAssetImageModels({
     const catalog = useDramaModelCatalog().data;
     const optionFor = (choice?: DramaModelChoice) => catalog?.options.image?.find((option) => dramaChoiceKey(option.choice) === dramaChoiceKey(choice));
     return (
-        <div className="drama-steps" role="list" aria-label="参考图模型与分辨率">
+        <div className="drama-steps" role="list" aria-label={translateStudio("studioCopy.se3b7e2e088c0")}>
             {IMAGE_KINDS.map((item) => {
                 const override = overrideOf(models, item.override);
                 const option = optionFor(override || models?.image);
@@ -154,17 +158,18 @@ export function DramaAssetImageModels({
                             <small>{item.hint}</small>
                         </div>
                         <div className="drama-step-field">
-                            <span className="drama-step-caption">图片模型</span>
+                            <span className="drama-step-caption">{translateStudio("studioCopy.s48156e412e6b")}</span>
                             <OverridePicker capability="image" value={override} fallback={models?.image} onChange={(choice) => onModelsChange({ [item.override]: choice || {} })} />
                         </div>
                         <div className="drama-step-field">
-                            <span className="drama-step-caption">分辨率</span>
+                            <span className="drama-step-caption">{translateStudio("studioCopy.sb92421822c21")}</span>
                             {!option ? (
-                                <small className="drama-step-note">选好图片模型后可选</small>
+                                <small className="drama-step-note">{translateStudio("studioCopy.s63db60c10986")}</small>
                             ) : tiers.length ? (
-                                <div className="drama-tabs drama-res-tabs" role="radiogroup" aria-label={`${item.label}参考图分辨率`}>
+                                <div className="drama-tabs drama-res-tabs" role="radiogroup" aria-label={translateStudio("studioCopy.scd60da91567f", { p0: item.label })}>
                                     <button type="button" role="radio" className="drama-tab" aria-checked={!value} disabled={!assets} onClick={() => assets && onAssetsChange({ ...assets, [item.resolution]: undefined })}>
-                                        默认{option.defaultImageResolution ? ` · ${tierLabel(option.defaultImageResolution)}` : ""}
+                                        {translateStudio("library.skills.curation.icons.shapes")}
+                                        {option.defaultImageResolution ? ` · ${tierLabel(option.defaultImageResolution)}` : ""}
                                     </button>
                                     {tiers.map((tier) => (
                                         <button key={tier} type="button" role="radio" className="drama-tab" aria-checked={value === tier} disabled={!assets} onClick={() => assets && onAssetsChange({ ...assets, [item.resolution]: tier })}>
@@ -173,12 +178,14 @@ export function DramaAssetImageModels({
                                     ))}
                                 </div>
                             ) : (
-                                <small className="drama-step-note">该模型不提供分辨率档位，按默认尺寸出图</small>
+                                <small className="drama-step-note">{translateStudio("studioCopy.sc55b97ea31e1")}</small>
                             )}
                             {value && option && !tiers.includes(value) ? (
                                 <p className="drama-step-warn" role="alert">
                                     <TriangleAlert className="size-3.5" />
-                                    该模型不支持 {tierLabel(value)}，保存时会被拒绝，请改选
+                                    {translateStudio("studioCopy.s0444e91b43d2")}
+                                    {tierLabel(value)}
+                                    {translateStudio("studioCopy.s5e59b5b93383")}
                                 </p>
                             ) : null}
                         </div>
@@ -202,9 +209,10 @@ export function VideoResolutionField({ option, value, onChange, options }: { opt
     const ignored = Boolean(value) && Boolean(option) && !supported;
     return (
         <div className="drama-step-field">
-            <div className="drama-tabs drama-res-tabs" role="radiogroup" aria-label="视频分辨率">
+            <div className="drama-tabs drama-res-tabs" role="radiogroup" aria-label={translateStudio("studioCopy.s458920ec58f7")}>
                 <button type="button" role="radio" className="drama-tab" aria-checked={!value || ignored} onClick={() => onChange(undefined)}>
-                    默认{fallback ? ` · ${formatVideoResolutionLabel(fallback)}` : ""}
+                    {translateStudio("library.skills.curation.icons.shapes")}
+                    {fallback ? ` · ${formatVideoResolutionLabel(fallback)}` : ""}
                 </button>
                 {tiers.map((tier) => {
                     const actual = dramaVideoResolutionValue(option, tier);
@@ -217,7 +225,7 @@ export function VideoResolutionField({ option, value, onChange, options }: { opt
                             className="drama-tab"
                             aria-checked={active}
                             disabled={!option || !actual}
-                            title={!option ? "选好视频模型后可选" : !actual ? "当前模型不支持这个档位" : undefined}
+                            title={!option ? translateStudio("studioCopy.se84358361c72") : !actual ? translateStudio("studioCopy.s81a1904b7828") : undefined}
                             onClick={() => actual && onChange(actual)}
                         >
                             {formatVideoResolutionLabel(tier)}
@@ -226,18 +234,22 @@ export function VideoResolutionField({ option, value, onChange, options }: { opt
                 })}
             </div>
             {!option ? (
-                <small className="drama-step-note">选好视频模型后可选；档位来自当前已加载的视频模型</small>
+                <small className="drama-step-note">{translateStudio("studioCopy.sdd7a28272f71")}</small>
             ) : ignored ? (
                 <p className="drama-step-warn" role="alert">
                     <TriangleAlert className="size-3.5" />
-                    当前视频模型不支持 {formatVideoResolutionLabel(value)}，实际按模型默认{fallback ? ` ${formatVideoResolutionLabel(fallback)}` : ""}出片
+                    {translateStudio("studioCopy.s57c4bee738d3")}
+                    {formatVideoResolutionLabel(value)}
+                    {translateStudio("studioCopy.s300ea4ba2ddb")}
+                    {fallback ? ` ${formatVideoResolutionLabel(fallback)}` : ""}
+                    {translateStudio("studioCopy.s50e053846ec8")}
                 </p>
             ) : !(option.videoResolutions || []).length ? (
-                <small className="drama-step-note">该模型未声明可选分辨率，按模型默认出片；档位以实际出片为准</small>
+                <small className="drama-step-note">{translateStudio("studioCopy.s15ef9719dc8d")}</small>
             ) : !fallback ? (
-                <small className="drama-step-note">该模型未声明默认分辨率；不选档位时按上游默认出片</small>
+                <small className="drama-step-note">{translateStudio("studioCopy.s13443c3adeb9")}</small>
             ) : (
-                <small className="drama-step-note">分辨率越高越清晰，单段越贵；横竖由作品画幅决定</small>
+                <small className="drama-step-note">{translateStudio("studioCopy.s43c6912a7a21")}</small>
             )}
         </div>
     );

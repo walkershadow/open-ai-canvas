@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { workspacePath, workspaceTeamId } from "@/lib/workspace-routes";
 import { captureSkillLibraryAccess, hasSkillLibraryAccess, isSkillLibraryAccessCurrent, useSkillLibraryAccess } from "@/lib/skill-access";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -452,7 +453,7 @@ export default function CreatePage() {
                 void session.sync();
             })
             .catch((error: unknown) => {
-                if (active()) setConversationStorageError(error instanceof Error ? error.message : "读取本地创作记录失败");
+                if (active()) setConversationStorageError(error instanceof Error ? error.message : translateStudio("studioCopy.s479ae1d924c0"));
             });
         const refresh = () => {
             if (active() && document.visibilityState !== "hidden") void session.sync();
@@ -476,7 +477,7 @@ export default function CreatePage() {
 
     const saveConversationHistory = useCallback(async (items: CreationConversation[]) => {
         const session = historySessionRef.current;
-        if (!session) throw new Error("创作历史尚未就绪");
+        if (!session) throw new Error(translateStudio("studioCopy.s07dbd40da8cf"));
         await session.save(items);
         if (session !== historySessionRef.current) return;
         if (!historyTimerRef.current)
@@ -498,7 +499,7 @@ export default function CreatePage() {
         writeCreationConversationSnapshot(conversationScope, conversations);
         if (remoteHistorySnapshots.current.has(conversations)) return;
         void saveConversationHistory(conversations).catch((error) => {
-            setHistorySync({ phase: "error", message: error instanceof Error ? error.message : "本地缓存写入失败" });
+            setHistorySync({ phase: "error", message: error instanceof Error ? error.message : translateStudio("studioCopy.s5dd8009912d4") });
         });
     }, [conversations, conversationScope, hydrated, userSessionHydrated]);
 
@@ -607,7 +608,7 @@ export default function CreatePage() {
                     );
                 } catch (error) {
                     if (signal.aborted) return persistedTasks;
-                    console.warn("创作任务结果挂载失败，将使用已物化结果收敛消息状态", error);
+                    console.warn(translateStudio("studioCopy.se819f4aabb0c"), error);
                 }
             }
             return recoveredTasks;
@@ -634,7 +635,7 @@ export default function CreatePage() {
         };
         const warnSync = (error: unknown) => {
             if (cancelled || observationController.signal.aborted) return;
-            console.warn("创作任务状态同步失败", error);
+            console.warn(translateStudio("studioCopy.s91f5e4482c79"), error);
             if (!taskSyncWarningRef.current) {
                 taskSyncWarningRef.current = true;
                 toast.warning(t("create.page.taskSyncFailed"));
@@ -856,7 +857,7 @@ export default function CreatePage() {
             const byId = new Map(useAssetStore.getState().assets.map((asset) => [asset.id, asset]));
             const passages = selectedIds.map((id) => {
                 const asset = byId.get(id);
-                if (asset?.kind !== "text" || asset.status === "archived") throw new Error("请选择当前空间中未归档的文本素材");
+                if (asset?.kind !== "text" || asset.status === "archived") throw new Error(translateStudio("studioCopy.s9877bc4ad529"));
                 return asset.data.content;
             });
             setPrompt((current) => [current, ...passages].filter(Boolean).join("\n\n"));
@@ -883,7 +884,7 @@ export default function CreatePage() {
         const maxImages = mode === "video" ? videoReferenceLimits?.maxImages || 0 : maxReferences;
         const maxAttachments = mode === "video" ? Infinity : maxReferences;
         if (maxImages <= 0) {
-            toast.warning("当前模型或模式不支持参考图");
+            toast.warning(translateStudio("studioCopy.s010c255df90a"));
             return;
         }
         const scope = getActiveUserScope();
@@ -905,7 +906,7 @@ export default function CreatePage() {
                 return;
             }
             const files = drop.files.filter((file) => file.type.startsWith("image/"));
-            if (files.length !== drop.files.length) toast.warning("这里只能拖入图片文件");
+            if (files.length !== drop.files.length) toast.warning(translateStudio("studioCopy.sf8d3d518b552"));
             // 逐张上传，先检查容量；多文件保留原始顺序，失败不阻止后续合法图片。
             for (const file of files) {
                 if (!active()) break;
@@ -921,11 +922,11 @@ export default function CreatePage() {
                     attachmentsRef.current = next;
                     setAttachments(next);
                 } catch (error) {
-                    if (active()) toast.error(error instanceof Error ? error.message : "参考图上传失败");
+                    if (active()) toast.error(error instanceof Error ? error.message : translateStudio("studioCopy.sd9ad0090c9a0"));
                 }
             }
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "添加参考图失败");
+            toast.error(error instanceof Error ? error.message : translateStudio("studioCopy.sa169bd9ab2c2"));
         } finally {
             referenceDropLock.current = false;
             setReferenceDropBusy(false);
@@ -1309,7 +1310,7 @@ export default function CreatePage() {
                 // 任务已在后端建立，只是页面没等到终态或没读到结果（轮询中断、网络抖动、结果下载失败）：
                 // 这不是生成失败。交给恢复监听继续跟进原任务；默认引导重新生成会让用户再付一次费。
                 handedOverToRecovery = true;
-                console.warn("创作任务等待中断，转交恢复监听继续跟进原任务", error);
+                console.warn(translateStudio("studioCopy.s8f0ca8acd3a9"), error);
                 updateOriginAssistant((item) => ({ ...item, status: "pending", syncInterrupted: true, error: undefined, errorKind: undefined, createdAt: assistantMessage.createdAt }));
                 return;
             }
@@ -1450,7 +1451,7 @@ export default function CreatePage() {
             cancelText: t("create.page.deleteKeep"),
             onOk: async () => {
                 try {
-                    if (!session || session !== historySessionRef.current || scope !== getActiveUserScope()) throw new Error("账号已切换");
+                    if (!session || session !== historySessionRef.current || scope !== getActiveUserScope()) throw new Error(translateStudio("studioCopy.s78deb9551a5a"));
                     const remaining = removeCreationConversationSnapshot(conversationsRef.current, conversation.id);
                     const sortedRemaining = [...remaining].sort((left, right) => conversationTimestamp(right.updatedAt) - conversationTimestamp(left.updatedAt));
                     const fallback = sortedRemaining.find((item) => item.messages.length > 0) || sortedRemaining[0] || newConversation();
@@ -1514,7 +1515,9 @@ export default function CreatePage() {
             restoreMessageDraft(previous);
             const removedIds = new Set([item.id, previous.id]);
             if (activeConversation)
-                void historySessionRef.current?.removeMessages(activeConversation.id, [...removedIds]).catch((error: unknown) => setHistorySync({ phase: "error", message: error instanceof Error ? error.message : "本地删除记录保存失败" }));
+                void historySessionRef.current
+                    ?.removeMessages(activeConversation.id, [...removedIds])
+                    .catch((error: unknown) => setHistorySync({ phase: "error", message: error instanceof Error ? error.message : translateStudio("studioCopy.s25449a349d44") }));
             updateActive((conversation) => {
                 const messages = conversation.messages.filter((message) => !removedIds.has(message.id));
                 const firstPrompt = messages.find((message) => message.role === "user")?.content.trim();
@@ -1572,7 +1575,8 @@ export default function CreatePage() {
             <div className="grid h-full place-items-center">
                 <div className="text-center">
                     <p role="alert" className="mb-3 text-sm text-foreground/65">
-                        创作记录读取失败：{conversationStorageError}
+                        {translateStudio("studioCopy.s38eb3e939bb0")}
+                        {conversationStorageError}
                     </p>
                     <Button
                         onClick={() => {
@@ -1580,7 +1584,7 @@ export default function CreatePage() {
                             setConversationLoadAttempt((attempt) => attempt + 1);
                         }}
                     >
-                        重试
+                        {translateStudio("studioCopy.sb8784c8dd563")}
                     </Button>
                 </div>
             </div>
@@ -1692,7 +1696,8 @@ export default function CreatePage() {
                 </p>
                 {conversationStorageError ? (
                     <p role="status" className="mx-auto mb-3 max-w-3xl px-4 text-xs text-foreground/55">
-                        本地历史读取失败，当前会话仍保留。 {conversationStorageError}{" "}
+                        {translateStudio("studioCopy.s1fcb0e61ee3d")}
+                        {conversationStorageError}{" "}
                         <button
                             type="button"
                             className="underline underline-offset-2"
@@ -1701,7 +1706,7 @@ export default function CreatePage() {
                                 setConversationLoadAttempt((attempt) => attempt + 1);
                             }}
                         >
-                            重试
+                            {translateStudio("studioCopy.sb8784c8dd563")}
                         </button>
                     </p>
                 ) : null}
@@ -1867,7 +1872,7 @@ export default function CreatePage() {
                     <AssetLibraryPickerModal
                         remoteLibrary
                         remoteKind={workspaceTeamId ? "text" : undefined}
-                        confirmLabel={workspaceTeamId ? (count) => `插入文本（${count}）` : undefined}
+                        confirmLabel={workspaceTeamId ? (count) => translateStudio("studioCopy.s287c6ceb211b", { p0: count }) : undefined}
                         acceptRemoteItems
                         remoteItemDisabledReason={(asset) => creationLibraryDisabledReason(mode, asset.kind, videoReferenceLimits, Boolean(workspaceTeamId))}
                         open={libraryOpen}

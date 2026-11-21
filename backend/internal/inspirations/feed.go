@@ -9,19 +9,21 @@ import (
 
 // FeedEntry 是公开接口返回的条目，字段与前端 CreationInspiration 对齐；AddedAt 是本站首次收录时间。
 type FeedEntry struct {
-	ID          string     `json:"id"`
-	Title       string     `json:"title"`
-	Description string     `json:"description"`
-	Image       string     `json:"image"`
-	Mode        string     `json:"mode"`
-	Prompt      string     `json:"prompt"`
-	Category    string     `json:"category,omitempty"`
-	Tags        []string   `json:"tags,omitempty"`
-	SourceID    string     `json:"sourceId"`
-	Credit      string     `json:"credit,omitempty"`
-	SourceURL   string     `json:"sourceUrl,omitempty"`
-	AddedAt     time.Time  `json:"addedAt"`
-	PublishedAt *time.Time `json:"publishedAt,omitempty"`
+	ID             string                    `json:"id"`
+	Title          string                    `json:"title"`
+	Description    string                    `json:"description"`
+	Image          string                    `json:"image"`
+	Mode           string                    `json:"mode"`
+	Prompt         string                    `json:"prompt"`
+	OriginalPrompt string                    `json:"originalPrompt,omitempty"`
+	English        *model.InspirationEnglish `json:"english,omitempty"`
+	Category       string                    `json:"category,omitempty"`
+	Tags           []string                  `json:"tags,omitempty"`
+	SourceID       string                    `json:"sourceId"`
+	Credit         string                    `json:"credit,omitempty"`
+	SourceURL      string                    `json:"sourceUrl,omitempty"`
+	AddedAt        time.Time                 `json:"addedAt"`
+	PublishedAt    *time.Time                `json:"publishedAt,omitempty"`
 }
 
 // Feed 是灵感大厅的上新数据。Enabled 为 false 时 Entries 为空，前台只展示静态目录。
@@ -85,10 +87,12 @@ func (s *Service) loadFeed() (*Feed, error) {
 	}
 	feed.Entries = make([]FeedEntry, 0, len(rows))
 	for _, row := range rows {
+		row = translatedEnglish(row)
 		feed.Entries = append(feed.Entries, FeedEntry{
 			ID: row.ID, Title: row.Title, Description: row.Description, Image: row.Image, Mode: row.Mode, Prompt: row.Prompt,
 			Category: row.Category, Tags: row.Tags, SourceID: row.SourceID, Credit: row.Credit, SourceURL: row.SourceURL,
 			AddedAt: row.FirstSeenAt, PublishedAt: row.PublishedAt,
+			OriginalPrompt: row.OriginalPrompt, English: row.English,
 		})
 	}
 	if state.Categories != nil {

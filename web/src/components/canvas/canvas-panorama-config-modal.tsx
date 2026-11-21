@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button, Input, Switch } from "antd";
 import { Check, Compass, Copy, Globe, Image as ImageIcon, Info, Plus, Search, X, PenLine } from "lucide-react";
@@ -102,7 +103,7 @@ const PanoramaSetupForm = memo(
                 if (node.type !== CanvasNodeType.Image && node.type !== CanvasNodeType.Video) return;
                 const raw = node.metadata?.content;
                 if (!raw) return;
-                const label = (node.title || "").trim() || `图${list.length + 1}`;
+                const label = (node.title || "").trim() || translateStudio("studioCopy.sd57a72087c1c", { p0: list.length + 1 });
                 list.push({
                     id: node.id,
                     url: raw,
@@ -121,7 +122,7 @@ const PanoramaSetupForm = memo(
                 {
                     id: "selected-preview",
                     url: previewImageUrl,
-                    label: "当前图片",
+                    label: translateStudio("studioCopy.sa95f9a85f0f2"),
                     color: PANORAMA_COLORS[0],
                 },
                 ...canvasReferences,
@@ -157,7 +158,7 @@ const PanoramaSetupForm = memo(
             return allReferences.filter((item) => `${item.label} ${item.id}`.toLowerCase().includes(query));
         }, [allReferences, assetQuery]);
 
-        const defaultAiPrompt = "生成一张可用于全景查看器的完整沉浸式全景图，画面必须是比例2比1的等距柱状投影结构，宽度是高度的2倍，结合导入图片的主体、材质、色彩和风格，并根据文字描述补全四周环境、天空或天花板、地面或地板，让左右边缘自然衔接";
+        const defaultAiPrompt = translateStudio("studioCopy.s09612556c86a");
         const effectivePrompt = sourceMode === "image" ? prompt.trim() : prompt.trim() || defaultAiPrompt;
         const composed = sourceMode === "image" ? effectivePrompt : buildPanoramaPrompt(sourceMode, projection, effectivePrompt);
         const directReference = selectedReferences[0] ?? null;
@@ -237,7 +238,7 @@ const PanoramaSetupForm = memo(
                     {!failed && !loaded && <div className="absolute inset-0 animate-pulse bg-foreground/5" />}
                     {failed && (
                         <div className="absolute inset-0 grid place-items-center">
-                            <span className="px-2 text-center text-[var(--fs-label)] leading-4 text-foreground/40">加载失败</span>
+                            <span className="px-2 text-center text-[var(--fs-label)] leading-4 text-foreground/40">{translateStudio("studioCopy.sd1d044826a45")}</span>
                         </div>
                     )}
                 </div>
@@ -251,12 +252,12 @@ const PanoramaSetupForm = memo(
                 {renderImageSurface(image, "aspect-[4/3] rounded-[var(--r-md)]")}
                 <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[var(--fs-label)] font-medium text-white backdrop-blur-sm">
                     <span className="size-1 rounded-full" style={{ backgroundColor: image.color }} />
-                    {sourceMode === "image" ? "源图" : `${index + 1}`}
+                    {sourceMode === "image" ? translateStudio("studioCopy.s8733b23d8b5b") : `${index + 1}`}
                 </span>
                 <button
                     type="button"
                     onClick={() => setSelectedIds((current) => current.filter((id) => id !== image.id))}
-                    aria-label={`移除${image.label}`}
+                    aria-label={translateStudio("studioCopy.s0d508490efdc", { p0: image.label })}
                     className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
                 >
                     <X className="size-3" />
@@ -271,7 +272,7 @@ const PanoramaSetupForm = memo(
                 className={`flex shrink-0 flex-col items-center justify-center gap-2 rounded-[var(--r-md)] bg-foreground/5 text-[var(--fs-label)] font-medium text-foreground/45 transition-colors hover:bg-foreground/10 hover:text-foreground/65 ${thumbSizeClass} aspect-[4/3]`}
             >
                 <Plus className="size-4" strokeWidth={1.8} />
-                <span>添加</span>
+                <span>{translateStudio("studioCopy.s7a8a11ead507")}</span>
             </button>
         );
 
@@ -283,8 +284,8 @@ const PanoramaSetupForm = memo(
                             <Globe className="size-3.5" strokeWidth={1.8} />
                         </span>
                         <div className="min-w-0">
-                            <h2 className="text-[var(--fs-ui)] font-semibold leading-tight">全景图生成</h2>
-                            <p className="text-[var(--fs-label)] text-foreground/45">AI 补全环境或直接转换</p>
+                            <h2 className="text-[var(--fs-ui)] font-semibold leading-tight">{translateStudio("studioCopy.s1cb62c4680a5")}</h2>
+                            <p className="text-[var(--fs-label)] text-foreground/45">{translateStudio("studioCopy.s76b93cffaf9e")}</p>
                         </div>
                     </header>
 
@@ -292,22 +293,20 @@ const PanoramaSetupForm = memo(
                         <div className="space-y-3">
                             {/* 生成方式 */}
                             <div>
-                                <div className="mb-2 text-[var(--fs-label)] font-semibold text-foreground">生成方式</div>
+                                <div className="mb-2 text-[var(--fs-label)] font-semibold text-foreground">{translateStudio("studioCopy.saf40652cd54b")}</div>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button
                                         type="button"
                                         aria-pressed={sourceMode === "ai"}
                                         onClick={() => setSourceMode("ai")}
                                         className={`flex items-center gap-2 rounded-[var(--r-md)] px-2 py-2 text-left transition-colors duration-150 ${
-                                            sourceMode === "ai"
-                                                ? "bg-accent text-white"
-                                                : "bg-foreground/5 text-foreground hover:bg-foreground/10"
+                                            sourceMode === "ai" ? "bg-accent text-white" : "bg-foreground/5 text-foreground hover:bg-foreground/10"
                                         }`}
                                     >
                                         <PenLine className="size-4 shrink-0" />
                                         <div className="min-w-0">
-                                            <div className="text-[var(--fs-label)] font-semibold">AI 生成</div>
-                                            <div className="text-[var(--fs-label)] leading-tight opacity-75">补全环境</div>
+                                            <div className="text-[var(--fs-label)] font-semibold">{translateStudio("studioCopy.s7714c1cdc14a")}</div>
+                                            <div className="text-[var(--fs-label)] leading-tight opacity-75">{translateStudio("studioCopy.s8ab7918f70be")}</div>
                                         </div>
                                     </button>
                                     <button
@@ -315,15 +314,13 @@ const PanoramaSetupForm = memo(
                                         aria-pressed={sourceMode === "image"}
                                         onClick={() => setSourceMode("image")}
                                         className={`flex items-center gap-2 rounded-[var(--r-md)] px-2 py-2 text-left transition-colors duration-150 ${
-                                            sourceMode === "image"
-                                                ? "bg-accent text-white"
-                                                : "bg-foreground/5 text-foreground hover:bg-foreground/10"
+                                            sourceMode === "image" ? "bg-accent text-white" : "bg-foreground/5 text-foreground hover:bg-foreground/10"
                                         }`}
                                     >
                                         <ImageIcon className="size-4 shrink-0" />
                                         <div className="min-w-0">
-                                            <div className="text-[var(--fs-label)] font-semibold">图片直出</div>
-                                            <div className="text-[var(--fs-label)] leading-tight opacity-75">直接转换</div>
+                                            <div className="text-[var(--fs-label)] font-semibold">{translateStudio("studioCopy.sb5a11dac65f2")}</div>
+                                            <div className="text-[var(--fs-label)] leading-tight opacity-75">{translateStudio("studioCopy.s4c8b050da5e3")}</div>
                                         </div>
                                     </button>
                                 </div>
@@ -332,9 +329,9 @@ const PanoramaSetupForm = memo(
                             {/* 参考图 / 源图 */}
                             <div>
                                 <div className="mb-2 flex items-center justify-between gap-2">
-                                    <div className="text-[var(--fs-label)] font-semibold text-foreground">{sourceMode === "image" ? "全景源图" : "参考图"}</div>
+                                    <div className="text-[var(--fs-label)] font-semibold text-foreground">{sourceMode === "image" ? translateStudio("studioCopy.sbc29da8829c5") : translateStudio("studioCopy.se8a1ec993427")}</div>
                                     <Button size="small" type="text" icon={<Plus className="size-3.5" />} onClick={openAssetPicker} className="!h-6 !px-2 !text-[var(--fs-label)]">
-                                        {sourceMode === "image" && selectedReferences.length > 0 ? "替换" : "添加"}
+                                        {sourceMode === "image" && selectedReferences.length > 0 ? translateStudio("studioCopy.s131b13aa2659") : translateStudio("studioCopy.s7a8a11ead507")}
                                     </Button>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
@@ -347,24 +344,19 @@ const PanoramaSetupForm = memo(
                             {/* 场景描述 */}
                             {sourceMode === "ai" && (
                                 <div>
-                                    <div className="mb-2 text-[var(--fs-label)] font-semibold text-foreground">场景描述</div>
-                                    <Input.TextArea
-                                        value={prompt}
-                                        onChange={(event) => setPrompt(event.target.value)}
-                                        placeholder="例如：黄昏的海边木屋，能看到天空、地面和四周环境"
-                                        autoSize={{ minRows: 2, maxRows: 4 }}
-                                    />
+                                    <div className="mb-2 text-[var(--fs-label)] font-semibold text-foreground">{translateStudio("studioCopy.s8c5ac473a0b1")}</div>
+                                    <Input.TextArea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder={translateStudio("studioCopy.s40fd1c560a56")} autoSize={{ minRows: 2, maxRows: 4 }} />
                                 </div>
                             )}
 
                             {/* 全景类型 */}
                             <div>
-                                <div className="mb-2 text-[var(--fs-label)] font-semibold text-foreground">全景类型</div>
+                                <div className="mb-2 text-[var(--fs-label)] font-semibold text-foreground">{translateStudio("studioCopy.s416bc1e20d06")}</div>
                                 <div className="grid grid-cols-2 gap-2">
                                     {(
                                         [
-                                            { value: "spherical" as const, icon: Globe, title: "球形全景", desc: "720° 沉浸式", ratio: "2:1" },
-                                            { value: "cylindrical" as const, icon: Compass, title: "环绕全景", desc: "360° 街景", ratio: "4:1" },
+                                            { value: "spherical" as const, icon: Globe, title: translateStudio("studioCopy.sfba6ef41663c"), desc: translateStudio("studioCopy.sc467ddef0337"), ratio: "2:1" },
+                                            { value: "cylindrical" as const, icon: Compass, title: translateStudio("studioCopy.s37cbbf2bf52d"), desc: translateStudio("studioCopy.sef8ea78a11e3"), ratio: "4:1" },
                                         ] as const
                                     ).map((option) => {
                                         const selected = projection === option.value;
@@ -375,11 +367,7 @@ const PanoramaSetupForm = memo(
                                                 type="button"
                                                 aria-pressed={selected}
                                                 onClick={() => setProjection(option.value)}
-                                                className={`flex items-center gap-2 rounded-[var(--r-md)] px-2 py-2 text-left transition-colors duration-150 ${
-                                                    selected
-                                                        ? "bg-accent text-white"
-                                                        : "bg-foreground/5 text-foreground hover:bg-foreground/10"
-                                                }`}
+                                                className={`flex items-center gap-2 rounded-[var(--r-md)] px-2 py-2 text-left transition-colors duration-150 ${selected ? "bg-accent text-white" : "bg-foreground/5 text-foreground hover:bg-foreground/10"}`}
                                             >
                                                 <Icon className="size-4 shrink-0" />
                                                 <div className="min-w-0 flex-1">
@@ -397,18 +385,18 @@ const PanoramaSetupForm = memo(
 
                             {/* 高级选项 */}
                             <div>
-                                <div className="mb-2 text-[var(--fs-label)] font-semibold text-foreground">高级选项</div>
+                                <div className="mb-2 text-[var(--fs-label)] font-semibold text-foreground">{translateStudio("studioCopy.s91a61fdde856")}</div>
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between gap-3 rounded-[var(--r-md)] bg-foreground/5 px-2 py-2">
                                         <div className="min-w-0">
-                                            <div className="text-[var(--fs-label)] font-semibold text-foreground">智能比例</div>
-                                            <div className="text-[var(--fs-label)] leading-tight text-foreground/50">模型不支持时自动裁切</div>
+                                            <div className="text-[var(--fs-label)] font-semibold text-foreground">{translateStudio("studioCopy.s2d6a84595d97")}</div>
+                                            <div className="text-[var(--fs-label)] leading-tight text-foreground/50">{translateStudio("studioCopy.sc104508d2e6e")}</div>
                                         </div>
                                         <Switch size="small" checked={smartBase} onChange={setSmartBase} />
                                     </div>
                                     {sourceMode === "ai" && (
                                         <Button size="small" type="text" icon={<Copy className="size-3.5" />} onClick={() => onCopyPrompt?.(composed)} className="!h-6 !px-2 !text-[var(--fs-label)]">
-                                            复制完整提示词
+                                            {translateStudio("studioCopy.sb3c9dbdc874f")}
                                         </Button>
                                     )}
                                 </div>
@@ -418,14 +406,20 @@ const PanoramaSetupForm = memo(
 
                     <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-5 py-2">
                         <span className={`truncate text-[var(--fs-label)] ${canSubmit ? "text-foreground/45" : "text-amber-500"}`}>
-                            {sourceMode === "image" ? (directReference ? "已选源图" : "请选择源图") : selectedReferences.length > 0 ? `${selectedReferences.length} 张参考图` : "无参考图"}
+                            {sourceMode === "image"
+                                ? directReference
+                                    ? translateStudio("studioCopy.s99dbf414d3df")
+                                    : translateStudio("studioCopy.s329173d907e1")
+                                : selectedReferences.length > 0
+                                  ? translateStudio("studioCopy.s6e1c028386aa", { p0: selectedReferences.length })
+                                  : translateStudio("studioCopy.s8fa00656fbb7")}
                         </span>
                         <div className="flex shrink-0 items-center gap-2">
                             <Button size="small" onClick={onCancel}>
-                                取消
+                                {translateStudio("studioCopy.s2cd0f3be8738")}
                             </Button>
                             <Button size="small" type="primary" icon={sourceMode === "image" ? <ImageIcon className="size-3.5" /> : <PenLine className="size-3.5" />} disabled={!canSubmit} onClick={handleSubmit}>
-                                {sourceMode === "image" ? "创建全景图" : "生成全景图"}
+                                {sourceMode === "image" ? translateStudio("studioCopy.s047c762fb9f3") : translateStudio("studioCopy.s1be53988cd43")}
                             </Button>
                         </div>
                     </footer>
@@ -437,26 +431,33 @@ const PanoramaSetupForm = memo(
                         <div className="flex max-h-full w-[500px] max-w-full flex-col overflow-hidden rounded-[var(--r-lg)] border border-border bg-background shadow-2xl">
                             <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-3">
                                 <div className="min-w-0">
-                                    <div className="text-sm font-semibold text-foreground">{sourceMode === "image" ? "选择源图" : "选择参考图"}</div>
+                                    <div className="text-sm font-semibold text-foreground">{sourceMode === "image" ? translateStudio("studioCopy.s2d0ecdba4779") : translateStudio("studioCopy.s332ffff78a3a")}</div>
                                     <div className="mt-0.5 text-[var(--fs-label)] text-foreground/45">
-                                        {sourceMode === "image" ? "只选一张作为全景源" : `已选 ${draftSelectedIds.length} 张`}
+                                        {sourceMode === "image" ? translateStudio("studioCopy.s751c3c16e156") : translateStudio("studioCopy.s7d2641f1bab5", { p0: draftSelectedIds.length })}
                                     </div>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setIsAssetPickerOpen(false)}
-                                    aria-label="关闭"
+                                    aria-label={translateStudio("studioCopy.s3fd47edce45b")}
                                     className="grid size-6 shrink-0 place-items-center rounded-[var(--r-md)] text-foreground/45 transition-colors hover:bg-foreground/5 hover:text-foreground"
                                 >
                                     <X className="size-4" />
                                 </button>
                             </div>
                             <div className="border-b border-border px-5 py-2">
-                                <Input size="small" allowClear value={assetQuery} onChange={(event) => setAssetQuery(event.target.value)} placeholder="搜索图片名称" prefix={<Search className="size-3.5 text-foreground/35" />} />
+                                <Input
+                                    size="small"
+                                    allowClear
+                                    value={assetQuery}
+                                    onChange={(event) => setAssetQuery(event.target.value)}
+                                    placeholder={translateStudio("studioCopy.s4e5f61bc190d")}
+                                    prefix={<Search className="size-3.5 text-foreground/35" />}
+                                />
                             </div>
                             <div className="ui-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
                                 {filteredReferences.length === 0 ? (
-                                    <div className="rounded-[var(--r-md)] bg-foreground/5 px-4 py-8 text-center text-[var(--fs-label)] text-foreground/45">没有匹配的图片</div>
+                                    <div className="rounded-[var(--r-md)] bg-foreground/5 px-4 py-8 text-center text-[var(--fs-label)] text-foreground/45">{translateStudio("studioCopy.sf0de8d262255")}</div>
                                 ) : (
                                     <div className="grid grid-cols-5 gap-2">
                                         {filteredReferences.map((image) => {
@@ -485,10 +486,10 @@ const PanoramaSetupForm = memo(
                             </div>
                             <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">
                                 <Button size="small" onClick={() => setIsAssetPickerOpen(false)}>
-                                    取消
+                                    {translateStudio("studioCopy.s2cd0f3be8738")}
                                 </Button>
                                 <Button size="small" type="primary" disabled={sourceMode === "image" && draftSelectedIds.length === 0} onClick={confirmAssetPicker}>
-                                    {sourceMode === "image" ? "使用此图" : `加入 ${draftSelectedIds.length}`}
+                                    {sourceMode === "image" ? translateStudio("studioCopy.s8345a844dff7") : translateStudio("studioCopy.s58c60eca6f29", { p0: draftSelectedIds.length })}
                                 </Button>
                             </div>
                         </div>

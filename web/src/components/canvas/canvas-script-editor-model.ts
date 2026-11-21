@@ -1,27 +1,28 @@
+import { translate as translateStudio } from "@/i18n";
 import { storyboardRowVideoPrompt } from "@/lib/canvas/canvas-project-domain";
 import { CanvasNodeType, type CanvasNodeData, type StoryboardColumn, type StoryboardRow } from "@/types/canvas";
 
 export const STORYBOARD_READING_COLUMNS: StoryboardColumn[] = ["shotNumber", "plotDescription", "dialogue", "assets"];
 export const STORYBOARD_COLUMN_OPTIONS: Array<{ label: string; value: StoryboardColumn }> = [
-    { label: "镜头", value: "shotNumber" },
-    { label: "时长", value: "durationSeconds" },
-    { label: "画面描述", value: "plotDescription" },
-    { label: "台词/旁白", value: "dialogue" },
-    { label: "镜头意图", value: "narrativeIntent" },
-    { label: "观众视点", value: "viewerPOV" },
-    { label: "表演调度", value: "performanceBlocking" },
-    { label: "景别", value: "shotSize" },
-    { label: "情绪", value: "emotion" },
-    { label: "光影氛围", value: "lightingAndAtmosphere" },
-    { label: "音效", value: "audioEffects" },
-    { label: "镜头设计", value: "camera" },
-    { label: "运镜", value: "motion" },
-    { label: "时间节拍", value: "timeBeats" },
-    { label: "图片提示词", value: "imageGenerationPrompt" },
-    { label: "视频提示词", value: "videoMotionPrompt" },
-    { label: "关联资产", value: "assets" },
-    { label: "连续性出口", value: "continuityOut" },
-    { label: "负面要求", value: "negativePrompt" },
+    { label: translateStudio("studioCopy.sbec5dd6e9068"), value: "shotNumber" },
+    { label: translateStudio("studioCopy.s04a95e0654d3"), value: "durationSeconds" },
+    { label: translateStudio("studioCopy.se85f0c1ba153"), value: "plotDescription" },
+    { label: translateStudio("studioCopy.s771a652307c6"), value: "dialogue" },
+    { label: translateStudio("studioCopy.sfd59c31b819c"), value: "narrativeIntent" },
+    { label: translateStudio("studioCopy.se5af6913e63b"), value: "viewerPOV" },
+    { label: translateStudio("studioCopy.saa1792097de8"), value: "performanceBlocking" },
+    { label: translateStudio("studioCopy.sa17a09842c33"), value: "shotSize" },
+    { label: translateStudio("studioCopy.s7f1bc9fc4867"), value: "emotion" },
+    { label: translateStudio("studioCopy.s1a2178a0b931"), value: "lightingAndAtmosphere" },
+    { label: translateStudio("studioCopy.s5e9d80d0e3c3"), value: "audioEffects" },
+    { label: translateStudio("studioCopy.s71206dae0989"), value: "camera" },
+    { label: translateStudio("studioCopy.scfcc288e1d3d"), value: "motion" },
+    { label: translateStudio("studioCopy.s8efb602bdac8"), value: "timeBeats" },
+    { label: translateStudio("studioCopy.s6b2e136cfb42"), value: "imageGenerationPrompt" },
+    { label: translateStudio("studioCopy.s44cb4aae5051"), value: "videoMotionPrompt" },
+    { label: translateStudio("studioCopy.s1f06e5136ee7"), value: "assets" },
+    { label: translateStudio("studioCopy.sd1e151da8e19"), value: "continuityOut" },
+    { label: translateStudio("studioCopy.s543abb26d532"), value: "negativePrompt" },
 ];
 
 export function storyboardReadingColumns(columns?: StoryboardColumn[]) {

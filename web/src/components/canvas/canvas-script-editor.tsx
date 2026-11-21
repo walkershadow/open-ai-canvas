@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Dropdown, Input, InputNumber, Popconfirm, Popover, Segmented, Table } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clapperboard, Columns3, Copy, Expand, Film, Image as ImageIcon, LockKeyhole, MessageSquare, Minimize2, MoreHorizontal, Pencil, Plus, Search, Square, Trash2, X } from "lucide-react";
@@ -207,8 +208,8 @@ export function CanvasScriptEditor({
         setActiveId(activeRow.id);
         onClose();
         useGlobalAgentStore.getState().requestPrefill({
-            text: `请优化当前分镜脚本中的这个镜头。节点ID：${node.id}；镜头行ID：${activeRow.id}。先读取最新分镜，再根据我的要求提出或执行修改。`,
-            displayText: `讨论镜头 ${activeRow.shotNumber}`,
+            text: translateStudio("studioCopy.se60567c6a75d", { p0: node.id, p1: activeRow.id }),
+            displayText: translateStudio("studioCopy.sca04e0431c36", { p0: activeRow.shotNumber }),
         });
     };
     const toggleSelected = (rowId: string) => setSelectedIds((current) => (current.includes(rowId) ? current.filter((id) => id !== rowId) : [...current, rowId]));
@@ -216,7 +217,7 @@ export function CanvasScriptEditor({
         <label className="canvas-script-editor-field" data-editor-field={field} key={field}>
             <span>{STORYBOARD_COLUMN_OPTIONS.find((option) => option.value === field)?.label}</span>
             <Input.TextArea
-                aria-label={`镜头 ${activeRow?.shotNumber} ${STORYBOARD_COLUMN_OPTIONS.find((option) => option.value === field)?.label}`}
+                aria-label={translateStudio("studioCopy.s221f5fb2317c", { p0: activeRow?.shotNumber, p1: STORYBOARD_COLUMN_OPTIONS.find((option) => option.value === field)?.label })}
                 value={activeRow?.[field] || ""}
                 autoSize={{ minRows, maxRows: 14 }}
                 disabled={writeDisabled}
@@ -228,11 +229,11 @@ export function CanvasScriptEditor({
         <span className="canvas-script-editor-asset-summary">
             {(row.assetBindings || []).slice(0, 3).map((binding) => (
                 <span key={binding.nodeId} title={STORYBOARD_ASSET_ROLE_LABELS[binding.role]} data-role={binding.role}>
-                    {nodeById.get(binding.nodeId)?.title || "资产失效"}
+                    {nodeById.get(binding.nodeId)?.title || translateStudio("studioCopy.s6fedffbb6f7f")}
                 </span>
             ))}
             {row.assetBindings?.length > 3 ? <small>+{row.assetBindings.length - 3}</small> : null}
-            {!row.assetBindings?.length ? <small>未关联资产</small> : null}
+            {!row.assetBindings?.length ? <small>{translateStudio("studioCopy.s1c0ecd9c779c")}</small> : null}
         </span>
     );
     const columnKeys = compact ? ["shotNumber", "plotDescription"] : ["shotNumber", ...visibleColumns.filter((key) => key !== "shotNumber")];
@@ -240,7 +241,7 @@ export function CanvasScriptEditor({
         const label = STORYBOARD_COLUMN_OPTIONS.find((option) => option.value === key)?.label || "";
         return {
             key,
-            title: key === "plotDescription" && compact ? "画面与台词" : label,
+            title: key === "plotDescription" && compact ? translateStudio("studioCopy.s79141f7ec033") : label,
             dataIndex: key,
             width: key === "shotNumber" ? 88 : key === "durationSeconds" ? 72 : key === "assets" ? 156 : undefined,
             fixed: key === "shotNumber" ? "left" : undefined,
@@ -248,7 +249,7 @@ export function CanvasScriptEditor({
                 const field = key === "plotDescription" && !row.plotDescription && row.videoMotionPrompt ? "videoMotionPrompt" : key;
                 const value = field === "assets" ? "" : String(row[field as Exclude<StoryboardColumn, "assets">] || "");
                 return key === "shotNumber" ? (
-                    <button className="canvas-script-editor-shot" aria-label={`编辑镜头 ${row.shotNumber}`} onClick={() => selectRow(row, "plotDescription")}>
+                    <button className="canvas-script-editor-shot" aria-label={translateStudio("studioCopy.sb439fd76157a", { p0: row.shotNumber })} onClick={() => selectRow(row, "plotDescription")}>
                         <span>
                             <strong>{String(row.shotNumber).padStart(2, "0")}</strong>
                             <Pencil size={12} />
@@ -258,18 +259,18 @@ export function CanvasScriptEditor({
                         </small>
                         <small>
                             {row.videoNodeId && nodeById.get(row.videoNodeId)?.metadata?.status === "loading"
-                                ? "视频生成中"
+                                ? translateStudio("studioCopy.s1b9e939c3695")
                                 : row.videoNodeId && nodeById.get(row.videoNodeId)?.metadata?.status === "error"
-                                  ? "视频失败"
+                                  ? translateStudio("studioCopy.scc1367ab77b9")
                                   : row.videoNodeId && nodeById.get(row.videoNodeId)?.metadata?.content
-                                    ? "已有视频"
+                                    ? translateStudio("studioCopy.s35155c6dd91e")
                                     : row.imageNodeId && nodeById.get(row.imageNodeId)?.metadata?.content
-                                      ? "已有分镜图"
-                                      : "待制作"}
+                                      ? translateStudio("studioCopy.s94b8ec2ff99f")
+                                      : translateStudio("studioCopy.s9d6101133a4c")}
                         </small>
                     </button>
                 ) : key === "assets" ? (
-                    <button className="canvas-script-editor-cell-button" aria-label={`核对镜头 ${row.shotNumber} 资产`} onClick={() => selectRow(row, "assets")}>
+                    <button className="canvas-script-editor-cell-button" aria-label={translateStudio("studioCopy.s836649ed5a9f", { p0: row.shotNumber })} onClick={() => selectRow(row, "assets")}>
                         {row.imageNodeId && nodeById.has(row.imageNodeId) ? (
                             <span className="canvas-script-editor-frame">
                                 <AssetThumbnail node={nodeById.get(row.imageNodeId)!} />
@@ -278,16 +279,21 @@ export function CanvasScriptEditor({
                         {assetSummary(row)}
                     </button>
                 ) : (
-                    <button className="canvas-script-editor-cell-button" aria-label={`编辑镜头 ${row.shotNumber} ${label}`} onClick={() => selectRow(row, field as StoryboardColumn)}>
-                        <span className={`canvas-script-editor-cell-copy ${value ? "" : "is-empty"}`}>{value || (key === "plotDescription" ? "待补充画面描述" : "—")}</span>
-                        {field !== key ? <small className="canvas-script-editor-cell-audio">视频提示词摘要</small> : null}
+                    <button className="canvas-script-editor-cell-button" aria-label={translateStudio("studioCopy.sf0c6c1cf2ce0", { p0: row.shotNumber, p1: label })} onClick={() => selectRow(row, field as StoryboardColumn)}>
+                        <span className={`canvas-script-editor-cell-copy ${value ? "" : "is-empty"}`}>{value || (key === "plotDescription" ? translateStudio("studioCopy.s7db23441abbc") : "—")}</span>
+                        {field !== key ? <small className="canvas-script-editor-cell-audio">{translateStudio("studioCopy.s4e08c75205be")}</small> : null}
                         {key === "plotDescription" && compact ? (
                             <>
-                                <span className="canvas-script-editor-cell-dialogue">{row.dialogue || "无台词"}</span>
+                                <span className="canvas-script-editor-cell-dialogue">{row.dialogue || translateStudio("studioCopy.sf993fa0eaff5")}</span>
                                 {assetSummary(row)}
                             </>
                         ) : null}
-                        {key === "dialogue" && row.audioEffects ? <small className="canvas-script-editor-cell-audio">声音 · {row.audioEffects}</small> : null}
+                        {key === "dialogue" && row.audioEffects ? (
+                            <small className="canvas-script-editor-cell-audio">
+                                {translateStudio("studioCopy.s9781ed76839c")}
+                                {row.audioEffects}
+                            </small>
+                        ) : null}
                     </button>
                 );
             },
@@ -316,9 +322,13 @@ export function CanvasScriptEditor({
                     <div className="canvas-script-editor-title">
                         <Clapperboard size={20} />
                         <div>
-                            <h2 id="canvas-script-editor-heading">{node?.title || "分镜脚本"}</h2>
+                            <h2 id="canvas-script-editor-heading">{node?.title || translateStudio("studioCopy.s4b81fe4792ec")}</h2>
                             <p>
-                                {rows.length} 个镜头 · {rows.reduce((total, row) => total + (row.durationSeconds || 0), 0)} 秒{completedVideos ? ` · 已有视频 ${completedVideos}/${rows.length}` : ""}
+                                {rows.length}
+                                {translateStudio("studioCopy.s8a459068ffbb")}
+                                {rows.reduce((total, row) => total + (row.durationSeconds || 0), 0)}
+                                {translateStudio("studioCopy.s9dcdc2b289b9")}
+                                {completedVideos ? translateStudio("studioCopy.s37ad9e1e7dc6", { p0: completedVideos, p1: rows.length }) : ""}
                             </p>
                         </div>
                     </div>
@@ -326,17 +336,31 @@ export function CanvasScriptEditor({
                         {readOnly ? (
                             <span className="canvas-script-editor-readonly">
                                 <LockKeyhole size={14} />
-                                已锁定
+                                {translateStudio("studioCopy.s56cee9095850")}
                             </span>
                         ) : null}
-                        <Button type="text" icon={fullscreen ? <Minimize2 size={16} /> : <Expand size={16} />} aria-label={fullscreen ? "退出全屏" : "全屏查看"} title={fullscreen ? "退出全屏" : "全屏查看"} onClick={() => setFullscreen(!fullscreen)} />
-                        <Button type="text" icon={<X size={18} />} aria-label="关闭分镜表格" onClick={onClose} />
+                        <Button
+                            type="text"
+                            icon={fullscreen ? <Minimize2 size={16} /> : <Expand size={16} />}
+                            aria-label={fullscreen ? translateStudio("studioCopy.s0f1505b6ad3f") : translateStudio("studioCopy.s11423aad226b")}
+                            title={fullscreen ? translateStudio("studioCopy.s0f1505b6ad3f") : translateStudio("studioCopy.s11423aad226b")}
+                            onClick={() => setFullscreen(!fullscreen)}
+                        />
+                        <Button type="text" icon={<X size={18} />} aria-label={translateStudio("studioCopy.sabb30768a993")} onClick={onClose} />
                     </div>
                 </header>
                 <div className="canvas-script-editor-workspace">
-                    <section className="canvas-script-editor-overview" aria-label="连续分镜表">
+                    <section className="canvas-script-editor-overview" aria-label={translateStudio("studioCopy.sad30de4e1776")}>
                         <div className="canvas-script-editor-toolbar">
-                            <Input className="canvas-script-editor-search" prefix={<Search size={15} />} allowClear placeholder="搜索画面、台词、资产" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="筛选分镜" />
+                            <Input
+                                className="canvas-script-editor-search"
+                                prefix={<Search size={15} />}
+                                allowClear
+                                placeholder={translateStudio("studioCopy.s78f91b4daf86")}
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                aria-label={translateStudio("studioCopy.s27c09ac532da")}
+                            />
                             <Popover
                                 trigger="click"
                                 placement="bottomLeft"
@@ -345,8 +369,8 @@ export function CanvasScriptEditor({
                                 onOpenChange={setColumnsOpen}
                                 content={
                                     <div className="canvas-script-editor-columns">
-                                        <strong>阅读时显示的列</strong>
-                                        <span>镜号、时长与景别始终可见；完整内容在右侧编辑。</span>
+                                        <strong>{translateStudio("studioCopy.s3ce3b865af04")}</strong>
+                                        <span>{translateStudio("studioCopy.sb0789ab54617")}</span>
                                         <CheckboxGroup
                                             className="script-column-picker"
                                             options={STORYBOARD_COLUMN_OPTIONS.filter((option) => option.value !== "shotNumber")}
@@ -354,22 +378,22 @@ export function CanvasScriptEditor({
                                             onChange={(values) => onVisibleColumnsChange(["shotNumber", ...values])}
                                         />
                                         <Button size="small" onClick={() => onVisibleColumnsChange(STORYBOARD_READING_COLUMNS)}>
-                                            恢复阅读列
+                                            {translateStudio("studioCopy.sfc43473c65b5")}
                                         </Button>
                                     </div>
                                 }
                             >
                                 <Button className="canvas-script-editor-columns-trigger" type="text" icon={<Columns3 size={16} />} aria-expanded={columnsOpen}>
-                                    显示列
+                                    {translateStudio("studioCopy.s3cb047f0e562")}
                                 </Button>
                             </Popover>
                             <Button icon={<Plus size={16} />} onClick={() => insertRow()} disabled={writeDisabled}>
-                                新增镜头
+                                {translateStudio("studioCopy.sdbe367c3af8e")}
                             </Button>
                         </div>
                         <div className="canvas-script-editor-overview-meta">
-                            <span>{query || onlySelected ? `显示 ${filteredRows.length}/${rows.length} 个镜头` : "分镜顺序"}</span>
-                            <span>选择一镜，连续修改</span>
+                            <span>{query || onlySelected ? translateStudio("studioCopy.sad655e34dc70", { p0: filteredRows.length, p1: rows.length }) : translateStudio("studioCopy.se7d59a991217")}</span>
+                            <span>{translateStudio("studioCopy.s20b6247b9f11")}</span>
                         </div>
                         <div className="canvas-script-editor-table-area" ref={setTableArea}>
                             <Table<StoryboardRow>
@@ -384,10 +408,10 @@ export function CanvasScriptEditor({
                                 locale={{
                                     emptyText: (
                                         <div className="canvas-script-editor-empty">
-                                            <strong>{rows.length ? "没有符合条件的镜头" : "从第一个镜头开始"}</strong>
-                                            <span>{rows.length ? "清除筛选，继续查看完整分镜。" : "添加画面和台词，再为镜头配置资产。"}</span>
+                                            <strong>{rows.length ? translateStudio("studioCopy.sf22eab14138d") : translateStudio("studioCopy.sf7f8937aeacc")}</strong>
+                                            <span>{rows.length ? translateStudio("studioCopy.s0d9af5846ee4") : translateStudio("studioCopy.s11d6f18cad6d")}</span>
                                             <Button onClick={() => (rows.length ? (setQuery(""), setOnlySelected(false)) : insertRow())} disabled={!rows.length && writeDisabled}>
-                                                {rows.length ? "清除筛选" : "新增镜头"}
+                                                {rows.length ? translateStudio("studioCopy.s657d9cbf45ec") : translateStudio("studioCopy.sdbe367c3af8e")}
                                             </Button>
                                         </div>
                                     ),
@@ -405,26 +429,34 @@ export function CanvasScriptEditor({
                                     selectedRowKeys: selectedIds,
                                     columnTitle: (
                                         <Checkbox
-                                            aria-label="批量选择当前列表"
+                                            aria-label={translateStudio("studioCopy.s65593bfd6ec3")}
                                             disabled={writeDisabled || !filteredRows.length}
                                             checked={Boolean(filteredRows.length && filteredRows.every((row) => selectedIds.includes(row.id)))}
                                             indeterminate={filteredRows.some((row) => selectedIds.includes(row.id)) && !filteredRows.every((row) => selectedIds.includes(row.id))}
                                             onChange={(event) => setSelectedIds((current) => (event.target.checked ? [...new Set([...current, ...filteredRows.map((row) => row.id)])] : current.filter((id) => !filteredRows.some((row) => row.id === id))))}
                                         />
                                     ),
-                                    renderCell: (_, row) => <Checkbox aria-label={`批量选择镜头 ${row.shotNumber}`} checked={selectedIds.includes(row.id)} disabled={writeDisabled} onChange={() => toggleSelected(row.id)} />,
+                                    renderCell: (_, row) => (
+                                        <Checkbox aria-label={translateStudio("studioCopy.sf3330a5fd035", { p0: row.shotNumber })} checked={selectedIds.includes(row.id)} disabled={writeDisabled} onChange={() => toggleSelected(row.id)} />
+                                    ),
                                 }}
                             />
                         </div>
                         {selectedRows.length ? (
-                            <div className="canvas-script-editor-bulk" aria-label="批量制作">
+                            <div className="canvas-script-editor-bulk" aria-label={translateStudio("studioCopy.scca4b72c4a46")}>
                                 <div className="canvas-script-editor-bulk-scope">
-                                    <strong>已选 {selectedRows.length} 镜</strong>
+                                    <strong>
+                                        {translateStudio("studioCopy.s7ecf1cde6486")}
+                                        {selectedRows.length}
+                                        {translateStudio("studioCopy.s601e41f3ade6")}
+                                    </strong>
                                     {hiddenSelected ? (
-                                        <span>其中 {hiddenSelected} 镜被筛选隐藏</span>
+                                        <span>
+                                            {translateStudio("studioCopy.sd7a112821adb")} {hiddenSelected} {translateStudio("studioCopy.sc958333618da")}
+                                        </span>
                                     ) : (
-                                        <span title={selectedRows.map((row) => `镜头 ${row.shotNumber}`).join("、")}>
-                                            镜头{" "}
+                                        <span title={selectedRows.map((row) => translateStudio("studioCopy.s7a396d01e3d9", { p0: row.shotNumber })).join("、")}>
+                                            {translateStudio("studioCopy.sbec5dd6e9068")}{" "}
                                             {selectedRows
                                                 .slice(0, 6)
                                                 .map((row) => row.shotNumber)
@@ -441,20 +473,20 @@ export function CanvasScriptEditor({
                                             if (!onlySelected) setQuery("");
                                         }}
                                     >
-                                        仅看已选
+                                        {translateStudio("studioCopy.sdfd7aa788da5")}
                                     </Button>
                                     <Button size="small" type="text" onClick={() => setSelectedIds([])}>
-                                        取消选择
+                                        {translateStudio("studioCopy.s74966e20df2e")}
                                     </Button>
                                 </div>
                                 <div className="canvas-script-editor-bulk-actions">
                                     <Select
-                                        ariaLabel="视频生成方式"
+                                        ariaLabel={translateStudio("studioCopy.s9b6a5d4c5b88")}
                                         value={videoInputMode}
                                         disabled={writeDisabled}
                                         options={[
-                                            { value: "direct", label: "直接生成视频" },
-                                            { value: "keyframe", label: "用首帧生成视频" },
+                                            { value: "direct", label: translateStudio("studioCopy.se4595945f2a3") },
+                                            { value: "keyframe", label: translateStudio("studioCopy.se3e33ea328ca") },
                                         ]}
                                         onChange={(mode) => {
                                             if (!writeDisabled) onVideoInputModeChange(mode);
@@ -467,7 +499,8 @@ export function CanvasScriptEditor({
                                             if (!writeDisabled && targets.imageIds.length) onGenerateImages(targets.imageIds);
                                         }}
                                     >
-                                        生成{videoInputMode === "keyframe" ? "首帧" : "分镜图"} {targets.imageIds.length}
+                                        {translateStudio("studioCopy.s1ad1463fe16f")}
+                                        {videoInputMode === "keyframe" ? translateStudio("studioCopy.s0eee51419641") : translateStudio("studioCopy.s97f8a573d07f")} {targets.imageIds.length}
                                     </Button>
                                     <Button
                                         type="primary"
@@ -477,38 +510,54 @@ export function CanvasScriptEditor({
                                             if (!writeDisabled && targets.videoIds.length && !targets.missingKeyframeCount) onGenerateVideos(targets.videoIds);
                                         }}
                                     >
-                                        生成视频 {targets.videoIds.length}
+                                        {translateStudio("studioCopy.s56e56614fed0")}
+                                        {targets.videoIds.length}
                                     </Button>
                                 </div>
                                 <p>
                                     {targets.missingKeyframeCount
-                                        ? `${targets.missingKeyframeCount} 镜缺少首帧，请先生成并在“画面与资产”中核对。`
+                                        ? translateStudio("studioCopy.sa9b5c7f398bf", { p0: targets.missingKeyframeCount })
                                         : targets.uncertainImageIds.length || targets.uncertainVideoIds.length
-                                          ? "费用待确认的任务已排除，请在对应镜头的“画面与资产”中核查后重试。"
-                                          : "仅生成有描述且尚无结果的镜头，已有结果和进行中的任务会跳过。"}
+                                          ? translateStudio("studioCopy.s32b6cb1d69b7")
+                                          : translateStudio("studioCopy.sd681007f61fd")}
                                 </p>
                             </div>
                         ) : null}
                     </section>
-                    <aside ref={detailRef} className="canvas-script-editor-detail" aria-label="当前镜头工作区">
+                    <aside ref={detailRef} className="canvas-script-editor-detail" aria-label={translateStudio("studioCopy.s15fce9c54add")}>
                         {activeRow && node ? (
                             <>
                                 <div className="canvas-script-editor-detail-header">
                                     <Button className="canvas-script-editor-back" type="text" icon={<ArrowLeft size={16} />} onClick={() => setMobileDetail(false)}>
-                                        分镜表
+                                        {translateStudio("studioCopy.s206c8aaf38a4")}
                                     </Button>
                                     <div>
-                                        <span>当前镜头</span>
+                                        <span>{translateStudio("studioCopy.sb116dc1661a3")}</span>
                                         <h3>
-                                            镜头 {String(activeRow.shotNumber).padStart(2, "0")}
+                                            {translateStudio("studioCopy.sbec5dd6e9068")}
+                                            {String(activeRow.shotNumber).padStart(2, "0")}
                                             <small>
                                                 {activeIndex + 1} / {rows.length}
                                             </small>
                                         </h3>
                                     </div>
-                                    <nav aria-label="连续切换镜头">
-                                        <Button type="text" aria-label="上一镜" title="上一镜" icon={<ChevronLeft size={18} />} disabled={activeIndex <= 0} onClick={() => selectRow(rows[activeIndex - 1])} />
-                                        <Button type="text" aria-label="下一镜" title="下一镜" icon={<ChevronRight size={18} />} disabled={activeIndex >= rows.length - 1} onClick={() => selectRow(rows[activeIndex + 1])} />
+                                    <nav aria-label={translateStudio("studioCopy.s6eb5058fea74")}>
+                                        <Button
+                                            type="text"
+                                            aria-label={translateStudio("studioCopy.sa7c2f59dbd5a")}
+                                            title={translateStudio("studioCopy.sa7c2f59dbd5a")}
+                                            icon={<ChevronLeft size={18} />}
+                                            disabled={activeIndex <= 0}
+                                            onClick={() => selectRow(rows[activeIndex - 1])}
+                                        />
+                                        <Button
+                                            type="text"
+                                            aria-label={translateStudio("studioCopy.s0c67fa96e398")}
+                                            title={translateStudio("studioCopy.s0c67fa96e398")}
+                                            icon={<ChevronRight size={18} />}
+                                            disabled={activeIndex >= rows.length - 1}
+                                            onClick={() => selectRow(rows[activeIndex + 1])}
+                                        />
                                     </nav>
                                 </div>
                                 <Segmented<DetailTab>
@@ -516,9 +565,9 @@ export function CanvasScriptEditor({
                                     block
                                     value={detailTab}
                                     options={[
-                                        { value: "story", label: "分镜内容" },
-                                        { value: "prompts", label: "生成提示" },
-                                        { value: "production", label: "画面与资产" },
+                                        { value: "story", label: translateStudio("studioCopy.sc56310bf654e") },
+                                        { value: "prompts", label: translateStudio("studioCopy.s5c1513590c47") },
+                                        { value: "production", label: translateStudio("studioCopy.s2c99f363e3c8") },
                                     ]}
                                     onChange={(value) => {
                                         setDetailTab(value);
@@ -528,7 +577,7 @@ export function CanvasScriptEditor({
                                 <div className="canvas-script-editor-detail-scroll">
                                     {!filteredRows.some((row) => row.id === activeRow.id) ? (
                                         <div className="canvas-script-editor-filter-notice">
-                                            当前镜头不在筛选结果中
+                                            {translateStudio("studioCopy.sec4cef0ca7fa")}
                                             <Button
                                                 type="text"
                                                 size="small"
@@ -537,7 +586,7 @@ export function CanvasScriptEditor({
                                                     setOnlySelected(false);
                                                 }}
                                             >
-                                                查看完整分镜
+                                                {translateStudio("studioCopy.s0931d9bc2922")}
                                             </Button>
                                         </div>
                                     ) : null}
@@ -545,13 +594,13 @@ export function CanvasScriptEditor({
                                         <>
                                             <div className="canvas-script-editor-shot-settings">
                                                 <label className="canvas-script-editor-field" data-editor-field="durationSeconds">
-                                                    <span>时长</span>
+                                                    <span>{translateStudio("studioCopy.s04a95e0654d3")}</span>
                                                     <InputNumber
                                                         min={1}
                                                         max={60}
-                                                        suffix="秒"
+                                                        suffix={translateStudio("studioCopy.s9dcdc2b289b9")}
                                                         value={activeRow.durationSeconds}
-                                                        aria-label={`镜头 ${activeRow.shotNumber} 时长`}
+                                                        aria-label={translateStudio("studioCopy.sded76a7fbe91", { p0: activeRow.shotNumber })}
                                                         disabled={writeDisabled}
                                                         onChange={(value) => {
                                                             if (value !== null) updateRow({ durationSeconds: Math.max(1, Math.min(60, value)) });
@@ -559,13 +608,19 @@ export function CanvasScriptEditor({
                                                     />
                                                 </label>
                                                 <label className="canvas-script-editor-field" data-editor-field="shotSize">
-                                                    <span>景别</span>
+                                                    <span>{translateStudio("studioCopy.sa17a09842c33")}</span>
                                                     <Select
-                                                        ariaLabel={`镜头 ${activeRow.shotNumber} 景别`}
+                                                        ariaLabel={translateStudio("studioCopy.sc44fd9188ead", { p0: activeRow.shotNumber })}
                                                         value={activeRow.shotSize || undefined}
-                                                        placeholder="选择景别"
+                                                        placeholder={translateStudio("studioCopy.s90e8c557e1bc")}
                                                         disabled={writeDisabled}
-                                                        options={["特写", "近景", "中景", "全景", "远景"].map((value) => ({ value, label: value }))}
+                                                        options={[
+                                                            translateStudio("studioCopy.s1ea74a0fc83a"),
+                                                            translateStudio("studioCopy.s4c5520c4cf6f"),
+                                                            translateStudio("studioCopy.s9f5579e35c8b"),
+                                                            translateStudio("studioCopy.s3daa593fc128"),
+                                                            translateStudio("studioCopy.s813c670d5c33"),
+                                                        ].map((value) => ({ value, label: value }))}
                                                         onChange={(shotSize) => updateRow({ shotSize })}
                                                     />
                                                 </label>
@@ -578,13 +633,13 @@ export function CanvasScriptEditor({
                                             </div>
                                             {textField("audioEffects")}
                                             <details className="canvas-script-editor-advanced">
-                                                <summary>表演、氛围与衔接</summary>
+                                                <summary>{translateStudio("studioCopy.sd96a1bec4887")}</summary>
                                                 {ADVANCED_FIELDS.map((field) => textField(field))}
                                             </details>
                                         </>
                                     ) : detailTab === "prompts" ? (
                                         <>
-                                            <p className="canvas-script-editor-detail-note">修改本镜头的生成提示。已有画面可在“画面与资产”中打开，进入画布微调。</p>
+                                            <p className="canvas-script-editor-detail-note">{translateStudio("studioCopy.sa4a7a9db4ffd")}</p>
                                             {textField("videoMotionPrompt", 8)}
                                             {textField("imageGenerationPrompt", 5)}
                                             {textField("negativePrompt", 2)}
@@ -592,14 +647,14 @@ export function CanvasScriptEditor({
                                     ) : (
                                         <>
                                             <label className="canvas-script-editor-field">
-                                                <span>全片视频生成方式</span>
+                                                <span>{translateStudio("studioCopy.s97dbcb1b6d5c")}</span>
                                                 <Select
-                                                    ariaLabel="当前脚本视频生成方式"
+                                                    ariaLabel={translateStudio("studioCopy.sad99c921fe3c")}
                                                     value={videoInputMode}
                                                     disabled={writeDisabled}
                                                     options={[
-                                                        { value: "direct", label: "直接生成视频" },
-                                                        { value: "keyframe", label: "用首帧生成视频" },
+                                                        { value: "direct", label: translateStudio("studioCopy.se4595945f2a3") },
+                                                        { value: "keyframe", label: translateStudio("studioCopy.se3e33ea328ca") },
                                                     ]}
                                                     onChange={(mode) => {
                                                         if (!writeDisabled) onVideoInputModeChange(mode);
@@ -629,8 +684,8 @@ export function CanvasScriptEditor({
                                     )}
                                 </div>
                                 <div className="canvas-script-editor-detail-footer">
-                                    <Button type="text" icon={<MessageSquare size={16} />} disabled={writeDisabled} onClick={discussRow} aria-label={`与小影讨论镜头 ${activeRow.shotNumber}`}>
-                                        与小影讨论
+                                    <Button type="text" icon={<MessageSquare size={16} />} disabled={writeDisabled} onClick={discussRow} aria-label={translateStudio("studioCopy.s8a9d3c091607", { p0: activeRow.shotNumber })}>
+                                        {translateStudio("studioCopy.s22948061b91b")}
                                     </Button>
                                     <Dropdown
                                         trigger={["click"]}
@@ -640,40 +695,40 @@ export function CanvasScriptEditor({
                                         menu={{
                                             onClick: () => setRowMenuOpen(false),
                                             items: [
-                                                { key: "insert", label: "在后面新增镜头", icon: <Plus size={14} />, disabled: writeDisabled, onClick: () => insertRow() },
-                                                { key: "copy", label: "复制镜头内容", icon: <Copy size={14} />, disabled: writeDisabled, onClick: () => insertRow(activeRow) },
-                                                { key: "up", label: "向前移动", icon: <ArrowLeft size={14} />, disabled: writeDisabled || activeIndex <= 0, onClick: () => moveRow(-1) },
-                                                { key: "down", label: "向后移动", icon: <ArrowRight size={14} />, disabled: writeDisabled || activeIndex >= rows.length - 1, onClick: () => moveRow(1) },
+                                                { key: "insert", label: translateStudio("studioCopy.s3d4a617e92b2"), icon: <Plus size={14} />, disabled: writeDisabled, onClick: () => insertRow() },
+                                                { key: "copy", label: translateStudio("studioCopy.s6b9a7e4a4b6c"), icon: <Copy size={14} />, disabled: writeDisabled, onClick: () => insertRow(activeRow) },
+                                                { key: "up", label: translateStudio("studioCopy.s23b39424a795"), icon: <ArrowLeft size={14} />, disabled: writeDisabled || activeIndex <= 0, onClick: () => moveRow(-1) },
+                                                { key: "down", label: translateStudio("studioCopy.s9f3d235d58da"), icon: <ArrowRight size={14} />, disabled: writeDisabled || activeIndex >= rows.length - 1, onClick: () => moveRow(1) },
                                             ],
                                         }}
                                     >
-                                        <Button type="text" icon={<MoreHorizontal size={16} />} aria-label="镜头操作" />
+                                        <Button type="text" icon={<MoreHorizontal size={16} />} aria-label={translateStudio("studioCopy.s3bc0d4760c44")} />
                                     </Dropdown>
                                     <Popconfirm
                                         open={deleteOpen}
                                         onOpenChange={setDeleteOpen}
                                         classNames={{ root: "canvas-script-editor-delete-popover" }}
-                                        title={`删除镜头 ${activeRow.shotNumber}？`}
-                                        description="移除分镜内容和关联，已有媒体仍保留在画布中。"
+                                        title={translateStudio("studioCopy.s6c51e6ed0e2b", { p0: activeRow.shotNumber })}
+                                        description={translateStudio("studioCopy.s10ba0b162b36")}
                                         onConfirm={removeRow}
-                                        okText="删除镜头"
-                                        cancelText="保留"
+                                        okText={translateStudio("studioCopy.s382c8d6e426c")}
+                                        cancelText={translateStudio("studioCopy.s670ec25af841")}
                                         disabled={writeDisabled}
                                     >
-                                        <Button type="text" icon={<Trash2 size={15} />} aria-label={`删除镜头 ${activeRow.shotNumber}`} disabled={writeDisabled} />
+                                        <Button type="text" icon={<Trash2 size={15} />} aria-label={translateStudio("studioCopy.s1052d61a7c9c", { p0: activeRow.shotNumber })} disabled={writeDisabled} />
                                     </Popconfirm>
                                 </div>
                             </>
                         ) : (
                             <div className="canvas-script-editor-empty">
                                 <Clapperboard size={24} />
-                                <span>添加镜头后，在这里编写分镜并核对画面。</span>
+                                <span>{translateStudio("studioCopy.s4f75c117063c")}</span>
                             </div>
                         )}
                     </aside>
                 </div>
                 <footer className="canvas-script-editor-footer">
-                    <span>{batch ? generationBatchSummary(batch) : readOnly ? "脚本已锁定，可浏览分镜与画面。" : busy ? "正在生成分镜，完成后可继续编辑。" : "修改即时写入当前画布"}</span>
+                    <span>{batch ? generationBatchSummary(batch) : readOnly ? translateStudio("studioCopy.s520ba38b2569") : busy ? translateStudio("studioCopy.se591298438d5") : translateStudio("studioCopy.sebbd2df40930")}</span>
                     {batch && canStop && onStopBatch ? (
                         <Button
                             size="small"
@@ -684,10 +739,10 @@ export function CanvasScriptEditor({
                                 if (!writeDisabled) onStopBatch(batch.id);
                             }}
                         >
-                            停止剩余任务
+                            {translateStudio("studioCopy.sd79620f75dc1")}
                         </Button>
                     ) : null}
-                    <span className="canvas-script-editor-escape-hint">Esc {fullscreen ? "退出全屏" : "关闭"}</span>
+                    <span className="canvas-script-editor-escape-hint">Esc {fullscreen ? translateStudio("studioCopy.s0f1505b6ad3f") : translateStudio("studioCopy.s3fd47edce45b")}</span>
                 </footer>
             </div>
         </AppModal>

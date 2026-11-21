@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import type { PrevisObject, PrevisVec3 } from "@/types/previs";
 
 /**
@@ -17,36 +18,47 @@ const item = (id: string, name: string, primitive: PrevisPropPrimitive, size: Pr
 export const PREVIS_PROP_LIBRARY: PrevisPropCategory[] = [
     {
         id: "furniture",
-        label: "家具",
+        label: translateStudio("studioCopy.s62bd927cebc0"),
         items: [
-            item("sofa-1", "单人沙发", "box", [0.9, 0.85, 0.85]),
-            item("sofa-3", "三人沙发", "box", [2.2, 0.85, 0.85]),
-            item("dining-table", "餐桌", "box", [1.6, 0.75, 0.9]),
-            item("coffee-table", "茶几", "box", [1.0, 0.45, 0.6]),
-            item("stool", "凳子", "cylinder", [0.4, 0.45, 0.4]),
-            item("bed", "双人床", "box", [1.8, 0.5, 2.1]),
+            item("sofa-1", translateStudio("studioCopy.s7b5861161e07"), "box", [0.9, 0.85, 0.85]),
+            item("sofa-3", translateStudio("studioCopy.s4f5a48a7210d"), "box", [2.2, 0.85, 0.85]),
+            item("dining-table", translateStudio("studioCopy.sdad8cc7cba89"), "box", [1.6, 0.75, 0.9]),
+            item("coffee-table", translateStudio("studioCopy.s863c7f5444c5"), "box", [1.0, 0.45, 0.6]),
+            item("stool", translateStudio("studioCopy.s88562ece818c"), "cylinder", [0.4, 0.45, 0.4]),
+            item("bed", translateStudio("studioCopy.sfea9265304cb"), "box", [1.8, 0.5, 2.1]),
         ],
     },
     {
         id: "structure",
-        label: "空间结构",
-        items: [item("wall", "墙板", "box", [3, 2.8, 0.2]), item("door", "门", "box", [0.9, 2.1, 0.1]), item("window", "窗框", "box", [1.2, 1.4, 0.1]), item("floor", "地面板", "box", [4, 0.1, 4]), item("step", "台阶", "box", [1, 0.2, 0.3])],
+        label: translateStudio("studioCopy.s451fc454de54"),
+        items: [
+            item("wall", translateStudio("studioCopy.s38d640cc309b"), "box", [3, 2.8, 0.2]),
+            item("door", translateStudio("studioCopy.sa407325e0081"), "box", [0.9, 2.1, 0.1]),
+            item("window", translateStudio("studioCopy.s5a96de1994c8"), "box", [1.2, 1.4, 0.1]),
+            item("floor", translateStudio("studioCopy.s1fcf504cbc21"), "box", [4, 0.1, 4]),
+            item("step", translateStudio("studioCopy.s6a300c6528a5"), "box", [1, 0.2, 0.3]),
+        ],
     },
     {
         id: "nature",
-        label: "自然 / 外景",
+        label: translateStudio("studioCopy.sc4be59fcd300"),
         items: [
-            item("hill", "山体", "box", [8, 4, 6]),
-            item("rock", "岩石", "sphere", [1.5, 1, 1.2]),
-            item("trunk", "树干", "cylinder", [0.3, 3, 0.3]),
+            item("hill", translateStudio("studioCopy.s2a90d6d9a658"), "box", [8, 4, 6]),
+            item("rock", translateStudio("studioCopy.s9074f394383a"), "sphere", [1.5, 1, 1.2]),
+            item("trunk", translateStudio("studioCopy.s612ce7731d68"), "cylinder", [0.3, 3, 0.3]),
             // 旧版用竖直 plane，放下去是一块立着的板；地面背板应当是平铺的薄板。
-            item("ground", "地面背板", "box", [6, 0.05, 6]),
+            item("ground", translateStudio("studioCopy.s25c388559d81"), "box", [6, 0.05, 6]),
         ],
     },
     {
         id: "props",
-        label: "道具",
-        items: [item("car", "汽车轮廓", "box", [4.5, 1.5, 2]), item("pillar", "柱子", "cylinder", [0.4, 3, 0.4]), item("crate", "箱子", "box", [0.6, 0.6, 0.6]), item("ball", "球体道具", "sphere", [0.5, 0.5, 0.5])],
+        label: translateStudio("studioCopy.s7483f8ec95d8"),
+        items: [
+            item("car", translateStudio("studioCopy.s0c9975f4b4ca"), "box", [4.5, 1.5, 2]),
+            item("pillar", translateStudio("studioCopy.s59e7813d7e6f"), "cylinder", [0.4, 3, 0.4]),
+            item("crate", translateStudio("studioCopy.sf6834b63f863"), "box", [0.6, 0.6, 0.6]),
+            item("ball", translateStudio("studioCopy.sbe3ace344386"), "sphere", [0.5, 0.5, 0.5]),
+        ],
     },
 ];
 

@@ -1,0 +1,156 @@
+{
+    "original:雨夜霓虹 · 电影感开场": {
+        "sourceHash": "25e5683ecb80dd97b1881bbb56bc9be5f7b81a65b1ba535145a6e8c5cb46bc58",
+        "title": "Neon on a rainy night·movie-like opening",
+        "description": "Widescreen compositions, ambient reflections and slow-moving shots",
+        "prompt": "At a city street entrance on a rainy night, neon lights are reflected on the wet road. The protagonist holds an umbrella and walks through the crowd. The camera slowly advances from a long shot to a close-up of the profile, film light and shadow, 16:9",
+        "translator": "machine"
+    },
+    "original:港风天台重逢": {
+        "sourceHash": "1dc7da5b46b128421bc56aa87b2a5a489a02e04448b67936ae9b907b1a1076e1",
+        "title": "Hong Kong style rooftop reunion",
+        "description": "Retro colors and restrained character emotions",
+        "prompt": "Hong Kong style rooftop in the 1990s, backlit at dusk, two old friends who have not seen each other for many years look at each other across the clothesline, the wind blows the clothes corners, the camera is slightly held and slowly approaches",
+        "translator": "machine"
+    },
+    "original:暗巷悬疑追逐": {
+        "sourceHash": "4987a0c12d34cdadf93b2bd0e81f1c7eb30f01193193d36885d4bddb6ca6c5a6",
+        "title": "Suspense chase in dark alley",
+        "description": "High-contrast film noir and intense rhythm",
+        "prompt": "In the style of a black and white suspense movie, the detective chases a mysterious man in a narrow dark alley. The street lights create strong light and dark. The camera follows the camera from a low position and the rhythm gradually accelerates.",
+        "translator": "machine"
+    },
+    "original:东方幻想角色设定": {
+        "sourceHash": "0ba39e4b69131af1aa4f6b277a665f68839b808b20ce60ae4bfd5b8def07dd12",
+        "title": "Oriental fantasy character setting",
+        "description": "Character concept drawings and delicate material expressions",
+        "prompt": "The character setting of a young female swordsman in an oriental fantasy world, with silver hair accessories, layered light armor and red cloak, mountain fog background, delicate materials, movie-level concept design",
+        "translator": "machine"
+    },
+    "original:温暖室内对话": {
+        "sourceHash": "7aa67b2b790c3bbe5f1599d279cab879d16f4270fdc8bc4b3546e65f84d3ece7",
+        "title": "Warm indoor dialogue",
+        "description": "Life-like scenes and soft narrative atmosphere",
+        "prompt": "Please help me write a mother-daughter dialogue scene that takes place in a living room with warm lighting: the daughter is preparing to leave her hometown, and the mother is calm on the surface but has been sorting out old things, using actions and subtext to advance the emotion.",
+        "translator": "machine"
+    },
+    "chatgpt-prompts:森林里的最后一封信": {
+        "sourceHash": "508ebd501da4e4fe5c5fa1ba8b8ca8a9bac51f743a32a5659141d7f38dd36460",
+        "title": "last letter in the forest",
+        "description": "Fairy tale narrative · Building conflict from character wishes",
+        "prompt": "As a storyteller, write a forest fairy tale about persistence for parent-child audiences. The protagonist is a little fox who delivers letters for animals. It must deliver a letter without an address before the first snowfall. First give the character's wishes and obstacles, then design three progressive events, and finally use a visible action to complete the emotional transition. Avoid preaching.",
+        "translator": "machine"
+    },
+    "chatgpt-prompts:末班车上的陌生人": {
+        "sourceHash": "86e3bd445d47346b1180c300a5e3cc6a69d4f83f589892d5ae786a57efc79ad2",
+        "title": "Stranger on the last bus",
+        "description": "Short play screenwriter · Let the dialogue hide the true purpose",
+        "prompt": "As a screenwriter, design a three-minute short play that takes place on the last bus. Both strangers claim to have lost a notebook, but only one tells the truth. First define the characters' motivations, scene constraints, and the information they conceal, and then write the action, dialogue, and twist ending. The whole play is limited to two characters and one scene, making it suitable for low-cost real-life shooting.",
+        "translator": "machine"
+    },
+    "chatgpt-prompts:未来城市的记忆修补师": {
+        "sourceHash": "f4ae4f9f470ab068f86ad4795e33224e068c602639777d8109909a2395d73b82",
+        "title": "The memory repairman of the future city",
+        "description": "Science Fiction Outline · World Rules and Character Costs",
+        "prompt": "As a novelist, I would like to conceive a futuristic urban short story about a memory repairman. City residents can delete painful memories, but the protagonist discovers that each time they delete, a color is lost. Establishing three world rules, the protagonist's core flaw, five twists, and a costly ending. Deliver the story outline first, rather than writing a long story directly.",
+        "translator": "machine"
+    },
+    "chatgpt-prompts:把告别写成一场雨": {
+        "sourceHash": "c549a7cdf2ab50303bfa5f29129e8c1af8df0549e9e0954cae9fc5d7365b3d86",
+        "title": "Write farewell as a rain",
+        "description": "Poetic narration · Less explanation, more sensory details",
+        "prompt": "As a poet, I wrote four sets of Chinese narrations for an image of leaving home in the rain, each set not exceeding forty characters. Use smell, touch, sound and light to express farewell respectively. Do not directly use emotional words such as sadness, reluctance or missing. Use plain, readable language and give each group a pause.",
+        "translator": "machine"
+    },
+    "chatgpt-prompts:一瓶饮料的夏日故事": {
+        "sourceHash": "6bfac65c1ebd61fd1a17ad9a072ba71c10c20f0a5f6af6bc015d978dc7e0d7e4",
+        "title": "A summer story with a bottle of drink",
+        "description": "Advertising planning · Crowds, propositions and three lenses",
+        "prompt": "As an advertising planner, design a fifteen-second spot for a sugar-free sparkling drink targeting young commuters. Define the target group, the core scene and a communication proposition, and then provide the images, duration, sound effects and subtitles of the three shots. Don’t make up nutritional or efficacy data, tell the story with a refreshing after-get off work sip.",
+        "translator": "machine"
+    },
+    "chatgpt-prompts:独立咖啡店的视觉语言": {
+        "sourceHash": "67e80c0a593ba5df78fe7f9a6156a02326c2a511760942fbb2132668014906c6",
+        "title": "The visual language of an independent coffee shop",
+        "description": "Brand Creativity · Let color matching and tone of voice say the same thing",
+        "prompt": "As a brand strategist, come up with three visual directions for a quiet independent coffee shop in the neighborhood. The brand values ​​slow pace, neighborliness and craftsmanship. Each direction includes color, photography atmosphere, text tone, three social content themes and reasons for differentiation. Don’t imitate the logos of existing chain brands.",
+        "translator": "machine"
+    },
+    "chatgpt-prompts:给剧本做一次镜头诊断": {
+        "sourceHash": "bdbe56576dbeca25f7f12e91bdca2d03d21dcf149da047d7c86868262b9347f9",
+        "title": "Conduct a shot diagnosis on the script",
+        "description": "Creative review · Propose revisions from narrative to sound",
+        "prompt": "Please review the script or storyboard I provide below from the perspective of a film critic, and provide feedback from the five dimensions of narrative, characters, composition, camerawork and sound. Each comment quotes the footage I provided and gives a modification that would work for actual filming. If you haven't received the materials yet, ask me for them first, and don't pretend to have seen the video.",
+        "translator": "machine"
+    },
+    "chatgpt-prompts:旧城街景的时代考据": {
+        "sourceHash": "235ef0a9ad82c9f011c80cad1e354b8b6fdc5772a8edfbea64b9f6c8a5b756dc",
+        "title": "Textual research on the street scenes of the old city",
+        "description": "Historical Scenes · Distinguish between historical fact, speculation and fiction",
+        "prompt": "As a historical researcher, I assisted me in designing film and television scenes of urban street scenes in the early Republic of China. First ask about the specific year, place and class of people, and then make a textual research list of clothing, transportation, signboards, architecture and daily language. Clearly distinguish between historical facts with sources, reasonable speculations and dramatic fictions, and do not fabricate documents.",
+        "translator": "machine"
+    },
+    "original:月面独行": {
+        "sourceHash": "116eaf9b5bf20e2b03da754c3f2dc628d9836383ebe3653fc1895f9498086727",
+        "title": "Walking Alone on the Moon",
+        "description": "Long shot to close-up · The loneliness of space exploration",
+        "prompt": "In the wasteland on the back of the moon, the astronaut walked alone to an abandoned antenna. The camera slowly advances from an extreme long shot, low-angle sunlight casts a long shadow on the moon dust, the steps are heavy, the helmet reflects the starlight, the cold colors are suppressed, the composition of a wide-screen movie, without subtitles.",
+        "translator": "machine"
+    },
+    "original:手作星球早餐": {
+        "sourceHash": "36ae4a2a8b8360fa89ba60c6420ae9233ce5355e0b15c19f5ef9071853a075f0",
+        "title": "Handmade planet breakfast",
+        "description": "Stop motion animation · Soft materials and small movements",
+        "prompt": "Clay stop-motion animation style, a little astronaut is frying a star-shaped egg in a circular kitchen, and the egg jumps gently. Hand-made fingerprint texture, warm cream color, soft side light, fixed mid-range, short and continuous movements, cute but not exaggerated.",
+        "translator": "machine"
+    },
+    "original:山水之间的一叶舟": {
+        "sourceHash": "0cb28fb6b9bb7ac9faac73894c8e7c02ef45b184168ab05d9dff7a9a86b96b5d",
+        "title": "A boat between mountains and rivers",
+        "description": "Ink blank space·lateral lens shift and light fog",
+        "prompt": "Chinese ink animation, a small boat slowly passes through the distant mountains, the mist is white, and the people on the boat raise their hands to touch the falling petals. The camera moves smoothly and horizontally, the ink color is naturally smudged, and there is a small amount of vermilion embellishment. The picture is quiet and the action rhythm is slow.",
+        "translator": "machine"
+    },
+    "original:雨后的玻璃花房": {
+        "sourceHash": "2e7b0a85ac765683ff66d755378b814a9f0d31409d54009b28091240a4c7f583",
+        "title": "Glass greenhouse after rain",
+        "description": "Healing scene·Foreground water drops and backlight",
+        "prompt": "In the glass greenhouse after the early morning rain, the camera slowly pushes towards the blooming white flowers through the leaves with water droplets hanging on them. The sunlight enters from the side and behind, with shallow depth of field, real plant textures, thin water vapor in the air, tranquility and nature, without people or words.",
+        "translator": "machine"
+    },
+    "original:都市少女角色转面": {
+        "sourceHash": "04bb69850ae8d016429ebdfb3cf2131e600578ce8c59d1b3f3a0185333b2696b",
+        "title": "Urban girl role change",
+        "description": "Character concept · Unify clothing and body proportions",
+        "prompt": "Original 2D animation urban girl character setting, short hair, loose work jacket and canvas bag, three views from the front, side and back, clothing details and height proportions are consistent, clean line drawing with flat shading, warm gray background, no text added, no imitation of existing anime characters.",
+        "translator": "machine"
+    },
+    "original:梦境里的倒置房间": {
+        "sourceHash": "2055b0b6f2b40fbee32470d1184c3b1d067d6c4bfa8d60700271d584e3e63430",
+        "title": "The upside-down room in a dream",
+        "description": "Surreal concept · Gravity reversal and soft light",
+        "prompt": "Concept image of a surreal movie scene, an upside-down bedroom floating in a sea of clouds, with a bed and desk suspended from the ceiling and a door leading to a light pink sky. Low saturation cream and mist blue, soft diffuse reflection, precise perspective, delicate material, no characters, no text.",
+        "translator": "machine"
+    },
+    "original:海边旅店的黄昏": {
+        "sourceHash": "6fb4b93508eecd564ea46869ced94fcd579f95a953f834aae16705f83cf651df",
+        "title": "Dusk at the seaside hotel",
+        "description": "Real shooting scenes · Use props to leave traces of characters",
+        "prompt": "Concept map of a movie set in an old hotel room in a coastal town. Outside the window is the sea at dusk, the wind is blowing the off-white curtains, and there are two cups of unfinished tea and an open book on the table. Warm orange and light blue contrast, natural film grain, eye-level medium wide angle, no characters or readable text.",
+        "translator": "machine"
+    },
+    "original:鲜亮漫画封面": {
+        "sourceHash": "c09e3935f76a0f21585a5227c54659cf85d9236239d791326b3bb4f35aed1fa2",
+        "title": "Bright comic cover",
+        "description": "Plane composition · Large color blocks and dramatic perspective",
+        "prompt": "Original comic cover illustration, a city messenger on a bicycle leaping over puddles after rain, dramatic low-angle perspective, large color blocks of cyan blue, coral red and warm yellow, half-tone dots, clear black outline, simple background, leaving space for the top title but no text is generated.",
+        "translator": "machine"
+    },
+    "original:烘焙店的秘密帮手": {
+        "sourceHash": "279bc2305d3d4f2e82334a3bdd964e2072967370a804fb22c028fc54f72d828f",
+        "title": "The bakery’s secret helper",
+        "description": "Three-dimensional characters · Soft textures and friendly expressions",
+        "prompt": "Original three-dimensional animated character concept drawing, a little raccoon wearing a flour apron stands in front of the baking table, with flour on the tip of his nose and holding freshly baked bread in his hand. Soft fur, warm side light, natural and lovely proportions, orange brown and cream white color scheme, and the background is slightly blurred.",
+        "translator": "machine"
+    }
+}

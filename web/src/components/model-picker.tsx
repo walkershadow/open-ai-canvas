@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Check, ChevronDown, Coins } from "lucide-react";
 import { Popover } from "antd";
@@ -51,7 +52,7 @@ export function ModelPicker({
     className,
     popoverClassName,
     fullWidth = false,
-    placeholder = "选择模型",
+    placeholder = translateStudio("studioCopy.s1afed6a81a25"),
     onMissingConfig,
     showSelectedPrice = true,
     showOptionPrices = showSelectedPrice,
@@ -85,7 +86,14 @@ export function ModelPicker({
     const usesSystemCatalog = catalogSource === "session" && (!config.channels.length || config.channels.some((channel) => channel.scope === "system"));
     const catalogRelevant = usesSystemCatalog && (!options.length || options.some((model) => resolveModelChannel(config, model).scope === "system"));
     const catalogPending = catalogRelevant && Boolean(userId) && catalogStatus !== "ready";
-    const catalogMessage = catalogStatus === "loading" ? "正在加载模型…" : catalogStatus === "error" ? (options.length ? "模型列表刷新失败，仍可选择已加载模型。" : "模型列表加载失败，请重试。") : "模型列表尚未加载，请重试。";
+    const catalogMessage =
+        catalogStatus === "loading"
+            ? translateStudio("studioCopy.s28dbf18ded56")
+            : catalogStatus === "error"
+              ? options.length
+                  ? translateStudio("studioCopy.sa37ea20abbed")
+                  : translateStudio("studioCopy.s1d7ca64dc08b")
+              : translateStudio("studioCopy.s0e18a73241f5");
     const retryCatalog = () => {
         // 按需加载，避免静态模型展示也初始化整个用户会话模块。
         void import("@/lib/user-session").then(({ refreshSystemChannels }) => refreshSystemChannels()).catch(() => {});
@@ -218,14 +226,14 @@ export function ModelPicker({
                     <span>{catalogMessage}</span>
                     {catalogStatus !== "loading" ? (
                         <button type="button" onClick={retryCatalog}>
-                            重新加载
+                            {translateStudio("studioCopy.s7bdd5ce1e298")}
                         </button>
                     ) : null}
                 </div>
             ) : null}
             {optionGroups.length ? (
                 activeGroupKey === null ? (
-                    <div className="canvas-model-picker-brands" aria-label="选择产品模型">
+                    <div className="canvas-model-picker-brands" aria-label={translateStudio("studioCopy.sfb364c9ae62a")}>
                         {optionGroups.map((group) => {
                             const groupCurrent = group.models.find((item) => item.models.includes(current));
                             return (
@@ -247,12 +255,16 @@ export function ModelPicker({
                                         <span className="flex items-center gap-2 min-w-0">
                                             <strong className="truncate">{group.label}</strong>
                                             {group.scope === "我的模型" ? (
-                                                <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">个人渠道</span>
+                                                <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
+                                                    {translateStudio("studioCopy.se00e80751f7a")}
+                                                </span>
                                             ) : null}
                                         </span>
                                         <small className="canvas-model-picker-brand-meta">
                                             <span className="canvas-model-picker-brand-subtext">
-                                                {group.models.length} 个{group.kind === "product" ? "渠道" : "模型"}
+                                                {group.models.length}
+                                                {translateStudio("studioCopy.s3a116815bc9d")}
+                                                {group.kind === "product" ? translateStudio("studioCopy.sc35ffb529d5d") : translateStudio("studioCopy.sc98e118e0a43")}
                                                 {group.scope ? ` · ${group.scope}` : ""}
                                             </span>
                                             <ModelRecentHealthTrack availability={groupAvailability(config, group)} />
@@ -265,7 +277,7 @@ export function ModelPicker({
                     </div>
                 ) : (
                     <div className="canvas-model-picker-two-pane">
-                        <div className="canvas-model-picker-brand-rail" aria-label="产品模型">
+                        <div className="canvas-model-picker-brand-rail" aria-label={translateStudio("studioCopy.sbb6f60cf2eed")}>
                             {optionGroups.map((group) => {
                                 return (
                                     <button key={group.key} type="button" className={cn("canvas-model-picker-brand", activeGroupKey === group.key && "is-active")} aria-pressed={activeGroupKey === group.key} onClick={() => setActiveGroupKey(group.key)}>
@@ -276,12 +288,16 @@ export function ModelPicker({
                                             <span className="flex items-center gap-2 min-w-0">
                                                 <strong className="truncate">{group.label}</strong>
                                                 {group.scope === "我的模型" ? (
-                                                    <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">个人渠道</span>
+                                                    <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
+                                                        {translateStudio("studioCopy.se00e80751f7a")}
+                                                    </span>
                                                 ) : null}
                                             </span>
                                             <small className="canvas-model-picker-brand-meta">
                                                 <span className="canvas-model-picker-brand-subtext">
-                                                    {group.models.length} 个{group.kind === "product" ? "渠道" : "模型"}
+                                                    {group.models.length}
+                                                    {translateStudio("studioCopy.s3a116815bc9d")}
+                                                    {group.kind === "product" ? translateStudio("studioCopy.sc35ffb529d5d") : translateStudio("studioCopy.sc98e118e0a43")}
                                                     {group.scope ? ` · ${group.scope}` : ""}
                                                 </span>
                                                 <ModelRecentHealthTrack availability={groupAvailability(config, group)} />
@@ -305,8 +321,8 @@ export function ModelPicker({
                                             const disabledReason = model
                                                 ? ""
                                                 : usable.length
-                                                  ? modelCompatibilityError(config, usable[0], selectionRequirements) || "当前输入不符合该模型能力"
-                                                  : modelDisabledReason?.(modelGroup.models[0]) || "该模型不可用";
+                                                  ? modelCompatibilityError(config, usable[0], selectionRequirements) || translateStudio("studioCopy.s12c4b4374f01")
+                                                  : modelDisabledReason?.(modelGroup.models[0]) || translateStudio("studioCopy.sdd420a8df2a8");
                                             return (
                                                 <button
                                                     key={modelGroup.key}
@@ -354,7 +370,7 @@ export function ModelPicker({
                     <span role={catalogPending ? "status" : undefined}>{catalogPending ? catalogMessage : emptyModelLabel(config, capability)}</span>
                     {catalogPending && catalogStatus !== "loading" ? (
                         <button type="button" className="canvas-model-picker-recovery" onClick={retryCatalog}>
-                            重新加载
+                            {translateStudio("studioCopy.s7bdd5ce1e298")}
                         </button>
                     ) : null}
                 </div>
@@ -420,7 +436,9 @@ export function ModelPicker({
                                 placeholder
                             )}
                         </span>
-                        {isCurrentCustomChannel ? <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">个人</span> : null}
+                        {isCurrentCustomChannel ? (
+                            <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">{translateStudio("studioCopy.s15dec507959e")}</span>
+                        ) : null}
                         {showSelectedPrice && creditsEnabled ? <ModelPrice price={currentPrice} quote={routeQuote} compact /> : null}
                     </span>
                     <ChevronDown className={cn("canvas-model-picker-chevron", open && "is-open")} aria-hidden="true" />
@@ -444,9 +462,18 @@ function focusPickerOption(target: HTMLButtonElement | null | undefined) {
 }
 
 function emptyModelLabel(config: AiConfig, capability?: ModelCapability) {
-    const label = capability === "image" ? "生图" : capability === "video" ? "视频" : capability === "text" ? "文本" : capability === "audio" ? "音频" : "";
-    if (capability && config.models.length) return `暂无支持当前输入的${label}模型`;
-    return config.models.length ? `暂无匹配的${label}模型` : "当前没有可用模型，请联系管理员或检查模型配置";
+    const label =
+        capability === "image"
+            ? translateStudio("studioCopy.s79f2577b0e0a")
+            : capability === "video"
+              ? translateStudio("studioCopy.sc20f7618d330")
+              : capability === "text"
+                ? translateStudio("studioCopy.sdd81861811e5")
+                : capability === "audio"
+                  ? translateStudio("studioCopy.s296c632ec857")
+                  : "";
+    if (capability && config.models.length) return translateStudio("studioCopy.s6f1a5fc22058", { p0: label });
+    return config.models.length ? translateStudio("studioCopy.s3b4fbeb78078", { p0: label }) : translateStudio("studioCopy.sc6a845ecc0d0");
 }
 
 export function ModelLabel({
@@ -496,7 +523,9 @@ export function ModelLabel({
                         <span className="canvas-model-picker-option-name text-[var(--fs-label)] font-medium leading-none truncate !flex-initial max-w-full" title={label || pickerModelDisplayName(config, model, showConfiguredModelName)}>
                             {label || pickerModelDisplayName(config, model, showConfiguredModelName)}
                         </span>
-                        {channel.scope !== "system" ? <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">个人</span> : null}
+                        {channel.scope !== "system" ? (
+                            <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">{translateStudio("studioCopy.s15dec507959e")}</span>
+                        ) : null}
                         {showPrice ? (
                             <span className="canvas-model-picker-option-price">
                                 {/* 候选模型展示自身价目；当前参数的精确报价只在选中后的触发器显示。 */}
@@ -522,34 +551,34 @@ export function ModelLabel({
 
 function logicalCapabilitySummary(spec: NonNullable<NonNullable<AiConfig["channels"][number]["modelCosts"]>[number]["logicalCapabilitySpec"]>) {
     const operationLabels: Record<string, string> = {
-        text_to_video: "文生视频",
-        image_to_video: "图生视频",
-        reference_to_video: "全模态参考",
-        audio_to_video: "音频生视频",
-        extend: "视频续写",
-        inpaint: "局部修改",
-        replace_element: "元素替换",
-        camera_motion: "运镜调整",
-        style_transfer: "风格迁移",
+        text_to_video: translateStudio("studioCopy.s0ea604fc4a26"),
+        image_to_video: translateStudio("studioCopy.s840231c9f408"),
+        reference_to_video: translateStudio("studioCopy.s885f1a3a47c7"),
+        audio_to_video: translateStudio("studioCopy.sce8c82b6b325"),
+        extend: translateStudio("studioCopy.s6042c5e9e4e0"),
+        inpaint: translateStudio("studioCopy.sa8785a41828d"),
+        replace_element: translateStudio("studioCopy.s4189fcea4294"),
+        camera_motion: translateStudio("studioCopy.sd3b5668bea7a"),
+        style_transfer: translateStudio("studioCopy.s1eb36e02abf9"),
     };
     const inputLabels: Record<string, { label: string; unit: string }> = {
-        image: { label: spec.capability === "text" ? "图片理解" : "参考图片", unit: "张" },
-        video: { label: spec.capability === "text" ? "视频理解" : "参考视频", unit: "个" },
-        audio: { label: "参考音频", unit: "个" },
-        mask: { label: "蒙版", unit: "张" },
+        image: { label: spec.capability === "text" ? translateStudio("studioCopy.sce1ca0a2d377") : translateStudio("studioCopy.s0b04d17d6729"), unit: translateStudio("studioCopy.sf56a049fcc23") },
+        video: { label: spec.capability === "text" ? translateStudio("studioCopy.s2c7cdc65109a") : translateStudio("studioCopy.s6ae00de796e0"), unit: translateStudio("studioCopy.s3a116815bc9d") },
+        audio: { label: translateStudio("studioCopy.s244b7fda3072"), unit: translateStudio("studioCopy.s3a116815bc9d") },
+        mask: { label: translateStudio("studioCopy.se7c802f4a183"), unit: translateStudio("studioCopy.sf56a049fcc23") },
     };
     const optionLabels: Record<string, string> = {
-        size: "画面比例",
-        aspectRatio: "画面比例",
-        quality: "生成质量",
-        count: "输出数量",
-        videoSeconds: "视频时长",
-        duration: "视频时长",
-        vquality: "输出分辨率",
-        resolution: "输出分辨率",
-        audioVoice: "音色",
-        audioFormat: "音频格式",
-        audioSpeed: "语速",
+        size: translateStudio("studioCopy.s5c6d39030a4a"),
+        aspectRatio: translateStudio("studioCopy.s5c6d39030a4a"),
+        quality: translateStudio("studioCopy.sfd5c73a0f56d"),
+        count: translateStudio("studioCopy.sf7cef5f3b8b5"),
+        videoSeconds: translateStudio("studioCopy.s271665640dc3"),
+        duration: translateStudio("studioCopy.s271665640dc3"),
+        vquality: translateStudio("studioCopy.s248a33b7b353"),
+        resolution: translateStudio("studioCopy.s248a33b7b353"),
+        audioVoice: translateStudio("studioCopy.s6ab9d2bde92c"),
+        audioFormat: translateStudio("studioCopy.s13d2e4730757"),
+        audioSpeed: translateStudio("studioCopy.scd97a36868f3"),
     };
     const values: string[] = [];
     values.push(...(spec.operations || []).map((operation) => operationLabels[operation] || operation));
@@ -557,7 +586,7 @@ function logicalCapabilitySummary(spec: NonNullable<NonNullable<AiConfig["channe
         if (constraint.max <= 0) continue;
         const definition = inputLabels[name];
         if (!definition) continue;
-        values.push(spec.capability === "text" ? `支持${definition.label}` : `${definition.label}最多 ${constraint.max}${definition.unit}`);
+        values.push(spec.capability === "text" ? translateStudio("studioCopy.s76ac2b85e6cb", { p0: definition.label }) : translateStudio("studioCopy.sf8bc0644f5f3", { p0: definition.label, p1: constraint.max, p2: definition.unit }));
     }
     for (const [name, constraint] of Object.entries(spec.options || {})) {
         const label = optionLabels[name];
@@ -565,12 +594,12 @@ function logicalCapabilitySummary(spec: NonNullable<NonNullable<AiConfig["channe
         if (constraint.values?.length) values.push(`${label} ${constraint.values.map(publicScalarLabel).join("/")}`);
         else if (constraint.min !== undefined && constraint.max !== undefined) values.push(`${label} ${constraint.min}-${constraint.max}`);
     }
-    return values.slice(0, 2).join(" · ") || "智能匹配当前输入";
+    return values.slice(0, 2).join(" · ") || translateStudio("studioCopy.sed5380906ee2");
 }
 
 function publicScalarLabel(value: unknown) {
-    if (value === true) return "支持";
-    if (value === false) return "关闭";
+    if (value === true) return translateStudio("studioCopy.sd93373f81363");
+    if (value === false) return translateStudio("studioCopy.s3fd47edce45b");
     return String(value);
 }
 
@@ -580,7 +609,7 @@ function formatDurationSummary(profile: NonNullable<ReturnType<typeof modelCapab
     return `${profile.duration.min || values[0]}-${profile.duration.max || values[values.length - 1]}s`;
 }
 
-type ModelMenuPrice = { kind: "tiers"; label: string; compactLabel: string; title: string } | { kind: "estimate"; label?: string; title?: string } | { kind: "fixed"; value: number; unit: "次" | "秒" };
+type ModelMenuPrice = { kind: "tiers"; label: string; compactLabel: string; title: string } | { kind: "estimate"; label?: string; title?: string } | { kind: "fixed"; value: number; unit: string };
 
 function modelMenuPrice(config: AiConfig, model: string, capability?: ModelCapability, summary = false, requirements?: ModelRequirements): ModelMenuPrice | null | undefined {
     if (!model) return undefined;
@@ -591,16 +620,16 @@ function modelMenuPrice(config: AiConfig, model: string, capability?: ModelCapab
         const tiers = cost.logicalPriceTiers || [];
         if (!tiers.length) return null;
         const matched = summary ? tiers : priceTiersForCurrentSelection(tiers, capability, config, requirements);
-        if (!summary && !matched.length) return { kind: "tiers", label: "当前规格无报价", compactLabel: "当前规格无报价", title: "请调整参数，或选择支持当前规格的渠道" };
+        if (!summary && !matched.length) return { kind: "tiers", label: translateStudio("studioCopy.s4d63f30a1252"), compactLabel: translateStudio("studioCopy.s4d63f30a1252"), title: translateStudio("studioCopy.sfac2b7a26524") };
         return channelTierPriceSummary(matched.length ? matched : tiers, tiers, capability);
     }
     if (cost.billingMode === "token") {
         const rate = cost.outputTokenPriceMicrocredits;
         return capability === "video" && typeof rate === "number" && Number.isFinite(rate) && rate >= 0
-            ? { kind: "estimate", label: formatPriceRange([rate / 1_000_000], "/M Token"), title: `${formatPriceRange([rate / 1_000_000], "积分/百万视频 Token")}；按视频 Token 单价预估，优先按有效上游用量结算；未返回用量时按视频公式结算` }
+            ? { kind: "estimate", label: formatPriceRange([rate / 1_000_000], "/M Token"), title: translateStudio("studioCopy.sd4ab01401e53", { p0: formatPriceRange([rate / 1_000_000], translateStudio("studioCopy.s5410ba047e13")) }) }
             : { kind: "estimate" };
     }
-    return { kind: "fixed", value: cost.unitPriceMicrocredits / 1_000_000, unit: cost.billingMode === "per_second" ? "秒" : "次" };
+    return { kind: "fixed", value: cost.unitPriceMicrocredits / 1_000_000, unit: cost.billingMode === "per_second" ? translateStudio("studioCopy.s9dcdc2b289b9") : translateStudio("studioCopy.s172fb7e67b9b") };
 }
 
 function pickerModelDisplayName(config: AiConfig, model: string, showConfiguredModelName: boolean) {
@@ -640,22 +669,32 @@ function channelTierPriceSummary(
         kind: "tiers",
         label,
         compactLabel: label,
-        title: `系统规格价格：${allTiers.map((tier) => `${tierSpecificationLabel(tier)} ${priceTierSummaryLabel([tier], capability)}`).join("；")}${allTiers.some((tier) => tier.billingMode === "token") ? (capability === "video" ? "；优先按有效上游用量结算，未返回用量时按视频公式结算" : "；Token 费用为预估，最终按成功任务的实际用量结算") : ""}${ruleNotes.length ? `。分时与上下文价格（上海时间，任务创建时锁定时段，按实际输入 Token 选档，未命中按上述基础价）：${ruleNotes.join("；")}` : ""}`,
+        title: translateStudio("studioCopy.s707aaaf31c10", {
+            p0: allTiers.map((tier) => `${tierSpecificationLabel(tier)} ${priceTierSummaryLabel([tier], capability)}`).join("；"),
+            p1: allTiers.some((tier) => tier.billingMode === "token") ? (capability === "video" ? translateStudio("studioCopy.s313bdf428da5") : translateStudio("studioCopy.s4f9190be84a2")) : "",
+            p2: ruleNotes.length ? translateStudio("studioCopy.s76ec7d3e014f", { p0: ruleNotes.join("；") }) : "",
+        }),
     };
 }
 
 function tierResolutionLabel(value: string) {
     const normalized = normalizeTierResolution(value);
-    return normalized === "*" ? "全部分辨率" : normalized.toUpperCase();
+    return normalized === "*" ? translateStudio("studioCopy.sc0a6a2e374f7") : normalized.toUpperCase();
 }
 
 function tierDurationLabel(seconds: number) {
-    return seconds > 0 ? `${seconds} 秒` : "全部时长";
+    return seconds > 0 ? translateStudio("studioCopy.s6b820b047c58", { p0: seconds }) : translateStudio("studioCopy.sab19b19a4491");
 }
 
 function tierSpecificationLabel(tier: NonNullable<NonNullable<AiConfig["channels"][number]["modelCosts"]>[number]["logicalPriceTiers"]>[number]) {
     const selector = tier.selector || {};
-    const operationLabels: Record<string, string> = { text_to_image: "文生图", image_to_image: "图生图", text_to_video: "文生视频", image_to_video: "图生视频", video_to_video: "视频生视频" };
+    const operationLabels: Record<string, string> = {
+        text_to_image: translateStudio("studioCopy.s34485225b5da"),
+        image_to_image: translateStudio("studioCopy.s085a60559506"),
+        text_to_video: translateStudio("studioCopy.s0ea604fc4a26"),
+        image_to_video: translateStudio("studioCopy.s840231c9f408"),
+        video_to_video: translateStudio("studioCopy.s81321b09adc9"),
+    };
     const operation = selector.operation && selector.operation !== "*" ? operationLabels[selector.operation] || selector.operation : "";
     const details = [
         operation,
@@ -664,25 +703,25 @@ function tierSpecificationLabel(tier: NonNullable<NonNullable<AiConfig["channels
         selector.size && selector.size !== "*" ? selector.size : "",
         tier.resolution !== "*" ? tierResolutionLabel(tier.resolution) : "",
         tier.videoSeconds ? tierDurationLabel(tier.videoSeconds) : "",
-        selector.imageCount && selector.imageCount !== "*" ? `${selector.imageCount} 张参考图` : "",
-        selector.videoGenerateAudio === "true" ? "有声" : selector.videoGenerateAudio === "false" ? "无声" : "",
+        selector.imageCount && selector.imageCount !== "*" ? translateStudio("studioCopy.s6e1c028386aa", { p0: selector.imageCount }) : "",
+        selector.videoGenerateAudio === "true" ? translateStudio("studioCopy.s0f1c3b5b8a4b") : selector.videoGenerateAudio === "false" ? translateStudio("studioCopy.sdc7cd93d6a03") : "",
     ].filter(Boolean);
-    return details.length ? details.join(" / ") : "默认规格";
+    return details.length ? details.join(" / ") : translateStudio("studioCopy.sbbd14ce282e0");
 }
 
 function ModelPrice({ price, quote, compact = false }: { price: ModelMenuPrice | null | undefined; quote?: LogicalModelQuote; compact?: boolean }) {
     if (quote) {
         const amount = (quote.amountMicrocredits / 1_000_000).toLocaleString("zh-CN", { maximumFractionDigits: 6 });
-        const label = quote.estimated ? `预估:${amount}` : `${amount}`;
+        const label = quote.estimated ? translateStudio("studioCopy.s99e08834ab37", { p0: amount }) : `${amount}`;
         return (
             <span className="model-picker-price inline-flex shrink-0 items-center gap-1 text-[var(--fs-tiny)] font-semibold tabular-nums" aria-label={modelQuoteDescription(quote)}>
                 <Coins className="model-picker-price-icon" aria-hidden="true" />
-                {compact ? label : `${label} 积分`}
+                {compact ? label : translateStudio("studioCopy.s0a6a955d1273", { p0: label })}
             </span>
         );
     }
     if (price === undefined) return null;
-    if (price === null) return compact ? null : <span className="shrink-0 text-[var(--fs-tiny)] text-foreground/40">未配置</span>;
+    if (price === null) return compact ? null : <span className="shrink-0 text-[var(--fs-tiny)] text-foreground/40">{translateStudio("studioCopy.s80a57e03f071")}</span>;
     if (price.kind === "tiers") {
         return (
             <span className="model-picker-price inline-flex shrink-0 items-center gap-1 text-[var(--fs-tiny)] font-semibold tabular-nums" title={price.title} aria-label={price.title}>
@@ -695,7 +734,7 @@ function ModelPrice({ price, quote, compact = false }: { price: ModelMenuPrice |
         return (
             <span className="model-picker-price inline-flex shrink-0 items-center text-[var(--fs-tiny)] font-semibold" title={price.title} aria-label={price.title}>
                 <Coins className="model-picker-price-icon" aria-hidden="true" />
-                {price.label || "按量预估"}
+                {price.label || translateStudio("studioCopy.se3031634ea1b")}
             </span>
         );
     }
@@ -703,7 +742,7 @@ function ModelPrice({ price, quote, compact = false }: { price: ModelMenuPrice |
         <span className="model-picker-price inline-flex shrink-0 items-center gap-1 text-[var(--fs-tiny)] font-semibold tabular-nums">
             <Coins className="model-picker-price-icon" aria-hidden="true" />
             {price.value.toLocaleString("zh-CN", { maximumFractionDigits: compact ? 3 : 6 })}
-            {compact ? "/" : " 积分/"}
+            {compact ? "/" : translateStudio("studioCopy.s495e0d2a57d0")}
             {price.unit}
         </span>
     );
@@ -730,7 +769,7 @@ export function ModelRecentHealthTrack({ availability, inPopover = false }: { av
     const successCount = recentResults.filter(Boolean).length;
     const failCount = recentResults.filter((item) => item === false).length;
     const hasRuns = recentResults.length > 0;
-    const title = hasRuns ? `最近 ${recentResults.length} 次调用：${successCount} 成功，${failCount} 失败` : "近期暂无调用记录";
+    const title = hasRuns ? translateStudio("studioCopy.s9dfc67221365", { p0: recentResults.length, p1: successCount, p2: failCount }) : translateStudio("studioCopy.sd384ff68911b");
 
     return (
         <span className={cn("model-picker-availability-track", inPopover && "in-popover")} title={title} aria-label={title}>
@@ -739,7 +778,17 @@ export function ModelRecentHealthTrack({ availability, inPopover = false }: { av
                 const isSuccess = hasRun ? recentResults[idx] : null;
                 const stateClass = isSuccess === true ? "is-success" : isSuccess === false ? "is-failed" : "is-empty";
                 return (
-                    <span key={idx} className={cn("model-picker-availability-pill", inPopover && "in-popover", stateClass)} title={inPopover ? (hasRun ? `第 ${idx + 1} 次：${isSuccess ? "成功" : "失败"}` : `槽位 ${idx + 1}：未发生调用`) : undefined} />
+                    <span
+                        key={idx}
+                        className={cn("model-picker-availability-pill", inPopover && "in-popover", stateClass)}
+                        title={
+                            inPopover
+                                ? hasRun
+                                    ? translateStudio("studioCopy.s557a818a0788", { p0: idx + 1, p1: isSuccess ? translateStudio("studioCopy.s053461ce86d2") : translateStudio("studioCopy.s28384d7afd2e") })
+                                    : translateStudio("studioCopy.scc6237689e40", { p0: idx + 1 })
+                                : undefined
+                        }
+                    />
                 );
             })}
         </span>
@@ -755,41 +804,54 @@ function ModelAvailabilityBadge({ availability, available, showAvailability }: {
     const failCount = recentResults.filter((item) => item === false).length;
     const hasRuns = recentResults.length > 0;
 
-    const label = availability?.dataState === "ready" && availability.rate24h !== null ? `${Math.round(availability.rate24h * 100)}%` : availability?.dataState === "insufficient" ? "数据不足" : "暂无数据";
+    const label =
+        availability?.dataState === "ready" && availability.rate24h !== null
+            ? `${Math.round(availability.rate24h * 100)}%`
+            : availability?.dataState === "insufficient"
+              ? translateStudio("studioCopy.s22e2dceb6a84")
+              : translateStudio("studioCopy.s497c85690c4c");
     const trend = availability?.trend7d || [];
     const trendSamples = trend.reduce((total, item) => total + item.sampleCount, 0);
     const summary = hasRuns
-        ? `最近${recentResults.length}次调用：${successCount}成功、${failCount}失败；当前${available ? "可用" : "不可用"}`
+        ? translateStudio("studioCopy.s6b39225f00dc", { p0: recentResults.length, p1: successCount, p2: failCount, p3: available ? translateStudio("studioCopy.s4d99c976beb8") : translateStudio("studioCopy.s460b3574e4bd") })
         : availability
-          ? `当前${available ? "可用" : "不可用"}；近24小时${label}，暂无近期调用记录`
-          : `当前${available ? "可用" : "不可用"}；历史成功率暂不可用`;
+          ? translateStudio("studioCopy.s9ba701e4de9c", { p0: available ? translateStudio("studioCopy.s4d99c976beb8") : translateStudio("studioCopy.s460b3574e4bd"), p1: label })
+          : translateStudio("studioCopy.s0caa2c381d2c", { p0: available ? translateStudio("studioCopy.s4d99c976beb8") : translateStudio("studioCopy.s460b3574e4bd") });
 
     const content = availability ? (
         <div className="model-picker-availability-popover">
             <div className="model-picker-availability-popover-head">
-                <strong>最近 10 次调用</strong>
-                <span className={failCount > 0 ? "has-failures" : ""}>{hasRuns ? `${successCount} 成功 / ${failCount} 失败` : "暂无调用记录"}</span>
+                <strong>{translateStudio("studioCopy.s95aff4098121")}</strong>
+                <span className={failCount > 0 ? "has-failures" : ""}>{hasRuns ? translateStudio("studioCopy.sb065b3fd25ab", { p0: successCount, p1: failCount }) : translateStudio("studioCopy.sa380125a40e0")}</span>
             </div>
-            <div className="model-picker-availability-popover-meta">{hasRuns ? `共记录最近 ${recentResults.length} 次执行（绿=成功 红=失败 灰=无记录）` : "该模型近期尚无调用记录，默认展示10个空槽"}</div>
+            <div className="model-picker-availability-popover-meta">{hasRuns ? translateStudio("studioCopy.sb241262de2cf", { p0: recentResults.length }) : translateStudio("studioCopy.sded77461df2b")}</div>
             <div style={{ margin: "6px 0 8px" }}>
                 <ModelRecentHealthTrack availability={availability} inPopover />
             </div>
             <div className="model-picker-availability-popover-head" style={{ marginTop: 8 }}>
-                <strong>近24小时成功率</strong>
+                <strong>{translateStudio("studioCopy.s8274bfc1bd80")}</strong>
                 <span>{label}</span>
             </div>
             <div className="model-picker-availability-popover-meta">
-                {availability.sampleCount24h} 次 create 尝试 · 7天样本 {trendSamples} 条
+                {availability.sampleCount24h}
+                {translateStudio("studioCopy.sf30704dbc6e8")}
+                {trendSamples}
+                {translateStudio("studioCopy.sf004f1d84cf9")}
             </div>
-            <div className="model-picker-availability-trend" aria-label="近7天成功率趋势">
+            <div className="model-picker-availability-trend" aria-label={translateStudio("studioCopy.s95682cb36cfa")}>
                 {trend.map((item) => {
-                    const dayLabel = item.rate === null ? "暂无数据" : `${Math.round(item.rate * 100)}%`;
+                    const dayLabel = item.rate === null ? translateStudio("studioCopy.s497c85690c4c") : `${Math.round(item.rate * 100)}%`;
                     return (
-                        <span key={item.day} className={`model-picker-availability-segment is-${item.dataState}`} title={`${item.day}：${dayLabel}，${item.sampleCount} 条`} style={item.rate === null ? undefined : { opacity: 0.35 + item.rate * 0.65 }} />
+                        <span
+                            key={item.day}
+                            className={`model-picker-availability-segment is-${item.dataState}`}
+                            title={translateStudio("studioCopy.sd216d8d5ece2", { p0: item.day, p1: dayLabel, p2: item.sampleCount })}
+                            style={item.rate === null ? undefined : { opacity: 0.35 + item.rate * 0.65 }}
+                        />
                     );
                 })}
             </div>
-            <div className="model-picker-availability-popover-foot">绿点=成功 · 红点=失败 · 灰点=空槽</div>
+            <div className="model-picker-availability-popover-foot">{translateStudio("studioCopy.s79f6a95da04a")}</div>
         </div>
     ) : null;
     return (
@@ -813,22 +875,22 @@ function ModelAvailabilityBadge({ availability, available, showAvailability }: {
 function modelMenuMeta(model: string, capability?: ModelCapability): { description: string; time?: string } {
     const name = modelOptionName(model).toLowerCase();
     if (capability === "image") {
-        if (name.includes("nano banana") || name.includes("nanobanana") || name.includes("imagen")) return { description: "Gemini 高质量图片生成，适合角色和商业成片" };
-        if (name.includes("nano") || name.includes("pro")) return { description: "高质量图片生成，适合角色和商业成片" };
-        if (name.includes("seedream")) return { description: "快速出图，适合批量探索风格" };
-        if (name.includes("gpt") || name.includes("image")) return { description: "通用图片模型，提示词理解稳定" };
-        return { description: "图片生成模型" };
+        if (name.includes("nano banana") || name.includes("nanobanana") || name.includes("imagen")) return { description: translateStudio("studioCopy.s08859d0acd8e") };
+        if (name.includes("nano") || name.includes("pro")) return { description: translateStudio("studioCopy.s665fb066516f") };
+        if (name.includes("seedream")) return { description: translateStudio("studioCopy.sfaaedabfee4d") };
+        if (name.includes("gpt") || name.includes("image")) return { description: translateStudio("studioCopy.sc474896ba0b5") };
+        return { description: translateStudio("studioCopy.s70d8a72c59be") };
     }
     if (capability === "video") {
-        if (name.includes("veo") || name.includes("omni flash") || name.includes("omni-flash")) return { description: "Gemini 镜头生成与图生视频，适合成片流程", time: "3m" };
-        if (name.includes("seedance") || name.includes("sora")) return { description: "镜头生成与图生视频，适合成片流程", time: "3m" };
-        return { description: "视频生成模型", time: "3m" };
+        if (name.includes("veo") || name.includes("omni flash") || name.includes("omni-flash")) return { description: translateStudio("studioCopy.s2611b83b4337"), time: "3m" };
+        if (name.includes("seedance") || name.includes("sora")) return { description: translateStudio("studioCopy.s5908a1e77b73"), time: "3m" };
+        return { description: translateStudio("studioCopy.sc539cc8537ac"), time: "3m" };
     }
-    if (capability === "audio") return { description: "语音、音效或音乐生成", time: "20s" };
-    if (name.includes("claude")) return { description: "长文本、推理与创意写作", time: "10s" };
-    if (name.includes("gemini")) return { description: "多模态理解与快速文本生成", time: "10s" };
-    if (name.includes("deepseek")) return { description: "推理、代码和结构化文本", time: "10s" };
-    return { description: capability === "text" ? "文本生成模型" : "当前模型", time: "10s" };
+    if (capability === "audio") return { description: translateStudio("studioCopy.s217937aaf5e7"), time: "20s" };
+    if (name.includes("claude")) return { description: translateStudio("studioCopy.sfb329f82d9d6"), time: "10s" };
+    if (name.includes("gemini")) return { description: translateStudio("studioCopy.s8dd38d0106f5"), time: "10s" };
+    if (name.includes("deepseek")) return { description: translateStudio("studioCopy.s7b6a6c736810"), time: "10s" };
+    return { description: capability === "text" ? translateStudio("studioCopy.s8d2261057ba0") : translateStudio("studioCopy.s52f79fed15ec"), time: "10s" };
 }
 
 export function ModelIcon({ config, model, icon }: { config?: AiConfig; model?: string; icon?: string }) {

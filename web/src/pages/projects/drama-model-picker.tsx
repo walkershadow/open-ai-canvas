@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -55,7 +56,7 @@ export function DramaModelPicker({
     const modelDisabledReason = useCallback(
         (model: string) => {
             const keys = dramaChoiceKeys(config, model);
-            if (!keys.length) return "个人渠道的密钥只保存在浏览器，短剧在服务端无人值守执行，只能使用平台模型";
+            if (!keys.length) return translateStudio("studioCopy.s72edf728509d");
             if (!catalogQuery.data) return "";
             const matched = matchChoice(model);
             if (matched) return capability === "video" && aspectRatio ? dramaVideoRatioIssue(allowed.get(matched), aspectRatio) : "";
@@ -63,7 +64,7 @@ export function DramaModelPicker({
                 const reason = blocked.get(key);
                 if (reason) return reason;
             }
-            return "模型列表已更新，请刷新页面后再选";
+            return translateStudio("studioCopy.s55993ee7f19c");
         },
         [allowed, aspectRatio, blocked, capability, catalogQuery.data, config, matchChoice],
     );
@@ -81,7 +82,7 @@ export function DramaModelPicker({
             showOptionPrices
             modelDisabledReason={modelDisabledReason}
             className={cn("drama-model-picker", size === "sm" && "is-sm", className)}
-            placeholder={current ? placeholder || "选择模型" : value?.label || placeholder || "选择模型"}
+            placeholder={current ? placeholder || translateStudio("studioCopy.s1afed6a81a25") : value?.label || placeholder || translateStudio("studioCopy.s1afed6a81a25")}
             onChange={(model) => {
                 const choice = modelToDramaChoice(config, model);
                 if (!choice) return;

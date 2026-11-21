@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Button, Dropdown, Popconfirm } from "antd";
 import { useTranslation } from "react-i18next";
 import { AppModal } from "@/components/ui/product/app-modal";
@@ -36,7 +37,7 @@ export const ASSET_PICKER_MEDIA_KIND_LABELS: Record<AssetPickerMediaKind, string
         return translate("library.picker.kind.audio");
     },
     get entity() {
-        return "角色卡";
+        return translateStudio("studioCopy.sb2fc88ef97b3");
     },
     get text() {
         return translate("library.picker.kind.text");
@@ -69,7 +70,14 @@ export type AssetLibraryPickerItem = {
 };
 
 export function officialAssetToPickerItem(asset: OfficialAsset): AssetLibraryPickerItem {
-    const kindLabel = asset.mediaType === "video" ? "视频" : asset.mediaType === "audio" ? "音频" : asset.mediaType === "entity" ? "角色卡" : "图片";
+    const kindLabel =
+        asset.mediaType === "video"
+            ? translateStudio("studioCopy.sc20f7618d330")
+            : asset.mediaType === "audio"
+              ? translateStudio("studioCopy.s296c632ec857")
+              : asset.mediaType === "entity"
+                ? translateStudio("studioCopy.sb2fc88ef97b3")
+                : translateStudio("studioCopy.sd24c10d37db0");
     return {
         id: `official:${asset.id}`,
         title: asset.title,
@@ -450,18 +458,18 @@ export function AssetLibraryPickerModal({
                 setImportedPickerItems((current) => [...current.filter((entry) => entry.officialAsset?.id !== item.id), pickerItem]);
                 setImportedOfficialIds((current) => new Set(current).add(item.id));
                 setSelected((current) => new Set(multiple ? [...current, pickerItem.id] : [pickerItem.id]));
-                message.success("已选择官方素材，将直接引用到画布");
+                message.success(translateStudio("studioCopy.scc012e66016d"));
                 return;
             }
             const result = await importOfficialAssetToProject(item.id, projectId);
             await loadAssetsForUse([result.asset.id], { refresh: true });
             const asset = useAssetStore.getState().assets.find((entry) => entry.id === result.asset.id);
-            if (!asset) throw new Error("官方素材已导入，但本地素材记录尚未可用");
+            if (!asset) throw new Error(translateStudio("studioCopy.sff701cd13d80"));
             const pickerItem: AssetLibraryPickerItem = {
                 id: asset.id,
                 title: asset.title,
                 category: asset.category || item.category,
-                kindLabel: item.mediaType === "video" ? "视频" : "图片",
+                kindLabel: item.mediaType === "video" ? translateStudio("studioCopy.sc20f7618d330") : translateStudio("studioCopy.sd24c10d37db0"),
                 asset,
                 description: asset.note || item.description,
                 searchText: item.tags.join(" "),
@@ -469,9 +477,9 @@ export function AssetLibraryPickerModal({
             setImportedPickerItems((current) => [...current.filter((entry) => entry.id !== pickerItem.id), pickerItem]);
             setImportedOfficialIds((current) => new Set(current).add(item.id));
             setSelected((current) => new Set(multiple ? [...current, pickerItem.id] : [pickerItem.id]));
-            message.success(result.alreadyImported ? "官方素材已在素材库中" : projectId ? "已加入当前项目" : "已加入素材库");
+            message.success(result.alreadyImported ? translateStudio("studioCopy.s36e0dfee37f7") : projectId ? translateStudio("studioCopy.s592a5c58b4bc") : translateStudio("studioCopy.se6bb48cea4e4"));
         } catch (reason) {
-            setError(reason instanceof Error ? reason.message : "导入官方素材失败");
+            setError(reason instanceof Error ? reason.message : translateStudio("studioCopy.sdfdafbc7a6c5"));
         } finally {
             setImportingOfficialId("");
         }
@@ -654,7 +662,7 @@ export function AssetLibraryPickerModal({
                 <div className="asset-picker-body">
                     <nav className="asset-picker-categories" aria-label={t("library.picker.categories")}>
                         {!projectId && !workspaceTeamId ? (
-                            <div className="asset-picker-source-tabs" role="tablist" aria-label="素材来源">
+                            <div className="asset-picker-source-tabs" role="tablist" aria-label={translateStudio("studioCopy.s9225f7f9c8a8")}>
                                 <button type="button" role="tab" aria-selected={source === "local"} className={cn("asset-picker-source-tab", source === "local" && "is-active")} onClick={() => selectSource("local")}>
                                     <HardDrive aria-hidden="true" />
                                     <span>{t("library.picker.sourceLocal")}</span>
@@ -662,7 +670,7 @@ export function AssetLibraryPickerModal({
                                 </button>
                                 <button type="button" role="tab" aria-selected={source === "official"} className={cn("asset-picker-source-tab", source === "official" && "is-active")} onClick={() => selectSource("official")}>
                                     <LibraryBig aria-hidden="true" />
-                                    <span>官方素材</span>
+                                    <span>{translateStudio("studioCopy.sa91fa925bb59")}</span>
                                     <em>{officialQuery.data?.total ?? 0}</em>
                                 </button>
                                 {hasPluginSource ? (
@@ -747,15 +755,15 @@ export function AssetLibraryPickerModal({
                             {source === "official" && officialQuery.isError ? (
                                 <div className="asset-picker-empty" role="alert">
                                     <LibraryBig />
-                                    <strong>官方素材读取失败</strong>
-                                    <span>{officialQuery.error instanceof Error ? officialQuery.error.message : "管理员可能暂时停用了官方素材库，请稍后重试。"}</span>
-                                    <Button onClick={() => void officialQuery.refetch()}>重试</Button>
+                                    <strong>{translateStudio("studioCopy.s0f262270c020")}</strong>
+                                    <span>{officialQuery.error instanceof Error ? officialQuery.error.message : translateStudio("studioCopy.s2d9bcaffa239")}</span>
+                                    <Button onClick={() => void officialQuery.refetch()}>{translateStudio("studioCopy.sb8784c8dd563")}</Button>
                                 </div>
                             ) : source === "official" && officialQuery.isFetching ? (
                                 <div className="asset-picker-empty">
                                     <LoaderCircle className="animate-spin" />
-                                    <strong>正在读取官方素材</strong>
-                                    <span>官方图片和视频会按页加载。</span>
+                                    <strong>{translateStudio("studioCopy.sbf1a9786120e")}</strong>
+                                    <span>{translateStudio("studioCopy.s4b0094cc7315")}</span>
                                 </div>
                             ) : source === "official" && officialQuery.data?.items?.length ? (
                                 <div className="asset-picker-grid">
@@ -955,7 +963,7 @@ function projectImageToPickerItem(asset: ProjectAsset): AssetLibraryPickerItem {
         kindLabel: translate("library.picker.kind.image"),
         mediaKind: "image",
         imageStorageKey: asset.storageKey,
-        disabledReason: asset.status === "archived" ? "此素材已归档，请先在素材库恢复" : asset.mediaType !== "image" || !asset.storageKey ? "此素材没有可引用的图片" : undefined,
+        disabledReason: asset.status === "archived" ? translateStudio("studioCopy.s5213ac5b5c82") : asset.mediaType !== "image" || !asset.storageKey ? translateStudio("studioCopy.s98bcddffb00f") : undefined,
     };
 }
 
@@ -973,7 +981,10 @@ function OfficialPickerCard({ item, importing, onImport, projectId }: { item: Of
                 <CachedResourceImage eager storageKey={item.coverStorageKey} alt={item.title} decoding="async" fallback={<div className="assets-cover-fallback">{item.mediaType === "video" ? <Video /> : <ImageIcon />}</div>} />
                 <span className="assets-cover-vignette" aria-hidden="true" />
                 <span className="assets-cover-badges">
-                    <span className="assets-cover-badge is-kind">官方{item.mediaType === "video" ? "视频" : "图片"}</span>
+                    <span className="assets-cover-badge is-kind">
+                        {translateStudio("studioCopy.se73e38c1f65d")}
+                        {item.mediaType === "video" ? translateStudio("studioCopy.sc20f7618d330") : translateStudio("studioCopy.sd24c10d37db0")}
+                    </span>
                 </span>
             </div>
             <div className="asset-picker-card-copy">
@@ -991,7 +1002,7 @@ function OfficialPickerCard({ item, importing, onImport, projectId }: { item: Of
             </div>
             <div className="flex gap-2 px-3 pb-3">
                 <Button type="primary" size="small" loading={importing} onClick={onImport}>
-                    {projectId ? "加入当前项目" : "加入素材库"}
+                    {projectId ? translateStudio("studioCopy.scb9579139275") : translateStudio("studioCopy.sa1c105056052")}
                 </Button>
             </div>
         </AssetLibraryCard>

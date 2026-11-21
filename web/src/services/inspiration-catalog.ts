@@ -6,6 +6,8 @@
  */
 import { catalogIdOf, curatedInspirations, type CreationInspiration, type InspirationSourceId } from "@/lib/inspirations/catalog";
 import { getPublicInspirationFeed, type InspirationFeed } from "@/services/api/inspiration-feed";
+import { localizeInspiration } from "@/lib/inspirations/localize";
+import { currentLocale } from "@/i18n";
 
 /** manifest.json 里每个来源带的分类码译名表。 */
 type SourceManifest = { revision?: string; count?: number; categories?: Record<string, string> };
@@ -86,6 +88,8 @@ function mergeFeed(entriesBySource: Map<InspirationSourceId, CreationInspiration
             image: entry.image,
             mode: entry.mode,
             prompt: entry.prompt,
+            originalPrompt: entry.originalPrompt,
+            english: entry.english,
             sourceId,
             addedAt: entry.addedAt,
             ...(entry.category ? { category: entry.category } : {}),
@@ -121,7 +125,9 @@ async function buildCatalog(): Promise<InspirationCatalog> {
             const category = entry.category?.trim();
             if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
         }
-        categoriesBySource[sourceId] = [...counts.entries()].map(([id, count]) => ({ id, label: labels[id] ?? id, count })).sort((left, right) => right.count - left.count || left.label.localeCompare(right.label, "zh-Hans-CN"));
+        categoriesBySource[sourceId] = [...counts.entries()]
+            .map(([id, count]) => ({ id, label: currentLocale() === "zh-CN" ? (labels[id] ?? id) : id.replace(/[-_]/g, " "), count }))
+            .sort((left, right) => right.count - left.count || left.label.localeCompare(right.label, currentLocale()));
     }
 
     return {
@@ -160,7 +166,7 @@ let galleryPool: Promise<CreationInspiration[]> | null = null;
 export function loadGalleryPool(): Promise<CreationInspiration[]> {
     if (!galleryPool) {
         galleryPool = fetchJson<unknown>(GALLERY_POOL_FILE)
-            .then((payload) => [...curatedInspirations, ...readEntries(payload, GALLERY_POOL_FILE)])
+            .then((payload) => [...curatedInspirations, ...readEntries(payload, GALLERY_POOL_FILE)].map((entry) => localizeInspiration(entry)))
             .catch((error) => {
                 console.warn("画廊池加载失败，退回打包的原创条目", error);
                 galleryPool = null;

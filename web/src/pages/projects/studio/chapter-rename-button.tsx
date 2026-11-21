@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Input } from "antd";
@@ -22,10 +23,10 @@ export function ChapterRenameButton({ projectId, chapter }: { projectId: string;
                 queryClient.invalidateQueries({ queryKey: ["drama", projectId, "chapter", chapter.id] }),
             ]);
             setOpen(false);
-            message.success("章节名称已保存");
+            message.success(translateStudio("studioCopy.s9665fd2df603"));
         },
         onError: (error) => {
-            message.error(error instanceof Error ? error.message : "修改章节名称失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s4d0dcc58483d"));
         },
     });
     const canSave = Boolean(trimmed) && trimmed !== chapter.title && !rename.isPending;
@@ -40,23 +41,23 @@ export function ChapterRenameButton({ projectId, chapter }: { projectId: string;
                 type="text"
                 className="shrink-0"
                 icon={<Pencil className="size-3.5" />}
-                aria-label={`修改章节名称：${chapter.title}`}
+                aria-label={translateStudio("studioCopy.s1f42b9af8470", { p0: chapter.title })}
                 onClick={() => {
                     setTitle(chapter.title);
                     setOpen(true);
                 }}
             >
-                改名
+                {translateStudio("studioCopy.s83c37e8a4a5f")}
             </Button>
             <AppModal
                 open={open}
-                title="修改章节名称"
+                title={translateStudio("studioCopy.s8d62ebe18c41")}
                 onCancel={() => {
                     if (!rename.isPending) setOpen(false);
                 }}
                 onOk={save}
-                okText="保存名称"
-                cancelText="取消"
+                okText={translateStudio("studioCopy.sa759dd2529f1")}
+                cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
                 confirmLoading={rename.isPending}
                 okButtonProps={{ disabled: !canSave }}
                 cancelButtonProps={{ disabled: rename.isPending }}
@@ -64,7 +65,17 @@ export function ChapterRenameButton({ projectId, chapter }: { projectId: string;
                 centered
                 width={440}
             >
-                <Input aria-label="章节名称" autoFocus value={title} maxLength={200} showCount disabled={rename.isPending} onChange={(event) => setTitle(event.target.value)} onFocus={(event) => event.currentTarget.select()} onPressEnter={save} />
+                <Input
+                    aria-label={translateStudio("studioCopy.s149d5094ad13")}
+                    autoFocus
+                    value={title}
+                    maxLength={200}
+                    showCount
+                    disabled={rename.isPending}
+                    onChange={(event) => setTitle(event.target.value)}
+                    onFocus={(event) => event.currentTarget.select()}
+                    onPressEnter={save}
+                />
             </AppModal>
         </>
     );

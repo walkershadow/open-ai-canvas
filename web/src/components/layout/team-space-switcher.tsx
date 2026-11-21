@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { translate } from "@/i18n";
 import { ChevronsUpDown, UserRound, UsersRound } from "lucide-react";
 import { useLocation } from "react-router";
 import { useSpaceCreditOverview } from "@/hooks/use-space-credit-overview";
@@ -15,13 +16,13 @@ export function TeamSpaceSwitcher({ collapsed, onNavigate }: { collapsed: boolea
     const overview = useSpaceCreditOverview();
     const list = useQuery({ queryKey: teamKeys.list(userId), queryFn: ({ signal }) => listTeams(signal), enabled: Boolean(userId && teamId) && !creditsEnabled, staleTime: 15_000 });
     const team = creditsEnabled ? !overview.isError && overview.data?.spaces.find((space) => space.teamId === teamId) : !list.isError && list.data?.find((space) => space.id === teamId);
-    const label = teamId ? (team && team.name) || "团队空间" : "个人空间";
+    const label = teamId ? (team && team.name) || translate("studio.teamSpace") : translate("studioCopy.s51fcaa8035fc");
     const Icon = teamId ? UsersRound : UserRound;
     return (
         <button
             type="button"
             className="app-workspace-sidebar-brand-button min-w-0"
-            aria-label={`切换空间：${label}`}
+            aria-label={translate("studio.switchSpace", { name: label })}
             aria-haspopup="dialog"
             title={team && team.parentName ? `${team.parentName} / ${label}` : label}
             onClick={() => {

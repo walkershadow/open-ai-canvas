@@ -12,6 +12,8 @@ import { koKR } from "./messages/ko-KR";
 import { zhCN } from "./messages/zh-CN";
 import { personalAppearanceMessages } from "./personal-appearance-messages";
 import { personalAvatarMessages } from "./personal-avatar-messages";
+import { studioMessages } from "./studio-messages";
+import { studioCopy } from "./studio-copy";
 
 const CORE_CATALOGS: Record<AppLocale, object> = { "zh-CN": zhCN, "en-US": enUS, "fr-FR": frFR, "de-DE": deDE, "ja-JP": jaJP, "ko-KR": koKR };
 
@@ -23,6 +25,8 @@ function buildResources(): Resource {
             {
                 translation: {
                     ...CORE_CATALOGS[code],
+                    studio: code === "zh-CN" ? studioMessages["zh-CN"] : studioMessages["en-US"],
+                    studioCopy: code === "zh-CN" ? studioCopy["zh-CN"] : studioCopy["en-US"],
                     personalAppearance: personalAppearanceMessages[code],
                     personalAvatar: personalAvatarMessages[code],
                     ...Object.fromEntries(Object.entries(AREA_CATALOGS).map(([area, catalog]) => [area, catalog[code]])),
@@ -34,7 +38,7 @@ function buildResources(): Resource {
 
 /**
  * 应用唯一的 i18next 实例。语言来自 useLocaleStore（本设备偏好，首次按浏览器语言），
- * 缺失的键回退到简体中文，保证未翻译的页面仍可用。资源随包内联，初始化同步完成。
+ * 缺失的键回退到英文，保证未翻译的页面仍可用。资源随包内联，初始化同步完成。
  */
 export const i18n = i18next.createInstance();
 

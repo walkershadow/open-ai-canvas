@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Checkbox, Input } from "antd";
@@ -20,11 +21,11 @@ function useTextFile(onText: (text: string, fileName: string) => void) {
     const inputRef = useRef<HTMLInputElement>(null);
     const read = async (file: File) => {
         if (!TEXT_FILE.test(file.name)) {
-            message.warning("支持 TXT、Markdown、CSV、TSV 文本文件");
+            message.warning(translateStudio("studioCopy.s599797a91aac"));
             return;
         }
         if (file.size > MAX_FILE_BYTES) {
-            message.warning("单集文件不超过 2MB");
+            message.warning(translateStudio("studioCopy.s71a199034586"));
             return;
         }
         onText(decodeNovelText(await file.arrayBuffer()), file.name);
@@ -49,7 +50,9 @@ function CharCounter({ chars, limit }: { chars: number; limit: number }) {
     const over = chars > limit;
     return (
         <span className={`drama-composer-count ${over ? "is-over" : ""}`}>
-            {formatCount(chars)} / {formatCount(limit)} 字{over ? " · 超出部分会丢台词，请拆成多集" : ""}
+            {formatCount(chars)} / {formatCount(limit)}
+            {translateStudio("studioCopy.sc55038b272b1")}
+            {over ? translateStudio("studioCopy.s2b1b1fc6286f") : ""}
         </span>
     );
 }
@@ -98,17 +101,20 @@ function SourceComposer({
                         <strong>{title}</strong>
                         <span>{subtitle}</span>
                     </div>
-                    <Button type="text" icon={<X className="size-4" />} aria-label="关闭" onClick={onClose} />
+                    <Button type="text" icon={<X className="size-4" />} aria-label={translateStudio("studioCopy.s3fd47edce45b")} onClick={onClose} />
                 </header>
                 <div className="drama-composer-body">
                     <aside className="drama-composer-side thin-scrollbar">
                         {side}
                         <div className="drama-composer-field">
-                            <span className="drama-composer-label">素材类型</span>
+                            <span className="drama-composer-label">{translateStudio("library.assets.page.kindFilter")}</span>
                             <SourceFormatPicker value={format} onChange={onFormat} />
                         </div>
                         <div className="drama-composer-guide">
-                            <span className="drama-composer-label">{SOURCE_FORMAT_LABEL[format].title}怎么写</span>
+                            <span className="drama-composer-label">
+                                {SOURCE_FORMAT_LABEL[format].title}
+                                {translateStudio("studioCopy.s08c799eb3dea")}
+                            </span>
                             <ul>
                                 {SOURCE_FORMAT_LABEL[format].guide.map((line) => (
                                     <li key={line}>{line}</li>
@@ -116,7 +122,7 @@ function SourceComposer({
                             </ul>
                         </div>
                         <Button block icon={<FileUp className="size-4" />} onClick={file.open}>
-                            从文件导入
+                            {translateStudio("studioCopy.s3cee1d8c9c03")}
                         </Button>
                         {file.input}
                     </aside>
@@ -134,8 +140,8 @@ function SourceComposer({
                             className="drama-composer-text thin-scrollbar"
                             value={loading ? "" : text}
                             disabled={loading}
-                            placeholder={loading ? "正在读取原文…" : `${SOURCE_FORMAT_LABEL[format].placeholder}\n\n也可以把 TXT / Markdown 文件拖到这里。`}
-                            aria-label="本集原文"
+                            placeholder={loading ? translateStudio("studioCopy.s4e8dbea41eda") : translateStudio("studioCopy.s66f5a1e43284", { p0: SOURCE_FORMAT_LABEL[format].placeholder })}
+                            aria-label={translateStudio("studioCopy.sc6003b87469e")}
                             onChange={(event) => onText(event.target.value)}
                         />
                     </section>
@@ -183,16 +189,26 @@ export function AddEpisodeModal({
     const add = useMutation({
         mutationFn: () => addDramaEpisode(projectId, { title: title.trim(), text, sourceFormat: format, ...(placement ? { anchorEpisodeId: placement.anchorId, position: placement.position } : {}) }),
         onSuccess: (detail) => {
-            message.success(`已${placement ? "插入" : "添加"}第 ${detail.episode.number} 集，开始${format === "novel" ? "改编" : "拆镜"}`);
+            message.success(
+                translateStudio("studioCopy.sb80d081bc609", {
+                    p0: placement ? translateStudio("studioCopy.s4268493cd34f") : translateStudio("canvasB.common.add"),
+                    p1: detail.episode.number,
+                    p2: format === "novel" ? translateStudio("studioCopy.s2698848f6093") : translateStudio("studioCopy.s50804542fdfa"),
+                }),
+            );
             onAdded(detail.episode.id);
         },
-        onError: (error) => message.error(error instanceof Error ? error.message : placement ? "插入失败" : "添加失败"),
+        onError: (error) => message.error(error instanceof Error ? error.message : placement ? translateStudio("studioCopy.s72677c936308") : translateStudio("studioCopy.s2ca15f1e2bb7")),
     });
     return (
         <SourceComposer
             open={open}
-            title={placement ? `在第 ${placement.anchorNumber} 集${placement.position === "before" ? "前" : "后"}插入一集` : `添加第 ${nextNumber} 集`}
-            subtitle={placement ? `新的一集成为第 ${nextNumber} 集，后面各集集号顺延；已做好的集内容不受影响` : "一次只放这一集的内容，前面已做好的集不会受影响"}
+            title={
+                placement
+                    ? translateStudio("studioCopy.sf586c30e59e9", { p0: placement.anchorNumber, p1: placement.position === "before" ? translateStudio("studioCopy.s6044e9f095e0") : translateStudio("studioCopy.s60be66d61586") })
+                    : translateStudio("studioCopy.s8cde2c3311a3", { p0: nextNumber })
+            }
+            subtitle={placement ? translateStudio("studioCopy.s38d2ebc1922e", { p0: nextNumber }) : translateStudio("studioCopy.se47626128eba")}
             format={format}
             onFormat={setFormat}
             text={text}
@@ -203,8 +219,8 @@ export function AddEpisodeModal({
             onClose={onClose}
             side={
                 <label className="drama-composer-field">
-                    <span className="drama-composer-label">集标题</span>
-                    <Input value={title} maxLength={60} placeholder={`留空为“第 ${nextNumber} 集”`} aria-label="集标题" onChange={(event) => setTitle(event.target.value)} />
+                    <span className="drama-composer-label">{translateStudio("studioCopy.s1dec31ee573d")}</span>
+                    <Input value={title} maxLength={60} placeholder={translateStudio("studioCopy.sbfce880ce38e", { p0: nextNumber })} aria-label={translateStudio("studioCopy.s1dec31ee573d")} onChange={(event) => setTitle(event.target.value)} />
                 </label>
             }
             notice={
@@ -219,9 +235,9 @@ export function AddEpisodeModal({
                 <>
                     <CharCounter chars={chars} limit={EPISODE_SOURCE_CHARS} />
                     <span className="flex-1" />
-                    <Button onClick={onClose}>取消</Button>
+                    <Button onClick={onClose}>{translateStudio("studioCopy.s2cd0f3be8738")}</Button>
                     <Button type="primary" loading={add.isPending} disabled={Boolean(blockedReason) || !chars || chars > EPISODE_SOURCE_CHARS} onClick={() => add.mutate()}>
-                        {format === "storyboard" ? "导入这一集" : placement ? "插入并开始拆镜" : "添加并开始拆镜"}
+                        {format === "storyboard" ? translateStudio("studioCopy.s9dd00763ec01") : placement ? translateStudio("studioCopy.s7f74e7e3b846") : translateStudio("studioCopy.sb3f93c38ccf1")}
                     </Button>
                 </>
             }
@@ -270,16 +286,16 @@ export function SourceEditModal({
         },
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey });
-            message.success(rescript ? "原文已保存，正在按新原文重新改编" : "原文已保存，点“重新改编”后生效");
+            message.success(rescript ? translateStudio("studioCopy.s28e04e2468d5") : translateStudio("studioCopy.s0f2096428cf5"));
             onSaved(rescript);
         },
-        onError: (error) => message.error(error instanceof Error ? error.message : "保存失败"),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("account.settings.memory.saveFailed")),
     });
     return (
         <SourceComposer
             open={open}
-            title={chapter ? `编辑原文 · ${chapter.title}` : "编辑原文"}
-            subtitle="改的是这一章的原文；已写好的剧本保持不变，重新改编后才按新原文重写"
+            title={chapter ? translateStudio("studioCopy.sed5d53ad5244", { p0: chapter.title }) : translateStudio("studioCopy.sedd6fd715398")}
+            subtitle={translateStudio("studioCopy.sb0d1ce5d8752")}
             format={format}
             onFormat={setFormat}
             text={text}
@@ -289,13 +305,13 @@ export function SourceEditModal({
             footer={
                 <>
                     <Checkbox checked={rescript} onChange={(event) => setRescript(event.target.checked)}>
-                        保存后重新改编本集
+                        {translateStudio("studioCopy.s4797e3e4aaaf")}
                     </Checkbox>
                     <CharCounter chars={chars} limit={limit} />
                     <span className="flex-1" />
-                    <Button onClick={onClose}>取消</Button>
+                    <Button onClick={onClose}>{translateStudio("studioCopy.s2cd0f3be8738")}</Button>
                     <Button type="primary" loading={save.isPending} disabled={!changed || !chars || chars > limit || query.isLoading} onClick={() => save.mutate()}>
-                        {rescript ? "保存并重新改编" : "保存原文"}
+                        {rescript ? translateStudio("studioCopy.s86ac776c9608") : translateStudio("studioCopy.sa70eff2e9bbd")}
                     </Button>
                 </>
             }

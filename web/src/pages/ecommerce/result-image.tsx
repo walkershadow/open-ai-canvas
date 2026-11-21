@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useState, type ImgHTMLAttributes } from "react";
 import "./result-image.css";
 
@@ -38,7 +39,7 @@ export function CommerceGeneratingArtwork({ queued, label }: { queued: boolean; 
             </span>
             <span className="commerce-generating-status">
                 <b aria-hidden="true" />
-                <span>{queued ? "排队中" : "正在生成"}</span>
+                <span>{queued ? translateStudio("studioCopy.sd6f766f2adf5") : translateStudio("studioCopy.s3424dd5017ff")}</span>
                 <em>{label}</em>
             </span>
         </span>
@@ -74,12 +75,12 @@ export function CommerceResultImage({ ratio, rotation = 0, frameRatio, ...props 
                 <span className="commerce-image-loading" role="status">
                     {state === "failed" ? (
                         <span>
-                            图片加载失败，请刷新重试
+                            {translateStudio("studioCopy.s466344ad6cf8")}
                             <br />
-                            <small>已生成的作品仍然保留</small>
+                            <small>{translateStudio("studioCopy.sc0bba83b85f1")}</small>
                         </span>
                     ) : (
-                        <CommerceProgressArtwork title="正在载入作品" detail="高清图片加载后自动呈现" />
+                        <CommerceProgressArtwork title={translateStudio("studioCopy.s6a4a47d79a4e")} detail={translateStudio("studioCopy.s8ff16b40c484")} />
                     )}
                 </span>
             ) : null}

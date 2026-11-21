@@ -1,14 +1,15 @@
+import { translate as translateStudio } from "@/i18n";
 export const ASSET_CATEGORIES = ["character", "environment", "prop", "material", "other", "ark"] as const;
 
 export type AssetCategory = (typeof ASSET_CATEGORIES)[number];
 
 export const ASSET_CATEGORY_LABELS: Record<AssetCategory, string> = {
-    character: "角色",
-    environment: "场景",
-    prop: "道具",
-    material: "素材",
-    other: "其他",
-    ark: "方舟认证",
+    character: translateStudio("studioCopy.sc47b54e84e79"),
+    environment: translateStudio("studioCopy.s7f72f06a8877"),
+    prop: translateStudio("studioCopy.s7483f8ec95d8"),
+    material: translateStudio("studioCopy.s9af69965f173"),
+    other: translateStudio("studioCopy.sd2909f1647e7"),
+    ark: translateStudio("studioCopy.sa92121cabe42"),
 };
 
 /** 方舟认证分类只由认证结果写入（服务端同样拒绝手动设置），不出现在手动选择列表里。 */
@@ -38,11 +39,11 @@ export function normalizeAssetCategory(value: unknown, fallback: AssetCategory =
 }
 
 export function parseAssetCategory(value: unknown): AssetCategory {
-    if (typeof value !== "string") throw new Error("素材 category 必须是字符串");
+    if (typeof value !== "string") throw new Error(translateStudio("studioCopy.sde6ed350c6ea"));
     const normalized = value.trim().toLowerCase();
     if ((ASSET_CATEGORIES as readonly string[]).includes(normalized)) return normalized as AssetCategory;
     const mapped = LEGACY_ASSET_CATEGORY_MAP[normalized];
-    if (!mapped) throw new Error("素材 category 无效");
+    if (!mapped) throw new Error(translateStudio("studioCopy.se9959c5dfc6b"));
     return mapped;
 }
 

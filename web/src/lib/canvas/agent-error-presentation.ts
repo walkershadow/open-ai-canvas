@@ -1,19 +1,20 @@
+import { translate as translateStudio } from "@/i18n";
 import { ApiError } from "@/services/api/request";
 import { AgentStreamError } from "@/services/api/agent";
 
-export function agentErrorPresentation(cause: unknown, fallback = "Agent 执行失败") {
+export function agentErrorPresentation(cause: unknown, fallback = translateStudio("studioCopy.sa00b33088dbc")) {
     const text = typeof cause === "string" ? cause.trim() : cause instanceof Error ? cause.message : fallback;
     if ((cause instanceof ApiError || cause instanceof AgentStreamError) && cause.status === 404) {
         return {
-            title: "Agent 接口或资源不存在",
-            text: text || "当前后端未找到请求的 Agent 接口或会话资源。",
-            meta: "请确认后端已加载 Agent 路由，以及画布、会话和模型仍可访问；旧进程需要更新后重启。",
+            title: translateStudio("studioCopy.s65c93c29ae86"),
+            text: text || translateStudio("studioCopy.se678a8d964f3"),
+            meta: translateStudio("studioCopy.s5617e53aa6ae"),
         };
     }
     if (cause instanceof ApiError && cause.status === 501) {
         return {
-            title: "当前 Agent 能力尚未开放",
-            text: text || "当前请求的 Agent 能力尚未开放，请使用 capabilities 返回的权限和工具范围。",
+            title: translateStudio("studioCopy.sdcf1a7d70a10"),
+            text: text || translateStudio("studioCopy.sc112826a6267"),
         };
     }
     // 渠道、鉴权、配额等业务错误保留真实语义，不能按 message 猜测为服务未部署。
@@ -28,10 +29,10 @@ export function agentErrorContent(text: string, title: string) {
 }
 
 export function agentSubmissionErrorTitle(cause: unknown, accepted: boolean, requestSent = true) {
-    if (accepted) return "运行已接收，但本地提交记录清理失败";
-    if (!requestSent) return "消息尚未发送，输入已保留";
+    if (accepted) return translateStudio("studioCopy.s147e74d3b421");
+    if (!requestSent) return translateStudio("studioCopy.s68494765d1fb");
     const status = cause instanceof ApiError ? cause.status : undefined;
-    if (status && [400, 401, 403, 404, 422].includes(status)) return "请求已被服务端拒绝";
-    if (status) return "服务端已返回错误；重试将核对原请求，不重复创建";
-    return "未收到服务端确认；重试将核对原请求，不重复创建";
+    if (status && [400, 401, 403, 404, 422].includes(status)) return translateStudio("studioCopy.sed50b0c64c9a");
+    if (status) return translateStudio("studioCopy.s63c916b4ff95");
+    return translateStudio("studioCopy.s71a7ce8ee14e");
 }

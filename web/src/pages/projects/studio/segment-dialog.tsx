@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { App, Button, Dropdown, Input, InputNumber, Popover, Select } from "antd";
 import { CachedResourceImage } from "@/components/cached-resource-image";
@@ -24,25 +25,34 @@ import { CanvasResourceMentionTextarea } from "@/components/canvas/canvas-resour
 import { buildDramaPromptReferences, DRAMA_ASSET_KIND_LABEL } from "@/lib/drama/asset-references";
 import "./asset-kind.css";
 
-const SHOT_SIZES = ["特写", "近景", "中景", "全景", "远景"];
-const CAMERAS = ["固定", "推", "拉", "摇", "跟", "环绕", "升降", "手持"];
+const SHOT_SIZES = [translateStudio("studioCopy.s1ea74a0fc83a"), translateStudio("studioCopy.s4c5520c4cf6f"), translateStudio("studioCopy.s9f5579e35c8b"), translateStudio("studioCopy.s3daa593fc128"), translateStudio("studioCopy.s813c670d5c33")];
+const CAMERAS = [
+    translateStudio("studio.lockedOffCamera"),
+    translateStudio("studioCopy.s7e92752bff47"),
+    translateStudio("studioCopy.sf48ed2bf98a0"),
+    translateStudio("studioCopy.s390211f48fca"),
+    translateStudio("studioCopy.s383a53d95c2c"),
+    translateStudio("studioCopy.sb88b3a190b39"),
+    translateStudio("studioCopy.sea3c55730077"),
+    translateStudio("studioCopy.s4d678069287d"),
+];
 
 const PROMPT_NOTICE: Record<DramaSegment["promptStatus"], string> = {
-    none: "还没有撰写本段视频提示词",
-    queued: "排队撰写中…",
-    running: "正在撰写本段视频提示词…",
+    none: translateStudio("studioCopy.s42f22c30d551"),
+    queued: translateStudio("studioCopy.sda09c5eb2cff"),
+    running: translateStudio("studioCopy.s09eb59f78e44"),
     ready: "",
-    stale: "本段内容已变化，请核对并保存提示词，也可选择 AI 重新撰写",
-    conflict: "分镜与提示词需要核对",
-    review: "AI 新稿待采用",
-    failed: "撰写失败",
+    stale: translateStudio("studioCopy.s981366fc6687"),
+    conflict: translateStudio("studioCopy.s790def89d077"),
+    review: translateStudio("studioCopy.s7f018d818d4a"),
+    failed: translateStudio("studioCopy.sa610f691bac4"),
 };
 
 const OPERATION_LABEL: Record<DramaSegment["request"]["operation"], string> = {
-    image_to_video: "图生视频（上一段尾帧作首帧）",
-    reference_to_video: "参考图生视频",
-    text_to_video: "文生视频",
-    "": "未确定",
+    image_to_video: translateStudio("studioCopy.s82fe43ac3392"),
+    reference_to_video: translateStudio("studioCopy.s981e0ed2927a"),
+    text_to_video: translateStudio("canvasC.videoPromptTools.textMode"),
+    "": translateStudio("studioCopy.s898f3c720c27"),
 };
 
 type Props = {
@@ -132,7 +142,7 @@ export function SegmentDialog({
             centered
             width="min(1360px, calc(100vw - 48px))"
             rootClassName="drama-root drama-sd-root"
-            aria-label={segment ? `第 ${segment.index + 1} 段` : "剧情段"}
+            aria-label={segment ? translateStudio("studioCopy.sfd3c19b92e94", { p0: segment.index + 1 }) : translateStudio("canvasA.dramaAdopt.segment")}
         >
             {segment && detail ? (
                 // 整棵内容树用本段 id 做 key：左右切换时一次卸掉旧段。不要给同级子组件复用同一个 segment.id，React 会把旧卡片留在树上。
@@ -140,11 +150,19 @@ export function SegmentDialog({
                     <header className="drama-sd-head">
                         <div className="min-w-0">
                             <div className="drama-eyebrow">
-                                第 {detail.episode.number} 集 · 第 {segment.index + 1} / {segments.length} 段 · 镜头 {shots.length ? `${shots[0].position + 1}–${shots[shots.length - 1].position + 1}` : "—"}
+                                {translateStudio("studioCopy.saf50a0fe2a50")}
+                                {detail.episode.number}
+                                {translateStudio("studioCopy.s355a2c8cd780")}
+                                {segment.index + 1} / {segments.length}
+                                {translateStudio("studioCopy.sc74bcc4f599c")}
+                                {shots.length ? `${shots[0].position + 1}–${shots[shots.length - 1].position + 1}` : "—"}
                             </div>
                             <div className="drama-sd-title">
                                 <h2>{segment.title}</h2>
-                                <span className="drama-sdx-total">总时长 {secondsLabel(segment.durationMs)}</span>
+                                <span className="drama-sdx-total">
+                                    {translateStudio("studioCopy.s9b1830480c80")}
+                                    {secondsLabel(segment.durationMs)}
+                                </span>
                                 <SegmentStatus segment={segment} />
                             </div>
                         </div>
@@ -153,23 +171,24 @@ export function SegmentDialog({
                                 trigger={["click"]}
                                 menu={{
                                     items: [
-                                        { key: "previs", label: "3D 导演台", icon: <Box className="size-4" />, onClick: () => onOpenCanvas(segment, "previs") },
-                                        { key: "timeline", label: "动画时间轴", icon: <Film className="size-4" />, onClick: () => onOpenCanvas(segment, "timeline") },
-                                        { key: "canvas", label: "自由画布", icon: <Brush className="size-4" />, onClick: () => onOpenCanvas(segment, "canvas") },
+                                        { key: "previs", label: translateStudio("studioCopy.s41e832a8e4d9"), icon: <Box className="size-4" />, onClick: () => onOpenCanvas(segment, "previs") },
+                                        { key: "timeline", label: translateStudio("studioCopy.safa334745736"), icon: <Film className="size-4" />, onClick: () => onOpenCanvas(segment, "timeline") },
+                                        { key: "canvas", label: translateStudio("studioCopy.se5bde6750622"), icon: <Brush className="size-4" />, onClick: () => onOpenCanvas(segment, "canvas") },
                                     ],
                                 }}
                             >
                                 <Button icon={<Brush className="size-4" />} loading={canvasOpening}>
-                                    精修镜头 <ChevronDown className="size-3.5" />
+                                    {translateStudio("studioCopy.s269475951c92")}
+                                    <ChevronDown className="size-3.5" />
                                 </Button>
                             </Dropdown>
-                            <Tooltip title="上一段">
-                                <Button icon={<ChevronLeft className="size-4" />} aria-label="上一段" disabled={position <= 0} onClick={() => onNavigate(segments[position - 1].index)} />
+                            <Tooltip title={translateStudio("studioCopy.s5c73eb92d825")}>
+                                <Button icon={<ChevronLeft className="size-4" />} aria-label={translateStudio("studioCopy.s5c73eb92d825")} disabled={position <= 0} onClick={() => onNavigate(segments[position - 1].index)} />
                             </Tooltip>
-                            <Tooltip title="下一段">
-                                <Button icon={<ChevronRight className="size-4" />} aria-label="下一段" disabled={position >= segments.length - 1} onClick={() => onNavigate(segments[position + 1].index)} />
+                            <Tooltip title={translateStudio("studioCopy.s4cd4dc1f03d6")}>
+                                <Button icon={<ChevronRight className="size-4" />} aria-label={translateStudio("studioCopy.s4cd4dc1f03d6")} disabled={position >= segments.length - 1} onClick={() => onNavigate(segments[position + 1].index)} />
                             </Tooltip>
-                            <Button type="text" icon={<X className="size-4" />} aria-label="关闭" onClick={onClose} />
+                            <Button type="text" icon={<X className="size-4" />} aria-label={translateStudio("studioCopy.s3fd47edce45b")} onClick={onClose} />
                         </div>
                     </header>
                     <div className="drama-sdx-body">
@@ -197,10 +216,10 @@ export function SegmentDialog({
                                 onWrite={() => onWritePrompt(segment)}
                             />
                             <SegmentReceipt segment={segment} />
-                            <section className="drama-sdx-section" aria-label="本段镜头">
+                            <section className="drama-sdx-section" aria-label={translateStudio("studioCopy.s5327351b5844")}>
                                 <div className="drama-sdx-section-head">
-                                    <strong>本段镜头</strong>
-                                    <small>对白小改自动同步；有冲突时保留提示词并提示核对</small>
+                                    <strong>{translateStudio("studioCopy.s5327351b5844")}</strong>
+                                    <small>{translateStudio("studioCopy.sc4d6d794758d")}</small>
                                 </div>
                                 <ol className="drama-sdx-shots">
                                     {shots.map((item, index) => (
@@ -223,35 +242,40 @@ export function SegmentDialog({
                                 </ol>
                             </section>
                         </main>
-                        <aside className="drama-sdx-side thin-scrollbar" aria-label="本段视频">
+                        <aside className="drama-sdx-side thin-scrollbar" aria-label={translateStudio("studioCopy.s44bd0fc799b2")}>
                             <div className="drama-sdx-side-head">
-                                <strong>第 {segment.index + 1} 段视频</strong>
+                                <strong>
+                                    {translateStudio("studioCopy.saf50a0fe2a50")}
+                                    {segment.index + 1}
+                                    {translateStudio("studioCopy.s9efc43a43914")}
+                                </strong>
                                 <SegmentStatus segment={segment} />
                             </div>
                             <SegmentVideo segment={segment} aspectRatio={aspectRatio} previewResourceId={previewResourceId} />
                             {previewResourceId && previewTake ? (
                                 <div className="drama-sdx-preview-banner" role="status">
                                     <span>
-                                        正在预览 V{previewTake.version}
-                                        {previewTake.durationMs ? ` · ${secondsLabel(previewTake.durationMs).replace(/s$/, " 秒")}` : ""}
+                                        {translateStudio("studioCopy.sce1c95ee12b0")}
+                                        {previewTake.version}
+                                        {previewTake.durationMs ? ` · ${secondsLabel(previewTake.durationMs).replace(/s$/, translateStudio("studioCopy.s9dcdc2b289b9"))}` : ""}
                                         {previewTake.model ? ` · ${shortModelName(previewTake.model)}` : ""}
-                                        ，当前版本未改
+                                        {translateStudio("studioCopy.s06956123093b")}
                                     </span>
                                     <Button size="small" onClick={() => setPreviewTake(undefined)}>
-                                        回到当前版本
+                                        {translateStudio("studioCopy.sed6efdb1ae8c")}
                                     </Button>
                                 </div>
                             ) : null}
                             {segment.videoStatus === "failed" && segment.videoError ? (
                                 <div className="drama-sd-error">
-                                    <strong>{segment.videoReprocessable ? "视频已生成，后处理失败" : "视频生成失败"}</strong>
+                                    <strong>{segment.videoReprocessable ? translateStudio("studioCopy.scb5dcb93c12d") : translateStudio("studioCopy.s5a586025ef2c")}</strong>
                                     <span>{segment.videoError}</span>
                                     {segment.videoReprocessable ? (
                                         <>
-                                            <span>重新处理只针对这条已生成的视频，不会重新生成或扣费。</span>
+                                            <span>{translateStudio("studioCopy.s17322000f7ee")}</span>
                                             <div className="drama-sd-error-actions">
                                                 <Button size="small" icon={<RotateCcw className="size-3.5" />} loading={reprocessing} disabled={busy} onClick={() => onReprocess(segment)}>
-                                                    重新处理视频
+                                                    {translateStudio("studioCopy.s1c6614af6152")}
                                                 </Button>
                                             </div>
                                         </>
@@ -260,18 +284,18 @@ export function SegmentDialog({
                             ) : null}
                             {segment.videoStatus === "queued" && segment.videoWait ? (
                                 <div className="drama-sd-error is-wait" role="status">
-                                    <strong>视频尚未提交</strong>
+                                    <strong>{translateStudio("studioCopy.s25e00a4083c8")}</strong>
                                     <span>{segment.videoWait}</span>
                                 </div>
                             ) : null}
                             <dl className="drama-sdx-facts">
                                 <div>
-                                    <dt>进入成片</dt>
-                                    <dd>{segment.videoSeconds ? `${segment.videoSeconds} 秒` : "—"}</dd>
+                                    <dt>{translateStudio("studioCopy.s3f94f7b4263e")}</dt>
+                                    <dd>{segment.videoSeconds ? translateStudio("studioCopy.s6b820b047c58", { p0: segment.videoSeconds }) : "—"}</dd>
                                 </div>
                                 <div>
-                                    <dt>上次花费</dt>
-                                    <dd>{segment.videoJob ? `${formatCredits(segment.videoJob.costMicrocredits)} 积分` : "—"}</dd>
+                                    <dt>{translateStudio("studioCopy.sae7c2a86010c")}</dt>
+                                    <dd>{segment.videoJob ? translateStudio("studioCopy.s0a6a955d1273", { p0: formatCredits(segment.videoJob.costMicrocredits) }) : "—"}</dd>
                                 </div>
                             </dl>
                             <DramaTakeList
@@ -332,29 +356,29 @@ function SegmentToolbar({
         ? segment.videoStatus === "queued" && segment.videoWait
             ? videoWaitLabel(segment.videoWait)
             : segment.request.firstFramePending
-              ? `排队中 · 等第 ${segment.index} 段`
-              : "视频生成中"
+              ? translateStudio("studioCopy.s6883bd72a884", { p0: segment.index })
+              : translateStudio("studioCopy.s1b9e939c3695")
         : segment.videoResourceId && segment.videoStatus !== ""
-          ? "重新生成视频"
-          : "生成本段视频";
+          ? translateStudio("studioCopy.s4bbdab044eb3")
+          : translateStudio("studioCopy.s20013285cf18");
     return (
-        <section className="drama-sdx-toolbar" aria-label="生成设置">
+        <section className="drama-sdx-toolbar" aria-label={translateStudio("studioCopy.sfe9746d71aeb")}>
             <div className="drama-sdx-toolbar-row">
-                <DramaModelPicker capability="video" size="sm" value={choice} onChange={setChoice} placeholder="视频模型" className="drama-sdx-model" aspectRatio={aspectRatio} requirements={requirements} />
-                <Tooltip title={segment.request.maxVideoSeconds ? `按本段镜头时长生成；模型单次最长 ${segment.request.maxVideoSeconds} 秒` : "按本段镜头时长生成"}>
+                <DramaModelPicker capability="video" size="sm" value={choice} onChange={setChoice} placeholder={translateStudio("studioCopy.sa0afda31af33")} className="drama-sdx-model" aspectRatio={aspectRatio} requirements={requirements} />
+                <Tooltip title={segment.request.maxVideoSeconds ? translateStudio("studioCopy.s705e9c76172b", { p0: segment.request.maxVideoSeconds }) : translateStudio("studioCopy.se69b906d413d")}>
                     <span className="drama-sdx-chip">{segment.request.seconds ? `${segment.request.seconds}s` : secondsLabel(segment.durationMs)}</span>
                 </Tooltip>
-                <Tooltip title="画幅随作品设置，开工后不能修改">
+                <Tooltip title={translateStudio("studioCopy.sa2a596720324")}>
                     <span className="drama-sdx-chip">{aspectRatio}</span>
                 </Tooltip>
-                <Tooltip title="本段实际出片分辨率">
-                    <span className="drama-sdx-chip">{effectiveResolution ? formatVideoResolutionLabel(effectiveResolution) : "模型默认"}</span>
+                <Tooltip title={translateStudio("studioCopy.s76237a65fe5b")}>
+                    <span className="drama-sdx-chip">{effectiveResolution ? formatVideoResolutionLabel(effectiveResolution) : translateStudio("studioCopy.s9a36b187cea4")}</span>
                 </Tooltip>
-                {changed ? <span className="drama-sdx-chip is-accent">本段换模型</span> : null}
+                {changed ? <span className="drama-sdx-chip is-accent">{translateStudio("studioCopy.sf1644c09a4ca")}</span> : null}
             </div>
             <div className="drama-sdx-toolbar-row">
                 <Button size="small" icon={<PenLine className="size-3.5" />} loading={writing} disabled={busy || writingNow} onClick={onWritePrompt}>
-                    {segment.promptStatus === "none" ? "AI 撰写提示词" : "AI 重新撰写（可选）"}
+                    {segment.promptStatus === "none" ? translateStudio("studioCopy.s0b6b2ca04e31") : translateStudio("studioCopy.s4053b218d96f")}
                 </Button>
                 <Button
                     size="small"
@@ -362,12 +386,12 @@ function SegmentToolbar({
                     disabled={!segment.videoPrompt}
                     onClick={() =>
                         void navigator.clipboard.writeText(sent).then(
-                            () => message.success("已复制提示词"),
-                            () => message.error("复制失败"),
+                            () => message.success(translateStudio("studioCopy.s266f88c619e7")),
+                            () => message.error(translateStudio("canvasB.common.copyFailed")),
                         )
                     }
                 >
-                    复制提示词
+                    {translateStudio("canvasA.artCritique.copyPrompt")}
                 </Button>
                 <span className="drama-sdx-spacer" />
                 <Button
@@ -380,15 +404,31 @@ function SegmentToolbar({
                     {generateLabel}
                 </Button>
             </div>
-            {!promptReady(segment) && !running ? <p className="drama-sdx-hint">提示词就绪后才能生成视频</p> : null}
-            {changed && chosenAudioLimit !== undefined ? <p className="drama-sdx-hint">所选模型{chosenAudioLimit ? `最多支持 ${chosenAudioLimit} 个参考音色` : "不支持参考音色"}；参考面板的发送状态在模型应用后更新。</p> : null}
+            {!promptReady(segment) && !running ? <p className="drama-sdx-hint">{translateStudio("studioCopy.s6180f55293c3")}</p> : null}
+            {changed && chosenAudioLimit !== undefined ? (
+                <p className="drama-sdx-hint">
+                    {translateStudio("studioCopy.s75fdd01c2979")}
+                    {chosenAudioLimit ? translateStudio("studioCopy.s7709248d2ab2", { p0: chosenAudioLimit }) : translateStudio("studioCopy.scbbbc5550af1")}
+                    {translateStudio("studioCopy.sa2140bfd2ccf")}
+                </p>
+            ) : null}
             {resolutionFallback ? (
                 <p className="drama-sdx-hint">
-                    新模型不支持 {videoResolution ? formatVideoResolutionLabel(videoResolution) : ""}，本段按模型默认{chosenOption?.defaultVideoResolution ? ` ${formatVideoResolutionLabel(chosenOption.defaultVideoResolution)}` : ""}出片。
+                    {translateStudio("studioCopy.s5e095e1bf240")}
+                    {videoResolution ? formatVideoResolutionLabel(videoResolution) : ""}
+                    {translateStudio("studioCopy.sa574a8d2019c")}
+                    {chosenOption?.defaultVideoResolution ? ` ${formatVideoResolutionLabel(chosenOption.defaultVideoResolution)}` : ""}
+                    {translateStudio("studioCopy.s6920912112fc")}
                 </p>
             ) : null}
             {quoteMissing && !running ? <p className="drama-sdx-hint is-error">{SEGMENT_NO_QUOTE_HINT}</p> : null}
-            {segment.request.unknownReferences?.length ? <p className="drama-sdx-hint is-error">提示词里的 {segment.request.unknownReferences.join("、")} 不是本段的参考图，改正编号后才能生成视频</p> : null}
+            {segment.request.unknownReferences?.length ? (
+                <p className="drama-sdx-hint is-error">
+                    {translateStudio("studioCopy.s83c942cfc6b0")}
+                    {segment.request.unknownReferences.join("、")}
+                    {translateStudio("studioCopy.s24f95068a48a")}
+                </p>
+            ) : null}
         </section>
     );
 }
@@ -403,37 +443,52 @@ function SegmentReceipt({ segment }: { segment: DramaSegment }) {
     const first = segment.index === 0 && !request.firstFrameResourceId && !request.firstFramePending;
     const promptText =
         segment.promptStatus === "conflict" || segment.promptStatus === "review"
-            ? "需要核对"
+            ? translateStudio("studioCopy.s884ca53f183a")
             : segment.custom
-              ? "已手动改写"
-              : { none: "未撰写", queued: "排队撰写", running: "撰写中", ready: "已就绪", stale: "需要核对", failed: "撰写失败" }[segment.promptStatus];
+              ? translateStudio("studioCopy.sbf4dd6b2a365")
+              : {
+                    none: translateStudio("studioCopy.sedb2983d4d47"),
+                    queued: translateStudio("studioCopy.s81d031ec3c5d"),
+                    running: translateStudio("studioCopy.s5f6bfe31d646"),
+                    ready: translateStudio("studioCopy.sab27f80d046f"),
+                    stale: translateStudio("studioCopy.s884ca53f183a"),
+                    failed: translateStudio("studioCopy.sa610f691bac4"),
+                }[segment.promptStatus];
     // 读到视频模型能力时才有画面与声音参数（aspectRatio 与它们一起填写）。
     const outputRows: ReceiptRow[] = request.aspectRatio
         ? [
               {
                   tone: request.size || request.resolution ? "ok" : "warn",
-                  label: "画面",
-                  value: request.resolution ? `${request.aspectRatio}（按 ${request.resolution} 出片）` : request.size ? request.aspectRatio : `${request.aspectRatio}（所选模型给不出这个画幅）`,
+                  label: translateStudio("studioCopy.sd051df30a636"),
+                  value: request.resolution ? translateStudio("studioCopy.sfef27c634273", { p0: request.aspectRatio, p1: request.resolution }) : request.size ? request.aspectRatio : translateStudio("studioCopy.s5ebd2b970d86", { p0: request.aspectRatio }),
               },
-              { tone: request.generateAudio ? "ok" : "warn", label: "声音", value: request.generateAudio ? "模型同步生成对白与音效" : "所选模型不出声，本段视频没有对白与音效" },
+              { tone: request.generateAudio ? "ok" : "warn", label: translateStudio("canvasA.characterStudio.tabVoice"), value: request.generateAudio ? translateStudio("studioCopy.sbbd83b0cdddb") : translateStudio("studioCopy.s2005bda1262d") },
           ]
         : [];
     const rows: ReceiptRow[] = [
-        { tone: sent === references ? "ok" : "warn", label: "参考图实发", value: `${sent}/${references} 张${references > sent ? "（未附图的按文字设定生成）" : ""}` },
+        {
+            tone: sent === references ? "ok" : "warn",
+            label: translateStudio("studioCopy.s7fcf9644b598"),
+            value: translateStudio("studioCopy.sf5f011da2086", { p0: sent, p1: references, p2: references > sent ? translateStudio("studioCopy.sa6a1217cab5d") : "" }),
+        },
         {
             tone: first || request.firstFrameResourceId ? "ok" : "warn",
-            label: request.tailFrameAsReference ? "开场参考" : "首帧",
-            value: first ? "开场段，无首帧" : request.firstFrameResourceId ? `第 ${segment.index} 段视频最后一帧` : `等第 ${segment.index} 段视频生成`,
+            label: request.tailFrameAsReference ? translateStudio("studioCopy.seaff87f1167e") : translateStudio("canvasC.videoPromptTools.startFrame"),
+            value: first ? translateStudio("studioCopy.s00e39bce1882") : request.firstFrameResourceId ? translateStudio("studioCopy.s7ec2327e86bc", { p0: segment.index }) : translateStudio("studioCopy.s103b50d774e9", { p0: segment.index }),
         },
-        { tone: "info", label: "生成方式", value: OPERATION_LABEL[request.operation] },
-        { tone: "info", label: "时长", value: `${request.seconds || Math.round(segment.durationMs / 1000)} 秒${request.maxVideoSeconds ? `（模型单次最长 ${request.maxVideoSeconds} 秒）` : ""}` },
+        { tone: "info", label: translateStudio("studioCopy.saf40652cd54b"), value: OPERATION_LABEL[request.operation] },
+        {
+            tone: "info",
+            label: translateStudio("studioCopy.s04a95e0654d3"),
+            value: translateStudio("studioCopy.s7c00bb9fea2a", { p0: request.seconds || Math.round(segment.durationMs / 1000), p1: request.maxVideoSeconds ? translateStudio("studioCopy.sd60971bd9119", { p0: request.maxVideoSeconds }) : "" }),
+        },
         ...outputRows,
-        { tone: "info", label: "视频模型", value: segment.videoModel?.label || "作品默认" },
-        { tone: promptReady(segment) ? "ok" : "warn", label: "提示词", value: promptText },
+        { tone: "info", label: translateStudio("studioCopy.sa0afda31af33"), value: segment.videoModel?.label || translateStudio("studioCopy.sc2c8cc876e0b") },
+        { tone: promptReady(segment) ? "ok" : "warn", label: translateStudio("studioCopy.s4b47dbae97ba"), value: promptText },
     ];
     return (
-        <section className="drama-sdx-receipt" aria-label="生成依据回执">
-            <strong>生成依据回执</strong>
+        <section className="drama-sdx-receipt" aria-label={translateStudio("studioCopy.s056ff5e9562a")}>
+            <strong>{translateStudio("studioCopy.s056ff5e9562a")}</strong>
             <ul>
                 {rows.map((row) => (
                     <li key={row.label} className={`is-${row.tone}`}>
@@ -510,18 +565,27 @@ function ShotCard({
         [castById],
     );
     const rows: Array<[string, string]> = [
-        ["景别", [shot.shotSize, shot.camera ? `运镜 ${shot.camera}` : "", shot.transition && shot.transition !== "cut" && shot.position > 0 ? `转场 ${TRANSITION_LABEL[shot.transition]}` : ""].filter(Boolean).join(" · ")],
-        ["场景", shot.scene],
-        ["画面", shot.imagePrompt],
-        ["动作", shot.action],
-        ["运动", shot.videoPrompt],
-        ["对白", shot.dialogue ? `${shot.speaker || "旁白"}：${shot.dialogue}` : "无"],
+        [
+            translateStudio("studioCopy.sa17a09842c33"),
+            [
+                shot.shotSize,
+                shot.camera ? translateStudio("studioCopy.s8d2b394d4ed7", { p0: shot.camera }) : "",
+                shot.transition && shot.transition !== "cut" && shot.position > 0 ? translateStudio("studioCopy.s3c556e3fde38", { p0: TRANSITION_LABEL[shot.transition] }) : "",
+            ]
+                .filter(Boolean)
+                .join(" · "),
+        ],
+        [translateStudio("studioCopy.s7f72f06a8877"), shot.scene],
+        [translateStudio("studioCopy.sd051df30a636"), shot.imagePrompt],
+        [translateStudio("studioCopy.sbe37d84119d6"), shot.action],
+        [translateStudio("studioCopy.sa9d130d79595"), shot.videoPrompt],
+        [translateStudio("studioCopy.s8b42c4b64e94"), shot.dialogue ? `${shot.speaker || translateStudio("studioCopy.s101f6e6d6095")}：${shot.dialogue}` : translateStudio("library.tasks.detail.none")],
     ];
     return (
         <li className={`drama-sdx-shot ${editing ? "is-editing" : ""}`}>
             <div className="drama-sdx-shot-head">
                 <b className="drama-sdx-shot-index">{number}</b>
-                <span className="drama-sdx-chip">{shot.dialogue ? "对话镜头" : "动作镜头"}</span>
+                <span className="drama-sdx-chip">{shot.dialogue ? translateStudio("studioCopy.s271f256b3cb9") : translateStudio("studioCopy.se58e8ce8ad30")}</span>
                 <span className="drama-sdx-shot-time">
                     {secondsLabel(startMs)}–{secondsLabel(startMs + shot.durationMs)}
                 </span>
@@ -529,30 +593,30 @@ function ShotCard({
                 <span className="drama-sdx-spacer" />
                 {onDiscuss ? (
                     <Button size="small" type="text" icon={<MessageCircle className="size-3.5" />} disabled={busy} onClick={onDiscuss}>
-                        与小影讨论
+                        {translateStudio("studioCopy.s22948061b91b")}
                     </Button>
                 ) : null}
                 {onInsert ? (
-                    <Tooltip title="在后面插入空镜头">
+                    <Tooltip title={translateStudio("studioCopy.sfbc909b7baa0")}>
                         <Button size="small" icon={<Plus className="size-3.5" />} disabled={busy} onClick={() => onInsert("after")}>
-                            镜
+                            {translateStudio("studioCopy.s601e41f3ade6")}
                         </Button>
                     </Tooltip>
                 ) : null}
                 {onDelete ? (
-                    <Tooltip title={deletable ? "删除镜头" : "剧情段唯一的镜头不能删"}>
+                    <Tooltip title={deletable ? translateStudio("studioCopy.s382c8d6e426c") : translateStudio("studioCopy.s563407e151db")}>
                         <Button
                             size="small"
                             icon={<Trash2 className="size-3.5" />}
-                            aria-label="删除镜头"
+                            aria-label={translateStudio("studioCopy.s382c8d6e426c")}
                             disabled={busy || !deletable}
                             onClick={() =>
                                 modal.confirm({
-                                    title: `删除镜头 ${number}？`,
-                                    content: "删除后本段提示词与视频需要重新生成。",
-                                    okText: "删除",
+                                    title: translateStudio("studioCopy.s6c51e6ed0e2b", { p0: number }),
+                                    content: translateStudio("studioCopy.s7371f8018d92"),
+                                    okText: translateStudio("studioCopy.s2f9daa828907"),
                                     okButtonProps: { danger: true },
-                                    cancelText: "取消",
+                                    cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
                                     centered: true,
                                     onOk: onDelete,
                                 })
@@ -561,7 +625,7 @@ function ShotCard({
                     </Tooltip>
                 ) : null}
                 <Button size="small" type={editing ? "primary" : "default"} icon={<Pencil className="size-3.5" />} aria-pressed={editing} onClick={onEdit}>
-                    {editing ? "完成" : "编辑"}
+                    {editing ? translateStudio("studioCopy.sc0b3fbff51cc") : translateStudio("studioCopy.s051836569928")}
                 </Button>
             </div>
             {editing ? (
@@ -594,7 +658,7 @@ function referenceUsage(text: string, count: number) {
     for (const match of text.matchAll(REFERENCE_TOKEN)) {
         const number = Number(match[1]);
         if (number >= 1 && number <= count) used.add(number);
-        else if (!unknown.includes(`参考图${match[1]}`)) unknown.push(`参考图${match[1]}`);
+        else if (!unknown.includes(translateStudio("studioCopy.s5be0b2bef2a5", { p0: match[1] }))) unknown.push(translateStudio("studioCopy.s5be0b2bef2a5", { p0: match[1] }));
     }
     return { used, unknown };
 }
@@ -657,7 +721,7 @@ function SegmentPrompt({
         }
     };
     const savePrompt = (next: string) => saveOverride(next === segment.generated.trim() ? "" : next);
-    const reportSaveError = (reason: unknown) => setSaveError(reason instanceof Error ? reason.message : "保存失败，请重试");
+    const reportSaveError = (reason: unknown) => setSaveError(reason instanceof Error ? reason.message : translateStudio("studioCopy.sf42a1238b44a"));
     const commit = () => {
         const next = draft.trim();
         if (!dirty || editingDisabled) return;
@@ -668,51 +732,51 @@ function SegmentPrompt({
         void savePrompt(next).catch(reportSaveError);
     };
     return (
-        <section className="drama-sdx-section drama-sdx-prompt" aria-label="完整视频提示词">
+        <section className="drama-sdx-section drama-sdx-prompt" aria-label={translateStudio("studioCopy.sc9667afc7e40")}>
             <div className="drama-sdx-section-head">
-                <strong>完整视频提示词</strong>
-                {segment.custom ? <span className="drama-sdx-chip is-accent">已手动改写</span> : null}
-                <small>输入 @ 按名称引用资产，双击引用查看原图；资产名称对应当前参考图编号</small>
+                <strong>{translateStudio("studioCopy.sc9667afc7e40")}</strong>
+                {segment.custom ? <span className="drama-sdx-chip is-accent">{translateStudio("studioCopy.sbf4dd6b2a365")}</span> : null}
+                <small>{translateStudio("studioCopy.sbd5a34c1b466")}</small>
                 {segment.custom ? (
                     <Button size="small" type="text" icon={<RotateCcw className="size-3.5" />} disabled={editingDisabled} onClick={() => void saveOverride("").catch(reportSaveError)}>
-                        {segment.promptStatus === "review" ? "采用 AI 版本" : "恢复模型版本"}
+                        {segment.promptStatus === "review" ? translateStudio("studioCopy.s459b87c450fa") : translateStudio("studioCopy.s4d2e5ee624a1")}
                     </Button>
                 ) : null}
             </div>
-            <div className="drama-asset-legend" aria-label="资产类型颜色">
+            <div className="drama-asset-legend" aria-label={translateStudio("studioCopy.s684b6a472fda")}>
                 {Object.entries(DRAMA_ASSET_KIND_LABEL).map(([kind, label]) => (
                     <span key={kind} className="drama-asset-kind" data-asset-kind={kind}>
                         {label}
                     </span>
                 ))}
-                <small>正文可直接修改</small>
+                <small>{translateStudio("studioCopy.sd1694f8bee5c")}</small>
             </div>
             {promptModel ? <SegmentPromptRewrite projectId={projectId} episodeId={episodeId} segment={segment} prompt={draft} model={promptModel} disabled={editingDisabled} onApply={savePrompt} /> : null}
             {notice && segment.videoPrompt ? <PromptNotice segment={segment} text={notice} /> : null}
             {segment.promptStatus === "review" ? (
                 <details className="drama-sdx-prefix">
-                    <summary>查看 AI 新稿</summary>
+                    <summary>{translateStudio("studioCopy.sd95a721345fe")}</summary>
                     <pre>{segment.generated}</pre>
                 </details>
             ) : null}
             {segment.promptStatus === "conflict" || segment.promptStatus === "review" || (segment.promptStatus === "stale" && !segment.custom) ? (
                 <Button size="small" disabled={!draft.trim() || overLimit || usage.unknown.length > 0 || editingDisabled} onClick={() => void saveOverride(draft.trim()).catch(reportSaveError)}>
-                    确认使用当前提示词
+                    {translateStudio("studioCopy.s1583e1d97dec")}
                 </Button>
             ) : null}
             {request.header ? (
-                <div className="drama-sdx-prefix" aria-label="提交时加在开头的参考图说明">
+                <div className="drama-sdx-prefix" aria-label={translateStudio("studioCopy.sbaf628923937")}>
                     <div className="drama-sdx-prefix-head">
-                        <span>提交时附加，参考编号按模型收到的图片顺序对齐</span>
+                        <span>{translateStudio("studioCopy.sc6c6482752ae")}</span>
                         <button type="button" className="drama-sdx-link" aria-expanded={showHeader} onClick={() => setShowHeader((value) => !value)}>
-                            {showHeader ? "收起原文" : "查看原文"}
+                            {showHeader ? translateStudio("studioCopy.sb5269ef5aea2") : translateStudio("studioCopy.se8952ea03f91")}
                         </button>
                     </div>
                     <div className="drama-sdx-prefix-refs">
-                        {segment.index > 0 ? <span className="drama-sdx-prefix-ref is-frame">首帧 · 上一段最后一帧</span> : null}
+                        {segment.index > 0 ? <span className="drama-sdx-prefix-ref is-frame">{translateStudio("studioCopy.s343764e8ce5d")}</span> : null}
                         {request.references.map((ref, index) => {
                             const resourceId = ref.resourceId || castById.get(ref.castId)?.imageResourceId;
-                            const caption = ref.sent ? `${ref.label}：${ref.name}` : `${ref.label}（${ref.name}）未附图，按文字设定生成`;
+                            const caption = ref.sent ? `${ref.label}：${ref.name}` : translateStudio("studioCopy.s0e3f9914d96f", { p0: ref.label, p1: ref.name });
                             const chip = (
                                 <span
                                     key={ref.castId || ref.resourceId}
@@ -757,7 +821,7 @@ function SegmentPrompt({
                         {segment.promptStatus === "failed" && segment.promptError ? `：${segment.promptError}` : ""}
                     </span>
                     <Button size="small" type="primary" icon={<PenLine className="size-3.5" />} loading={writing} onClick={onWrite}>
-                        {segment.promptStatus === "none" ? "让模型撰写" : "重新撰写"}
+                        {segment.promptStatus === "none" ? translateStudio("studioCopy.s81baad7cfd5f") : translateStudio("studioCopy.sa952766ec558")}
                     </Button>
                 </div>
             ) : null}
@@ -773,11 +837,11 @@ function SegmentPrompt({
                         onSubmit={commit}
                         sendOnEnter={false}
                         onContentSizeChange={setEditorHeight}
-                        mentionMenuLabels={{ connected: "本段参考图" }}
+                        mentionMenuLabels={{ connected: translateStudio("studioCopy.s130180634f6d") }}
                         className="drama-sdx-editor-input thin-scrollbar"
                         style={{ color: "var(--text-primary)" }}
-                        aria-label="完整视频提示词"
-                        placeholder="也可以直接在这里手写本段完整视频提示词；输入 @ 引用参考图，失焦保存。开头的参考图说明由系统自动追加。"
+                        aria-label={translateStudio("studioCopy.sc9667afc7e40")}
+                        placeholder={translateStudio("studioCopy.sdb91c75e3a82")}
                         onBlur={commit}
                         onKeyDown={(event) => {
                             if (event.key === "Escape" && dirty && !editingDisabled) {
@@ -791,20 +855,32 @@ function SegmentPrompt({
                 <div className="drama-sd-empty">
                     <Loader2 className="size-5 animate-spin" aria-hidden />
                     <span>{notice}</span>
-                    <small>写好后自动显示</small>
+                    <small>{translateStudio("studioCopy.s1bd6362fa0c9")}</small>
                 </div>
             )}
             {usage.unknown.length ? (
                 <p className="drama-sg-note is-error" role="alert">
-                    正文里的 {usage.unknown.join("、")} 不是本段的参考图（本段共 {request.references.length} 张），生成视频前请改成正确的编号或用 @ 重新插入。
+                    {translateStudio("studioCopy.s810303952c18")}
+                    {usage.unknown.join("、")}
+                    {translateStudio("studioCopy.s9c7e89bfc920")}
+                    {request.references.length}
+                    {translateStudio("studioCopy.sc62d39d8f0d8")}
                 </p>
             ) : draft && unmentioned.length ? (
-                <p className="drama-sg-note">正文还没有引用 {unmentioned.map((ref) => `${ref.label}（${ref.name}）`).join("、")}；参考图仍会随请求发送，在正文里写明谁是谁，视频模型才不会认错。</p>
+                <p className="drama-sg-note">
+                    {translateStudio("studioCopy.s2c19bd763a63")}
+                    {unmentioned.map((ref) => `${ref.label}（${ref.name}）`).join("、")}
+                    {translateStudio("studioCopy.sd16c1fbaf89b")}
+                </p>
             ) : null}
             {overLimit ? (
                 <p className="drama-sg-note is-error" role="alert">
-                    连同开头的参考图说明共 {sentChars} 个字符，超过视频模型上限 {request.promptMaxChars} 个字符。
-                    {segment.custom ? "手动改写的版本需要精简后才能生成视频。" : "生成视频时会按上限自动重新撰写，不会截断。"}
+                    {translateStudio("studioCopy.sa5e03fe42d1b")}
+                    {sentChars}
+                    {translateStudio("studioCopy.s7b7a2dab242c")}
+                    {request.promptMaxChars}
+                    {translateStudio("studioCopy.s4667c13f0417")}
+                    {segment.custom ? translateStudio("studioCopy.s4db7952c5b59") : translateStudio("studioCopy.s5a1c6e12dcfb")}
                 </p>
             ) : null}
             {saveError ? (
@@ -813,10 +889,12 @@ function SegmentPrompt({
                 </p>
             ) : null}
             <div className="drama-sd-pane-foot">
-                {saving ? <span role="status">正在保存提示词…</span> : dirty ? <span className="is-dirty">未保存 · 失焦或 ⌘↵ 保存，Esc 放弃</span> : <span>直接修改正文，失焦自动保存</span>}
-                <span className={overLimit ? "is-over" : undefined} title="与视频模型校验口径一致：开头的参考图说明 + 正文">
-                    提示词 {sentChars}
-                    {request.promptMaxChars ? ` / ${request.promptMaxChars}` : ""} 字
+                {saving ? <span role="status">{translateStudio("studioCopy.s5110640086b8")}</span> : dirty ? <span className="is-dirty">{translateStudio("studioCopy.sda8f43267001")}</span> : <span>{translateStudio("studioCopy.s01170d728a5f")}</span>}
+                <span className={overLimit ? "is-over" : undefined} title={translateStudio("studioCopy.s3ee6bf03176e")}>
+                    {translateStudio("studioCopy.s4b47dbae97ba")}
+                    {sentChars}
+                    {request.promptMaxChars ? ` / ${request.promptMaxChars}` : ""}
+                    {translateStudio("studioCopy.sc55038b272b1")}
                 </span>
             </div>
         </section>
@@ -840,17 +918,17 @@ function PromptNotice({ segment, text }: { segment: DramaSegment; text: ReactNod
 export function ShotEditor({ shot, onPatch }: { shot: DramaShot; onPatch: (patch: DramaShotPatch) => void }) {
     return (
         <div className="drama-sd-form">
-            <FieldText label="台词" value={shot.dialogue} placeholder="无台词" onSave={(value) => onPatch({ dialogue: value })} />
+            <FieldText label={translateStudio("studioCopy.se7447595378a")} value={shot.dialogue} placeholder={translateStudio("studioCopy.sf993fa0eaff5")} onSave={(value) => onPatch({ dialogue: value })} />
             <div className="drama-sd-row">
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>说话人</span>
+                        <span>{translateStudio("studioCopy.s0ac45e5afa71")}</span>
                     </span>
                     <Input
                         defaultValue={shot.speaker}
                         key={`${shot.id}-speaker-${shot.speaker}`}
-                        placeholder="旁白"
-                        aria-label="说话人"
+                        placeholder={translateStudio("studioCopy.s101f6e6d6095")}
+                        aria-label={translateStudio("studioCopy.s0ac45e5afa71")}
                         onBlur={(event) => {
                             if (event.target.value.trim() !== shot.speaker) onPatch({ speaker: event.target.value });
                         }}
@@ -858,7 +936,7 @@ export function ShotEditor({ shot, onPatch }: { shot: DramaShot; onPatch: (patch
                 </label>
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>时长</span>
+                        <span>{translateStudio("studioCopy.s04a95e0654d3")}</span>
                     </span>
                     <InputNumber
                         key={`${shot.id}-${shot.durationMs}`}
@@ -868,8 +946,8 @@ export function ShotEditor({ shot, onPatch }: { shot: DramaShot; onPatch: (patch
                         step={0.5}
                         precision={1}
                         defaultValue={shot.durationMs / 1000}
-                        suffix="秒"
-                        aria-label="镜头时长"
+                        suffix={translateStudio("studioCopy.s9dcdc2b289b9")}
+                        aria-label={translateStudio("studioCopy.sbbec874fe996")}
                         onBlur={(event) => {
                             const seconds = Number(event.target.value);
                             if (Number.isFinite(seconds) && Math.abs(seconds * 1000 - shot.durationMs) >= 50) onPatch({ durationSeconds: seconds });
@@ -881,36 +959,50 @@ export function ShotEditor({ shot, onPatch }: { shot: DramaShot; onPatch: (patch
             <div className="drama-sd-row is-three">
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>景别</span>
+                        <span>{translateStudio("studioCopy.sa17a09842c33")}</span>
                     </span>
-                    <Select className="w-full" value={shot.shotSize || undefined} placeholder="自动" aria-label="景别" options={SHOT_SIZES.map((value) => ({ value, label: value }))} onChange={(value) => onPatch({ shotSize: value })} />
+                    <Select
+                        className="w-full"
+                        value={shot.shotSize || undefined}
+                        placeholder={translateStudio("studioCopy.s7eb336e42cb5")}
+                        aria-label={translateStudio("studioCopy.sa17a09842c33")}
+                        options={SHOT_SIZES.map((value) => ({ value, label: value }))}
+                        onChange={(value) => onPatch({ shotSize: value })}
+                    />
                 </label>
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>运镜</span>
+                        <span>{translateStudio("canvasA.toolPicker.motion.short")}</span>
                     </span>
-                    <Select className="w-full" value={shot.camera || undefined} placeholder="自动" aria-label="运镜" options={CAMERAS.map((value) => ({ value, label: value }))} onChange={(value) => onPatch({ camera: value })} />
+                    <Select
+                        className="w-full"
+                        value={shot.camera || undefined}
+                        placeholder={translateStudio("studioCopy.s7eb336e42cb5")}
+                        aria-label={translateStudio("canvasA.toolPicker.motion.short")}
+                        options={CAMERAS.map((value) => ({ value, label: value }))}
+                        onChange={(value) => onPatch({ camera: value })}
+                    />
                 </label>
                 <label className="drama-sd-field">
                     <span className="drama-sd-label">
-                        <span>转场</span>
+                        <span>{translateStudio("studioCopy.s12bb64579c19")}</span>
                     </span>
                     <Select
                         className="w-full"
                         value={(shot.transition || "cut") as DramaTransition}
-                        aria-label="转场"
+                        aria-label={translateStudio("studioCopy.s12bb64579c19")}
                         options={(Object.keys(TRANSITION_LABEL) as DramaTransition[]).map((value) => ({ value, label: TRANSITION_LABEL[value] }))}
                         disabled={shot.position === 0}
                         onChange={(value) => onPatch({ transition: value })}
                     />
                 </label>
             </div>
-            <FieldText label="动作" value={shot.action} rows={2} onSave={(value) => onPatch({ action: value })} />
-            <FieldText label="起幅画面" value={shot.imagePrompt} rows={2} onSave={(value) => onPatch({ imagePrompt: value })} />
+            <FieldText label={translateStudio("studioCopy.sbe37d84119d6")} value={shot.action} rows={2} onSave={(value) => onPatch({ action: value })} />
+            <FieldText label={translateStudio("studioCopy.sf877fd93b5ec")} value={shot.imagePrompt} rows={2} onSave={(value) => onPatch({ imagePrompt: value })} />
             {shot.sourceQuote ? (
                 <div className="drama-sd-quote">
                     <span className="drama-sd-label">
-                        <span>原文</span>
+                        <span>{translateStudio("studioCopy.s354b28c85333")}</span>
                     </span>
                     <p>「{shot.sourceQuote}」</p>
                 </div>
@@ -926,7 +1018,7 @@ function FieldText({ label, value, placeholder, rows = 1, onSave }: { label: str
         <label className="drama-sd-field">
             <span className="drama-sd-label">
                 <span>{label}</span>
-                {draft !== value ? <small className="is-dirty">未保存</small> : null}
+                {draft !== value ? <small className="is-dirty">{translateStudio("library.workbench.explorer.unsaved")}</small> : null}
             </span>
             <Input.TextArea
                 value={draft}

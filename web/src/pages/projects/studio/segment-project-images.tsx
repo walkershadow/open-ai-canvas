@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useMemo, useState } from "react";
 import { Select } from "antd";
 import { useQuery } from "@tanstack/react-query";
@@ -16,12 +17,12 @@ type Props = {
     onClose: () => void;
     onPick: (resourceId: string, name: string, asset?: ReferenceImageAsset) => Promise<unknown>;
 };
-const CATEGORY_LABELS = { all: "全部图片", ...ASSET_CATEGORY_LABELS };
+const CATEGORY_LABELS = { all: translateStudio("studioCopy.s048d6597a588"), ...ASSET_CATEGORY_LABELS };
 
 async function pickImage(ids: string[], items: AssetLibraryPickerItem[] | undefined, onPick: Props["onPick"]) {
     const item = items?.find((image) => image.id === ids[0]);
     const resourceId = resourceIdFromStorageKey(item?.imageStorageKey);
-    if (!item || !resourceId) throw new Error("请选择一张已保存的图片");
+    if (!item || !resourceId) throw new Error(translateStudio("studioCopy.s5b17a051cbcf"));
     const asset = item.remoteAssetId ? { assetId: item.remoteAssetId, category: normalizeAssetCategory(item.category) } : undefined;
     await onPick(resourceId, item.title, asset);
 }
@@ -35,11 +36,11 @@ export function ProjectReferencePicker({ projectId, onClose, onPick }: Props) {
             mediaKinds={["image"]}
             multiple={false}
             categoryLabels={CATEGORY_LABELS}
-            title="从本项目导入"
-            eyebrow="项目图片"
-            confirmLabel={() => "添加到本段参考"}
-            emptyDescription="上传或导入图片后，可在同一项目的其他段中复用。早期附加图片可从分集图片导入。"
-            footerNote="复用同一张图片，移除本段引用不会删除项目素材"
+            title={translateStudio("studioCopy.sd22367c9e67c")}
+            eyebrow={translateStudio("studioCopy.s601cd77d009c")}
+            confirmLabel={() => translateStudio("studioCopy.sf10316795852")}
+            emptyDescription={translateStudio("studioCopy.s4428333670e8")}
+            footerNote={translateStudio("studioCopy.s3cb0a1e01c32")}
             onClose={onClose}
             onConfirm={async (ids, items) => {
                 await pickImage(ids, items, onPick);
@@ -55,7 +56,7 @@ function episodeImages(detail: DramaEpisodeDetail | undefined): AssetLibraryPick
     for (const segment of detail?.segments || []) {
         for (const reference of segment.request.references) {
             if (reference.castId || !reference.resourceId) continue;
-            const source = `第 ${segment.index + 1} 段${segment.title ? ` · ${segment.title}` : ""}`;
+            const source = translateStudio("studioCopy.s7c6a7153d73b", { p0: segment.index + 1, p1: segment.title ? ` · ${segment.title}` : "" });
             const previous = images.get(reference.resourceId);
             if (previous) {
                 previous.description = `${previous.description}；${source}`;
@@ -66,7 +67,7 @@ function episodeImages(detail: DramaEpisodeDetail | undefined): AssetLibraryPick
                 title: reference.name,
                 category: "material",
                 mediaKind: "image",
-                kindLabel: "图片",
+                kindLabel: translateStudio("studioCopy.sd24c10d37db0"),
                 imageStorageKey: resourceStorageKey(reference.resourceId),
                 description: source,
             });
@@ -97,33 +98,33 @@ export function EpisodeReferencePicker({ projectId, onClose, onPick }: Props) {
         <>
             <AppModal
                 open={!showImages}
-                title="从分集图片导入"
-                okText="查看这集图片"
-                cancelText="取消"
+                title={translateStudio("studioCopy.sfe7a941e3bdf")}
+                okText={translateStudio("studioCopy.s3486dacd0946")}
+                cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
                 confirmLoading={browsing && detail.isFetching}
                 okButtonProps={{ disabled: !episodeId || summary.isError }}
                 onOk={() => setBrowsing(true)}
                 onCancel={onClose}
             >
-                <p className="mb-4 text-[var(--text-secondary)]">选择一集，查看其中各段的附加图片。选入的图片会加入项目素材，供后续各段复用。</p>
+                <p className="mb-4 text-[var(--text-secondary)]">{translateStudio("studioCopy.s628485369eff")}</p>
                 {summary.isError ? (
-                    <WorkspaceErrorState compact title="分集列表读取失败" description={summary.error.message} onRetry={() => void summary.refetch()} />
+                    <WorkspaceErrorState compact title={translateStudio("studioCopy.sb6f8834f32b8")} description={summary.error.message} onRetry={() => void summary.refetch()} />
                 ) : (
                     <Select
                         className="w-full"
-                        aria-label="选择图片来源分集"
+                        aria-label={translateStudio("studioCopy.s6071a96f045d")}
                         showSearch={{ optionFilterProp: "label" }}
                         value={episodeId}
                         loading={summary.isPending}
-                        placeholder={summary.isPending ? "正在读取分集" : episodes.length ? "选择一集" : "项目还没有分集"}
-                        options={episodes.map((episode) => ({ value: episode.id, label: `第 ${episode.number} 集 · ${episode.title}` }))}
+                        placeholder={summary.isPending ? translateStudio("studioCopy.sb793843b242a") : episodes.length ? translateStudio("studioCopy.s1b466afd903a") : translateStudio("studioCopy.sf83d9ad50ea8")}
+                        options={episodes.map((episode) => ({ value: episode.id, label: translateStudio("studioCopy.s45a873a4469b", { p0: episode.number, p1: episode.title }) }))}
                         onChange={(value) => {
                             setEpisodeId(value);
                             setBrowsing(false);
                         }}
                     />
                 )}
-                {browsing && detail.isError ? <WorkspaceErrorState compact title="分集图片读取失败" description={detail.error.message} onRetry={() => void detail.refetch()} /> : null}
+                {browsing && detail.isError ? <WorkspaceErrorState compact title={translateStudio("studioCopy.s19f27e611ba2")} description={detail.error.message} onRetry={() => void detail.refetch()} /> : null}
             </AppModal>
             <AssetLibraryPickerModal
                 open={showImages}
@@ -131,11 +132,11 @@ export function EpisodeReferencePicker({ projectId, onClose, onPick }: Props) {
                 mediaKinds={["image"]}
                 multiple={false}
                 categoryLabels={CATEGORY_LABELS}
-                title={detail.data ? `第 ${detail.data.episode.number} 集 · 附加图片` : "分集附加图片"}
-                eyebrow="分集图片"
-                confirmLabel={() => "添加到本段参考"}
-                emptyDescription="这集各段尚未添加图片参考，可在本段上传或从素材库导入。"
-                footerNote="选入后加入项目素材，保留原段引用"
+                title={detail.data ? translateStudio("studioCopy.sccc4c0572f85", { p0: detail.data.episode.number }) : translateStudio("studioCopy.s8f3bf96209e8")}
+                eyebrow={translateStudio("studioCopy.sb2cf0b18b4a1")}
+                confirmLabel={() => translateStudio("studioCopy.sf10316795852")}
+                emptyDescription={translateStudio("studioCopy.s8c8d21d2c106")}
+                footerNote={translateStudio("studioCopy.s75722dbe436d")}
                 onClose={onClose}
                 onConfirm={async (ids, picked) => {
                     await pickImage(ids, picked, onPick);

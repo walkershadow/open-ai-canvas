@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Modal } from "antd";
 import { AudioLines, Box, FileText, Image as ImageIcon, UserRound, Video } from "lucide-react";
@@ -31,8 +32,8 @@ function PlayablePreview({ asset }: { asset: Extract<Asset, { kind: "audio" | "v
             active = false;
         };
     }, [asset.id, asset.data.storageKey, asset.data.url]);
-    if (error) return <p role="alert">无法加载素材，请检查文件是否可访问。</p>;
-    if (!url) return <p role="status">正在加载素材…</p>;
+    if (error) return <p role="alert">{translateStudio("studioCopy.sb9b37f5c0359")}</p>;
+    if (!url) return <p role="status">{translateStudio("studioCopy.s5ebe023d766b")}</p>;
     return asset.kind === "audio" ? (
         <audio aria-label={asset.title} controls preload="metadata" src={url} onError={() => setError(true)} className="w-full" />
     ) : (
@@ -43,15 +44,22 @@ function PlayablePreview({ asset }: { asset: Extract<Asset, { kind: "audio" | "v
 export function CanvasWorkspacePersonalAssetPreview({ asset, onClose }: { asset: Asset | null; onClose: () => void }) {
     if (asset?.kind === "entity") return <AssetDrawer asset={asset} onClose={onClose} onCopy={() => {}} onDownload={() => {}} />;
     return (
-        <Modal open={Boolean(asset)} title={asset?.title || "素材预览"} footer={null} onCancel={onClose} destroyOnHidden>
+        <Modal open={Boolean(asset)} title={asset?.title || translateStudio("studioCopy.s41f5a2620e4b")} footer={null} onCancel={onClose} destroyOnHidden>
             {asset?.kind === "image" ? (
                 <div className="flex min-h-32 justify-center">
-                    <CachedResourceImage src={asset.data.dataUrl || asset.coverUrl} storageKey={asset.data.storageKey} alt={asset.title} eager className="max-h-[65vh] max-w-full object-contain" fallback={<p role="alert">图片资源不可用</p>} />
+                    <CachedResourceImage
+                        src={asset.data.dataUrl || asset.coverUrl}
+                        storageKey={asset.data.storageKey}
+                        alt={asset.title}
+                        eager
+                        className="max-h-[65vh] max-w-full object-contain"
+                        fallback={<p role="alert">{translateStudio("studioCopy.sd292a95f61fa")}</p>}
+                    />
                 </div>
             ) : null}
             {asset?.kind === "video" || asset?.kind === "audio" ? <PlayablePreview key={asset.id} asset={asset} /> : null}
-            {asset?.kind === "text" ? <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap break-words">{asset.data.content || "暂无内容"}</pre> : null}
-            {asset?.kind === "model" ? <p>此文件暂不支持在线预览，请在素材库中查看。</p> : null}
+            {asset?.kind === "text" ? <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap break-words">{asset.data.content || translateStudio("studioCopy.s7d77a938e62b")}</pre> : null}
+            {asset?.kind === "model" ? <p>{translateStudio("studioCopy.s8edb25ed75ad")}</p> : null}
         </Modal>
     );
 }

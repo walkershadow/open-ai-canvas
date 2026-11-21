@@ -68,7 +68,7 @@ export function InspirationFeedRow() {
                         <strong>灵感上新</strong>
                         <span className="afp-location">创作首页 · 灵感</span>
                     </div>
-                    <p>每 {status?.intervalHours ?? 6} 小时从 YouMind、awesome-seedance 同步正文为中文的新提示词，补充到灵感大厅；英文条目仍随版本更新。</p>
+                    <p>每 {status?.intervalHours ?? 6} 小时从 YouMind、awesome-seedance 同步新提示词，保留原文与上游提供的英文版本，补充到灵感大厅。</p>
                     {query.isError ? (
                         <p className="afp-row-warning" role="alert">
                             <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />

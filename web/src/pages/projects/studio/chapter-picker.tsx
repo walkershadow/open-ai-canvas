@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { App, Button, InputNumber } from "antd";
@@ -60,7 +61,7 @@ export function ChapterPickerModal({
                 words: chapter.wordCount,
                 warn: chapter.reserved && chapter.wordCount > EPISODE_SOURCE_CHARS,
                 disabled: !chapter.reserved,
-                note: chapter.reserved ? undefined : chapter.episodeNumber ? `第 ${chapter.episodeNumber} 集` : "已加入",
+                note: chapter.reserved ? undefined : chapter.episodeNumber ? translateStudio("studioCopy.s0b19929d3fd2", { p0: chapter.episodeNumber }) : translateStudio("studioCopy.s4ac953404a4e"),
             })),
         [chapters],
     );
@@ -79,44 +80,51 @@ export function ChapterPickerModal({
     const problem = blockedReason
         ? blockedReason
         : longChapters
-          ? `选中的 ${longChapters} 章原文超过 ${EPISODE_SOURCE_CHARS / 10_000} 万字，请先在该集的原文里拆开或取消选中`
+          ? translateStudio("studioCopy.sfcc0207987f3", { p0: longChapters, p1: EPISODE_SOURCE_CHARS / 10_000 })
           : oversized
-            ? `${oversized.label}合计 ${formatCount(oversized.chars)} 字，每集原文不超过 ${formatCount(EPISODE_GROUP_CHARS)} 字，请减少每集章数`
+            ? translateStudio("studioCopy.s198715c82349", { p0: oversized.label, p1: formatCount(oversized.chars), p2: formatCount(EPISODE_GROUP_CHARS) })
             : "";
 
     const produce = useMutation({
         mutationFn: () => produceDramaChapters(projectId, { chapterIds: chosen.map((index) => chapters[index].id), chaptersPerEpisode: size }),
         onSuccess: (result) => {
-            message.success(`已加入 ${chosen.length} 章，新建 ${result.episodeIds.length} 集，开始改编`);
+            message.success(translateStudio("studioCopy.s14e5c2a4409c", { p0: chosen.length, p1: result.episodeIds.length }));
             setPicked(null);
             onProduced(result.episodeIds);
         },
-        onError: (error) => message.error(error instanceof Error ? error.message : "加入制作失败"),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s961901af283c")),
     });
 
     return (
-        <AppModal open={open} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(1120px, calc(100vw - 48px))" rootClassName="drama-root" aria-label="原著章节">
+        <AppModal open={open} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(1120px, calc(100vw - 48px))" rootClassName="drama-root" aria-label={translateStudio("studioCopy.s5b050d133cce")}>
             <div className="drama-composer">
                 <header className="drama-composer-head">
                     <div className="min-w-0">
-                        <strong>原著章节</strong>
-                        <span>勾选导入时未加入制作的章节，按章节顺序建成新的集追加在末尾；已做好的集不受影响</span>
+                        <strong>{translateStudio("studioCopy.s5b050d133cce")}</strong>
+                        <span>{translateStudio("studioCopy.s389959df2355")}</span>
                     </div>
-                    <Button type="text" icon={<X className="size-4" />} aria-label="关闭" onClick={onClose} />
+                    <Button type="text" icon={<X className="size-4" />} aria-label={translateStudio("studioCopy.s3fd47edce45b")} onClick={onClose} />
                 </header>
                 <div className="drama-composer-body drama-chapter-picker-body">
                     <aside className="drama-chapter-picker-side">
                         {chaptersQuery.isLoading ? (
-                            <div className="drama-empty is-compact">正在读取原著目录…</div>
+                            <div className="drama-empty is-compact">{translateStudio("studioCopy.s6008a465c838")}</div>
                         ) : chaptersQuery.isError ? (
                             <div className="drama-empty is-compact">
-                                原著目录读取失败
+                                {translateStudio("studioCopy.s8ca34f465ac4")}
                                 <Button size="small" onClick={() => void chaptersQuery.refetch()}>
-                                    重试
+                                    {translateStudio("studioCopy.sb8784c8dd563")}
                                 </Button>
                             </div>
                         ) : (
-                            <ChapterPickList items={items} selected={selection} onChange={(next) => setPicked({ source: selectionSource, chapters: next })} previewIndex={previewIndex ?? firstReserved} onPreview={setPreviewIndex} quickLabel="接下来" />
+                            <ChapterPickList
+                                items={items}
+                                selected={selection}
+                                onChange={(next) => setPicked({ source: selectionSource, chapters: next })}
+                                previewIndex={previewIndex ?? firstReserved}
+                                onPreview={setPreviewIndex}
+                                quickLabel={translateStudio("studioCopy.sa52d704cc3ac")}
+                            />
                         )}
                     </aside>
                     <section className="drama-composer-editor">
@@ -126,34 +134,39 @@ export function ChapterPickerModal({
                                 {problem}
                             </div>
                         ) : null}
-                        <div className="drama-chapter-picker-preview thin-scrollbar" aria-label="原文预览">
+                        <div className="drama-chapter-picker-preview thin-scrollbar" aria-label={translateStudio("studioCopy.sa2d63a1a3abd")}>
                             {preview ? (
                                 <>
                                     <h3 className="flex-wrap">
                                         <span className="min-w-0 break-words">{preview.title}</span>
                                         <ChapterRenameButton key={preview.id} projectId={projectId} chapter={preview} />
                                         <small>
-                                            {formatCount(preview.wordCount)} 字{preview.reserved ? " · 未加入制作" : preview.episodeNumber ? ` · 第 ${preview.episodeNumber} 集` : ""}
+                                            {formatCount(preview.wordCount)}
+                                            {translateStudio("studioCopy.sc55038b272b1")}
+                                            {preview.reserved ? translateStudio("studioCopy.s7fea7ccee069") : preview.episodeNumber ? translateStudio("studioCopy.sd79449be53d6", { p0: preview.episodeNumber }) : ""}
                                         </small>
                                     </h3>
-                                    <p>{previewQuery.isLoading ? "正在读取原文…" : previewQuery.isError ? "原文读取失败" : (previewQuery.data?.chapter.sourceText || "").slice(0, 8000)}</p>
+                                    <p>{previewQuery.isLoading ? translateStudio("studioCopy.s4e8dbea41eda") : previewQuery.isError ? translateStudio("studioCopy.sd523c90ef009") : (previewQuery.data?.chapter.sourceText || "").slice(0, 8000)}</p>
                                 </>
                             ) : (
-                                <p>没有原著章节</p>
+                                <p>{translateStudio("studioCopy.s47e11b730ce5")}</p>
                             )}
                         </div>
                     </section>
                 </div>
                 <footer className="drama-composer-foot">
                     <span className="drama-chapter-picker-size">
-                        每集
-                        <InputNumber size="small" min={1} max={MAX_CHAPTERS_PER_EPISODE} precision={0} value={size} onChange={(value) => setPerEpisode(value || 1)} aria-label="每集章数" />章
+                        {translateStudio("studioCopy.sf518f3840973")}
+                        <InputNumber size="small" min={1} max={MAX_CHAPTERS_PER_EPISODE} precision={0} value={size} onChange={(value) => setPerEpisode(value || 1)} aria-label={translateStudio("studioCopy.s18991ca6a0aa")} />
+                        {translateStudio("studioCopy.s7b5a5d75887b")}
                     </span>
-                    <span className="drama-composer-count">{reservedCount ? `未加入制作 ${formatCount(reservedCount)} 章 · 选中 ${formatCount(chosen.length)} 章将建成 ${formatCount(groups.length)} 集` : "原著章节已全部加入制作"}</span>
+                    <span className="drama-composer-count">
+                        {reservedCount ? translateStudio("studioCopy.se37b82411439", { p0: formatCount(reservedCount), p1: formatCount(chosen.length), p2: formatCount(groups.length) }) : translateStudio("studioCopy.sa8c5ad34e5b1")}
+                    </span>
                     <span className="flex-1" />
-                    <Button onClick={onClose}>取消</Button>
+                    <Button onClick={onClose}>{translateStudio("studioCopy.s2cd0f3be8738")}</Button>
                     <Button type="primary" disabled={!chosen.length || Boolean(problem)} loading={produce.isPending} onClick={() => produce.mutate()}>
-                        加入制作
+                        {translateStudio("studioCopy.s5fcbfab9158d")}
                     </Button>
                 </footer>
             </div>

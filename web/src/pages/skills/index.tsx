@@ -1,3 +1,5 @@
+import { skillDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { App, Button, Dropdown, Input } from "antd";
@@ -70,10 +72,10 @@ import { useSkillCuration, curationQuery, curationIcon, effectiveCurationRoot } 
 import { SkillRecommendationsModal } from "@/components/skills/skill-recommendations-modal";
 
 const scopeOptions: { label: string; value: SkillScope; icon: LucideIcon }[] = [
-    { label: "技能广场", value: "public", icon: Store },
-    { label: "我的技能", value: "mine", icon: Library },
-    { label: "我创建的", value: "created", icon: UserRound },
-    { label: "我的收藏", value: "favorites", icon: Heart },
+    { label: translateStudio("studioCopy.sc599990d6fb9"), value: "public", icon: Store },
+    { label: translateStudio("studioCopy.sccf030268728"), value: "mine", icon: Library },
+    { label: translateStudio("library.ark.scope.owned"), value: "created", icon: UserRound },
+    { label: translateStudio("studioCopy.s9385bfefca58"), value: "favorites", icon: Heart },
 ];
 
 /* 分类图标映射：左侧导航里的分类图标，未知分类回退 Boxes。 */
@@ -87,9 +89,9 @@ const categoryIcons: Record<string, LucideIcon> = {
 const categoryIconOf = (value: string) => categoryIcons[value] ?? Boxes;
 
 const sortOptions: { label: string; value: SkillSort }[] = [
-    { label: "最多加入", value: "popular" },
-    { label: "最新发布", value: "new" },
-    { label: "最近更新", value: "updated" },
+    { label: translateStudio("studioCopy.s1fb24a8293c7"), value: "popular" },
+    { label: translateStudio("studioCopy.sb33f2e6617ec"), value: "new" },
+    { label: translateStudio("studioCopy.sb067526e73e5"), value: "updated" },
 ];
 
 /**
@@ -176,13 +178,16 @@ export default function SkillsPage() {
                 if (cancelled) return;
                 setSkills(result.skills);
                 setTotal(result.totalCount);
-                if (result.categories.length) setCategories(result.categories);
+                if (result.categories.length) {
+                    const builtinLabels: Record<string, string> = { drama: "短剧影视", ecommerce: "电商营销", creative: "创意设计", social: "社媒内容", others: "其他" };
+                    setCategories(result.categories.map((category) => (category.label === builtinLabels[category.value] ? { ...category, label: skillCategoryLabel(category.value) } : category)));
+                }
             })
             .catch((error) => {
                 if (cancelled) return;
                 setSkills([]);
                 setTotal(0);
-                setLoadError(error instanceof Error ? error.message : "技能加载失败");
+                setLoadError(error instanceof Error ? error.message : translateStudio("studioCopy.s99a81fb01d40"));
             })
             .finally(() => {
                 if (!cancelled) setLoading(false);
@@ -218,7 +223,7 @@ export default function SkillsPage() {
             .catch((error) => {
                 if (!cancelled) {
                     setLibraryCategoryList(null);
-                    setLibraryCategoryError(error instanceof Error ? error.message : "技能库分类加载失败");
+                    setLibraryCategoryError(error instanceof Error ? error.message : translateStudio("studioCopy.sf3bd46f8e1cc"));
                 }
             });
         return () => {
@@ -231,17 +236,17 @@ export default function SkillsPage() {
     const activeCurationCategory = curation?.enabled && platformCategory && !platformCategory.startsWith("root:") && platformCategory !== "__uncategorized__" ? curation.categories.find((item) => item.id === platformCategory) : undefined;
     const activeCurationRootId = platformCategory.startsWith("root:") ? platformCategory.slice(5) : activeCurationCategory?.rootTag || "";
     const libraryCategories = libraryCategoryList?.categories ?? [];
-    const scopeLabel = scopeOptions.find((option) => option.value === scope)?.label || "技能";
+    const scopeLabel = scopeOptions.find((option) => option.value === scope)?.label || translateStudio("nav.sidebar.skills");
     const viewLabel = isLibraryScope
         ? libraryCategoryId === "all"
             ? scopeLabel
             : libraryCategoryId === "__uncategorized__"
-              ? "未分类"
-              : libraryCategories.find((category) => category.id === libraryCategoryId)?.name || "分类"
+              ? translateStudio("studioCopy.s54b89f901274")
+              : libraryCategories.find((category) => category.id === libraryCategoryId)?.name || translateStudio("studioCopy.s515559957fd3")
         : curation?.enabled && platformCategory
           ? platformCategory === "__uncategorized__"
-              ? "未细分"
-              : [curationRoots.find((root) => root.id === activeCurationRootId)?.name, activeCurationCategory?.name].filter(Boolean).join(" / ") || "分类"
+              ? translateStudio("library.skills.curation.uncategorized")
+              : [curationRoots.find((root) => root.id === activeCurationRootId)?.name, activeCurationCategory?.name].filter(Boolean).join(" / ") || translateStudio("studioCopy.s515559957fd3")
           : tag !== "all"
             ? skillCategoryLabel(tag, categories)
             : scopeLabel;
@@ -264,7 +269,7 @@ export default function SkillsPage() {
             setActiveSkill(result.skill);
             patchSkill(result.skill);
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "技能详情加载失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.sbc951ef0fe69"));
             setActiveSkill(null);
         } finally {
             setDetailLoading(false);
@@ -284,7 +289,7 @@ export default function SkillsPage() {
             setEditingSkill(result.skill);
             setEditorOpen(true);
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "技能读取失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s86abb018579b"));
         }
     };
 
@@ -305,11 +310,11 @@ export default function SkillsPage() {
         try {
             const result = skill.isAdded ? await removeSkill(skill.skillId) : await addSkill(skill.skillId);
             patchSkill(result.skill);
-            message.success(result.skill.isAdded ? "已加入我的技能" : "已从我的技能移除");
+            message.success(result.skill.isAdded ? translateStudio("studioCopy.s1dad65ca1d3c") : translateStudio("studioCopy.sb1630469ac3b"));
             if (scope === "mine") reload();
             else refreshCounts();
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "技能状态更新失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.sf0d7637d8af2"));
         } finally {
             setMutatingID("");
         }
@@ -320,11 +325,11 @@ export default function SkillsPage() {
         try {
             const result = skill.isLike ? await unlikeSkill(skill.skillId) : await likeSkill(skill.skillId);
             patchSkill(result.skill);
-            message.success(result.skill.isLike ? "已收藏" : "已取消收藏");
+            message.success(result.skill.isLike ? translateStudio("studioCopy.s471dd4d7f869") : translateStudio("studioCopy.s7fa7b63b0ee1"));
             if (scope === "favorites" && !result.skill.isLike) reload();
             else refreshCounts();
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "收藏状态更新失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s28d8eba510b2"));
         } finally {
             setMutatingID("");
         }
@@ -336,10 +341,10 @@ export default function SkillsPage() {
         try {
             const result = await syncSkill(skill.skillId);
             patchSkill(result.skill);
-            message.success(result.skill.versionId === skill.versionId ? "已是最新版本" : "已同步最新版本");
+            message.success(result.skill.versionId === skill.versionId ? translateStudio("studioCopy.sbc310480b4ce") : translateStudio("studioCopy.sc5fdc8836c50"));
             reload();
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "GitHub 技能同步失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s1528893ea919"));
         } finally {
             setMutatingID("");
         }
@@ -348,19 +353,19 @@ export default function SkillsPage() {
     const confirmDelete = (skill: Skill) => {
         if (!isAdmin) return;
         modal.confirm({
-            title: `删除“${skill.skillName}”？`,
-            content: "删除后，其他用户将无法继续使用该技能，已有加入和收藏关系也会一并移除。",
-            okText: "删除技能",
+            title: translateStudio("studioCopy.sc06f17a9467c", { p0: skillDisplayText(skill) }),
+            content: translateStudio("studioCopy.s4fd43a06365e"),
+            okText: translateStudio("studioCopy.s615d1b33ea06"),
             okButtonProps: { danger: true },
-            cancelText: "取消",
+            cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
             onOk: async () => {
                 try {
                     await deleteSkill(skill.skillId);
                     setActiveSkill(null);
-                    message.success("技能已删除");
+                    message.success(translateStudio("studioCopy.sf54ab26e3042"));
                     reload();
                 } catch (error) {
-                    message.error(error instanceof Error ? error.message : "技能删除失败");
+                    message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s8bc1e089e0dc"));
                     throw error;
                 }
             },
@@ -370,20 +375,20 @@ export default function SkillsPage() {
     const saveLibraryCategory = async () => {
         const name = categoryName.trim();
         if (!name) {
-            message.error("请输入分类名称");
+            message.error(translateStudio("studioCopy.sd54cfa66cede"));
             return;
         }
         setCategorySaving(true);
         try {
             await createSkillLibraryCategory({ name, scope: isAdmin ? categoryScope : "personal" });
-            message.success("技能库分类已创建");
+            message.success(translateStudio("studioCopy.s52fefc5611d3"));
             setCategoryEditorOpen(false);
             setCategoryName("");
             setLibraryCategoryId("all");
             setPage(1);
             reload();
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "分类创建失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s992179d78391"));
         } finally {
             setCategorySaving(false);
         }
@@ -391,19 +396,19 @@ export default function SkillsPage() {
 
     const confirmDeleteLibraryCategory = (category: SkillLibraryCategory) => {
         modal.confirm({
-            title: `删除分类“${category.name}”？`,
-            content: "删除分类只会解除技能与该分类的关联，不会删除技能本身。",
-            okText: "删除分类",
+            title: translateStudio("studioCopy.sc9afb00502b1", { p0: category.name }),
+            content: translateStudio("studioCopy.s3e8fe38f8c25"),
+            okText: translateStudio("studioCopy.se6bd4829e152"),
             okButtonProps: { danger: true },
-            cancelText: "取消",
+            cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
             onOk: async () => {
                 try {
                     await deleteSkillLibraryCategory(category.id);
                     if (libraryCategoryId === category.id) setLibraryCategoryId("all");
-                    message.success("分类已删除，技能仍保留在技能库中");
+                    message.success(translateStudio("studioCopy.s4d8fecf73019"));
                     reload();
                 } catch (error) {
-                    message.error(error instanceof Error ? error.message : "分类删除失败");
+                    message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s6ebe51dc3c96"));
                     throw error;
                 }
             },
@@ -415,10 +420,10 @@ export default function SkillsPage() {
         try {
             const result = await setSkillLibraryCategory(skill.skillId, categoryId);
             patchSkill(result.skill);
-            message.success(categoryId ? "技能已归类" : "已取消技能归类");
+            message.success(categoryId ? translateStudio("studioCopy.se21752f6bbfc") : translateStudio("studioCopy.s5a44ab004d91"));
             reload();
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "技能归类失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s263dd00c6cf9"));
         } finally {
             setMutatingID("");
         }
@@ -468,26 +473,36 @@ export default function SkillsPage() {
                 compact
                 className="min-h-[188px]"
                 icon="skills"
-                title={filtersActive ? (search.trim() ? `没有找到与“${search.trim()}”相关的技能` : "没有符合筛选条件的技能") : scope === "created" ? "还没有创建技能" : scope === "public" ? "技能广场还是空的" : "这里还没有技能"}
+                title={
+                    filtersActive
+                        ? search.trim()
+                            ? translateStudio("studioCopy.s2ed970c73ff2", { p0: search.trim() })
+                            : translateStudio("studioCopy.s60c4e5e46c53")
+                        : scope === "created"
+                          ? translateStudio("studioCopy.s643f0857aeb2")
+                          : scope === "public"
+                            ? translateStudio("studioCopy.s6832d8b6d716")
+                            : translateStudio("studioCopy.s46e7128404a7")
+                }
                 description={
                     filtersActive
-                        ? "换一个关键词或分类，或清除筛选后查看全部。"
+                        ? translateStudio("studioCopy.s117885c488e5")
                         : scope === "favorites"
-                          ? "收藏的公开技能会显示在这里。"
+                          ? translateStudio("studioCopy.s8a4925239bb2")
                           : scope === "mine"
-                            ? "从技能广场加入后会显示在这里。"
+                            ? translateStudio("studioCopy.sf34bf08fdf28")
                             : isAdmin
-                              ? "创建并公开第一个技能，其他用户就能直接加入使用。"
-                              : "管理员发布的公开技能会显示在这里。"
+                              ? translateStudio("studioCopy.s03414c35062b")
+                              : translateStudio("studioCopy.s40e088261804")
                 }
                 action={
                     filtersActive ? (
-                        <Button onClick={resetFilters}>清除筛选</Button>
+                        <Button onClick={resetFilters}>{translateStudio("studioCopy.s657d9cbf45ec")}</Button>
                     ) : scope === "mine" ? (
-                        <Button onClick={() => selectScope("public")}>去技能广场</Button>
+                        <Button onClick={() => selectScope("public")}>{translateStudio("studioCopy.s518a79a7a4e1")}</Button>
                     ) : isAdmin && (scope === "created" || scope === "public") ? (
                         <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setInstallOpen(true)}>
-                            安装技能
+                            {translateStudio("studioCopy.scb4e8a773d0e")}
                         </Button>
                     ) : undefined
                 }
@@ -507,11 +522,11 @@ export default function SkillsPage() {
     return (
         <>
             <WorkspacePage className="library-page skills-library-page" grid>
-                <PageHeader title="技能库" description="把提示词、角色设定和创作方法，变成随时可用的能力。" />
+                <PageHeader title={translateStudio("nav.tools.skills")} description={translateStudio("studioCopy.s793170ed6be3")} />
 
                 <div className="skills-browser">
-                    <aside className="skills-rail" aria-label="技能导航">
-                        <nav className="skills-rail-group" aria-label="技能范围">
+                    <aside className="skills-rail" aria-label={translateStudio("studioCopy.s52ce5d5a4c4c")}>
+                        <nav className="skills-rail-group" aria-label={translateStudio("studioCopy.s4e44a42b7896")}>
                             {scopeOptions.map((option) => railItem({ key: option.value, label: option.label, icon: option.icon, count: scopeCounts[option.value], active: scope === option.value, onClick: () => selectScope(option.value) }))}
                         </nav>
 
@@ -519,19 +534,19 @@ export default function SkillsPage() {
                             <section className="skills-rail-section" aria-labelledby="skills-rail-categories">
                                 <div className="skills-rail-heading">
                                     <span id="skills-rail-categories" className="collection-filter-label">
-                                        分类
+                                        {translateStudio("studioCopy.s515559957fd3")}
                                     </span>
                                 </div>
                                 {curationError ? (
                                     <div className="skills-rail-error" role="alert">
                                         {curationError}
                                         <Button type="link" size="small" onClick={retryCuration}>
-                                            重试
+                                            {translateStudio("studioCopy.sb8784c8dd563")}
                                         </Button>
                                     </div>
                                 ) : null}
                                 <div className="skills-rail-group">
-                                    {railItem({ key: "all", label: "全部", icon: LayoutGrid, active: marketplaceAllActive, onClick: () => selectMarketplaceCategory("all") })}
+                                    {railItem({ key: "all", label: translateStudio("studioCopy.s5c55a67935af"), icon: LayoutGrid, active: marketplaceAllActive, onClick: () => selectMarketplaceCategory("all") })}
                                     {browseCategories.map((category) => {
                                         const Icon = curation?.enabled ? curationIcon(category.iconKey) : categoryIconOf(category.value);
                                         if (!curation?.enabled) return railItem({ key: category.value, label: category.label, icon: Icon, count: category.count, active: tag === category.value, onClick: () => selectMarketplaceCategory(category.value) });
@@ -542,7 +557,13 @@ export default function SkillsPage() {
                                         ];
                                     })}
                                     {curation?.enabled
-                                        ? railItem({ key: "__uncategorized__", label: "未细分", icon: FolderInput, active: platformCategory === "__uncategorized__", onClick: () => selectMarketplaceCategory("all", "__uncategorized__") })
+                                        ? railItem({
+                                              key: "__uncategorized__",
+                                              label: translateStudio("library.skills.curation.uncategorized"),
+                                              icon: FolderInput,
+                                              active: platformCategory === "__uncategorized__",
+                                              onClick: () => selectMarketplaceCategory("all", "__uncategorized__"),
+                                          })
                                         : null}
                                 </div>
                             </section>
@@ -550,10 +571,10 @@ export default function SkillsPage() {
                             <section className="skills-rail-section" aria-labelledby="skills-rail-library">
                                 <div className="skills-rail-heading">
                                     <span id="skills-rail-library" className="collection-filter-label">
-                                        我的分类
+                                        {translateStudio("library.assets.page.myFolders")}
                                     </span>
-                                    <Tooltip title="新建分类">
-                                        <button type="button" className="product-icon-button skills-rail-add" aria-label="新建技能库分类" onClick={openCategoryEditor}>
+                                    <Tooltip title={translateStudio("library.assets.folder.create")}>
+                                        <button type="button" className="product-icon-button skills-rail-add" aria-label={translateStudio("studioCopy.s5e4baeace4ae")} onClick={openCategoryEditor}>
                                             <FolderPlus />
                                         </button>
                                     </Tooltip>
@@ -562,15 +583,15 @@ export default function SkillsPage() {
                                     <div className="skills-rail-error" role="alert">
                                         {libraryCategoryError}
                                         <Button type="link" size="small" onClick={reload}>
-                                            重试
+                                            {translateStudio("studioCopy.sb8784c8dd563")}
                                         </Button>
                                     </div>
                                 ) : null}
                                 <div className="skills-rail-group">
-                                    {railItem({ key: "all", label: "全部", icon: Library, count: libraryCategoryList?.totalCount, active: libraryCategoryId === "all", onClick: () => selectLibraryCategory("all") })}
+                                    {railItem({ key: "all", label: translateStudio("studioCopy.s5c55a67935af"), icon: Library, count: libraryCategoryList?.totalCount, active: libraryCategoryId === "all", onClick: () => selectLibraryCategory("all") })}
                                     {railItem({
                                         key: "__uncategorized__",
-                                        label: "未分类",
+                                        label: translateStudio("studioCopy.s54b89f901274"),
                                         icon: FolderInput,
                                         count: libraryCategoryList?.uncategorizedCount,
                                         active: libraryCategoryId === "__uncategorized__",
@@ -587,7 +608,13 @@ export default function SkillsPage() {
                                                 onClick: () => selectLibraryCategory(category.id),
                                             })}
                                             {category.scope === "personal" || isAdmin ? (
-                                                <button type="button" className="product-icon-button skills-rail-delete" aria-label={`删除分类${category.name}`} title="删除分类" onClick={() => confirmDeleteLibraryCategory(category)}>
+                                                <button
+                                                    type="button"
+                                                    className="product-icon-button skills-rail-delete"
+                                                    aria-label={translateStudio("studioCopy.s358403fccc21", { p0: category.name })}
+                                                    title={translateStudio("studioCopy.se6bd4829e152")}
+                                                    onClick={() => confirmDeleteLibraryCategory(category)}
+                                                >
                                                     <Trash2 aria-hidden="true" />
                                                 </button>
                                             ) : null}
@@ -596,7 +623,7 @@ export default function SkillsPage() {
                                     {!libraryCategories.length && libraryCategoryList ? (
                                         <button type="button" className="skills-rail-item is-hint" onClick={openCategoryEditor}>
                                             <Plus aria-hidden="true" />
-                                            <span className="skills-rail-item-label">新建分类整理技能</span>
+                                            <span className="skills-rail-item-label">{translateStudio("studioCopy.sb224ce5f073a")}</span>
                                         </button>
                                     ) : null}
                                 </div>
@@ -616,20 +643,20 @@ export default function SkillsPage() {
                                     </>
                                 ) : null}
                                 <h2 id="skills-results-title">{viewLabel}</h2>
-                                <span className="app-projects-header-meta">{loading && !skills.length ? "—" : `${total} 个`}</span>
+                                <span className="app-projects-header-meta">{loading && !skills.length ? "—" : translateStudio("studioCopy.s337122621469", { p0: total })}</span>
                             </div>
                             <CollectionToolbar
-                                label="搜索与排序技能"
+                                label={translateStudio("studioCopy.s7f548809e20d")}
                                 active={filtersActive}
                                 onReset={resetFilters}
                                 trailing={
                                     <>
                                         <Button icon={<Sparkles className="size-4" />} onClick={() => setRecommendationsOpen(true)}>
-                                            按行业推荐
+                                            {translateStudio("studioCopy.sfc8efee8a5c6")}
                                         </Button>
                                         {isAdmin ? (
                                             <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setInstallOpen(true)}>
-                                                安装技能
+                                                {translateStudio("studioCopy.scb4e8a773d0e")}
                                             </Button>
                                         ) : null}
                                     </>
@@ -638,15 +665,15 @@ export default function SkillsPage() {
                                 <ListSearchInput
                                     className="min-w-0 sm:!w-56"
                                     value={search}
-                                    placeholder="搜索技能或作者"
-                                    aria-label="搜索技能或作者"
+                                    placeholder={translateStudio("studioCopy.s0845ca3907d9")}
+                                    aria-label={translateStudio("studioCopy.s0845ca3907d9")}
                                     onValueChange={(value) => {
                                         setSearch(value);
                                         setPage(1);
                                     }}
                                 />
                                 <Select
-                                    aria-label="技能排序"
+                                    aria-label={translateStudio("studioCopy.s50396420c8c5")}
                                     className="w-28"
                                     value={sort}
                                     options={sortOptions}
@@ -662,7 +689,7 @@ export default function SkillsPage() {
                             current={page}
                             pageSize={pageSize}
                             total={total}
-                            itemLabel="个"
+                            itemLabel={translateStudio("studioCopy.s3a116815bc9d")}
                             pageSizeOptions={[20, 40, 80]}
                             onChange={(nextPage, nextPageSize) => {
                                 setPage(nextPageSize !== pageSize ? 1 : nextPage);
@@ -681,16 +708,16 @@ export default function SkillsPage() {
                             <FolderPlus className="size-4" aria-hidden="true" />
                         </span>
                         <span>
-                            <small>技能库整理</small>
-                            <strong>新建分类</strong>
+                            <small>{translateStudio("studioCopy.s0a9571480701")}</small>
+                            <strong>{translateStudio("library.assets.folder.create")}</strong>
                         </span>
                     </div>
                 }
                 className="library-modal skills-library-category-modal"
                 width="min(480px, calc(100vw - 32px))"
                 centered
-                okText="创建分类"
-                cancelText="取消"
+                okText={translateStudio("studioCopy.s30095c7333ee")}
+                cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
                 okButtonProps={{ disabled: !categoryName.trim() }}
                 confirmLoading={categorySaving}
                 onOk={() => void saveLibraryCategory()}
@@ -699,7 +726,7 @@ export default function SkillsPage() {
             >
                 <div className="skills-library-category-editor">
                     <div className="skills-library-category-field">
-                        <label htmlFor="skills-library-category-name">分类名称</label>
+                        <label htmlFor="skills-library-category-name">{translateStudio("studioCopy.s9f304633b3f3")}</label>
                         <Input
                             id="skills-library-category-name"
                             autoFocus
@@ -708,21 +735,21 @@ export default function SkillsPage() {
                             value={categoryName}
                             onChange={(event) => setCategoryName(event.target.value)}
                             onPressEnter={() => void saveLibraryCategory()}
-                            placeholder="例如：角色设定、分镜、宣发"
+                            placeholder={translateStudio("studioCopy.sb9813ea0f69b")}
                         />
-                        <span className="skills-library-category-field-hint">最多 64 个字符；名称不能与当前可用分类重名。</span>
+                        <span className="skills-library-category-field-hint">{translateStudio("studioCopy.s4c99ead87934")}</span>
                     </div>
                     {isAdmin ? (
                         <div className="skills-library-category-scope">
-                            <span className="skills-library-category-field-label">分类范围</span>
-                            <div className="skills-library-category-scope-options" role="group" aria-label="分类范围">
+                            <span className="skills-library-category-field-label">{translateStudio("studioCopy.s9cb794a20fb8")}</span>
+                            <div className="skills-library-category-scope-options" role="group" aria-label={translateStudio("studioCopy.s9cb794a20fb8")}>
                                 <button type="button" className={`skills-library-category-scope-option${categoryScope === "personal" ? " is-active" : ""}`} aria-pressed={categoryScope === "personal"} onClick={() => setCategoryScope("personal")}>
                                     <span className="skills-library-category-scope-icon">
                                         <UserRound className="size-4" aria-hidden="true" />
                                     </span>
                                     <span className="skills-library-category-scope-copy">
-                                        <strong>个人分类</strong>
-                                        <small>仅你自己可见和使用</small>
+                                        <strong>{translateStudio("studioCopy.sfcb98d5bba43")}</strong>
+                                        <small>{translateStudio("studioCopy.sc26d72bac8d4")}</small>
                                     </span>
                                     {categoryScope === "personal" ? <Check className="skills-library-category-scope-check size-4" aria-hidden="true" /> : null}
                                 </button>
@@ -731,8 +758,8 @@ export default function SkillsPage() {
                                         <Globe2 className="size-4" aria-hidden="true" />
                                     </span>
                                     <span className="skills-library-category-scope-copy">
-                                        <strong>平台分类</strong>
-                                        <small>所有用户可见、可分配</small>
+                                        <strong>{translateStudio("library.skills.curation.label")}</strong>
+                                        <small>{translateStudio("studioCopy.s47c3bb1cbef2")}</small>
                                     </span>
                                     {categoryScope === "platform" ? <Check className="skills-library-category-scope-check size-4" aria-hidden="true" /> : null}
                                 </button>
@@ -741,11 +768,7 @@ export default function SkillsPage() {
                     ) : null}
                     <div className={`skills-library-category-note${categoryScope === "platform" && isAdmin ? " is-platform" : ""}`}>
                         <Info className="size-4" aria-hidden="true" />
-                        <p>
-                            {categoryScope === "platform" && isAdmin
-                                ? "平台分类对所有用户可见、可分配，并可用于各自的技能库和画布 Agent；不会替换技能广场分类。"
-                                : "个人分类只影响你的技能库和画布 Agent。短剧影视、电商营销是技能广场的共享分类，可在左侧“技能广场”下的分类中筛选。"}
-                        </p>
+                        <p>{categoryScope === "platform" && isAdmin ? translateStudio("studioCopy.s9133c772310e") : translateStudio("studioCopy.se3df985db150")}</p>
                     </div>
                 </div>
             </AppModal>
@@ -840,32 +863,32 @@ function SkillCard({
     onSetLibraryCategory: (categoryId: string) => void;
 }) {
     const currentLibraryCategory = libraryCategories.find((category) => category.id === skill.libraryCategoryId);
-    const libraryCategoryLabel = currentLibraryCategory?.name || (skill.libraryCategoryId ? "已归类" : "未分类");
-    const author = skill.effectiveUser.name || "未知用户";
-    const workbenchLabel = skill.sourceType === "github" ? "在工作台查看" : "在工作台编辑";
-    const likeLabel = `${skill.isLike ? "取消收藏" : "收藏"}，${skill.likeCount} 人已收藏`;
+    const libraryCategoryLabel = currentLibraryCategory?.name || (skill.libraryCategoryId ? translateStudio("studioCopy.sc7bbe4e7ccc6") : translateStudio("studioCopy.s54b89f901274"));
+    const author = skill.effectiveUser.name || translateStudio("studioCopy.s1ac13841ba2e");
+    const workbenchLabel = skill.sourceType === "github" ? translateStudio("studioCopy.se0a52d32cf9f") : translateStudio("studioCopy.s2914eddc9478");
+    const likeLabel = translateStudio("studioCopy.safe55b49739a", { p0: skill.isLike ? translateStudio("studioCopy.sdca60869e7d2") : translateStudio("studioCopy.s60a53514eb92"), p1: skill.likeCount });
     const menuItems = [
-        { key: "detail", label: "查看详情" },
+        { key: "detail", label: translateStudio("library.tasks.row.viewDetail") },
         ...(canManage
-            ? [{ key: "workbench", label: workbenchLabel }, { key: "edit", label: "编辑技能信息" }, { type: "divider" as const }, { key: "delete", label: "删除技能", danger: true }]
+            ? [{ key: "workbench", label: workbenchLabel }, { key: "edit", label: translateStudio("studioCopy.sd7821b038923") }, { type: "divider" as const }, { key: "delete", label: translateStudio("studioCopy.s615d1b33ea06"), danger: true }]
             : skill.isOwner
               ? []
-              : [{ key: "toggle-added", label: skill.isAdded ? "从我的技能移除" : "加入我的技能", disabled: loading }]),
+              : [{ key: "toggle-added", label: skill.isAdded ? translateStudio("studioCopy.s7c4d1c13b462") : translateStudio("studioCopy.s81b6fe07a221"), disabled: loading }]),
     ];
     return (
         <article className={cn("product-collection-card skill-tile", skill.isAdded && "is-added")} data-accent={skillAccent(accentKey)}>
             <div className="skill-tile-head">
                 <span className="skill-tile-glyph" aria-hidden="true">
-                    {skillGlyph(skill.skillName)}
+                    {skillGlyph(skillDisplayText(skill))}
                 </span>
                 <div className="skill-tile-heading">
                     <h3 className="skill-tile-name">
-                        <button type="button" className="skill-tile-open" title={skill.skillName} onClick={onOpen}>
-                            <span className="skill-tile-name-text">{skill.skillName}</span>
+                        <button type="button" className="skill-tile-open" title={skillDisplayText(skill)} onClick={onOpen}>
+                            <span className="skill-tile-name-text">{skillDisplayText(skill)}</span>
                         </button>
                     </h3>
                     <div className="skill-tile-byline">
-                        <span className="skill-tile-author" title={`作者：${author}`}>
+                        <span className="skill-tile-author" title={translateStudio("studioCopy.s9d5fb679ae4e", { p0: author })}>
                             {author}
                         </span>
                         {canCategorize ? (
@@ -874,11 +897,11 @@ function SkillCard({
                                 menu={{
                                     selectable: true,
                                     selectedKeys: [skill.libraryCategoryId || "__uncategorized__"],
-                                    items: [{ key: "__uncategorized__", label: "未分类" }, ...libraryCategories.map((category) => ({ key: category.id, label: category.name }))],
+                                    items: [{ key: "__uncategorized__", label: translateStudio("studioCopy.s54b89f901274") }, ...libraryCategories.map((category) => ({ key: category.id, label: category.name }))],
                                     onClick: ({ key }) => onSetLibraryCategory(key === "__uncategorized__" ? "" : key),
                                 }}
                             >
-                                <button type="button" className="skill-tile-chip is-picker" aria-label={`设置技能分类，当前为${libraryCategoryLabel}`} title="设置技能库分类" disabled={loading}>
+                                <button type="button" className="skill-tile-chip is-picker" aria-label={translateStudio("studioCopy.s73ea012b9cb0", { p0: libraryCategoryLabel })} title={translateStudio("studioCopy.s847e930a5eec")} disabled={loading}>
                                     <FolderInput aria-hidden="true" />
                                     <span>{libraryCategoryLabel}</span>
                                     <ChevronDown aria-hidden="true" />
@@ -888,8 +911,8 @@ function SkillCard({
                             <span className="skill-tile-chip">{categoryLabel}</span>
                         ) : null}
                         {skill.isPrivate ? (
-                            <Tooltip title="仅自己可见">
-                                <span className="skill-tile-private" role="img" aria-label="仅自己可见">
+                            <Tooltip title={translateStudio("studioCopy.s33c7823a56bd")}>
+                                <span className="skill-tile-private" role="img" aria-label={translateStudio("studioCopy.s33c7823a56bd")}>
                                     <Lock aria-hidden="true" />
                                 </span>
                             </Tooltip>
@@ -898,7 +921,7 @@ function SkillCard({
                 </div>
             </div>
 
-            <p className="skill-tile-description">{skill.description || "暂无技能简介"}</p>
+            <p className="skill-tile-description">{skillDisplayText(skill, "description") || translateStudio("studioCopy.sd7d3dfb7355d")}</p>
 
             <div className="skill-tile-footer">
                 <Tooltip title={likeLabel}>
@@ -907,15 +930,18 @@ function SkillCard({
                         <span>{formatSkillCount(skill.likeCount)}</span>
                     </button>
                 </Tooltip>
-                <span className="skill-tile-stat" title={`${skill.addedCount} 人已加入技能库`}>
+                <span className="skill-tile-stat" title={translateStudio("studioCopy.sfd60d15e68e1", { p0: skill.addedCount })}>
                     <Users aria-hidden="true" />
-                    <span>{formatSkillCount(skill.addedCount)} 人加入</span>
+                    <span>
+                        {formatSkillCount(skill.addedCount)}
+                        {translateStudio("studioCopy.sa6417d8f42ff")}
+                    </span>
                 </span>
                 {/* 次要操作：hover / focus-within 显示，触屏常显；菜单展开时保持可见。 */}
                 <div className="skill-tile-actions">
                     {canManage ? (
                         <Tooltip title={workbenchLabel}>
-                            <button type="button" className="product-icon-button skill-tile-edit" aria-label={`${workbenchLabel}：${skill.skillName}`} onClick={onOpenWorkbench}>
+                            <button type="button" className="product-icon-button skill-tile-edit" aria-label={`${workbenchLabel}：${skillDisplayText(skill)}`} onClick={onOpenWorkbench}>
                                 <Pencil />
                             </button>
                         </Tooltip>
@@ -928,7 +954,7 @@ function SkillCard({
                             onClick: ({ key }) => (key === "detail" ? onOpen() : key === "workbench" ? onOpenWorkbench() : key === "edit" ? onEdit() : key === "delete" ? onDelete() : onAdd()),
                         }}
                     >
-                        <button type="button" className="product-icon-button skill-tile-more" aria-label={`${skill.skillName} 更多操作`} title="更多操作">
+                        <button type="button" className="product-icon-button skill-tile-more" aria-label={translateStudio("studioCopy.s2a5effb86dbc", { p0: skillDisplayText(skill) })} title={translateStudio("studioCopy.s9f07d2ce4115")}>
                             <MoreHorizontal />
                         </button>
                     </Dropdown>
@@ -939,16 +965,23 @@ function SkillCard({
                 作者本人的技能不需要「加入」，但也不能什么都不显示——那会让用户把「没有按钮」误判成缺少操作。 */}
             {skill.isOwner ? (
                 <div className="skill-tile-corner">
-                    <span className="skill-tile-own" title="你创建或导入的技能，其他用户可在广场加入">
-                        我的
+                    <span className="skill-tile-own" title={translateStudio("studioCopy.s7eea9a731374")}>
+                        {translateStudio("studioCopy.s7f1d9dd04cd1")}
                     </span>
                 </div>
             ) : (
                 <div className="skill-tile-corner">
-                    <Tooltip title={skill.isAdded ? "已加入我的技能，点击移除" : "加入我的技能"}>
-                        <button type="button" className="skill-tile-add" aria-pressed={skill.isAdded} aria-label={skill.isAdded ? `从我的技能移除 ${skill.skillName}` : `加入我的技能 ${skill.skillName}`} disabled={loading} onClick={onAdd}>
+                    <Tooltip title={skill.isAdded ? translateStudio("studioCopy.s47ce5d2985ad") : translateStudio("studioCopy.s81b6fe07a221")}>
+                        <button
+                            type="button"
+                            className="skill-tile-add"
+                            aria-pressed={skill.isAdded}
+                            aria-label={skill.isAdded ? translateStudio("studioCopy.sbb09600eb6d1", { p0: skillDisplayText(skill) }) : translateStudio("studioCopy.s8b0af7e8ef67", { p0: skillDisplayText(skill) })}
+                            disabled={loading}
+                            onClick={onAdd}
+                        >
                             {loading ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : skill.isAdded ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
-                            <span>{skill.isAdded ? "已加入" : "加入"}</span>
+                            <span>{skill.isAdded ? translateStudio("studioCopy.s4ac953404a4e") : translateStudio("canvasA.skillLibrary.add")}</span>
                         </button>
                     </Tooltip>
                 </div>
@@ -959,7 +992,7 @@ function SkillCard({
 
 function SkillSkeleton() {
     return (
-        <div className="skill-tile-grid" aria-busy="true" aria-label="正在加载技能">
+        <div className="skill-tile-grid" aria-busy="true" aria-label={translateStudio("studioCopy.s4f005758736d")}>
             {Array.from({ length: 8 }, (_, index) => (
                 <div key={index} className="skill-tile-skeleton" />
             ))}

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Button } from "antd";
 import { ArrowLeft, Boxes, Bug, Cloud, Inbox, MessageSquareText, RadioTower, ShieldCheck, SlidersHorizontal, UserRound, Workflow, BookMarked } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -156,7 +157,7 @@ export default function SettingsPage() {
         ),
         runninghub: runningHubPluginEnabled ? (
             <SettingsPane>
-                <Suspense fallback={<span role="status">正在加载工作流配置…</span>}>
+                <Suspense fallback={<span role="status">{translateStudio("studioCopy.s9d8b9f798d34")}</span>}>
                     <RunningHubSettingsPane />
                 </Suspense>
             </SettingsPane>

@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { studioCopy } from "../src/i18n/studio-copy";
 import { zhCN as canvasAZh } from "../src/i18n/messages/areas/canvasA/zh-CN";
 import { zhCN as canvasCZh } from "../src/i18n/messages/areas/canvasC/zh-CN";
 import { readFileSync } from "node:fs";
@@ -17,16 +18,19 @@ test("canvas removes the standalone asset tray while retaining sidebar assets an
 
 test("workspace keeps a permanent rail and independent task/history entries", () => {
     const source = component("canvas-workspace-panel.tsx");
-    for (const label of ["节点", "素材库", "任务", "历史"]) expect(source).toContain(label);
+    for (const label of ["节点", "素材库", "任务", "历史", "画布左侧菜单", "画布工作区"]) {
+        const key = Object.entries(studioCopy["zh-CN"]).find(([, text]) => text === label)?.[0];
+        expect(key).toBeDefined();
+        expect(source).toContain(`studioCopy.${key}`);
+        expect(studioCopy["en-US"][key as keyof (typeof studioCopy)["en-US"]]).toBeTruthy();
+    }
     expect(source).not.toContain("主页");
     expect(source).not.toContain('id: "tools"');
     expect(source).not.toContain("CanvasWorkspaceToolPanel");
     expect(source).not.toContain("onInsertTool");
-    expect(source).toContain('aria-label="画布左侧菜单"');
     expect(source).toContain("aria-pressed={open && tab === id}");
     expect(source).toContain("<CanvasWorkspaceHistoryPanel");
     expect(source).toContain("<CanvasWorkspaceAssetPanel");
-    expect(source).toContain('aria-label="画布工作区"');
     expect(source).not.toContain("<AppDrawer");
 });
 

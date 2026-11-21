@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { InputNumber } from "antd";
 import { ChevronDown } from "lucide-react";
@@ -21,9 +22,9 @@ type Props = {
 };
 
 const bitrateLevelOptions: Array<{ label: string; value: VideoEnhanceBitrateLevel }> = [
-    { label: "低", value: "low" },
-    { label: "中", value: "medium" },
-    { label: "高", value: "high" },
+    { label: translateStudio("studioCopy.saa9e366f68d3"), value: "low" },
+    { label: translateStudio("studioCopy.sa567bdaa1136"), value: "medium" },
+    { label: translateStudio("studioCopy.sb1c27820fec2"), value: "high" },
 ];
 
 export function CanvasVideoEnhanceDialog(props: Props) {
@@ -41,7 +42,7 @@ function EnhanceEditor({ node, config, onClose, onConfirm }: Props) {
         const edge = videoEnhanceResolutionShortEdge(value);
         // 低于源视频短边的档位不会提升画质，直接禁用。
         const disabled = sourceShortEdge > 0 && edge > 0 && edge < sourceShortEdge;
-        return { value, label: value.toUpperCase(), disabled, title: disabled ? "低于源视频分辨率" : undefined };
+        return { value, label: value.toUpperCase(), disabled, title: disabled ? translateStudio("studioCopy.s3f9de6ffce04") : undefined };
     });
     const defaultResolution = resolutionOptions.find((item) => item.value === profile.defaultResolution && !item.disabled)?.value || resolutionOptions.find((item) => !item.disabled)?.value || "";
     const [resolution, setResolution] = useState(defaultResolution);
@@ -97,16 +98,16 @@ function EnhanceEditor({ node, config, onClose, onConfirm }: Props) {
         <AppModal
             open
             centered
-            title="视频画质增强"
+            title={translateStudio("studioCopy.s2ae41e97c823")}
             width={520}
             onCancel={onClose}
-            okText="开始增强"
+            okText={translateStudio("studioCopy.s8ef14b26ab9e")}
             okButtonProps={{ disabled: !ready }}
             onOk={() => ready && onConfirm(params)}
             footer={(_, { OkBtn, CancelBtn }) => (
                 <div className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 text-left text-xs text-muted-foreground" title={quote?.billingMode === "per_second" ? "按源视频时长预扣，完成后按实际输出时长结算，多退少补" : undefined}>
-                        {quoteText || (creditsEnabled && ready ? "正在计算积分…" : "")}
+                    <span className="min-w-0 text-left text-xs text-muted-foreground" title={quote?.billingMode === "per_second" ? translateStudio("studioCopy.s4bc061e6c58d") : undefined}>
+                        {quoteText || (creditsEnabled && ready ? translateStudio("studioCopy.sa8484085e8fc") : "")}
                     </span>
                     <div className="flex shrink-0 gap-2">
                         <CancelBtn />
@@ -115,48 +116,63 @@ function EnhanceEditor({ node, config, onClose, onConfirm }: Props) {
                 </div>
             )}
         >
-            <p className="mb-4 text-sm text-muted-foreground">生成式画质增强，结果另存为新视频节点，原视频保留。处理耗时约为视频时长的 15–20 倍。</p>
+            <p className="mb-4 text-sm text-muted-foreground">{translateStudio("studioCopy.s2cfff4b61fbf")}</p>
 
             <div className="mb-5 flex flex-wrap gap-2 text-xs">
-                <InfoChip>{width && height ? `${width} × ${height}` : "尺寸未知"}</InfoChip>
-                {seconds ? <InfoChip>{seconds} 秒</InfoChip> : null}
-                <InfoChip>上限 {profile.maxSourceSeconds} 秒</InfoChip>
+                <InfoChip>{width && height ? `${width} × ${height}` : translateStudio("studioCopy.s1589c958cbb1")}</InfoChip>
+                {seconds ? (
+                    <InfoChip>
+                        {seconds}
+                        {translateStudio("studioCopy.s9dcdc2b289b9")}
+                    </InfoChip>
+                ) : null}
+                <InfoChip>
+                    {translateStudio("studioCopy.s8e7ddbeee310")}
+                    {profile.maxSourceSeconds}
+                    {translateStudio("studioCopy.s9dcdc2b289b9")}
+                </InfoChip>
             </div>
 
             {!models.length ? (
                 <p role="alert" className="text-sm text-destructive">
-                    管理员尚未配置可用的画质增强模型。
+                    {translateStudio("studioCopy.s5e503fee89a8")}
                 </p>
             ) : (
                 <div className="flex flex-col gap-4">
                     {models.length > 1 ? (
-                        <OptionRow label="增强模型">
-                            <SegmentedControl ariaLabel="增强模型" value={model} onChange={setModel} options={models.map((value) => ({ value, label: modelDisplayName(config, value) }))} />
+                        <OptionRow label={translateStudio("studioCopy.s250d49542036")}>
+                            <SegmentedControl ariaLabel={translateStudio("studioCopy.s250d49542036")} value={model} onChange={setModel} options={models.map((value) => ({ value, label: modelDisplayName(config, value) }))} />
                         </OptionRow>
                     ) : null}
-                    <OptionRow label="目标分辨率">
-                        <SegmentedControl ariaLabel="目标分辨率" block value={resolution} onChange={setResolution} options={resolutionOptions} />
+                    <OptionRow label={translateStudio("studioCopy.safacc9ce3bd9")}>
+                        <SegmentedControl ariaLabel={translateStudio("studioCopy.safacc9ce3bd9")} block value={resolution} onChange={setResolution} options={resolutionOptions} />
                     </OptionRow>
-                    <OptionRow label="输出帧率">
+                    <OptionRow label={translateStudio("studioCopy.sb0b456fee3c8")}>
                         {userSelectFps ? (
-                            <SegmentedControl ariaLabel="输出帧率" block value={fps ? String(fps) : undefined} onChange={(value) => setFps(Number(value))} options={fpsOptions.map((value) => ({ value: String(value), label: `${value} fps` }))} />
+                            <SegmentedControl
+                                ariaLabel={translateStudio("studioCopy.sb0b456fee3c8")}
+                                block
+                                value={fps ? String(fps) : undefined}
+                                onChange={(value) => setFps(Number(value))}
+                                options={fpsOptions.map((value) => ({ value: String(value), label: `${value} fps` }))}
+                            />
                         ) : (
-                            <span className="text-sm text-muted-foreground">保持原视频帧率</span>
+                            <span className="text-sm text-muted-foreground">{translateStudio("studioCopy.s421599595dc6")}</span>
                         )}
                     </OptionRow>
-                    <OptionRow label="码率">
-                        <SegmentedControl ariaLabel="码率档位" block disabled={Boolean(bitrate)} value={bitrateLevel} onChange={setBitrateLevel} options={bitrateLevelOptions} />
+                    <OptionRow label={translateStudio("studioCopy.s339543dc113e")}>
+                        <SegmentedControl ariaLabel={translateStudio("studioCopy.sf15bc798e41d")} block disabled={Boolean(bitrate)} value={bitrateLevel} onChange={setBitrateLevel} options={bitrateLevelOptions} />
                     </OptionRow>
 
                     <div>
                         <button type="button" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" aria-expanded={advancedOpen} onClick={() => setAdvancedOpen((value) => !value)}>
                             <ChevronDown className={`size-3.5 transition-transform motion-reduce:transition-none ${advancedOpen ? "rotate-180" : ""}`} />
-                            高级：精确码率
+                            {translateStudio("studioCopy.s3b4e2d54db03")}
                         </button>
                         {advancedOpen ? (
                             <div className="mt-2 flex items-center gap-3">
                                 <InputNumber
-                                    aria-label="精确码率（kbps）"
+                                    aria-label={translateStudio("studioCopy.saee429c587e4")}
                                     style={{ width: 200 }}
                                     min={10}
                                     max={150000}
@@ -164,10 +180,10 @@ function EnhanceEditor({ node, config, onClose, onConfirm }: Props) {
                                     precision={0}
                                     value={bitrate}
                                     suffix="kbps"
-                                    placeholder="留空使用码率档位"
+                                    placeholder={translateStudio("studioCopy.sa7f5d3e80967")}
                                     onChange={(value) => setBitrate(typeof value === "number" ? value : null)}
                                 />
-                                <span className="text-xs text-muted-foreground">填写后优先于码率档位</span>
+                                <span className="text-xs text-muted-foreground">{translateStudio("studioCopy.sc8513938cbde")}</span>
                             </div>
                         ) : null}
                     </div>

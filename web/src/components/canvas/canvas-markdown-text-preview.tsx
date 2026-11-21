@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { FileText } from "lucide-react";
 
 import { AIMessageMarkdown } from "@/components/ai/ai-message-markdown";
@@ -28,7 +29,7 @@ export function MarkdownTextPreview({ node, theme }: MarkdownTextPreviewProps) {
         return (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center" style={{ color: theme.node.muted }}>
                 <FileText className="size-5 opacity-60" />
-                <span style={{ fontSize: "var(--fs-label)" }}>输入文本或 Markdown，支持标题、列表与表格</span>
+                <span style={{ fontSize: "var(--fs-label)" }}>{translateStudio("studioCopy.s3078d91157c2")}</span>
             </div>
         );
     }

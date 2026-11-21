@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { createClientUUID } from "@/lib/client-id";
 import { Tooltip } from "antd";
 import { motion, useReducedMotion } from "motion/react";
@@ -346,7 +347,7 @@ export function EcommerceResultCanvas({
         }
         const point = worldPoint(event.clientX, event.clientY);
         const id = createClientUUID();
-        commit([...history.present, { id, type: "text", ...point, text: "电商 Agent" }]);
+        commit([...history.present, { id, type: "text", ...point, text: translateStudio("studioCopy.sb932b2906738") }]);
         setSelectedId(id);
         setTool("select");
     };
@@ -361,7 +362,7 @@ export function EcommerceResultCanvas({
             commit([...history.present, ...resources.map((resource, index) => ({ id: createClientUUID(), type: "image" as const, x: point.x + index * 28, y: point.y + index * 28, resourceId: resource.id }))]);
             setTool("select");
         } catch (cause) {
-            setUploadError(cause instanceof Error ? cause.message : "图片上传失败，请重试");
+            setUploadError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s8a09ac140af2"));
         } finally {
             setUploading(false);
         }
@@ -405,7 +406,7 @@ export function EcommerceResultCanvas({
     };
     const finishEdit = () => {
         if (!editingId) return;
-        const next = history.present.map((item) => (item.id === editingId ? { ...item, text: editingText.trim() || "电商 Agent" } : item));
+        const next = history.present.map((item) => (item.id === editingId ? { ...item, text: editingText.trim() || translateStudio("studioCopy.sb932b2906738") } : item));
         if (next.some((item, index) => item.text !== history.present[index]?.text)) commit(next);
         setEditingId(null);
     };
@@ -660,7 +661,7 @@ export function EcommerceResultCanvas({
         </Tooltip>
     );
     return (
-        <section ref={root} tabIndex={-1} className="commerce-result-canvas" data-layers-open={layersOpen} data-canvas-tool={tool} data-arranging={arranging || undefined} aria-label="商品图片画布">
+        <section ref={root} tabIndex={-1} className="commerce-result-canvas" data-layers-open={layersOpen} data-canvas-tool={tool} data-arranging={arranging || undefined} aria-label={translateStudio("studioCopy.s152514f4387c")}>
             <CanvasViewport containerRef={container} viewport={viewport} onViewportChange={userNavigate} boxSelectEnabled={tool !== "hand"} panOverNodes={tool === "hand"} onCanvasMouseDown={addText}>
                 <div
                     ref={content}
@@ -693,16 +694,16 @@ export function EcommerceResultCanvas({
                                     event.stopPropagation();
                                     if (layer.type === "text") {
                                         setEditingId(layer.id);
-                                        setEditingText(layer.text || "电商 Agent");
+                                        setEditingText(layer.text || translateStudio("studioCopy.sb932b2906738"));
                                     }
                                 }}
                             >
                                 {layer.type === "image" ? (
-                                    <img src={resolveResourceVariantUrl(resourceStorageKey(layer.resourceId!), "thumbnail")} alt="画布上传图片" draggable={false} />
+                                    <img src={resolveResourceVariantUrl(resourceStorageKey(layer.resourceId!), "thumbnail")} alt={translateStudio("studioCopy.s3fdf76bf2dfb")} draggable={false} />
                                 ) : editingId === layer.id ? (
                                     <textarea
                                         autoFocus
-                                        aria-label="编辑画布文字"
+                                        aria-label={translateStudio("studioCopy.sa28904c97ed1")}
                                         value={editingText}
                                         onChange={(event) => setEditingText(event.target.value)}
                                         onBlur={finishEdit}
@@ -721,11 +722,11 @@ export function EcommerceResultCanvas({
                                         {layer.type === "text" ? (
                                             <button
                                                 type="button"
-                                                aria-label="编辑选中文字"
+                                                aria-label={translateStudio("studioCopy.s95e9bfe39a94")}
                                                 onPointerDown={(event) => event.stopPropagation()}
                                                 onClick={() => {
                                                     setEditingId(layer.id);
-                                                    setEditingText(layer.text || "电商 Agent");
+                                                    setEditingText(layer.text || translateStudio("studioCopy.sb932b2906738"));
                                                 }}
                                             >
                                                 <Pencil size={13} />
@@ -733,7 +734,7 @@ export function EcommerceResultCanvas({
                                         ) : null}
                                         <button
                                             type="button"
-                                            aria-label="删除选中元素"
+                                            aria-label={translateStudio("studioCopy.sc5f10bfa2211")}
                                             onPointerDown={(event) => event.stopPropagation()}
                                             onClick={() => {
                                                 commit(history.present.filter((item) => item.id !== layer.id));
@@ -784,19 +785,19 @@ export function EcommerceResultCanvas({
             <div className="commerce-canvas-actions" data-canvas-no-zoom>
                 {actions}
             </div>
-            <aside className="commerce-canvas-layers" aria-label="画布图层" aria-hidden={!layersOpen} inert={!layersOpen} data-canvas-no-zoom data-canvas-wheel-scroll>
+            <aside className="commerce-canvas-layers" aria-label={translateStudio("studioCopy.s21480a7674ae")} aria-hidden={!layersOpen} inert={!layersOpen} data-canvas-no-zoom data-canvas-wheel-scroll>
                 <header>
                     <strong>
                         <LayersIcon size={16} />
-                        图层
+                        {translateStudio("studioCopy.sf2926eb3bb7c")}
                         {resultLayers.length ? (
-                            <span className="commerce-count-badge is-neutral" aria-label={`共 ${resultLayers.length} 张`}>
+                            <span className="commerce-count-badge is-neutral" aria-label={translateStudio("studioCopy.se863154029ec", { p0: resultLayers.length })}>
                                 {resultLayers.length}
                             </span>
                         ) : null}
                     </strong>
                     <button type="button" onClick={onSelectAll} disabled={!resultLayers.some((item) => item.ready)}>
-                        全选
+                        {translateStudio("studioCopy.s3a5040b68abf")}
                     </button>
                 </header>
                 <div className="commerce-canvas-layer-list">
@@ -812,14 +813,14 @@ export function EcommerceResultCanvas({
                             </button>
                         ))
                     ) : (
-                        <p>生成后的图片会显示在这里</p>
+                        <p>{translateStudio("studioCopy.sf0ec518c8b62")}</p>
                     )}
                     {history.present
                         .filter((item) => item.type !== "result")
                         .map((item) => (
                             <button type="button" key={item.id} onClick={() => setSelectedId(item.id)}>
                                 {item.type === "image" ? <ImagePlusIcon size={17} /> : <TextToolIcon size={17} />}
-                                <span className="commerce-canvas-layer-name">{item.type === "text" ? item.text : "上传图片"}</span>
+                                <span className="commerce-canvas-layer-name">{item.type === "text" ? item.text : translateStudio("studioCopy.s9fbb4750bb39")}</span>
                             </button>
                         ))}
                 </div>
@@ -827,12 +828,12 @@ export function EcommerceResultCanvas({
             <div ref={layerToggleRef} className="commerce-canvas-layer-toggle" data-canvas-no-zoom>
                 <button type="button" aria-expanded={layersOpen} onClick={() => setLayersOpen((open) => !open)}>
                     <LayersIcon size={16} />
-                    图层
+                    {translateStudio("studioCopy.sf2926eb3bb7c")}
                 </button>
                 <Tooltip
                     title={
                         <span className="commerce-tool-hint">
-                            <span>全选已完成的图片</span>
+                            <span>{translateStudio("studioCopy.s25c6f2f07c5f")}</span>
                             <kbd>Ctrl A</kbd>
                         </span>
                     }
@@ -840,7 +841,7 @@ export function EcommerceResultCanvas({
                     mouseEnterDelay={0.12}
                 >
                     <button type="button" onClick={onSelectAll} disabled={!resultLayers.some((item) => item.ready)}>
-                        全选
+                        {translateStudio("studioCopy.s3a5040b68abf")}
                     </button>
                 </Tooltip>
             </div>
@@ -850,20 +851,20 @@ export function EcommerceResultCanvas({
                 accept="image/png,image/jpeg,image/webp"
                 multiple
                 className="commerce-canvas-file-input"
-                aria-label="上传图片到画布"
+                aria-label={translateStudio("studioCopy.s9d01d064713d")}
                 onChange={(event) => {
                     void uploadImage(event.target.files);
                     event.target.value = "";
                 }}
             />
-            <div ref={toolbarRef} className="commerce-canvas-toolbar" role="toolbar" aria-label="画布操作" data-canvas-no-zoom>
-                {toolButton("选择", "选择与移动，拖动时自动吸附对齐（按住 Ctrl 关闭）", "V", <PointerIcon size={19} />, () => setTool("select"), tool === "select")}
-                {toolButton("抓手", "拖动画布", "H", <HandIcon size={19} />, () => setTool("hand"), tool === "hand")}
-                {toolButton("上传图片", "添加图片", "", <ImagePlusIcon size={19} />, () => uploadInput.current?.click(), false, uploading)}
-                {toolButton("输入文字", "点击画布添加文字", "T", <TextToolIcon size={19} />, () => setTool("text"), tool === "text")}
+            <div ref={toolbarRef} className="commerce-canvas-toolbar" role="toolbar" aria-label={translateStudio("studioCopy.s006c3685e304")} data-canvas-no-zoom>
+                {toolButton(translateStudio("studioCopy.sc11330b85234"), translateStudio("studioCopy.s59fb5947b5c2"), "V", <PointerIcon size={19} />, () => setTool("select"), tool === "select")}
+                {toolButton(translateStudio("studioCopy.sc77c630eaa64"), translateStudio("studioCopy.sf134ae994d04"), "H", <HandIcon size={19} />, () => setTool("hand"), tool === "hand")}
+                {toolButton(translateStudio("studioCopy.s9fbb4750bb39"), translateStudio("studioCopy.s9f0d4e4656ee"), "", <ImagePlusIcon size={19} />, () => uploadInput.current?.click(), false, uploading)}
+                {toolButton(translateStudio("studioCopy.s7159815dd39f"), translateStudio("studioCopy.s2b509a8cbb2d"), "T", <TextToolIcon size={19} />, () => setTool("text"), tool === "text")}
                 <i className="commerce-canvas-tool-divider" aria-hidden="true" />
-                {toolButton("撤回画布操作", "撤回", "Ctrl Z", <UndoIcon size={19} />, undo, false, !history.past.length)}
-                {toolButton("前进画布操作", "重做", "Ctrl Shift Z", <RedoIcon size={19} />, redo, false, !history.future.length)}
+                {toolButton(translateStudio("studioCopy.sa8a8fcab1bb2"), translateStudio("studioCopy.s6b5819895525"), "Ctrl Z", <UndoIcon size={19} />, undo, false, !history.past.length)}
+                {toolButton(translateStudio("studioCopy.s817442bb6a10"), translateStudio("studioCopy.s03717b6f1070"), "Ctrl Shift Z", <RedoIcon size={19} />, redo, false, !history.future.length)}
             </div>
             {uploadError ? (
                 <div className="commerce-canvas-upload-error" role="alert">

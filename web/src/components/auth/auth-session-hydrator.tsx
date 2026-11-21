@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { translate } from "@/i18n";
 import { useEffect, useState } from "react";
 
 import { getAuthSession, invalidateAuthSessionCache } from "@/services/api/auth";
@@ -90,7 +91,7 @@ export function AuthSessionHydrator({ children }: { children: ReactNode }) {
     if (recoveryFailed) {
         const retryRestore = () => setRetry((value) => value + 1);
         if (recoveryFailed instanceof PageResourceError) return <PageResourceErrorState error={recoveryFailed} onRetry={retryRestore} />;
-        return <WorkspaceErrorState title={recoveryFailed === "session" ? "登录状态恢复失败" : "工作区初始化失败"} description="工作区已暂停，请重试。" onRetry={retryRestore} />;
+        return <WorkspaceErrorState title={recoveryFailed === "session" ? translate("studio.sessionRestoreFailed") : "工作区初始化失败"} description={translate("studio.sessionRestoreHelp")} onRetry={retryRestore} />;
     }
     return hydrated ? children : <FullScreenLoader />;
 }

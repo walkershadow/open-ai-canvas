@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-const CurrentSchemaVersion int64 = 111
+const CurrentSchemaVersion int64 = 112
 
 const baselineSchemaChecksum = "sha256:open-ai-canvas-schema-v1-20260830"
 const schemaMigrationAppliedAtIndexChecksum = "sha256:schema-migrations-applied-at-index-v2-20260830"
@@ -399,6 +399,19 @@ var schemaMigrations = []migration{
 		return reconcileAgentStorageUsage(tx)
 	}},
 	{version: 111, name: "redeem_batch_limits_and_capability_pools", checksum: "sha256:redeem-batch-limits-and-capability-pools-v111-20261125", apply: migrateRedeemBatchLimitsAndCapabilityPools},
+	{version: 112, name: "inspiration_languages", checksum: "sha256:inspiration-languages-v112", apply: func(tx *gorm.DB) error {
+		if !tx.Migrator().HasTable(&model.InspirationFeedEntry{}) {
+			return nil
+		}
+		for _, column := range []string{"OriginalPrompt", "English"} {
+			if !tx.Migrator().HasColumn(&model.InspirationFeedEntry{}, column) {
+				if err := tx.Migrator().AddColumn(&model.InspirationFeedEntry{}, column); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}},
 }
 
 func migrateRedeemBatchLimitsAndCapabilityPools(tx *gorm.DB) error {

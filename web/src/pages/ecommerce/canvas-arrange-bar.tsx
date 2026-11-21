@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Dropdown, type MenuProps } from "antd";
 import { ChevronDown, Crop, Download, Images, Maximize2, Scissors, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -7,30 +8,30 @@ export type CommerceArrangeAction = CommerceArrangeKind | "reset";
 
 const arrangeGroups: Array<{ label: string; items: Array<{ action: CommerceArrangeKind; label: string }> }> = [
     {
-        label: "对齐",
+        label: translateStudio("studioCopy.sfd5fb78ba29c"),
         items: [
-            { action: "align-left", label: "左对齐" },
-            { action: "align-center", label: "水平居中" },
-            { action: "align-right", label: "右对齐" },
-            { action: "align-top", label: "顶部对齐" },
-            { action: "align-middle", label: "垂直居中" },
-            { action: "align-bottom", label: "底部对齐" },
+            { action: "align-left", label: translateStudio("studioCopy.s2bd74486069f") },
+            { action: "align-center", label: translateStudio("studioCopy.s428bb5fc8d89") },
+            { action: "align-right", label: translateStudio("studioCopy.s331c711e0660") },
+            { action: "align-top", label: translateStudio("studioCopy.sa6648b5b7ad4") },
+            { action: "align-middle", label: translateStudio("studioCopy.sf8e151e9f087") },
+            { action: "align-bottom", label: translateStudio("studioCopy.sf809ff81a8ac") },
         ],
     },
     {
-        label: "分布",
+        label: translateStudio("studioCopy.s2af5889db487"),
         items: [
-            { action: "distribute-horizontal", label: "水平等距" },
-            { action: "distribute-vertical", label: "垂直等距" },
+            { action: "distribute-horizontal", label: translateStudio("studioCopy.s588afd3fbbee") },
+            { action: "distribute-vertical", label: translateStudio("studioCopy.s1275fa512a5b") },
         ],
     },
     {
-        label: "排列",
+        label: translateStudio("studioCopy.s70473d8ed97e"),
         items: [
-            { action: "grid", label: "网格排列" },
-            { action: "masonry", label: "瀑布流排列" },
-            { action: "row", label: "横向排成一行" },
-            { action: "column", label: "纵向排成一列" },
+            { action: "grid", label: translateStudio("studioCopy.s2c2f52fdded7") },
+            { action: "masonry", label: translateStudio("studioCopy.s5672d3829708") },
+            { action: "row", label: translateStudio("studioCopy.s4056b70bc179") },
+            { action: "column", label: translateStudio("studioCopy.sfba2dc1d760c") },
         ],
     },
 ];
@@ -83,41 +84,51 @@ export function CommerceArrangeMenu({
             label: group.label,
             children: group.items.map(({ action, label }) => {
                 const minimum = commerceArrangeMinimum(action);
-                return { key: action, label: count < minimum ? `${label}（至少 ${minimum} 张）` : label, disabled: count < minimum };
+                return { key: action, label: count < minimum ? translateStudio("studioCopy.s99135e037793", { p0: label, p1: minimum }) : label, disabled: count < minimum };
             }),
         })),
         { type: "divider" as const },
-        { key: "reset", label: "恢复默认位置" },
+        { key: "reset", label: translateStudio("studioCopy.sdb96771fdccc") },
     ];
     const available = frame.width - leftInset - rightInset - EDGE * 2;
     return (
-        <div ref={bar} className="commerce-arrange-bar" role="group" aria-label="多图操作" data-compact={available < 620 || undefined} data-canvas-no-zoom style={{ left: center, top, maxWidth: Math.max(180, available) }}>
-            <span className="commerce-selection-count">已选 {count} 张</span>
+        <div
+            ref={bar}
+            className="commerce-arrange-bar"
+            role="group"
+            aria-label={translateStudio("studioCopy.s4140fc743ee5")}
+            data-compact={available < 620 || undefined}
+            data-canvas-no-zoom
+            style={{ left: center, top, maxWidth: Math.max(180, available) }}
+        >
+            <span className="commerce-selection-count">
+                {translateStudio("studioCopy.s7ecf1cde6486")} {count} {translateStudio("studioCopy.sf56a049fcc23")}
+            </span>
             <Dropdown trigger={["click"]} placement="bottom" menu={{ items, onClick: ({ key }) => onArrange(key as CommerceArrangeAction) }}>
-                <button type="button" aria-haspopup="menu" aria-label={`对齐排布已选的 ${count} 张图片`}>
-                    对齐排布
+                <button type="button" aria-haspopup="menu" aria-label={translateStudio("studioCopy.s02f1315706a3", { p0: count })}>
+                    {translateStudio("studioCopy.s8286175f5e68")}
                     <ChevronDown size={13} aria-hidden="true" />
                 </button>
             </Dropdown>
             <button type="button" onClick={onDownload} disabled={!onDownload}>
                 <Download size={14} />
-                导出 ZIP
+                {translateStudio("studioCopy.s226c75227d0d")}
             </button>
             {[
-                ["裁剪", Crop],
-                ["多图融合", Images],
-                ["AI 抠图", Scissors],
-                ["智能延展", Maximize2],
+                [translateStudio("studioCopy.s184506303bf5"), Crop],
+                [translateStudio("studioCopy.s8ff863b1fda0"), Images],
+                [translateStudio("studioCopy.s9c4113d3698f"), Scissors],
+                [translateStudio("studioCopy.s4f895cb27e0f"), Maximize2],
             ].map(([label, Icon]) => {
                 const ToolIcon = Icon as typeof Crop;
                 return (
-                    <button key={label as string} type="button" disabled title={`${label}功能即将开放`}>
+                    <button key={label as string} type="button" disabled title={translateStudio("studioCopy.s4cfad2ac930a", { p0: label })}>
                         <ToolIcon size={14} />
                         <span>{label as string}</span>
                     </button>
                 );
             })}
-            <button type="button" onClick={onClear} aria-label="取消选择" title="取消选择">
+            <button type="button" onClick={onClear} aria-label={translateStudio("studioCopy.s74966e20df2e")} title={translateStudio("studioCopy.s74966e20df2e")}>
                 <X size={14} />
             </button>
         </div>

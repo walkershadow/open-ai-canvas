@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { App, Button, Input, InputNumber, Select } from "antd";
@@ -47,20 +48,20 @@ const MAX_FILE_BYTES = 40 * 1024 * 1024;
 /** 从画布“交给短剧自动制作”带来的预填内容；canvasId 是创建后要关联的原画布（已关联项目的画布不带）。 */
 type DramaCreatePrefill = { name?: string; sourceFormat?: DramaSourceFormat; text: string; canvasId?: string };
 const RATIOS = [
-    { value: "9:16", label: "竖屏 9:16", w: 9, h: 16 },
-    { value: "16:9", label: "横屏 16:9", w: 16, h: 9 },
-    { value: "1:1", label: "方形 1:1", w: 12, h: 12 },
+    { value: "9:16", label: translateStudio("studioCopy.sc4775d30ee58"), w: 9, h: 16 },
+    { value: "16:9", label: translateStudio("studioCopy.s41dd299714f0"), w: 16, h: 9 },
+    { value: "1:1", label: translateStudio("studioCopy.s18db531f4347"), w: 12, h: 12 },
 ];
-const LANGUAGES = ["中文普通话", "粤语", "英语", "日语"];
+const LANGUAGES = [translateStudio("studioCopy.se76f1ee615ba"), translateStudio("studioCopy.s3b0aa680e2b6"), translateStudio("studioCopy.sd1648bacbc16"), translateStudio("studioCopy.s3a944ddb3868")];
 const REVIEW_MODES: Array<{ value: DramaReviewMode; title: string; detail: string }> = [
-    { value: "sample", title: "先看样片，满意后全剧自动", detail: "先做完第 1 集成片，请你确认一次画风、角色和声线，之后所有集自动跑到成片。" },
-    { value: "every", title: "每集确认提示词", detail: "每集生成视频前停下来，等你审阅各剧情段的视频提示词与参考图。" },
-    { value: "auto", title: "全自动", detail: "不打断，直接从小说跑到成片，可随时在制作台修改重做。" },
+    { value: "sample", title: translateStudio("studioCopy.s7c772029264f"), detail: translateStudio("studioCopy.sea1962df55b4") },
+    { value: "every", title: translateStudio("studioCopy.sf4fd536b2805"), detail: translateStudio("studioCopy.s12654e8cd3cf") },
+    { value: "auto", title: translateStudio("studioCopy.s8ca6d1cb260c"), detail: translateStudio("studioCopy.sccf2f3ebed66") },
 ];
-const CAPABILITY_LABEL: Record<DramaCapability, string> = { text: "默认文本", image: "默认图片", video: "剧情段视频" };
+const CAPABILITY_LABEL: Record<DramaCapability, string> = { text: translateStudio("studioCopy.s77f2438b8552"), image: translateStudio("studioCopy.s6f10af9918f8"), video: translateStudio("studioCopy.sbb8d21452a8c") };
 const EPISODE_MODES: Array<{ value: DramaEpisodeMode; title: string; detail: string }> = [
-    { value: "chapter", title: "按章分集", detail: "按章节顺序固定分集，默认每章一集，也可以每 2–12 章合成一集；可以只放第 1 集，之后在制作台追加。单章不超过 1.2 万字。" },
-    { value: "auto", title: "整本导入，自动分集", detail: "由模型按剧情把章节规划成集（可合并或拆分章节），适合一次导入整本小说；章节多时耗时更长。" },
+    { value: "chapter", title: translateStudio("studioCopy.seddb1c87d215"), detail: translateStudio("studioCopy.s4f6cbd1fc46d") },
+    { value: "auto", title: translateStudio("studioCopy.s6f4a25c54079"), detail: translateStudio("studioCopy.sfb0385a53728") },
 ];
 
 export default function DramaCreatePage() {
@@ -201,21 +202,21 @@ export default function DramaCreatePage() {
     const loadText = (text: string, fileName?: string) => {
         const result = analyzeNovel(text, { perEpisode });
         if (!result.chapters.length) {
-            message.error("没有读取到正文，请检查文件内容");
+            message.error(translateStudio("studioCopy.s3e089216c9d6"));
             return;
         }
         setSourceText(text);
         setBudgetCredits(null);
         if (fileName && !name) setName(titleFromFileName(fileName));
-        if (!fileName && !name) setName(result.chapters[0]?.title.slice(0, 20) || "未命名短剧");
+        if (!fileName && !name) setName(result.chapters[0]?.title.slice(0, 20) || translateStudio("studioCopy.s6da0a057c31f"));
     };
     const loadFile = async (file: File) => {
         if (!/\.(txt|md|markdown)$/i.test(file.name)) {
-            message.warning("目前支持 TXT 与 Markdown 文件");
+            message.warning(translateStudio("studioCopy.s8991ca13459a"));
             return;
         }
         if (file.size > MAX_FILE_BYTES) {
-            message.warning("文件超过 40MB，请拆分后上传");
+            message.warning(translateStudio("studioCopy.s23784b850888"));
             return;
         }
         loadText(decodeNovelText(await file.arrayBuffer()), file.name);
@@ -314,14 +315,14 @@ export default function DramaCreatePage() {
                 navigate(`/projects/${summary.project.id}`, { replace: true });
                 return;
             }
-            message.success("已保存为草稿，可在作品列表里继续编辑");
+            message.success(translateStudio("studioCopy.sc40234a899e0"));
             // 新建的草稿换成草稿地址，再次保存时替换同一个草稿而不是再建一个。
             if (!draftId) {
                 hydratedRef.current = summary.project.id;
                 navigate(`/projects/new?draft=${encodeURIComponent(summary.project.id)}`, { replace: true });
             }
         },
-        onError: (error) => message.error(error instanceof ApiError || error instanceof Error ? error.message : "创建失败"),
+        onError: (error) => message.error(error instanceof ApiError || error instanceof Error ? error.message : translateStudio("studioCopy.s7e6a71efbf63")),
     });
     const tooLong = longSelected > 0 || Boolean(oversizedGroup);
     // 草稿不要求模型齐全（服务端只在开工时检查），但画幅与续接方式仍会被服务端校验；分辨率给不出时按模型默认。
@@ -332,10 +333,15 @@ export default function DramaCreatePage() {
     const issues = useMemo(() => {
         if (!analysis) return [];
         const list: Array<{ key: string; message: string; blocking: boolean }> = analysis.issues.filter((issue) => issue.kind !== "too_long").map((issue) => ({ key: issue.kind, message: issue.message, blocking: false }));
-        const limit = `${EPISODE_SOURCE_CHARS / 10_000} 万字`;
-        if (longSelected) list.push({ key: "too_long_selected", message: `选中的 ${longSelected} ${perEpisode && chaptersPerEpisode === 1 ? "集" : "章"}原文超过 ${limit}，请用“第 N 集”标题拆开，或先取消选中`, blocking: true });
+        const limit = translateStudio("studioCopy.s5ffdb64644d4", { p0: EPISODE_SOURCE_CHARS / 10_000 });
+        if (longSelected)
+            list.push({
+                key: "too_long_selected",
+                message: translateStudio("studioCopy.s30e4e173b7c0", { p0: longSelected, p1: perEpisode && chaptersPerEpisode === 1 ? translateStudio("studioCopy.s5bbadd8f8c4f") : translateStudio("studioCopy.s7b5a5d75887b"), p2: limit }),
+                blocking: true,
+            });
         const longReserved = longChapters.length - longSelected;
-        if (longReserved) list.push({ key: "too_long_reserved", message: `另有 ${longReserved} 章原文超过 ${limit}，暂未选中；加入制作前需要拆开`, blocking: false });
+        if (longReserved) list.push({ key: "too_long_reserved", message: translateStudio("studioCopy.sb09b9a8d3330", { p0: longReserved, p1: limit }), blocking: false });
         return list;
     }, [analysis, chaptersPerEpisode, longChapters.length, longSelected, perEpisode]);
     const chapterItems = useMemo(
@@ -363,9 +369,14 @@ export default function DramaCreatePage() {
         return (
             <WorkspacePage fluid scroll={false}>
                 {draftQuery.isError ? (
-                    <WorkspaceErrorState title="草稿不可用" description={draftQuery.error instanceof Error ? draftQuery.error.message : "草稿不存在或已开始制作"} actionLabel="返回作品列表" onRetry={() => navigate("/projects")} />
+                    <WorkspaceErrorState
+                        title={translateStudio("studioCopy.s068428025087")}
+                        description={draftQuery.error instanceof Error ? draftQuery.error.message : translateStudio("studioCopy.s744eadb6b115")}
+                        actionLabel={translateStudio("studioCopy.s8788e9474888")}
+                        onRetry={() => navigate("/projects")}
+                    />
                 ) : (
-                    <WorkspaceLoadingState label="正在打开草稿" />
+                    <WorkspaceLoadingState label={translateStudio("studioCopy.s11a048e3089f")} />
                 )}
             </WorkspacePage>
         );
@@ -377,9 +388,9 @@ export default function DramaCreatePage() {
                 <div className="drama-root drama-compose-empty">
                     <header className="drama-compose-head">
                         <Link to="/projects">
-                            <Button type="text" shape="circle" icon={<ArrowLeft className="size-4" />} aria-label="返回作品列表" />
+                            <Button type="text" shape="circle" icon={<ArrowLeft className="size-4" />} aria-label={translateStudio("studioCopy.s8788e9474888")} />
                         </Link>
-                        <h1>新建短剧</h1>
+                        <h1>{translateStudio("studioCopy.s3d4fe6d68928")}</h1>
                     </header>
                     <div className="drama-compose-formats">
                         <SourceFormatPicker value={sourceFormat} onChange={setSourceFormat} row />
@@ -399,13 +410,13 @@ export default function DramaCreatePage() {
                                     autoFocus
                                     value={pasteText}
                                     onChange={(event) => setPasteText(event.target.value)}
-                                    placeholder={`${SOURCE_FORMAT_LABEL[sourceFormat].placeholder}\n\n包含“第一章 / 第1集 / Chapter 1”这类标题时会自动拆分；${sourceFormat === "novel" ? "" : "每个标题就是一集，"}也可以只放第 1 集，之后在制作台逐集追加。`}
+                                    placeholder={translateStudio("studioCopy.s442b1aa1dc0b", { p0: SOURCE_FORMAT_LABEL[sourceFormat].placeholder, p1: sourceFormat === "novel" ? "" : translateStudio("studioCopy.s24a4e6859c59") })}
                                     autoSize={{ minRows: 14, maxRows: 24 }}
                                 />
                                 <div className="flex justify-end gap-2">
-                                    <Button onClick={() => setPasteMode(false)}>取消</Button>
+                                    <Button onClick={() => setPasteMode(false)}>{translateStudio("studioCopy.s2cd0f3be8738")}</Button>
                                     <Button type="primary" disabled={!pasteText.trim()} onClick={() => loadText(pasteText)}>
-                                        解析正文
+                                        {translateStudio("studioCopy.s90ebc7055d44")}
                                     </Button>
                                 </div>
                             </div>
@@ -414,20 +425,32 @@ export default function DramaCreatePage() {
                                 <span className="drama-drop-icon">
                                     <BookOpenText className="size-7" />
                                 </span>
-                                <h2>拖入{SOURCE_FORMAT_LABEL[sourceFormat].title}文件，剩下的交给流水线</h2>
+                                <h2>
+                                    {translateStudio("studioCopy.sfa9f41cac019")}
+                                    {SOURCE_FORMAT_LABEL[sourceFormat].title}
+                                    {translateStudio("studioCopy.sb34d58d677eb")}
+                                </h2>
                                 <p>
-                                    TXT 或 Markdown，自动识别 GBK / UTF-8 编码与“第 N 章 / 第 N 集”标题。可以只放第 1 集，做完再在制作台追加下一集；
-                                    {sourceFormat === "novel" ? "引号里的对白会逐字保留为台词。" : "台词逐字保留，不会被改写。"}
+                                    {translateStudio("studioCopy.s19eafdf26472")}
+                                    {sourceFormat === "novel" ? translateStudio("studioCopy.s2e8d7cf8e563") : translateStudio("studioCopy.sc7bd76c9be25")}
                                 </p>
                                 <Button type="primary" size="large" icon={<FileUp className="size-4" />} onClick={() => fileInputRef.current?.click()}>
-                                    选择{SOURCE_FORMAT_LABEL[sourceFormat].title}文件
+                                    {translateStudio("studioCopy.sc11330b85234")}
+                                    {SOURCE_FORMAT_LABEL[sourceFormat].title}
+                                    {translateStudio("studioCopy.s39932f24fe11")}
                                 </Button>
                                 <button type="button" className="drama-link inline-flex items-center gap-1" onClick={() => setPasteMode(true)}>
                                     <ClipboardPaste className="size-3.5" />
-                                    没有文件？直接粘贴
+                                    {translateStudio("studioCopy.s3bb943ca31da")}
                                 </button>
                                 <div className="drama-drop-steps">
-                                    {[sourceFormat === "storyboard" ? "导入分镜" : "解析分集", "建立角色、道具与场景", sourceFormat === "novel" ? "改编剧本与段提示词" : "拆镜与段提示词", "按剧情段生成视频", "合成成片"].map((step, index) => (
+                                    {[
+                                        sourceFormat === "storyboard" ? translateStudio("studioCopy.s9c592c7a85e1") : translateStudio("studioCopy.s6455e790de41"),
+                                        translateStudio("studioCopy.sc5e020c7a33c"),
+                                        sourceFormat === "novel" ? translateStudio("studioCopy.sa7979a9e94b2") : translateStudio("studioCopy.sa3a49f72f77e"),
+                                        translateStudio("studioCopy.s6cb7b2f0dcce"),
+                                        translateStudio("studioCopy.sbb20bd429856"),
+                                    ].map((step, index) => (
                                         <span key={step}>
                                             <b>{index + 1}</b>
                                             {step}
@@ -460,11 +483,11 @@ export default function DramaCreatePage() {
                 <aside className="drama-compose-novel">
                     <header className="drama-compose-head">
                         <Link to="/projects">
-                            <Button type="text" shape="circle" icon={<ArrowLeft className="size-4" />} aria-label="返回作品列表" />
+                            <Button type="text" shape="circle" icon={<ArrowLeft className="size-4" />} aria-label={translateStudio("studioCopy.s8788e9474888")} />
                         </Link>
-                        <h1>{draftId ? "编辑草稿" : "新建短剧"}</h1>
+                        <h1>{draftId ? translateStudio("studioCopy.s9d0eedd99d2b") : translateStudio("studioCopy.s3d4fe6d68928")}</h1>
                         <Button size="small" type="text" className="!ml-auto" onClick={reset}>
-                            换素材
+                            {translateStudio("studioCopy.s1e2b12fb35a8")}
                         </Button>
                     </header>
                     <div className="drama-stats">
@@ -473,15 +496,15 @@ export default function DramaCreatePage() {
                                 {formatCount(selectedIndexes.length)}
                                 {reservedCount ? <small className="drama-stat-total"> / {formatCount(analysis.chapters.length)}</small> : null}
                             </div>
-                            <div className="drama-stat-label">{perEpisode ? "选中段落" : "选中章节"}</div>
+                            <div className="drama-stat-label">{perEpisode ? translateStudio("studioCopy.sdd959b977190") : translateStudio("studioCopy.s845e5159e41a")}</div>
                         </div>
                         <div className="drama-stat">
                             <div className="drama-stat-value">{formatCount(selectedWords)}</div>
-                            <div className="drama-stat-label">字</div>
+                            <div className="drama-stat-label">{translateStudio("studioCopy.sc55038b272b1")}</div>
                         </div>
                         <div className="drama-stat">
                             <div className="drama-stat-value">{estimate && selectedIndexes.length ? `≈${estimate.episodes}` : "—"}</div>
-                            <div className="drama-stat-label">集</div>
+                            <div className="drama-stat-label">{translateStudio("studioCopy.s5bbadd8f8c4f")}</div>
                         </div>
                     </div>
                     {issues.length ? (
@@ -495,29 +518,27 @@ export default function DramaCreatePage() {
                         </div>
                     ) : null}
                     <ChapterPickList items={chapterItems} selected={selection} onChange={(next) => setPicked({ source: analysis, chapters: next })} previewIndex={previewIndex} onPreview={setPreviewIndex} />
-                    <p className="drama-chapter-pick-note">
-                        {reservedCount ? `只改编选中的章节，资产也只从这些章节提取；其余 ${formatCount(reservedCount)} 章原文会一起保存，之后在制作台“原著章节”里继续加入。` : "全部章节都会加入制作。长篇可以先只选前几章，确认效果后再在制作台继续加入。"}
-                    </p>
+                    <p className="drama-chapter-pick-note">{reservedCount ? translateStudio("studioCopy.s6adf2625345a", { p0: formatCount(reservedCount) }) : translateStudio("studioCopy.s5eadd24a9622")}</p>
                 </aside>
 
                 {/* 中：风格与审阅，下方原文预览 */}
                 <main className="drama-compose-main thin-scrollbar">
                     <section>
                         <div className="drama-section-title">
-                            <h2>素材与分集</h2>
-                            <span>{sourceFormat === "novel" ? "引号里的对白逐字保留为台词，不会被改写" : "剧本与分镜每个标题就是一集，台词逐字保留"}</span>
+                            <h2>{translateStudio("studioCopy.s2d566ed0b16d")}</h2>
+                            <span>{sourceFormat === "novel" ? translateStudio("studioCopy.s76696f06b3f7") : translateStudio("studioCopy.s7cac90c63222")}</span>
                         </div>
                         <div className="grid gap-3">
                             <SourceFormatPicker value={sourceFormat} onChange={setSourceFormat} row />
                             {sourceFormat === "novel" ? (
-                                <div className="drama-media-modes is-row is-two" role="radiogroup" aria-label="分集方式">
+                                <div className="drama-media-modes is-row is-two" role="radiogroup" aria-label={translateStudio("studioCopy.sb2435b0eb2c1")}>
                                     {EPISODE_MODES.map((mode) => (
                                         <button key={mode.value} type="button" role="radio" aria-checked={chapterMode === mode.value} className="drama-media-mode" onClick={() => setChapterMode(mode.value)}>
                                             <span className="drama-radio" />
                                             <span>
                                                 <strong>
                                                     {mode.title}
-                                                    {mode.value === "chapter" ? <em>推荐</em> : null}
+                                                    {mode.value === "chapter" ? <em>{translateStudio("studioCopy.s1452deafc6d9")}</em> : null}
                                                 </strong>
                                                 <span>{mode.detail}</span>
                                             </span>
@@ -530,7 +551,7 @@ export default function DramaCreatePage() {
                                     value={groupSize}
                                     onChange={setGroupSize}
                                     chapterCount={analysis.chapters.length}
-                                    error={oversizedGroup ? `${oversizedGroup.label}合计 ${formatCount(oversizedGroup.chars)} 字，每集原文不超过 ${formatCount(EPISODE_GROUP_CHARS)} 字，请减少每集章数` : undefined}
+                                    error={oversizedGroup ? translateStudio("studioCopy.s198715c82349", { p0: oversizedGroup.label, p1: formatCount(oversizedGroup.chars), p2: formatCount(EPISODE_GROUP_CHARS) }) : undefined}
                                 />
                             ) : null}
                         </div>
@@ -538,8 +559,8 @@ export default function DramaCreatePage() {
                     <DramaStylePicker value={styleId} onChange={setStyleId} disabled={create.isPending} />
                     <section>
                         <div className="drama-section-title">
-                            <h2>文字步骤</h2>
-                            <span>每一步可以单独设置思考意图、文本模型和写作技能；思考档位按实际使用模型归一</span>
+                            <h2>{translateStudio("studioCopy.sf074a508d315")}</h2>
+                            <span>{translateStudio("studioCopy.s78b321ef0923")}</span>
                         </div>
                         <DramaTextSteps
                             models={resolvedModels}
@@ -552,27 +573,33 @@ export default function DramaCreatePage() {
                     </section>
                     <section>
                         <div className="drama-section-title">
-                            <h2>参考图</h2>
-                            <span>参考图是每个镜头保持人物一致的锚点；角色、道具、场景可以用不同的图片模型与分辨率，开工后也能在设置里改</span>
+                            <h2>{translateStudio("canvasPage.connection.referenceImage")}</h2>
+                            <span>{translateStudio("studioCopy.s2083238c8106")}</span>
                         </div>
                         <div className="grid gap-3">
                             <DramaAssetImageModels models={resolvedModels} onModelsChange={(patch) => setModels((current) => ({ ...current, ...patch }))} assets={assets} onAssetsChange={setAssetDraft} />
-                            <AssetSchemePicker value={assets} onChange={setAssetDraft} sample={{ style: style?.prompt || "", characterName: "主角", sceneName: "主场景" }} layout="compact" imageModel={imageOption} />
+                            <AssetSchemePicker
+                                value={assets}
+                                onChange={setAssetDraft}
+                                sample={{ style: style?.prompt || "", characterName: translateStudio("studioCopy.sffe5afc5549f"), sceneName: translateStudio("studioCopy.sb3c2ecb2fd1b") }}
+                                layout="compact"
+                                imageModel={imageOption}
+                            />
                         </div>
                     </section>
                     <section>
                         <div className="drama-section-title">
-                            <h2>分镜规则</h2>
-                            <span>决定剧情段多长、段内镜头节奏、台词密度、表演与运镜</span>
+                            <h2>{translateStudio("studioCopy.scff64d1df754")}</h2>
+                            <span>{translateStudio("studioCopy.sb4160ac31c72")}</span>
                         </div>
                         <StoryboardRules value={storyboard} onChange={setStoryboard} episodeSeconds={episodeSeconds} maxVideoSeconds={videoOption?.maxVideoSeconds} videoModelLabel={resolvedModels?.video?.label} />
                     </section>
                     <section>
                         <div className="drama-section-title">
-                            <h2>审阅方式</h2>
-                            <span>只在关键点打断你</span>
+                            <h2>{translateStudio("studioCopy.s0d3a35ab8ea0")}</h2>
+                            <span>{translateStudio("studioCopy.sabf9efda2936")}</span>
                         </div>
-                        <div className="drama-review-modes" role="radiogroup" aria-label="审阅方式">
+                        <div className="drama-review-modes" role="radiogroup" aria-label={translateStudio("studioCopy.s0d3a35ab8ea0")}>
                             {REVIEW_MODES.map((mode) => (
                                 <button key={mode.value} type="button" role="radio" aria-checked={reviewMode === mode.value} className="drama-review-mode" onClick={() => setReviewMode(mode.value)}>
                                     <span className="drama-radio" />
@@ -588,7 +615,11 @@ export default function DramaCreatePage() {
                         <section className="drama-compose-preview">
                             <div className="drama-section-title">
                                 <h2>{previewChapter.title}</h2>
-                                <span>原文预览 · {formatCount(previewChapter.words)} 字</span>
+                                <span>
+                                    {translateStudio("studioCopy.se9ccdc5ec40e")}
+                                    {formatCount(previewChapter.words)}
+                                    {translateStudio("studioCopy.sc55038b272b1")}
+                                </span>
                             </div>
                             <div className="drama-compose-text thin-scrollbar">
                                 {previewChapter.text.slice(0, 6000)}
@@ -602,12 +633,12 @@ export default function DramaCreatePage() {
                 <aside className="drama-compose-side">
                     <div className="drama-compose-side-scroll thin-scrollbar">
                         <label className="block">
-                            <div className="drama-option-label">作品名称</div>
-                            <Input size="large" value={name} maxLength={80} onChange={(event) => setName(event.target.value)} placeholder="作品名称" />
+                            <div className="drama-option-label">{translateStudio("studioCopy.s35c086955049")}</div>
+                            <Input size="large" value={name} maxLength={80} onChange={(event) => setName(event.target.value)} placeholder={translateStudio("studioCopy.s35c086955049")} />
                         </label>
                         <div>
-                            <div className="drama-option-label">画幅</div>
-                            <div className="drama-ratio-group" role="group" aria-label="画幅">
+                            <div className="drama-option-label">{translateStudio("studioCopy.s9b7a0bf8b525")}</div>
+                            <div className="drama-ratio-group" role="group" aria-label={translateStudio("studioCopy.s9b7a0bf8b525")}>
                                 {RATIOS.map((ratio) => (
                                     <button key={ratio.value} type="button" className="drama-ratio" aria-pressed={aspectRatio === ratio.value} onClick={() => setAspectRatio(ratio.value)}>
                                         <span className="drama-ratio-shape" style={{ width: ratio.w, height: ratio.h }} />
@@ -618,24 +649,24 @@ export default function DramaCreatePage() {
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div className="block">
-                                <div className="drama-option-label">单集时长</div>
+                                <div className="drama-option-label">{translateStudio("studioCopy.se2880b26fb73")}</div>
                                 <EpisodeDurationInput value={episodeSeconds} onChange={setEpisodeSeconds} />
                             </div>
                             <label className="block">
-                                <div className="drama-option-label">对白语言</div>
+                                <div className="drama-option-label">{translateStudio("studioCopy.sf195d8a24591")}</div>
                                 <Select className="w-full" value={language} onChange={setLanguage} options={LANGUAGES.map((value) => ({ value, label: value }))} />
                             </label>
                         </div>
                         <div>
-                            <div className="drama-option-label">生成节奏</div>
-                            <div className="drama-media-modes" role="radiogroup" aria-label="生成节奏">
+                            <div className="drama-option-label">{translateStudio("studioCopy.s18317b0d6746")}</div>
+                            <div className="drama-media-modes" role="radiogroup" aria-label={translateStudio("studioCopy.s18317b0d6746")}>
                                 {(Object.keys(MEDIA_MODE_LABEL) as DramaMediaMode[]).map((mode) => (
                                     <button key={mode} type="button" role="radio" aria-checked={mediaMode === mode} className="drama-media-mode" onClick={() => setMediaMode(mode)}>
                                         <span className="drama-radio" />
                                         <span>
                                             <strong>
                                                 {MEDIA_MODE_LABEL[mode].title}
-                                                {mode === "manual" ? <em>推荐</em> : null}
+                                                {mode === "manual" ? <em>{translateStudio("studioCopy.s1452deafc6d9")}</em> : null}
                                             </strong>
                                             <span>{MEDIA_MODE_LABEL[mode].detail}</span>
                                         </span>
@@ -644,8 +675,8 @@ export default function DramaCreatePage() {
                             </div>
                         </div>
                         <div>
-                            <div className="drama-option-label">段落衔接</div>
-                            <div className="drama-media-modes" role="radiogroup" aria-label="段落衔接">
+                            <div className="drama-option-label">{translateStudio("studioCopy.s3656248ae83b")}</div>
+                            <div className="drama-media-modes" role="radiogroup" aria-label={translateStudio("studioCopy.s3656248ae83b")}>
                                 {(Object.keys(VIDEO_CONTINUITY_LABEL) as DramaVideoContinuity[]).map((mode) => (
                                     <button key={mode} type="button" role="radio" aria-checked={videoContinuity === mode} className="drama-media-mode" onClick={() => setVideoContinuity(mode)}>
                                         <span className="drama-radio" />
@@ -658,15 +689,15 @@ export default function DramaCreatePage() {
                             </div>
                             {tailFrameProblem ? (
                                 <p className="drama-cfg-note" role="alert">
-                                    当前视频模型不支持图生视频，无法尾帧续接；请改用并行出片或换模型。
+                                    {translateStudio("studioCopy.s7bfab741960e")}
                                 </p>
                             ) : null}
                         </div>
-                        <section className="drama-compose-models" aria-label="制作模型">
+                        <section className="drama-compose-models" aria-label={translateStudio("studioCopy.s3909481ae334")}>
                             <div className="drama-compose-models-head">
                                 <Cpu className="size-4 text-[var(--workspace-accent)]" />
-                                <strong>制作模型</strong>
-                                <span>{catalogQuery.isLoading ? "正在读取可用模型…" : "已自动选好，可按需更换"}</span>
+                                <strong>{translateStudio("studioCopy.s3909481ae334")}</strong>
+                                <span>{catalogQuery.isLoading ? translateStudio("studioCopy.s51d0ae6de08e") : translateStudio("studioCopy.s17b7f61e136d")}</span>
                             </div>
                             {(Object.keys(CAPABILITY_LABEL) as DramaCapability[]).map((capability) => (
                                 <div key={capability} className="drama-compose-model-row">
@@ -677,7 +708,7 @@ export default function DramaCreatePage() {
                                         showPrice={false}
                                         aspectRatio={aspectRatio}
                                         value={resolvedModels?.[capability]}
-                                        placeholder={`选择${CAPABILITY_LABEL[capability]}模型`}
+                                        placeholder={translateStudio("studioCopy.s9318be163367", { p0: CAPABILITY_LABEL[capability] })}
                                         onChange={(choice) => {
                                             setModels((current) => ({ ...current, [capability]: choice }));
                                             if (capability !== "video" || !catalogQuery.data) return;
@@ -690,69 +721,93 @@ export default function DramaCreatePage() {
                                 </div>
                             ))}
                             <div className="drama-compose-model-row">
-                                <span>视频分辨率</span>
+                                <span>{translateStudio("studioCopy.s458920ec58f7")}</span>
                                 <VideoResolutionField option={videoOption} value={videoResolution} onChange={setVideoResolution} />
                             </div>
                             {videoRatioProblem ? (
                                 <p className="drama-cfg-note" role="alert">
-                                    当前视频模型{videoRatioProblem}，请换模型或改画幅。
+                                    {translateStudio("studioCopy.se7e533183789")}
+                                    {videoRatioProblem}
+                                    {translateStudio("studioCopy.se6c29cbe1718")}
                                 </p>
                             ) : null}
                             {videoResolutionProblem ? (
                                 <p className="drama-cfg-note">
-                                    当前视频模型{videoResolutionProblem}，实际按模型默认{videoOption?.defaultVideoResolution ? ` ${formatVideoResolutionLabel(videoOption.defaultVideoResolution)}` : ""}出片。
+                                    {translateStudio("studioCopy.se7e533183789")}
+                                    {videoResolutionProblem}
+                                    {translateStudio("studioCopy.s300ea4ba2ddb")}
+                                    {videoOption?.defaultVideoResolution ? ` ${formatVideoResolutionLabel(videoOption.defaultVideoResolution)}` : ""}
+                                    {translateStudio("studioCopy.s6920912112fc")}
                                 </p>
                             ) : null}
-                            {videoOption?.generateAudio === false ? <p className="drama-cfg-note">当前视频模型不同步生成声音，剧情段视频没有对白与音效。</p> : null}
+                            {videoOption?.generateAudio === false ? <p className="drama-cfg-note">{translateStudio("studioCopy.s7675c1570691")}</p> : null}
                         </section>
                         <div className="drama-field">
                             <div className="drama-field-label">
-                                <span>预算上限</span>
-                                <small>留空或 0 为不限，达到后自动暂停</small>
+                                <span>{translateStudio("studioCopy.s6454a351fa4a")}</span>
+                                <small>{translateStudio("studioCopy.sf17309f63f8c")}</small>
                             </div>
-                            <InputNumber className="!w-full" min={0} precision={0} value={budgetCredits} onChange={(value) => setBudgetCredits(value ?? 0)} suffix="积分" aria-label="预算上限" />
+                            <InputNumber
+                                className="!w-full"
+                                min={0}
+                                precision={0}
+                                value={budgetCredits}
+                                onChange={(value) => setBudgetCredits(value ?? 0)}
+                                suffix={translateStudio("studioCopy.s10939f548645")}
+                                aria-label={translateStudio("studioCopy.s6454a351fa4a")}
+                            />
                         </div>
                         {unavailableCapabilities.length ? (
                             <p className="flex items-start gap-2 text-[var(--fs-tiny)] leading-5 text-[var(--status-error)]">
                                 <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-                                还没有可用的{unavailableCapabilities.map((capability) => CAPABILITY_LABEL[capability]).join("、")}模型，请联系管理员在后台开通。
+                                {translateStudio("studioCopy.s83fd382e4103")}
+                                {unavailableCapabilities.map((capability) => CAPABILITY_LABEL[capability]).join("、")}
+                                {translateStudio("studioCopy.sbfff2e708ff1")}
                             </p>
                         ) : null}
                         {noFittingVideo ? (
                             <p className="flex items-start gap-2 text-[var(--fs-tiny)] leading-5 text-[var(--status-error)]">
                                 <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-                                {videoContinuity === "tail_frame" ? `没有能按 ${aspectRatio} 尾帧续接出片的视频模型，请换画幅、改用并行出片或联系管理员。` : `没有能按 ${aspectRatio} 出片的视频模型，请换画幅或联系管理员。`}
+                                {videoContinuity === "tail_frame" ? translateStudio("studioCopy.sfdb2bdd20a6b", { p0: aspectRatio }) : translateStudio("studioCopy.s15250e977dc7", { p0: aspectRatio })}
                             </p>
                         ) : null}
                     </div>
                     <footer className="drama-compose-launch">
                         <div className="drama-compose-estimate">
                             <div>
-                                <b>{estimate ? `${estimate.episodes} 集` : "—"}</b>
-                                <span>约 {estimate?.durationMinutes ?? "—"} 分钟</span>
+                                <b>{estimate ? translateStudio("studioCopy.sf4bc7e7a6009", { p0: estimate.episodes }) : "—"}</b>
+                                <span>
+                                    {translateStudio("studioCopy.s5890c084b931")}
+                                    {estimate?.durationMinutes ?? "—"}
+                                    {translateStudio("studioCopy.sbd957bc497aa")}
+                                </span>
                             </div>
                             <div>
                                 <b>{estimate ? formatCount(estimate.shots) : "—"}</b>
-                                <span>镜头</span>
+                                <span>{translateStudio("studioCopy.sbec5dd6e9068")}</span>
                             </div>
-                            <div title={estimate?.priced ? `预计积分 ${formatCredits(estimate.minMicrocredits)}–${formatCredits(estimate.maxMicrocredits)}` : undefined}>
+                            <div title={estimate?.priced ? translateStudio("studioCopy.s930770783c1c", { p0: formatCredits(estimate.minMicrocredits), p1: formatCredits(estimate.maxMicrocredits) }) : undefined}>
                                 <b className="is-wrap">{estimate?.priced ? `${formatCredits(estimate.minMicrocredits)}–${formatCredits(estimate.maxMicrocredits)}` : "—"}</b>
-                                <span>预计积分</span>
+                                <span>{translateStudio("studioCopy.sc3ed5be07e18")}</span>
                             </div>
                         </div>
                         {mediaMode === "manual" ? (
-                            <div className="text-[var(--fs-tiny)] text-foreground/50">开工只消耗文本模型费用；剧本、设定与段提示词确认后，再逐集生成参考图与视频</div>
+                            <div className="text-[var(--fs-tiny)] text-foreground/50">{translateStudio("studioCopy.sdb9628732d72")}</div>
                         ) : reviewMode === "sample" && estimate?.priced ? (
-                            <div className="text-[var(--fs-tiny)] text-foreground/50">先做第 1 集样片，约 {formatCredits(estimate.sampleMicrocredits)} 积分，确认后再跑全剧</div>
+                            <div className="text-[var(--fs-tiny)] text-foreground/50">
+                                {translateStudio("studioCopy.s4c8d474203fd")}
+                                {formatCredits(estimate.sampleMicrocredits)}
+                                {translateStudio("studioCopy.s1f5670342b29")}
+                            </div>
                         ) : null}
                         {estimate?.note ? <div className="text-[var(--fs-micro)] text-foreground/40">{estimate.note}</div> : null}
-                        {!selectedIndexes.length ? <div className="text-[var(--fs-tiny)] text-[var(--status-error)]">请至少选择 1 章</div> : null}
+                        {!selectedIndexes.length ? <div className="text-[var(--fs-tiny)] text-[var(--status-error)]">{translateStudio("studioCopy.s5cd8e92b80fd")}</div> : null}
                         <Button type="primary" size="large" block icon={<Play className="size-4" />} disabled={!canStart} loading={create.isPending && create.variables === true} onClick={() => create.mutate(true)}>
-                            {mediaMode === "manual" ? "开始改编剧本与分镜" : "开始自动制作"}
-                            {reservedCount && selectedIndexes.length ? `（${formatCount(selectedIndexes.length)} 章）` : ""}
+                            {mediaMode === "manual" ? translateStudio("studioCopy.sfcf3b51986b9") : translateStudio("studioCopy.sa87a50bae318")}
+                            {reservedCount && selectedIndexes.length ? translateStudio("studioCopy.sb2d6cd6587c6", { p0: formatCount(selectedIndexes.length) }) : ""}
                         </Button>
                         <Button size="large" block disabled={!canSaveDraft} loading={create.isPending && create.variables === false} onClick={() => create.mutate(false)}>
-                            保存为草稿
+                            {translateStudio("studioCopy.s99e3d8a58fc3")}
                         </Button>
                     </footer>
                 </aside>

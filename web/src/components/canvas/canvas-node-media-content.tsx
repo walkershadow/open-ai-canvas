@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 画布节点的媒体内容：图片、视频、音频的预览、懒加载与失活占位。
 //
 // 视频只有在进入视口且被激活时才加载真实播放地址（useNearViewport / useVideoPlaybackUrl），
@@ -82,10 +83,10 @@ export function EmptyImageContent({ node, theme, isBatchRoot, batchCount, batchP
                     <div className="truncate text-xs font-medium" title={node.metadata?.characterName || node.title} style={{ color: theme.node.muted }}>
                         {node.metadata?.characterName || node.title}
                     </div>
-                    <div className="mt-1 text-[var(--fs-tiny)] tracking-[0.12em] opacity-50">多视角参考 · 待生成</div>
+                    <div className="mt-1 text-[var(--fs-tiny)] tracking-[0.12em] opacity-50">{translateStudio("studioCopy.s3531848c3c17")}</div>
                 </div>
             ) : (
-                <span className="text-[var(--fs-tiny)] tracking-[0.18em] opacity-50">空图片节点</span>
+                <span className="text-[var(--fs-tiny)] tracking-[0.18em] opacity-50">{translateStudio("studioCopy.sa83b2741a932")}</span>
             )}
         </div>
     );
@@ -161,7 +162,7 @@ export function VideoNodeContent({ node, theme, mediaActive = false, onMediaPlay
         };
     }, [node.id, node.metadata?.naturalHeight, node.metadata?.naturalWidth, subtitleEntries.length, updateMediaNode, url]);
 
-    if (!node.metadata?.content && !node.metadata?.storageKey) return <EmptyMediaContent icon={<Video className="size-7 opacity-35" />} label="空视频节点" color={theme.node.placeholder} />;
+    if (!node.metadata?.content && !node.metadata?.storageKey) return <EmptyMediaContent icon={<Video className="size-7 opacity-35" />} label={translateStudio("studioCopy.s4bdc00de70bf")} color={theme.node.placeholder} />;
     if (!mediaActive) return <InactiveVideoPreview node={node} theme={theme} onPlay={() => onMediaPlayRequest?.(node.id)} />;
 
     const sourceRatio = (videoSize?.width || node.metadata?.naturalWidth || node.width) / Math.max(1, videoSize?.height || node.metadata?.naturalHeight || node.height);
@@ -175,7 +176,7 @@ export function VideoNodeContent({ node, theme, mediaActive = false, onMediaPlay
             {preview ? (
                 <CanvasVideoPreviewImage
                     node={node}
-                    alt={`${node.title || "视频"} 静态预览`}
+                    alt={translateStudio("studioCopy.s8eae14d499b1", { p0: node.title || translateStudio("studioCopy.sc20f7618d330") })}
                     loading="eager"
                     decoding="sync"
                     draggable={false}
@@ -184,7 +185,7 @@ export function VideoNodeContent({ node, theme, mediaActive = false, onMediaPlay
                     fallback={<Video className="size-7 text-white/40" />}
                 />
             ) : !url || loading ? (
-                <MediaLoadingState icon={<LoaderCircle className="size-5 animate-spin" />} label={loading ? "正在加载视频" : "视频资源不可用"} />
+                <MediaLoadingState icon={<LoaderCircle className="size-5 animate-spin" />} label={loading ? translateStudio("studioCopy.sdd32e8d069da") : translateStudio("studioCopy.s29e9fe037a89")} />
             ) : null}
             {url ? (
                 <div className={`relative z-[1] transition-opacity duration-150 ${videoReady ? "opacity-100" : "opacity-0"}`} style={{ width: fitWidth, height: Math.round(fitHeight) }}>
@@ -192,7 +193,7 @@ export function VideoNodeContent({ node, theme, mediaActive = false, onMediaPlay
                         key={playerKey}
                         src={url}
                         mimeType={node.metadata?.mimeType}
-                        title={node.title || "视频"}
+                        title={node.title || translateStudio("studioCopy.sc20f7618d330")}
                         hasAudio={inferVideoHasAudio(node.metadata)}
                         autoPlay
                         preload="metadata"
@@ -222,7 +223,7 @@ export function inferVideoHasAudio(metadata: CanvasNodeData["metadata"]): boolea
 }
 
 export function AudioNodeContent({ node, theme }: CanvasNodeContentProps) {
-    if (!node.metadata?.content && !node.metadata?.storageKey) return <EmptyMediaContent icon={<Music2 className="size-7 opacity-35" />} label="空音频节点" color={theme.node.placeholder} />;
+    if (!node.metadata?.content && !node.metadata?.storageKey) return <EmptyMediaContent icon={<Music2 className="size-7 opacity-35" />} label={translateStudio("studioCopy.s60e5da4257e6")} color={theme.node.placeholder} />;
     return <CanvasAudioPlayer node={node} theme={theme} />;
 }
 
@@ -316,7 +317,7 @@ export function InactiveVideoPreview({ node, theme, onPlay }: Pick<CanvasNodeCon
                 {hasPersistedPreview ? (
                     <CanvasVideoPreviewImage
                         node={node}
-                        alt={`${node.title || "视频"} 静态预览`}
+                        alt={translateStudio("studioCopy.s8eae14d499b1", { p0: node.title || translateStudio("studioCopy.sc20f7618d330") })}
                         loading="lazy"
                         decoding="sync"
                         draggable={false}
@@ -325,16 +326,28 @@ export function InactiveVideoPreview({ node, theme, onPlay }: Pick<CanvasNodeCon
                         fallback={<Video className="size-7 text-white/40" />}
                     />
                 ) : (
-                    <img src={localPreviewUrl} alt={`${node.title || "视频"} 静态预览`} loading="lazy" decoding="sync" draggable={false} className="pointer-events-none size-full select-none object-contain" />
+                    <img
+                        src={localPreviewUrl}
+                        alt={translateStudio("studioCopy.s8eae14d499b1", { p0: node.title || translateStudio("studioCopy.sc20f7618d330") })}
+                        loading="lazy"
+                        decoding="sync"
+                        draggable={false}
+                        className="pointer-events-none size-full select-none object-contain"
+                    />
                 )}
-                <VideoPreviewPlayButton title={node.title || "视频"} onPlay={onPlay} />
+                <VideoPreviewPlayButton title={node.title || translateStudio("studioCopy.sc20f7618d330")} onPlay={onPlay} />
             </div>
         );
     }
     return (
         <div ref={previewRef} className="group/video-preview relative size-full">
-            <InactiveMediaCard icon={<Video className="size-7" />} title={node.title || "视频"} hint={hydrating ? "正在生成首帧" : nearViewport ? "点击播放视频" : "进入视口后加载首帧"} theme={theme} />
-            <VideoPreviewPlayButton title={node.title || "视频"} onPlay={onPlay} />
+            <InactiveMediaCard
+                icon={<Video className="size-7" />}
+                title={node.title || translateStudio("studioCopy.sc20f7618d330")}
+                hint={hydrating ? translateStudio("studioCopy.sad9980aec503") : nearViewport ? translateStudio("studioCopy.s42b33ea859f4") : translateStudio("studioCopy.s8406c35396ed")}
+                theme={theme}
+            />
+            <VideoPreviewPlayButton title={node.title || translateStudio("studioCopy.sc20f7618d330")} onPlay={onPlay} />
         </div>
     );
 }
@@ -345,8 +358,8 @@ export function VideoPreviewPlayButton({ title, onPlay }: { title: string; onPla
             type="button"
             className="canvas-video-preview-play absolute left-1/2 top-1/2 z-[var(--node-z-overlay)] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full backdrop-blur"
             style={{ color: "var(--canvas-card-media-chip-ink, var(--color-neutral-0))" }}
-            aria-label={`播放 ${title}`}
-            title="播放视频"
+            aria-label={translateStudio("studioCopy.s98d833447be1", { p0: title })}
+            title={translateStudio("studioCopy.s327c57c8b406")}
             onPointerDown={(event) => event.stopPropagation()}
             onMouseDown={(event) => event.stopPropagation()}
             onClick={(event) => {
@@ -589,12 +602,16 @@ export function ImageContent({
                 />
                 {node.metadata?.imageLayerGroup?.incomplete ? (
                     <div role="status" className="absolute bottom-2 left-2 right-2 rounded bg-black/75 px-2 py-1 text-xs text-amber-300">
-                        部分合成：{node.metadata.imageLayerGroup.incomplete.completed}/{node.metadata.imageLayerGroup.incomplete.total} 层已通过{node.metadata.imageLayerGroup.incomplete.missingBackground ? "，缺少完整背景" : ""}，展开可查看并重试失败层
+                        {translateStudio("studioCopy.sc8106b402b1a")}
+                        {node.metadata.imageLayerGroup.incomplete.completed}/{node.metadata.imageLayerGroup.incomplete.total}
+                        {translateStudio("studioCopy.sbdcd1a2cab41")}
+                        {node.metadata.imageLayerGroup.incomplete.missingBackground ? translateStudio("studioCopy.s5c3e92900683") : ""}
+                        {translateStudio("studioCopy.s2685a4e81fb9")}
                     </div>
                 ) : null}
                 {node.metadata?.imageLayerGroup?.compositeStatus === "updating" || node.metadata?.imageLayerGroup?.compositeStatus === "error" ? (
                     <div role="status" className="absolute inset-0 grid place-items-center bg-black/60 p-4 text-center text-xs text-white">
-                        {node.metadata.imageLayerGroup.compositeStatus === "updating" ? "正在更新合成图…" : node.metadata.imageLayerGroup.compositeError || "合成图更新失败，请在图层管理中重试"}
+                        {node.metadata.imageLayerGroup.compositeStatus === "updating" ? translateStudio("studioCopy.s24e4ebb44b09") : node.metadata.imageLayerGroup.compositeError || translateStudio("studioCopy.sf276f5c99fd0")}
                     </div>
                 ) : null}
             </div>
@@ -694,7 +711,7 @@ export function RetainedCanvasImage({
                 // 即使新地址与旧地址相同也重试（失败的解码不会被缓存）。
                 const access = await getResourceAccess(resourceKey, "display", "original", "", { forceRefresh: true });
                 const originalURL = resolveResourceAccessURL(access.url);
-                if (!originalURL) throw new Error("资源访问地址为空");
+                if (!originalURL) throw new Error(translateStudio("studioCopy.s413da0463740"));
                 const original = await attempt(originalURL);
                 if (isCurrent()) show(original, originalURL, { width: access.originalWidth, height: access.originalHeight });
             } catch (error) {
@@ -741,13 +758,13 @@ export function RetainedCanvasImage({
             {currentDisplayedSrc ? (
                 <span className="canvas-image-reveal-sweep" aria-hidden="true" style={{ "--canvas-gen-surface": theme.node.fill } as CSSProperties} />
             ) : loading || preparing ? (
-                <span className="canvas-image-skeleton" data-active={downloading ? "true" : undefined} role="status" aria-label="正在载入图片" style={surfaceStyle}>
-                    {slowIdentity === identity ? <span className="canvas-image-state-hint">图片较大，仍在加载</span> : null}
+                <span className="canvas-image-skeleton" data-active={downloading ? "true" : undefined} role="status" aria-label={translateStudio("studioCopy.sfacec40ad268")} style={surfaceStyle}>
+                    {slowIdentity === identity ? <span className="canvas-image-state-hint">{translateStudio("studioCopy.s85659fd4706b")}</span> : null}
                 </span>
             ) : failed ? (
                 <div className="canvas-image-state" data-state="error" role="alert" style={surfaceStyle}>
                     <ImageOff className="canvas-image-state-icon" aria-hidden="true" />
-                    <span className="canvas-image-state-label">图片暂时无法显示</span>
+                    <span className="canvas-image-state-label">{translateStudio("studioCopy.sd41b4607b05c")}</span>
                     <button
                         type="button"
                         data-canvas-no-zoom
@@ -760,7 +777,7 @@ export function RetainedCanvasImage({
                         }}
                     >
                         <RotateCw aria-hidden="true" />
-                        重新加载
+                        {translateStudio("studioCopy.s7bdd5ce1e298")}
                     </button>
                 </div>
             ) : (
@@ -862,7 +879,7 @@ export function BatchPreviewImage({ node }: { node: CanvasNodeData }) {
     const { url } = useNodeResourceUrl(node, nearViewport);
     return (
         <div ref={ref} className="h-full w-full overflow-hidden rounded-[inherit]">
-            {url ? <img src={url} alt={`子图预览：${node.title}`} className="h-full w-full object-contain" draggable={false} /> : null}
+            {url ? <img src={url} alt={translateStudio("studioCopy.sc61685e01da5", { p0: node.title })} className="h-full w-full object-contain" draggable={false} /> : null}
         </div>
     );
 }

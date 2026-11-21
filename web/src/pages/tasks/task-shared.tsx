@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Coins, FileText, Image as ImageIcon, Video, type LucideIcon } from "lucide-react";
 
 import { CONTENT_MODERATION_ERROR_CODE, generationErrorMessage, isContentModerationError } from "@/lib/generation-error";
@@ -70,8 +71,8 @@ export function TaskStatusPill({ task, className = "" }: { task: GenerationTask;
 
 export function taskMediaKind(task: GenerationTask): "text" | "image" | "video" {
     const value = `${task.type} ${task.operation || ""}`.toLowerCase();
-    if (value.includes("video") || value.includes("视频")) return "video";
-    if (value.includes("image") || value.includes("图片") || value.includes("画面")) return "image";
+    if (value.includes("video") || value.includes(translateStudio("studioCopy.sc20f7618d330"))) return "video";
+    if (value.includes("image") || value.includes(translateStudio("studioCopy.sd24c10d37db0")) || value.includes(translateStudio("studioCopy.sd051df30a636"))) return "image";
     return "text";
 }
 

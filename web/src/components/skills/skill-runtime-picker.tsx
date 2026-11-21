@@ -1,3 +1,4 @@
+import { skillDisplayText } from "@/lib/studio-display-text";
 import { useEffect, useMemo, useState } from "react";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
 import { useUserStore } from "@/stores/use-user-store";
@@ -59,7 +60,7 @@ export function SkillRuntimePicker({
     useEffect(() => {
         if (hydrated && !allowed && value.length) onChange([]);
     }, [allowed, hydrated, onChange, value]);
-    const options = useMemo(() => skills.map((skill) => ({ value: skill.skillId, label: skill.skillName, title: skill.description })), [skills]);
+    const options = useMemo(() => skills.map((skill) => ({ value: skill.skillId, label: skillDisplayText(skill), title: skillDisplayText(skill, "description") })), [skills]);
     const maxSkills = SKILL_RUNTIME_PROFILES[profile].maxSkills;
 
     if (!allowed) return null;

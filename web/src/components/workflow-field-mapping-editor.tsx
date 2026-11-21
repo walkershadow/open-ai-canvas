@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Collapse, Input, InputNumber, Tag } from "antd";
 import { Tooltip } from "@/components/ui/base/tooltip";
 import { useMemo, useState } from "react";
@@ -12,39 +13,39 @@ import { EmptyState } from "@/components/ui/product/empty-state";
 import { Select } from "@/components/ui/base/select";
 
 const sourceOptions = [
-    { label: "保留工作流默认值", value: "" },
-    { label: "任务提示词", value: "prompt" },
-    { label: "系统提示词", value: "systemPrompt" },
-    { label: "参考图片", value: "referenceImage" },
-    { label: "参考视频", value: "referenceVideo" },
-    { label: "参考音频", value: "referenceAudio" },
-    { label: "蒙版", value: "mask" },
-    { label: "画面尺寸", value: "size" },
-    { label: "画面宽高比", value: "aspectRatio" },
-    { label: "画面宽度", value: "width" },
-    { label: "画面高度", value: "height" },
-    { label: "生成数量", value: "count" },
-    { label: "生成质量", value: "quality" },
-    { label: "透明背景", value: "transparentBackground" },
-    { label: "视频时长", value: "videoSeconds" },
-    { label: "视频质量", value: "vquality" },
-    { label: "视频生成音频", value: "videoGenerateAudio" },
-    { label: "视频水印", value: "videoWatermark" },
-    { label: "音色", value: "audioVoice" },
-    { label: "音频格式", value: "audioFormat" },
-    { label: "音频语速", value: "audioSpeed" },
-    { label: "音频指令", value: "audioInstructions" },
+    { label: translateStudio("studioCopy.sa964a3553a8f"), value: "" },
+    { label: translateStudio("studioCopy.s2a9377adb168"), value: "prompt" },
+    { label: translateStudio("studioCopy.s0894b78b866e"), value: "systemPrompt" },
+    { label: translateStudio("studioCopy.s0b04d17d6729"), value: "referenceImage" },
+    { label: translateStudio("studioCopy.s6ae00de796e0"), value: "referenceVideo" },
+    { label: translateStudio("studioCopy.s244b7fda3072"), value: "referenceAudio" },
+    { label: translateStudio("studioCopy.se7c802f4a183"), value: "mask" },
+    { label: translateStudio("studioCopy.sb55f9fb9bf32"), value: "size" },
+    { label: translateStudio("studioCopy.sed31e78c8c6f"), value: "aspectRatio" },
+    { label: translateStudio("studioCopy.s84329bda25df"), value: "width" },
+    { label: translateStudio("studioCopy.s2ed18b182917"), value: "height" },
+    { label: translateStudio("studioCopy.s1e3c56a9a4ca"), value: "count" },
+    { label: translateStudio("studioCopy.sfd5c73a0f56d"), value: "quality" },
+    { label: translateStudio("studioCopy.sccaf5558456e"), value: "transparentBackground" },
+    { label: translateStudio("studioCopy.s271665640dc3"), value: "videoSeconds" },
+    { label: translateStudio("studioCopy.scdc9578bcf99"), value: "vquality" },
+    { label: translateStudio("studioCopy.sbe6eb54f48ea"), value: "videoGenerateAudio" },
+    { label: translateStudio("studioCopy.sd1a9217423eb"), value: "videoWatermark" },
+    { label: translateStudio("studioCopy.s6ab9d2bde92c"), value: "audioVoice" },
+    { label: translateStudio("studioCopy.s13d2e4730757"), value: "audioFormat" },
+    { label: translateStudio("studioCopy.se3fb1edeb285"), value: "audioSpeed" },
+    { label: translateStudio("studioCopy.s0f9c8ba5f58f"), value: "audioInstructions" },
 ] as const;
 
 const fieldTypeOptions = [
-    { label: "文本", value: "TEXT" },
-    { label: "数字", value: "NUMBER" },
-    { label: "滑块", value: "SLIDER" },
-    { label: "开关", value: "BOOLEAN" },
-    { label: "下拉", value: "SELECT" },
-    { label: "图片", value: "IMAGE" },
-    { label: "视频", value: "VIDEO" },
-    { label: "音频", value: "AUDIO" },
+    { label: translateStudio("studioCopy.sdd81861811e5"), value: "TEXT" },
+    { label: translateStudio("studioCopy.sc16ec9274e9d"), value: "NUMBER" },
+    { label: translateStudio("studioCopy.sa7c3e94cbb35"), value: "SLIDER" },
+    { label: translateStudio("studioCopy.s92d9be0a0e94"), value: "BOOLEAN" },
+    { label: translateStudio("studioCopy.s2d57905608fe"), value: "SELECT" },
+    { label: translateStudio("studioCopy.sd24c10d37db0"), value: "IMAGE" },
+    { label: translateStudio("studioCopy.sc20f7618d330"), value: "VIDEO" },
+    { label: translateStudio("studioCopy.s296c632ec857"), value: "AUDIO" },
 ] as const;
 
 type WorkflowFieldMappingEditorProps = {
@@ -67,30 +68,36 @@ export function WorkflowFieldMappingEditor({ fields, onChange, disabled = false 
     };
 
     if (!fields.length) {
-        return <EmptyState size="compact" description="尚未发现可配置字段，请先拉取工作流参数" />;
+        return <EmptyState size="compact" description={translateStudio("studioCopy.s0b0105b1edf5")} />;
     }
 
     return (
         <div className="workflow-field-mapping-editor space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-foreground/60">
-                    共 {fields.length} 个字段，已开启 {enabledCount} 个。字段调整会立即保存到当前工作流。
+                    {translateStudio("studioCopy.s76e547a8fa54")} {fields.length} {translateStudio("studioCopy.sc230d2bbf518")} {enabledCount} {translateStudio("studioCopy.s3175e2c3fc99")}
                 </p>
                 <div className="flex flex-wrap items-center gap-1">
                     <Button type="text" size="small" icon={<Power className="size-3.5" />} disabled={disabled || enabledControllableCount === controllableFields.length} onClick={() => updateAllFields(true)}>
-                        开启全部
+                        {translateStudio("studioCopy.sdadb732fb9cd")}
                     </Button>
                     <Button type="text" size="small" danger icon={<PowerOff className="size-3.5" />} disabled={disabled || enabledControllableCount === 0} onClick={() => updateAllFields(false)}>
-                        关闭全部
+                        {translateStudio("studioCopy.s2e8456bb7d65")}
                     </Button>
-                    <ToolButton size="sm" icon={<ListFilter />} active={showOnlyEnabled} label={showOnlyEnabled ? "显示全部" : "仅显示已开启"} onClick={() => setShowOnlyEnabled((current) => !current)} />
+                    <ToolButton
+                        size="sm"
+                        icon={<ListFilter />}
+                        active={showOnlyEnabled}
+                        label={showOnlyEnabled ? translateStudio("studioCopy.s84941ac6e844") : translateStudio("studioCopy.s941b0478a8eb")}
+                        onClick={() => setShowOnlyEnabled((current) => !current)}
+                    />
                 </div>
             </div>
             <Collapse
                 size="small"
                 items={visibleFields.map(({ field, index }) => {
                     const source = String(field.source || "");
-                    const sourceLabel = sourceOptions.find((item) => item.value === source)?.label || source || "保留工作流默认值";
+                    const sourceLabel = sourceOptions.find((item) => item.value === source)?.label || source || translateStudio("studioCopy.sa964a3553a8f");
                     const enabled = field.enabled !== false;
                     const fieldType = workflowEditorFieldType(field);
                     const numeric = fieldType === "NUMBER" || fieldType === "SLIDER";
@@ -99,7 +106,14 @@ export function WorkflowFieldMappingEditor({ fields, onChange, disabled = false 
                     const safeToOverride = field.safeToOverride !== false;
                     const fieldDisabled = disabled || !enabled || !safeToOverride;
                     const configurationError = workflowFieldConfigurationError(field);
-                    const roleLabel = field.role === "prompt" ? "提示词" : field.role === "media" ? "素材" : field.role === "internal" ? "内部参数" : "业务参数";
+                    const roleLabel =
+                        field.role === "prompt"
+                            ? translateStudio("studioCopy.s4b47dbae97ba")
+                            : field.role === "media"
+                              ? translateStudio("studioCopy.s9af69965f173")
+                              : field.role === "internal"
+                                ? translateStudio("studioCopy.s42f5b646aeed")
+                                : translateStudio("studioCopy.sc01d12e0dade");
                     return {
                         key: field.id || `${field.nodeId}::${field.fieldName}::${index}`,
                         label: (
@@ -112,33 +126,39 @@ export function WorkflowFieldMappingEditor({ fields, onChange, disabled = false 
                                 </Tooltip>
                                 <Tag className="ml-auto shrink-0">{sourceLabel}</Tag>
                                 <Tag color={safeToOverride ? undefined : "error"} className="shrink-0">
-                                    {safeToOverride ? roleLabel : "禁止覆盖"}
+                                    {safeToOverride ? roleLabel : translateStudio("studioCopy.s98313f330113")}
                                 </Tag>
                             </div>
                         ),
                         extra: (
                             <span onClick={(event) => event.stopPropagation()}>
-                                <Switch size="sm" checked={enabled} disabled={disabled || !safeToOverride} aria-label={`启用字段 ${field.label || field.fieldName}`} onChange={(checked) => updateField(index, { enabled: checked })} />
+                                <Switch
+                                    size="sm"
+                                    checked={enabled}
+                                    disabled={disabled || !safeToOverride}
+                                    aria-label={translateStudio("studioCopy.scc69b13e3fea", { p0: field.label || field.fieldName })}
+                                    onChange={(checked) => updateField(index, { enabled: checked })}
+                                />
                             </span>
                         ),
                         children: (
                             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                                 <label className="grid gap-1 text-xs text-foreground/60">
-                                    显示名称
+                                    {translateStudio("studioCopy.sa98585871c53")}
                                     <Input value={field.label || ""} disabled={fieldDisabled} placeholder={field.fieldName} onChange={(event) => updateField(index, { label: event.target.value })} />
                                 </label>
                                 <label className="grid gap-1 text-xs text-foreground/60">
-                                    参数类型
+                                    {translateStudio("studioCopy.se59a65d4513f")}
                                     <Select value={fieldType} disabled={fieldDisabled} options={fieldTypeOptions.map((item) => ({ ...item }))} onChange={(value) => updateField(index, { fieldType: value })} />
                                 </label>
                                 <label className="grid gap-1 text-xs text-foreground/60">
-                                    输入来源
+                                    {translateStudio("studioCopy.s166b3e9f0b51")}
                                     <Select showSearch value={source} disabled={fieldDisabled} options={sourceOptions.map((item) => ({ ...item }))} optionFilterProp="label" onChange={(value) => updateField(index, sourcePatch(field, value))} />
                                 </label>
                                 {fieldType === "SELECT" || choices.length || presetOptions.length ? (
                                     <label className="grid gap-1 text-xs text-foreground/60 md:col-span-2 lg:col-span-3">
                                         <span className="flex items-center justify-between gap-2">
-                                            <span>下拉选项（每行一个）</span>
+                                            <span>{translateStudio("studioCopy.s928be331af91")}</span>
                                             {presetOptions.length ? (
                                                 <Button
                                                     type="text"
@@ -147,7 +167,7 @@ export function WorkflowFieldMappingEditor({ fields, onChange, disabled = false 
                                                     disabled={fieldDisabled}
                                                     onClick={() => updateField(index, { fieldType: "SELECT", options: presetOptions, optionsSource: "preset" })}
                                                 >
-                                                    常用模板
+                                                    {translateStudio("studioCopy.s5585aae92cba")}
                                                 </Button>
                                             ) : null}
                                         </span>
@@ -163,15 +183,15 @@ export function WorkflowFieldMappingEditor({ fields, onChange, disabled = false 
                                 {numeric ? (
                                     <>
                                         <label className="grid gap-1 text-xs text-foreground/60">
-                                            最小值
+                                            {translateStudio("studioCopy.sb2dcdcfabb6a")}
                                             <InputNumber className="w-full" value={numberOrUndefined(field.min)} max={numberOrUndefined(field.max)} disabled={fieldDisabled} onChange={(value) => updateField(index, { min: value ?? undefined })} />
                                         </label>
                                         <label className="grid gap-1 text-xs text-foreground/60">
-                                            最大值
+                                            {translateStudio("studioCopy.s1e7a22820768")}
                                             <InputNumber className="w-full" value={numberOrUndefined(field.max)} min={numberOrUndefined(field.min)} disabled={fieldDisabled} onChange={(value) => updateField(index, { max: value ?? undefined })} />
                                         </label>
                                         <label className="grid gap-1 text-xs text-foreground/60">
-                                            步长
+                                            {translateStudio("studioCopy.s362b2d5a104a")}
                                             <InputNumber className="w-full" min={0.000001} value={numberOrUndefined(field.step)} disabled={fieldDisabled} onChange={(value) => updateField(index, { step: value ?? undefined })} />
                                         </label>
                                         {configurationError ? <div className="text-xs text-error md:col-span-2 lg:col-span-3">{configurationError}</div> : null}
@@ -179,7 +199,7 @@ export function WorkflowFieldMappingEditor({ fields, onChange, disabled = false 
                                 ) : null}
                                 {sourceUsesIndex(source) ? (
                                     <label className="grid gap-1 text-xs text-foreground/60">
-                                        {source === "referenceImage" ? "图片槽位" : source === "referenceVideo" ? "视频槽位" : "音频槽位"}
+                                        {source === "referenceImage" ? translateStudio("studioCopy.sa577287f7bf3") : source === "referenceVideo" ? translateStudio("studioCopy.s98007777e04b") : translateStudio("studioCopy.s38579814ac41")}
                                         <InputNumber
                                             className="w-full"
                                             min={1}
@@ -191,18 +211,18 @@ export function WorkflowFieldMappingEditor({ fields, onChange, disabled = false 
                                     </label>
                                 ) : null}
                                 <label className="flex items-center justify-between gap-3 text-xs text-foreground/60">
-                                    缺失时阻止生成
+                                    {translateStudio("studioCopy.s7bb4332c8824")}
                                     <Switch checked={field.required === true} disabled={fieldDisabled || !source} onChange={(required) => updateField(index, { required })} />
                                 </label>
                                 {fieldType === "NUMBER" ? (
                                     <label className="flex items-center justify-between gap-3 text-xs text-foreground/60">
-                                        每次随机数字
+                                        {translateStudio("studioCopy.s49af4b90b8db")}
                                         <Switch checked={field.randomEnabled === true} disabled={fieldDisabled || Boolean(source)} onChange={(randomEnabled) => updateField(index, { randomEnabled })} />
                                     </label>
                                 ) : null}
                                 {!source ? (
                                     <label className="grid gap-1 text-xs text-foreground/60 md:col-span-2 lg:col-span-3">
-                                        工作流默认值
+                                        {translateStudio("studioCopy.sa8fce87ccd66")}
                                         <DefaultValueInput field={field} disabled={fieldDisabled || field.randomEnabled === true} onChange={(fieldValue) => updateField(index, { fieldValue })} />
                                     </label>
                                 ) : null}
@@ -211,7 +231,7 @@ export function WorkflowFieldMappingEditor({ fields, onChange, disabled = false 
                     };
                 })}
             />
-            {showOnlyEnabled && !visibleFields.length ? <EmptyState size="compact" description="暂无已开启字段" /> : null}
+            {showOnlyEnabled && !visibleFields.length ? <EmptyState size="compact" description={translateStudio("studioCopy.sd5bf2cb2c532")} /> : null}
         </div>
     );
 }

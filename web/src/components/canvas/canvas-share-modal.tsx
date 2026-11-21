@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { App, Button, Input, Modal, Spin } from "antd";
 import { Copy, Link2, RefreshCw, Share2, Unlink } from "lucide-react";
@@ -14,7 +15,7 @@ export function CanvasShareModal({ projectId, open, onClose, beforeCreate }: { p
     const [expiresDays, setExpiresDays] = useState(0);
     const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
-    const shareUrl = useMemo(() => share.token ? `${window.location.origin}/share/canvas/${share.token}` : "", [share.token]);
+    const shareUrl = useMemo(() => (share.token ? `${window.location.origin}/share/canvas/${share.token}` : ""), [share.token]);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -22,7 +23,7 @@ export function CanvasShareModal({ projectId, open, onClose, beforeCreate }: { p
             const result = await getCanvasShare(projectId);
             setShare(result.share);
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "读取分享状态失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.sa3f7a60a282d"));
         } finally {
             setLoading(false);
         }
@@ -35,7 +36,7 @@ export function CanvasShareModal({ projectId, open, onClose, beforeCreate }: { p
     const copy = async (value = shareUrl) => {
         if (!value) return;
         await navigator.clipboard.writeText(value);
-        message.success("分享链接已复制");
+        message.success(translateStudio("studioCopy.s7c9e9d1aef5d"));
     };
 
     const create = async (rotate = false) => {
@@ -48,47 +49,78 @@ export function CanvasShareModal({ projectId, open, onClose, beforeCreate }: { p
             const url = result.share.token ? `${window.location.origin}/share/canvas/${result.share.token}` : "";
             await copy(url);
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "创建分享链接失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s04a085ec3246"));
         } finally {
             setSubmitting(false);
         }
     };
 
-    const revoke = () => modal.confirm({
-        title: "停止公开分享？",
-        content: "现有分享链接会立即失效，原画布内容不会被删除。",
-        okText: "停止分享",
-        okButtonProps: { danger: true },
-        cancelText: "取消",
-        onOk: async () => {
-            await deleteCanvasShare(projectId);
-            setShare({ enabled: false });
-            message.success("已停止分享");
-        },
-    });
+    const revoke = () =>
+        modal.confirm({
+            title: translateStudio("studioCopy.s61e57378f848"),
+            content: translateStudio("studioCopy.sb9f8348159ec"),
+            okText: translateStudio("studioCopy.s4498d7263368"),
+            okButtonProps: { danger: true },
+            cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
+            onOk: async () => {
+                await deleteCanvasShare(projectId);
+                setShare({ enabled: false });
+                message.success(translateStudio("studioCopy.s644c527673a3"));
+            },
+        });
 
     return (
-        <Modal title={<span className="inline-flex items-center gap-2"><Share2 className="size-4" />分享画布</span>} open={open} onCancel={onClose} footer={null} centered width={520} destroyOnHidden>
+        <Modal
+            title={
+                <span className="inline-flex items-center gap-2">
+                    <Share2 className="size-4" />
+                    {translateStudio("studioCopy.s855d4256037c")}
+                </span>
+            }
+            open={open}
+            onCancel={onClose}
+            footer={null}
+            centered
+            width={520}
+            destroyOnHidden
+        >
             <Spin spinning={loading}>
                 <div className="border-t pt-5" style={{ borderColor: theme.node.stroke }}>
                     <p className="mb-4 text-sm leading-6" style={{ color: theme.node.muted }}>
-                        获得链接的人无需登录即可查看。访客可拖动画布节点并临时添加节点，但刷新后会恢复，不能修改原画布或执行生成。
+                        {translateStudio("studioCopy.sf2ac94b1d3f2")}
                     </p>
                     {share.enabled && shareUrl ? (
                         <div className="space-y-4">
-                            <Input value={shareUrl} readOnly suffix={<Button type="text" className="!h-7 !w-7 !min-w-7 !p-0" icon={<Copy className="size-3.5" />} onClick={() => void copy()} aria-label="复制分享链接" />} />
+                            <Input value={shareUrl} readOnly suffix={<Button type="text" className="!h-7 !w-7 !min-w-7 !p-0" icon={<Copy className="size-3.5" />} onClick={() => void copy()} aria-label={translateStudio("studioCopy.s5466b8035adc")} />} />
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <span className="text-xs" style={{ color: theme.node.muted }}>{share.expiresAt ? `有效至 ${new Date(share.expiresAt).toLocaleString("zh-CN")}` : "长期有效，直至手动停止分享"}</span>
+                                <span className="text-xs" style={{ color: theme.node.muted }}>
+                                    {share.expiresAt ? translateStudio("studioCopy.s16a8c2d74618", { p0: new Date(share.expiresAt).toLocaleString("zh-CN") }) : translateStudio("studioCopy.se056bf82a610")}
+                                </span>
                                 <div className="flex gap-2">
-                                    <Button icon={<RefreshCw className="size-3.5" />} loading={submitting} onClick={() => void create(true)}>重新生成链接</Button>
-                                    <Button danger icon={<Unlink className="size-3.5" />} onClick={revoke}>停止分享</Button>
+                                    <Button icon={<RefreshCw className="size-3.5" />} loading={submitting} onClick={() => void create(true)}>
+                                        {translateStudio("studioCopy.s96dfc2897e42")}
+                                    </Button>
+                                    <Button danger icon={<Unlink className="size-3.5" />} onClick={revoke}>
+                                        {translateStudio("studioCopy.s4498d7263368")}
+                                    </Button>
                                 </div>
                             </div>
                         </div>
                     ) : (
                         <div className="flex items-center gap-2">
-                            <Select value={expiresDays} onChange={setExpiresDays} className="min-w-40" options={[{ value: 0, label: "长期有效" }, { value: 7, label: "7 天有效" }, { value: 30, label: "30 天有效" }]} />
-                            <Button type="primary" icon={<Link2 className="size-4" />} loading={submitting} onClick={() => void create(false)}>创建并复制链接</Button>
+                            <Select
+                                value={expiresDays}
+                                onChange={setExpiresDays}
+                                className="min-w-40"
+                                options={[
+                                    { value: 0, label: translateStudio("studioCopy.s824fe235445d") },
+                                    { value: 7, label: translateStudio("studioCopy.s66963305e88e") },
+                                    { value: 30, label: translateStudio("studioCopy.se24984333d2b") },
+                                ]}
+                            />
+                            <Button type="primary" icon={<Link2 className="size-4" />} loading={submitting} onClick={() => void create(false)}>
+                                {translateStudio("studioCopy.sa71bf6df7576")}
+                            </Button>
                         </div>
                     )}
                 </div>

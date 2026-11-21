@@ -946,6 +946,24 @@ describe("真实电商页面生命周期", () => {
         expect(paidSubmissions).toHaveLength(0);
     });
 
+    test("English analysis failures retain a retry action and preserve the original diagnostic", async () => {
+        const { useLocaleStore } = await import("../../src/stores/use-locale-store");
+        useLocaleStore.getState().setLocale("en-US");
+        try {
+            const saved = project({ ...draft, directionsTaskId: "failed-english-analysis" });
+            projects.set(saved.id, saved);
+            tasks.set("failed-english-analysis", { ...runningTask("failed-english-analysis"), status: "failed", error: "Original provider diagnostic" });
+            await render(`/ecommerce?project=${saved.id}`);
+            expect(host.textContent).toContain("Original provider diagnostic");
+            const retry = Array.from(host.querySelectorAll<HTMLButtonElement>("button")).find((button) => button.textContent?.trim() === "Try again");
+            expect(retry).toBeDefined();
+            expect(retry!.disabled).toBe(false);
+            expect(paidSubmissions).toHaveLength(0);
+        } finally {
+            useLocaleStore.getState().setLocale("zh-CN");
+        }
+    });
+
     test("返回项目时分析失败会恢复真实错误，旧参数结果不会覆盖新需求", async () => {
         const source = { ...draft, instruction: "原始需求" };
         const saved = project({ ...source, directionsTaskId: "failed-directions" });

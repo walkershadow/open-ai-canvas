@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { App, Button, Checkbox, Select } from "antd";
@@ -29,11 +30,11 @@ export function CastProjectImport({ projectId, currentCast, onClose, onImported 
         onSuccess: (result) => {
             onImported();
             if (result.imported) {
-                message.success(`已关联 ${result.imported} 项素材${result.skipped ? `，跳过 ${result.skipped} 项` : ""}`);
+                message.success(translateStudio("studioCopy.s0543d2c54975", { p0: result.imported, p1: result.skipped ? translateStudio("studioCopy.sba7a5fcf79c3", { p0: result.skipped }) : "" }));
                 onClose();
-            } else message.info("所选素材已关联或已有参考图，本次没有替换；需要替换时请勾选下方选项");
+            } else message.info(translateStudio("studioCopy.s34ff1e8fc590"));
         },
-        onError: (error) => message.error(error instanceof Error ? error.message : "关联素材失败"),
+        onError: (error) => message.error(error instanceof Error ? error.message : translateStudio("studioCopy.sad8bb22e2850")),
     });
     const changeSource = (id: string) => {
         setSourceProjectId(id);
@@ -48,23 +49,23 @@ export function CastProjectImport({ projectId, currentCast, onClose, onImported 
             return next;
         });
     const description = (item: DramaCast) => {
-        if (currentCast.some((target) => target.sourceProjectId === sourceProjectId && target.sourceCastId === item.id)) return replaceExisting ? "已关联，将按来源更新设定与参考图" : "已关联，重复选择会跳过";
+        if (currentCast.some((target) => target.sourceProjectId === sourceProjectId && target.sourceCastId === item.id)) return replaceExisting ? translateStudio("studioCopy.seda345245513") : translateStudio("studioCopy.s0b715f77509d");
         const matches = matchByName ? currentCast.filter((target) => !target.parentId && target.kind === item.kind && normalizeCastName(target.name) === normalizeCastName(item.name)) : [];
-        if (matches.length > 1) return "本作品有多个同名设定，请先区分名称";
-        if (!matches.length) return "作为新设定加入";
-        if (matches[0].imageResourceId && !replaceExisting) return "保留本作品已有参考图";
-        return replaceExisting && matches[0].imageResourceId ? "替换同名设定参考图，旧图保留版本" : "补全本作品同名设定";
+        if (matches.length > 1) return translateStudio("studioCopy.s91520f52901a");
+        if (!matches.length) return translateStudio("studioCopy.s6d68f96fae66");
+        if (matches[0].imageResourceId && !replaceExisting) return translateStudio("studioCopy.s09beda01c756");
+        return replaceExisting && matches[0].imageResourceId ? translateStudio("studioCopy.s72baa7d1a22a") : translateStudio("studioCopy.s9cf889a71a69");
     };
     return (
         <AppModal
             open
-            title="关联已有作品素材"
+            title={translateStudio("studioCopy.s2632b5ca0525")}
             rootClassName="drama-root"
             width={720}
             onCancel={() => !importAssets.isPending && onClose()}
             onOk={() => importAssets.mutate()}
-            okText={`关联 ${picked.length} 个设定`}
-            cancelText="取消"
+            okText={translateStudio("studioCopy.s92d64c948832", { p0: picked.length })}
+            cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
             confirmLoading={importAssets.isPending}
             okButtonProps={{ disabled: !picked.length || source.isFetching || source.isError }}
             cancelButtonProps={{ disabled: importAssets.isPending }}
@@ -72,10 +73,10 @@ export function CastProjectImport({ projectId, currentCast, onClose, onImported 
             closable={!importAssets.isPending}
         >
             <div className="drama-cast-form">
-                <p className="drama-editor-note">选择第一季或其他作品的角色、场景、道具；角色造型会一并带入。参考图直接复用，不重新生成。新作品可独立编辑，原作品保持不变。</p>
+                <p className="drama-editor-note">{translateStudio("studioCopy.s91c301624e7a")}</p>
                 <Select
-                    aria-label="素材来源作品"
-                    placeholder="选择来源作品，可输入作品名搜索"
+                    aria-label={translateStudio("studioCopy.s0307f6c68f0e")}
+                    placeholder={translateStudio("studioCopy.sd7eba8055c12")}
                     showSearch
                     filterOption={false}
                     onSearch={setSearch}
@@ -87,45 +88,53 @@ export function CastProjectImport({ projectId, currentCast, onClose, onImported 
                 />
                 {projects.isError ? (
                     <p role="alert">
-                        读取作品失败。
+                        {translateStudio("studioCopy.se3a01944a59d")}
                         <Button size="small" onClick={() => void projects.refetch()}>
-                            重试
+                            {translateStudio("studioCopy.sb8784c8dd563")}
                         </Button>
                     </p>
                 ) : null}
-                {projects.data?.hasMore ? <small className="drama-editor-note">作品较多，请输入名称缩小范围。</small> : null}
+                {projects.data?.hasMore ? <small className="drama-editor-note">{translateStudio("studioCopy.sbf04260ece1c")}</small> : null}
                 {sourceProjectId ? (
                     <>
                         {source.isPending ? (
-                            <p role="status">正在读取来源作品素材…</p>
+                            <p role="status">{translateStudio("studioCopy.sadca585742d4")}</p>
                         ) : source.isError ? (
                             <p role="alert">
-                                读取素材失败。
+                                {translateStudio("studioCopy.se288784940cf")}
                                 <Button size="small" onClick={() => void source.refetch()}>
-                                    重试
+                                    {translateStudio("studioCopy.sb8784c8dd563")}
                                 </Button>
                             </p>
                         ) : (
                             <>
                                 <div className="drama-editor-row">
-                                    <span>{bases.length} 个基础设定</span>
+                                    <span>
+                                        {bases.length}
+                                        {translateStudio("studioCopy.s410a9ab7a0d1")}
+                                    </span>
                                     <Button size="small" disabled={importAssets.isPending || !bases.length} onClick={() => setSelected(picked.length === bases.length ? new Set() : new Set(bases.map((item) => item.id)))}>
-                                        {picked.length === bases.length && bases.length ? "取消全选" : "全选"}
+                                        {picked.length === bases.length && bases.length ? translateStudio("studioCopy.sf4d4bae588c4") : translateStudio("studioCopy.s3a5040b68abf")}
                                     </Button>
                                 </div>
-                                <div className="drama-cast-import-list thin-scrollbar" role="group" aria-label="选择要关联的素材">
+                                <div className="drama-cast-import-list thin-scrollbar" role="group" aria-label={translateStudio("studioCopy.s00f83b463e10")}>
                                     {bases.map((item) => {
                                         const lookCount = source.data?.cast.filter((look) => look.parentId === item.id).length || 0;
                                         return (
                                             <div key={item.id} className="drama-cast-import-item">
-                                                <Checkbox aria-label={`关联${item.name}`} checked={selected.has(item.id)} disabled={importAssets.isPending} onChange={(event) => toggle(item.id, event.target.checked)} />
+                                                <Checkbox
+                                                    aria-label={translateStudio("studioCopy.scb74c0806b37", { p0: item.name })}
+                                                    checked={selected.has(item.id)}
+                                                    disabled={importAssets.isPending}
+                                                    onChange={(event) => toggle(item.id, event.target.checked)}
+                                                />
                                                 <span className="drama-cast-import-thumb">{item.imageResourceId ? <MediaThumb resourceId={item.imageResourceId} alt={item.name} /> : <Link2 className="size-5 opacity-40" />}</span>
                                                 <span className="drama-cast-import-description">
                                                     <strong>
                                                         {item.name}{" "}
                                                         <small>
                                                             {CAST_KIND_LABEL[item.kind]}
-                                                            {lookCount ? ` · ${lookCount} 套造型` : ""}
+                                                            {lookCount ? translateStudio("studioCopy.sa4d5ccebb13b", { p0: lookCount }) : ""}
                                                         </small>
                                                     </strong>
                                                     <small>{description(item)}</small>
@@ -133,7 +142,7 @@ export function CastProjectImport({ projectId, currentCast, onClose, onImported 
                                             </div>
                                         );
                                     })}
-                                    {!bases.length ? <p className="drama-editor-note">此作品还没有可关联的设定。</p> : null}
+                                    {!bases.length ? <p className="drama-editor-note">{translateStudio("studioCopy.sab7acab91359")}</p> : null}
                                 </div>
                             </>
                         )}
@@ -147,12 +156,12 @@ export function CastProjectImport({ projectId, currentCast, onClose, onImported 
                         setReplaceExisting(false);
                     }}
                 >
-                    匹配本作品中同类型、同名称的设定，缺少的设定新增
+                    {translateStudio("studioCopy.sacda02e7dc4b")}
                 </Checkbox>
                 <Checkbox checked={replaceExisting} disabled={!matchByName || importAssets.isPending} onChange={(event) => setReplaceExisting(event.target.checked)}>
-                    替换同名设定已有的参考图，旧图保留在版本记录中
+                    {translateStudio("studioCopy.s04471744aa4a")}
                 </Checkbox>
-                <p className="drama-editor-note">造型的适用章节会重置，请按本季剧情重新设置。导入不会自动启动生成；重复关联同一来源素材不会创建副本。</p>
+                <p className="drama-editor-note">{translateStudio("studioCopy.sa32238cfcc67")}</p>
             </div>
         </AppModal>
     );

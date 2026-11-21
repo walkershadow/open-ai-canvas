@@ -1,3 +1,5 @@
+import { studioDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { useId, useState } from "react";
 import { App, Button, Checkbox, Input, Select } from "antd";
 import { ChevronDown, Search } from "lucide-react";
@@ -85,10 +87,10 @@ export function MCPConnectionEditor({
             const tested = await testMCPConnection(scope, next.id);
             acceptConnection(tested);
             setRequiresTest(false);
-            message.success(tested.tools.length ? `连接成功，已发现 ${tested.tools.length} 个工具，请选择后启用` : "连接成功，服务暂未提供工具");
+            message.success(tested.tools.length ? translateStudio("studioCopy.s38536236762a", { p0: tested.tools.length }) : translateStudio("studioCopy.sbe43f43a0c8a"));
         } catch (cause) {
-            const reason = cause instanceof Error ? cause.message : "连接检测失败";
-            setError(saved ? `配置已保存，检测失败：${reason}。可在此修改配置或重试检测。` : reason);
+            const reason = cause instanceof Error ? cause.message : translateStudio("studioCopy.s976fbf0b5862");
+            setError(saved ? translateStudio("studioCopy.se5bff9a0e4d0", { p0: reason }) : reason);
         } finally {
             setSaving(false);
             setTesting(false);
@@ -101,7 +103,7 @@ export function MCPConnectionEditor({
         try {
             toolPolicies = scope === "platform" ? parseMCPToolPolicies(policyTexts, draft.allowedTools, enabled) : {};
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "请检查工具参数限制");
+            setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s510ed4b44ae4"));
             return;
         }
         const input = { ...draft, enabled, toolPolicies };
@@ -115,10 +117,10 @@ export function MCPConnectionEditor({
         try {
             const next = await saveMCPConnection(scope, connection?.id, mcpConnectionWrite(input));
             onSaved(next);
-            message.success(next.enabled ? "MCP 已启用，将在下一次 Agent 运行时生效" : "连接已保存");
+            message.success(next.enabled ? translateStudio("studioCopy.se6646213041b") : translateStudio("studioCopy.scfb8469e9a00"));
             onClose();
         } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "保存 MCP 连接失败");
+            setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s81f8533e7a55"));
         } finally {
             setSaving(false);
         }
@@ -127,12 +129,12 @@ export function MCPConnectionEditor({
     return (
         <AppModal
             open
-            title={connection ? "配置 MCP 连接" : template ? `安装 ${template.name}` : "添加 MCP 连接"}
+            title={connection ? translateStudio("studioCopy.s4adcd379bc23") : template ? translateStudio("studioCopy.s8043dfd68958", { p0: studioDisplayText(template.name) }) : translateStudio("studioCopy.sc4617f60ead4")}
             width={1120}
             centered
             className="mcp-connection-modal"
-            okText={testing ? "正在检测…" : !verified ? "保存并检测" : needsActivation ? "保存并启用" : "保存"}
-            cancelText="关闭"
+            okText={testing ? translateStudio("studioCopy.se8b970bc3e05") : !verified ? translateStudio("studioCopy.sa0ef0c36d303") : needsActivation ? translateStudio("studioCopy.s8e3f6f877243") : translateStudio("studioCopy.sa3030bf8f16d")}
+            cancelText={translateStudio("studioCopy.s3fd47edce45b")}
             confirmLoading={busy}
             okButtonProps={{ disabled: busy || (verified && needsActivation && !draft.allowedTools.length) }}
             onOk={() => void (verified ? save() : saveAndTest())}
@@ -149,17 +151,17 @@ export function MCPConnectionEditor({
                     </p>
                 ) : null}
                 <div className="mcp-connection-layout">
-                    <section className="mcp-connection-fields thin-scrollbar" aria-label="连接配置">
-                        <h3 className="mcp-connection-section-title">连接配置</h3>
+                    <section className="mcp-connection-fields thin-scrollbar" aria-label={translateStudio("studioCopy.se38ab48681dd")}>
+                        <h3 className="mcp-connection-section-title">{translateStudio("studioCopy.se38ab48681dd")}</h3>
                         <div className="space-y-1.5">
                             <label htmlFor={`${fieldId}-name`} className="text-caption font-medium">
-                                连接名称
+                                {translateStudio("studioCopy.s228c3ac9032f")}
                             </label>
                             <Input id={`${fieldId}-name`} value={draft.name} maxLength={100} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} autoFocus disabled={busy} />
                         </div>
                         <div className="space-y-1.5">
                             <label htmlFor={`${fieldId}-transport`} className="text-caption font-medium">
-                                连接方式
+                                {translateStudio("studioCopy.s485a26050ce5")}
                             </label>
                             <Select
                                 id={`${fieldId}-transport`}
@@ -175,7 +177,7 @@ export function MCPConnectionEditor({
                         </div>
                         <div className="space-y-1.5">
                             <label htmlFor={`${fieldId}-url`} className="text-caption font-medium">
-                                MCP 服务地址
+                                {translateStudio("studioCopy.s303757e93054")}
                             </label>
                             <Input
                                 id={`${fieldId}-url`}
@@ -187,7 +189,7 @@ export function MCPConnectionEditor({
                                 disabled={busy}
                                 onChange={(event) => updateConfiguration({ serverUrl: event.target.value })}
                             />
-                            <p className="text-[var(--fs-label)] text-muted-foreground">填写远端服务的 HTTP 或 SSE 地址；访问令牌填写在下方参数中。</p>
+                            <p className="text-[var(--fs-label)] text-muted-foreground">{translateStudio("studioCopy.s91da9c36f3f2")}</p>
                         </div>
                         {parameters.map((parameter) => {
                             const id = `${fieldId}-parameter-${parameter.name}`;
@@ -197,30 +199,30 @@ export function MCPConnectionEditor({
                                 value: draft.parameters[parameter.name] ?? "",
                                 disabled: busy,
                                 autoComplete: "off",
-                                placeholder: configured ? "已配置，留空保留原值" : parameter.required ? "必填" : "选填",
+                                placeholder: configured ? translateStudio("studioCopy.s5f9000361b28") : parameter.required ? translateStudio("studioCopy.s11da9dc44285") : translateStudio("studioCopy.sebdcbdcf9c99"),
                                 onChange: (event: React.ChangeEvent<HTMLInputElement>) => updateConfiguration({ parameters: { ...draft.parameters, [parameter.name]: event.target.value } }),
                             };
                             return (
                                 <div key={parameter.name} className="space-y-1.5">
                                     <label htmlFor={id} className="text-caption font-medium">
-                                        {parameter.label || parameter.name}
-                                        {parameter.required ? <span className="ml-1 text-muted-foreground">（必填）</span> : null}
+                                        {studioDisplayText(parameter.label) || parameter.name}
+                                        {parameter.required ? <span className="ml-1 text-muted-foreground">{translateStudio("studioCopy.s94b33f6aadc1")}</span> : null}
                                     </label>
                                     {parameter.type === "secret" ? <Input.Password {...props} /> : <Input {...props} />}
-                                    {parameter.description ? <p className="text-[var(--fs-label)] text-muted-foreground">{parameter.description}</p> : null}
+                                    {parameter.description ? <p className="text-[var(--fs-label)] text-muted-foreground">{studioDisplayText(parameter.description)}</p> : null}
                                 </div>
                             );
                         })}
                         {scope === "platform" ? (
                             <div className="space-y-1.5">
                                 <label htmlFor={`${fieldId}-users`} className="text-caption font-medium">
-                                    授权用户 ID
+                                    {translateStudio("studioCopy.s66b1af44fea9")}
                                 </label>
                                 <Input.TextArea
                                     id={`${fieldId}-users`}
                                     value={allowedUsersText}
                                     rows={3}
-                                    placeholder="每行一个用户 ID，也可用逗号分隔"
+                                    placeholder={translateStudio("studioCopy.s3df0fff4ec4e")}
                                     autoComplete="off"
                                     spellCheck={false}
                                     disabled={busy}
@@ -230,64 +232,72 @@ export function MCPConnectionEditor({
                                         setError("");
                                     }}
                                 />
-                                <p className="text-[var(--fs-label)] text-muted-foreground">从用户管理复制有效用户 ID。只有名单内的账号可以调用，管理员也需要加入名单。</p>
+                                <p className="text-[var(--fs-label)] text-muted-foreground">{translateStudio("studioCopy.sf823d00e8544")}</p>
                             </div>
                         ) : null}
                     </section>
-                    <section className="mcp-connection-tools" aria-label="工具权限">
+                    <section className="mcp-connection-tools" aria-label={translateStudio("studioCopy.sa2b60a34a75b")}>
                         <div className="mcp-tools-heading">
                             <div>
-                                <h3 className="mcp-connection-section-title">允许 Agent 使用的工具</h3>
+                                <h3 className="mcp-connection-section-title">{translateStudio("studioCopy.s5f2a04b821c3")}</h3>
                                 <p className="mcp-tools-count" role="status">
-                                    已选择 {draft.allowedTools.length} / {tools.length} 个工具
+                                    {translateStudio("studioCopy.s3f4ebc4aad97")} {draft.allowedTools.length} / {tools.length} {translateStudio("studioCopy.se43b2a10830f")}
                                 </p>
                             </div>
                             {verified ? (
                                 <Button size="small" disabled={busy} onClick={() => void saveAndTest()}>
-                                    重新检测
+                                    {translateStudio("studioCopy.sa13550662fea")}
                                 </Button>
                             ) : null}
                         </div>
                         {scope === "platform" ? (
                             <div className="space-y-1 text-[var(--fs-label)] text-muted-foreground">
-                                <p>平台连接使用同一份凭证。请为每个已选工具填写参数限制，明确允许访问的仓库、路径或其他资源。</p>
+                                <p>{translateStudio("studioCopy.s755c532664b1")}</p>
                                 <details>
-                                    <summary>查看仓库工具参数限制示例</summary>
+                                    <summary>{translateStudio("studioCopy.s8b79021bc284")}</summary>
                                     <pre className="whitespace-pre-wrap break-all font-mono">{'{"type":"object","properties":{"owner":{"const":"your-org"},"repo":{"enum":["approved-repo"]}},"required":["owner","repo"]}'}</pre>
-                                    <p>{'仅填写 {"type":"object"} 表示明确允许该工具接受任意对象参数。不会自动添加此授权。'}</p>
+                                    <p>{translateStudio("studioCopy.s8a97ac1fa9e9")}</p>
                                 </details>
                             </div>
                         ) : null}
                         {!verified ? (
                             <p className="text-caption text-muted-foreground" role="status">
-                                {testing ? "正在连接服务并获取工具列表…" : "填写配置后点击「保存并检测」，在这里选择工具并启用连接。"}
+                                {testing ? translateStudio("studioCopy.s2e61edcf651e") : translateStudio("studioCopy.s8f08daffa1c7")}
                             </p>
                         ) : null}
-                        {verified && !connection?.tools.length ? <p className="text-caption text-muted-foreground">连接成功，但服务没有提供工具。检查服务配置后重新检测。</p> : null}
+                        {verified && !connection?.tools.length ? <p className="text-caption text-muted-foreground">{translateStudio("studioCopy.s6dd41cd82e00")}</p> : null}
                         {tools.length ? (
                             <>
                                 <Input
                                     prefix={<Search className="size-3.5" aria-hidden="true" />}
                                     value={toolSearch}
                                     onChange={(event) => setToolSearch(event.target.value)}
-                                    placeholder="搜索工具名称或说明"
-                                    aria-label="搜索工具"
+                                    placeholder={translateStudio("studioCopy.s1252a051f3ac")}
+                                    aria-label={translateStudio("studioCopy.seae0cd2261e8")}
                                     disabled={busy}
                                     allowClear
                                 />
                                 <div className="mcp-tools-selection">
                                     <Button size="small" type="text" disabled={!canSelectTools || tools.every((tool) => draft.allowedTools.includes(tool.name))} onClick={() => selectAllTools(true)}>
-                                        全选全部 {tools.length} 项
+                                        {translateStudio("studioCopy.sa772ce9bc0ad")}
+                                        {tools.length}
+                                        {translateStudio("studioCopy.s49ccde43a154")}
                                     </Button>
                                     <Button size="small" type="text" disabled={!canSelectTools || !draft.allowedTools.length} onClick={() => selectAllTools(false)}>
-                                        取消全选
+                                        {translateStudio("studioCopy.sf4d4bae588c4")}
                                     </Button>
-                                    {keyword ? <span>找到 {visibleTools.length} 项</span> : null}
+                                    {keyword ? (
+                                        <span>
+                                            {translateStudio("studioCopy.s0ccc285138ce")}
+                                            {visibleTools.length}
+                                            {translateStudio("studioCopy.s49ccde43a154")}
+                                        </span>
+                                    ) : null}
                                 </div>
-                                <div className="mcp-tools-options thin-scrollbar" role="group" aria-label="可授权工具">
+                                <div className="mcp-tools-options thin-scrollbar" role="group" aria-label={translateStudio("studioCopy.sbf5c378fc1b1")}>
                                     {!visibleTools.length ? (
                                         <p className="mcp-tools-no-results" role="status">
-                                            没有匹配的工具，试试其他关键词。
+                                            {translateStudio("studioCopy.s46fd1ac168c4")}
                                         </p>
                                     ) : null}
                                     {visibleTools.map((tool) => (
@@ -306,9 +316,9 @@ export function MCPConnectionEditor({
                                             </Checkbox>
                                             {tool.description ? (
                                                 <details className="mcp-tool-description">
-                                                    <summary aria-label={`展开或收起 ${tool.name} 的说明`}>
+                                                    <summary aria-label={translateStudio("studioCopy.s8c2f5e1f8fd9", { p0: tool.name })}>
                                                         <span className="mcp-tool-description-preview">{tool.description}</span>
-                                                        <span className="mcp-tool-description-collapse">收起说明</span>
+                                                        <span className="mcp-tool-description-collapse">{translateStudio("studioCopy.se77e3a08990b")}</span>
                                                         <ChevronDown className="size-3" aria-hidden="true" />
                                                     </summary>
                                                     <p>{tool.description}</p>
@@ -317,14 +327,14 @@ export function MCPConnectionEditor({
                                             {scope === "platform" && draft.allowedTools.includes(tool.name) ? (
                                                 <div className="mt-2 space-y-1.5">
                                                     <label htmlFor={`${fieldId}-policy-${tool.name}`} className="text-caption font-medium">
-                                                        {tool.name} 参数限制
+                                                        {tool.name} {translateStudio("studioCopy.s952fa567e563")}
                                                     </label>
                                                     <Input.TextArea
                                                         id={`${fieldId}-policy-${tool.name}`}
-                                                        aria-label={`${tool.name} 参数限制`}
+                                                        aria-label={translateStudio("studioCopy.s20d077688a94", { p0: tool.name })}
                                                         value={policyTexts[tool.name] ?? ""}
                                                         rows={5}
-                                                        placeholder="填写 JSON Schema，顶层 type 必须为 object"
+                                                        placeholder={translateStudio("studioCopy.sd3e9b9ba274e")}
                                                         spellCheck={false}
                                                         disabled={busy || !verified}
                                                         onChange={(event) => {
@@ -332,7 +342,7 @@ export function MCPConnectionEditor({
                                                             setError("");
                                                         }}
                                                     />
-                                                    <p className="text-[var(--fs-label)] text-muted-foreground">单个工具最多 8 KiB，全部策略最多 64 KiB；不支持外部 Schema 引用。</p>
+                                                    <p className="text-[var(--fs-label)] text-muted-foreground">{translateStudio("studioCopy.s8e0004bd8fec")}</p>
                                                 </div>
                                             ) : null}
                                         </div>
@@ -341,16 +351,22 @@ export function MCPConnectionEditor({
                             </>
                         ) : null}
                         <div className="mcp-tools-footer">
-                            {verified && needsActivation ? <p className="text-caption text-muted-foreground">已选择 {draft.allowedTools.length} 个工具，点击「保存并启用」完成连接。</p> : null}
+                            {verified && needsActivation ? (
+                                <p className="text-caption text-muted-foreground">
+                                    {translateStudio("studioCopy.s3f4ebc4aad97")}
+                                    {draft.allowedTools.length}
+                                    {translateStudio("studioCopy.sdb5159216d94")}
+                                </p>
+                            ) : null}
                             {verified && !needsActivation ? (
                                 <div className="flex items-center justify-between gap-3 pt-2">
                                     <label htmlFor={`${fieldId}-enabled`} className="text-caption font-medium">
-                                        {scope === "platform" ? "向授权用户开放" : "启用此连接"}
+                                        {scope === "platform" ? translateStudio("studioCopy.sadf24672ab56") : translateStudio("studioCopy.s4b4cd17a79c2")}
                                     </label>
                                     <Switch id={`${fieldId}-enabled`} checked={draft.enabled} disabled={busy || !verified || !draft.allowedTools.length} onChange={(enabled) => setDraft((current) => ({ ...current, enabled }))} />
                                 </div>
                             ) : null}
-                            <p className="text-[var(--fs-label)] text-muted-foreground">每次执行 MCP 工具前，Agent 都会请求确认。</p>
+                            <p className="text-[var(--fs-label)] text-muted-foreground">{translateStudio("studioCopy.s146464808712")}</p>
                         </div>
                     </section>
                 </div>

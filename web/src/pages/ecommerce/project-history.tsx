@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Modal } from "antd";
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, FolderOpen, Images, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -8,15 +9,15 @@ import { resourceStorageKey, resolveResourceVariantUrl } from "@/services/api/re
 import type { GenerationTask } from "@/services/api/task-center";
 
 const statusLabels: Record<string, string> = {
-    draft: "草稿",
-    planning: "策划中",
-    awaiting_confirmation: "待确认",
-    running: "生成中",
-    queued: "排队中",
-    partial_success: "部分完成",
-    completed: "已完成",
-    failed: "生成失败",
-    cancelled: "已取消",
+    draft: translateStudio("studioCopy.s2a2fd29bd27a"),
+    planning: translateStudio("studioCopy.sb2696acb4b1a"),
+    awaiting_confirmation: translateStudio("studioCopy.sa8b0bd9c65f7"),
+    running: translateStudio("studioCopy.s969ef41f7e5b"),
+    queued: translateStudio("studioCopy.sd6f766f2adf5"),
+    partial_success: translateStudio("studioCopy.s1bd16b45b478"),
+    completed: translateStudio("studioCopy.sf28461bb49c8"),
+    failed: translateStudio("studioCopy.s470f92db3d64"),
+    cancelled: translateStudio("studioCopy.sa37778f17c5f"),
 };
 
 export function ecommerceHistoryCovers(project: EcommerceProject, tasks: Record<string, GenerationTask>): string[] {
@@ -66,7 +67,7 @@ function ProjectCard({
     const [failed, setFailed] = useState<string[]>([]);
     const candidates = useMemo(() => ecommerceHistoryCovers(project, tasks), [project, tasks]);
     const cover = candidates.find((candidate) => !failed.includes(candidate));
-    const title = project.name?.trim() || projectDraft(project).productName?.trim() || "未命名商品";
+    const title = project.name?.trim() || projectDraft(project).productName?.trim() || translateStudio("studioCopy.s54e0d8e8d65e");
     const date = new Date(project.updatedAt);
     const updated = Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" });
     return (
@@ -77,17 +78,21 @@ function ProjectCard({
                 style={{ animationDelay: `${Math.min(index, 11) * 32}ms` }}
                 aria-current={active ? "true" : undefined}
                 aria-pressed={selecting ? selected : undefined}
-                aria-label={selecting ? `${selected ? "取消选择" : "选择"}项目：${title}` : `打开项目：${title}`}
+                aria-label={
+                    selecting
+                        ? translateStudio("studioCopy.sd7f9bb0f4ca0", { p0: selected ? translateStudio("studioCopy.s74966e20df2e") : translateStudio("studioCopy.sc11330b85234"), p1: title })
+                        : translateStudio("studioCopy.s91bad368c879", { p0: title })
+                }
                 disabled={disabled}
                 onClick={() => (selecting ? onSelect(project.id) : onOpen(project))}
             >
                 <span className="ecommerce-project-cover">
                     {cover ? (
-                        <img src={cover} alt={`${title}项目封面`} loading="lazy" decoding="async" onError={() => setFailed((values) => [...values, cover])} />
+                        <img src={cover} alt={translateStudio("studioCopy.s8a9e2eefabf5", { p0: title })} loading="lazy" decoding="async" onError={() => setFailed((values) => [...values, cover])} />
                     ) : (
                         <span className="ecommerce-project-cover-empty">
                             <Images size={27} strokeWidth={1.5} />
-                            <span>{candidates.length ? "封面暂不可用" : "暂无商品图片"}</span>
+                            <span>{candidates.length ? translateStudio("studioCopy.scf9029feede1") : translateStudio("studioCopy.s74c1cf5d718a")}</span>
                         </span>
                     )}
                 </span>
@@ -96,7 +101,7 @@ function ProjectCard({
                         {title}
                     </span>
                     <span className="ecommerce-project-meta">
-                        <span className={`ecommerce-project-status ecommerce-project-status-${project.status}`}>{statusLabels[project.status] || "已保存"}</span>
+                        <span className={`ecommerce-project-status ecommerce-project-status-${project.status}`}>{statusLabels[project.status] || translateStudio("studioCopy.s1bd91a7d0c53")}</span>
                         {updated ? (
                             <time dateTime={project.updatedAt} title={date.toLocaleString("zh-CN")}>
                                 {updated}
@@ -113,7 +118,7 @@ function ProjectCard({
                 )}
             </button>
             {!selecting ? (
-                <button type="button" className="ecommerce-project-delete" aria-label={`删除项目：${title}`} title="删除项目" disabled={disabled} onClick={() => onDelete(project)}>
+                <button type="button" className="ecommerce-project-delete" aria-label={translateStudio("studioCopy.s450e0ad4d14d", { p0: title })} title={translateStudio("studioCopy.sf6dc6a110d09")} disabled={disabled} onClick={() => onDelete(project)}>
                     <Trash2 size={15} strokeWidth={1.8} />
                 </button>
             ) : null}
@@ -177,7 +182,7 @@ export function EcommerceProjectHistory({
                 if (result.total > 0 && page > Math.ceil(result.total / pageSize)) setPage(Math.ceil(result.total / pageSize));
             })
             .catch((cause) => {
-                if (!cancelled) setError(cause instanceof Error ? cause.message : "项目加载失败，请重试");
+                if (!cancelled) setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.sf304ae050447"));
             })
             .finally(() => {
                 if (!cancelled) setLoading(false);
@@ -218,11 +223,11 @@ export function EcommerceProjectHistory({
             setSelected(new Set());
             setSelecting(false);
             setRetry((value) => value + 1);
-            message.success(`已删除 ${result.deleted} 个项目`);
+            message.success(translateStudio("studioCopy.s82599a6adfc3", { p0: result.deleted }));
         } catch (cause) {
             setDeleteTarget(null);
             setRetry((value) => value + 1);
-            message.error(cause instanceof Error ? cause.message : "删除失败，请刷新后重试");
+            message.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.sb576310441a5"));
         } finally {
             setDeleting(false);
         }
@@ -243,26 +248,26 @@ export function EcommerceProjectHistory({
             className="ecommerce-history-modal"
             transitionName="ecommerce-history-motion"
             maskTransitionName="ecommerce-history-mask"
-            aria-label="历史项目"
+            aria-label={translateStudio("studioCopy.s96f17ac431a8")}
         >
-            <section className="ecommerce-history" aria-label="我的电商项目">
+            <section className="ecommerce-history" aria-label={translateStudio("studioCopy.sa74bc790efe9")}>
                 <header className="ecommerce-history-heading">
                     <div className="ecommerce-history-emblem">
                         <FolderOpen size={23} strokeWidth={1.55} />
                     </div>
                     <div className="ecommerce-history-heading-copy">
                         <span>COMMERCE / PROJECT LIBRARY</span>
-                        <h2>我的电商项目</h2>
-                        <p>选择一个项目，继续上次的创作。</p>
+                        <h2>{translateStudio("studioCopy.sa74bc790efe9")}</h2>
+                        <p>{translateStudio("studioCopy.s039a654ed00d")}</p>
                     </div>
-                    <button type="button" className="ecommerce-history-close" aria-label="关闭历史项目" disabled={deleting} onClick={onClose}>
+                    <button type="button" className="ecommerce-history-close" aria-label={translateStudio("studioCopy.s211de1220a6c")} disabled={deleting} onClick={onClose}>
                         <X size={19} />
                     </button>
                 </header>
                 <div className="ecommerce-history-controls">
                     <div className="ecommerce-history-actions">
                         <span className="ecommerce-history-count">
-                            <strong>{total}</strong> 个项目
+                            <strong>{total}</strong> {translateStudio("studioCopy.s5e7e88508a09")}
                         </span>
                         {total > 0 ? (
                             <button
@@ -274,26 +279,28 @@ export function EcommerceProjectHistory({
                                     setSelected(new Set());
                                 }}
                             >
-                                {selecting ? "完成管理" : "多选管理"}
+                                {selecting ? translateStudio("studioCopy.s08b5788a41a8") : translateStudio("studioCopy.s04e9e1b949ac")}
                             </button>
                         ) : null}
                         {selecting ? (
                             <>
-                                <span className="ecommerce-history-selected">已选 {selected.size}</span>
+                                <span className="ecommerce-history-selected">
+                                    {translateStudio("studioCopy.s7ecf1cde6486")} {selected.size}
+                                </span>
                                 <button type="button" className="ecommerce-history-action" disabled={loading || deleting || !projects.length} onClick={togglePage}>
-                                    {pageSelected ? "取消本页" : "全选本页"}
+                                    {pageSelected ? translateStudio("studioCopy.s4379693cbf2f") : translateStudio("studioCopy.s4cabaad3579b")}
                                 </button>
                                 <button type="button" className="ecommerce-history-action ecommerce-history-danger" disabled={deleting || !selected.size} onClick={() => setDeleteTarget({ kind: "selected", ids: [...selected], count: selected.size })}>
-                                    删除所选
+                                    {translateStudio("studioCopy.s435bf8a234fd")}
                                 </button>
                             </>
                         ) : null}
                     </div>
                     <div className="ecommerce-history-actions">
                         <label className="ecommerce-history-page-size">
-                            每页显示{" "}
+                            {translateStudio("studioCopy.s3be014d77813")}{" "}
                             <select
-                                aria-label="每页项目数"
+                                aria-label={translateStudio("studioCopy.s26f341c1a309")}
                                 value={pageSize}
                                 disabled={loading || deleting}
                                 onChange={(event) => {
@@ -305,11 +312,11 @@ export function EcommerceProjectHistory({
                                 <option value={50}>50</option>
                                 <option value={100}>100</option>
                             </select>{" "}
-                            个
+                            {translateStudio("studioCopy.s3a116815bc9d")}
                         </label>
                         {total > 0 ? (
                             <button type="button" className="ecommerce-history-action ecommerce-history-danger" disabled={loading || deleting || deletionDisabled} onClick={() => setDeleteTarget({ kind: "all", ids: [], count: total })}>
-                                删除全部
+                                {translateStudio("studioCopy.sc1d9d09298bb")}
                             </button>
                         ) : null}
                     </div>
@@ -318,14 +325,14 @@ export function EcommerceProjectHistory({
                     {loading ? (
                         <div className="ecommerce-history-message" role="status">
                             <span className="ecommerce-history-loader" />
-                            正在整理项目档案…
+                            {translateStudio("studioCopy.s510ee21c7a5a")}
                         </div>
                     ) : error ? (
                         <div className="ecommerce-history-message" role="alert">
-                            <strong>项目加载失败</strong>
+                            <strong>{translateStudio("studioCopy.sb6dad97986bc")}</strong>
                             <span>{error}</span>
                             <button type="button" onClick={() => setRetry((value) => value + 1)}>
-                                重新加载
+                                {translateStudio("studioCopy.s7bdd5ce1e298")}
                             </button>
                         </div>
                     ) : projects.length ? (
@@ -342,33 +349,33 @@ export function EcommerceProjectHistory({
                                     disabled={deleting || deletionDisabled}
                                     onOpen={onOpen}
                                     onSelect={toggleSelected}
-                                    onDelete={(item) => setDeleteTarget({ kind: "one", ids: [item.id], count: 1, name: item.name?.trim() || "未命名商品" })}
+                                    onDelete={(item) => setDeleteTarget({ kind: "one", ids: [item.id], count: 1, name: item.name?.trim() || translateStudio("studioCopy.s54e0d8e8d65e") })}
                                 />
                             ))}
                         </div>
                     ) : (
                         <div className="ecommerce-history-message">
                             <FolderOpen size={32} strokeWidth={1.3} />
-                            <strong>还没有历史项目</strong>
-                            <span>保存商品资料或开始策划后，项目会显示在这里。</span>
+                            <strong>{translateStudio("studioCopy.s385ddda451af")}</strong>
+                            <span>{translateStudio("studioCopy.s549e944dc0a5")}</span>
                         </div>
                     )}
                 </div>
                 <footer className="ecommerce-history-footer">
                     <span>
-                        显示 {first}–{last} / {total}
-                        {selecting && selected.size ? ` · 跨页已选 ${selected.size}` : ""}
+                        {translateStudio("studioCopy.s4e1449e7d5e5")} {first}–{last} / {total}
+                        {selecting && selected.size ? translateStudio("studioCopy.s60918b12f106", { p0: selected.size }) : ""}
                     </span>
-                    <nav className="ecommerce-history-pagination" aria-label="项目分页">
-                        <button type="button" aria-label="上一页" disabled={page <= 1 || loading || deleting} onClick={() => setPage((value) => value - 1)}>
+                    <nav className="ecommerce-history-pagination" aria-label={translateStudio("studioCopy.s66cc26ecc47b")}>
+                        <button type="button" aria-label={translateStudio("studioCopy.sc9b9ae7a6144")} disabled={page <= 1 || loading || deleting} onClick={() => setPage((value) => value - 1)}>
                             <ChevronLeft size={17} />
                         </button>
                         {pages.map((number) => (
-                            <button key={number} type="button" aria-label={`第 ${number} 页`} aria-current={page === number ? "page" : undefined} disabled={loading || deleting} onClick={() => setPage(number)}>
+                            <button key={number} type="button" aria-label={translateStudio("studioCopy.s0ddceb71ad3c", { p0: number })} aria-current={page === number ? "page" : undefined} disabled={loading || deleting} onClick={() => setPage(number)}>
                                 {number}
                             </button>
                         ))}
-                        <button type="button" aria-label="下一页" disabled={page >= pageCount || loading || deleting} onClick={() => setPage((value) => value + 1)}>
+                        <button type="button" aria-label={translateStudio("studioCopy.s8a8542f69648")} disabled={page >= pageCount || loading || deleting} onClick={() => setPage((value) => value + 1)}>
                             <ChevronRight size={17} />
                         </button>
                     </nav>
@@ -377,11 +384,11 @@ export function EcommerceProjectHistory({
             <Modal
                 className="ecommerce-delete-confirm"
                 open={Boolean(deleteTarget)}
-                title={deleteTarget?.kind === "all" ? "删除全部电商项目？" : deleteTarget?.kind === "one" ? "删除这个项目？" : `删除所选 ${deleteTarget?.count || 0} 个项目？`}
+                title={deleteTarget?.kind === "all" ? translateStudio("studioCopy.s1e1fa5236fda") : deleteTarget?.kind === "one" ? translateStudio("studioCopy.s70ee599f5e21") : translateStudio("studioCopy.sac1877c27c61", { p0: deleteTarget?.count || 0 })}
                 centered
-                okText={deleting ? "正在删除…" : "确认删除"}
+                okText={deleting ? translateStudio("studioCopy.s4fd4f40094d4") : translateStudio("studioCopy.sa3ea3c17b401")}
                 okButtonProps={{ danger: true, loading: deleting }}
-                cancelText="取消"
+                cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
                 cancelButtonProps={{ disabled: deleting }}
                 closable={!deleting}
                 mask={{ closable: !deleting }}
@@ -393,12 +400,12 @@ export function EcommerceProjectHistory({
             >
                 <p>
                     {deleteTarget?.kind === "all"
-                        ? `将删除你账号中的全部 ${deleteTarget.count} 个电商项目，包括其他分页中的项目。`
+                        ? translateStudio("studioCopy.s6380e85d0d25", { p0: deleteTarget.count })
                         : deleteTarget?.kind === "one"
-                          ? `将删除「${deleteTarget.name}」。`
-                          : `将删除跨页选中的 ${deleteTarget?.count || 0} 个电商项目。`}
+                          ? translateStudio("studioCopy.sfa0c40524cb8", { p0: deleteTarget.name })
+                          : translateStudio("studioCopy.s24393201f0bd", { p0: deleteTarget?.count || 0 })}
                 </p>
-                <p>删除后项目无法恢复；已生成的图片仍保留在资产库，正在运行的任务不会因此取消。</p>
+                <p>{translateStudio("studioCopy.s2b48ab3883f8")}</p>
             </Modal>
         </AppModal>
     );

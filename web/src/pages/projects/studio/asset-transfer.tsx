@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { App, Button, Checkbox, Input, Progress } from "antd";
@@ -29,28 +30,28 @@ export function AssetPackageModal({ open, projectId, episodes, onClose }: { open
     };
     const submit = () => {
         exportDramaAssetPackage(projectId, { episodeIds: chosen.map((episode) => episode.id), media, prompts }, (text) => message.error(text));
-        message.info(media ? "正在打包，浏览器会开始下载；包含视频时文件较大，请留意下载进度" : "正在打包提示词，浏览器会开始下载");
+        message.info(media ? translateStudio("studioCopy.s9ffaa8354a7f") : translateStudio("studioCopy.s6d3ce1b92f85"));
         onClose();
     };
     return (
-        <AppModal open={open} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(640px, calc(100vw - 32px))" rootClassName="drama-root" aria-label="一键打包全部资产">
+        <AppModal open={open} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(640px, calc(100vw - 32px))" rootClassName="drama-root" aria-label={translateStudio("studioCopy.s3907aa22d2db")}>
             <div className="drama-composer drama-transfer">
                 <header className="drama-composer-head">
                     <div className="min-w-0">
-                        <strong>一键打包全部资产</strong>
-                        <span>全剧角色、场景、道具设定总会打包；剧集仅已拆解分镜的可选。导出不消耗积分。</span>
+                        <strong>{translateStudio("studioCopy.s3907aa22d2db")}</strong>
+                        <span>{translateStudio("studioCopy.s1dfbd5eaddfd")}</span>
                     </div>
-                    <Button type="text" icon={<X className="size-4" />} aria-label="关闭" onClick={onClose} />
+                    <Button type="text" icon={<X className="size-4" />} aria-label={translateStudio("studioCopy.s3fd47edce45b")} onClick={onClose} />
                 </header>
                 <div className="drama-transfer-body thin-scrollbar">
                     <div className="drama-transfer-row">
-                        <span className="drama-composer-label">剧集</span>
+                        <span className="drama-composer-label">{translateStudio("studioCopy.scb9a20776230")}</span>
                         <Button size="small" disabled={!selectable.length} onClick={() => setPicked(chosen.length === selectable.length ? new Set() : new Set(selectable.map((episode) => episode.id)))}>
-                            {chosen.length === selectable.length && selectable.length ? "取消全选" : "全选"}
+                            {chosen.length === selectable.length && selectable.length ? translateStudio("studioCopy.sf4d4bae588c4") : translateStudio("studioCopy.s3a5040b68abf")}
                         </Button>
                     </div>
                     {episodes.length ? (
-                        <div className="drama-transfer-episodes" role="group" aria-label="选择剧集">
+                        <div className="drama-transfer-episodes" role="group" aria-label={translateStudio("studioCopy.s8a23988fee7f")}>
                             {episodes.map((episode) => {
                                 const disabled = episode.shotCount <= 0;
                                 return (
@@ -60,35 +61,40 @@ export function AssetPackageModal({ open, projectId, episodes, onClose }: { open
                                         className="drama-transfer-episode"
                                         aria-pressed={selected.has(episode.id) && !disabled}
                                         disabled={disabled}
-                                        title={disabled ? "还没有拆解分镜" : episode.title}
+                                        title={disabled ? translateStudio("studioCopy.sea5ce3e69623") : episode.title}
                                         onClick={() => toggle(episode.id)}
                                     >
-                                        第{String(episode.number).padStart(2, "0")}集
+                                        {translateStudio("studioCopy.saf50a0fe2a50")}
+                                        {String(episode.number).padStart(2, "0")}
+                                        {translateStudio("studioCopy.s5bbadd8f8c4f")}
                                     </button>
                                 );
                             })}
                         </div>
                     ) : (
-                        <p className="drama-transfer-note">作品还没有剧集，只会打包设定。</p>
+                        <p className="drama-transfer-note">{translateStudio("studioCopy.s1f78f5a5c52f")}</p>
                     )}
                     <div className="drama-transfer-options">
                         <Checkbox checked={media} onChange={(event) => setMedia(event.target.checked)}>
-                            媒体文件：设定参考图、角色声音样本、剧情段视频与成片
+                            {translateStudio("studioCopy.sebecbae11f9a")}
                         </Checkbox>
                         <Checkbox checked={prompts} onChange={(event) => setPrompts(event.target.checked)}>
-                            提示词：段视频提示词、镜头画面与运动描述、设定参考图提示词（Markdown）
+                            {translateStudio("studioCopy.sf6426f9ee15f")}
                         </Checkbox>
                     </div>
-                    <p className="drama-transfer-note">压缩包内的「资产清单.json」记录全部设定与分镜结构，可在其他作品里用「导入资产包」套用设定图和提示词。</p>
+                    <p className="drama-transfer-note">{translateStudio("studioCopy.sd0f71e12bd7a")}</p>
                 </div>
                 <footer className="drama-composer-foot">
                     <span className="drama-composer-count">
-                        已选 {chosen.length} 集{media && segments ? ` · 约 ${segments} 个剧情段` : ""}
+                        {translateStudio("studioCopy.s7ecf1cde6486")}
+                        {chosen.length}
+                        {translateStudio("studioCopy.s5bbadd8f8c4f")}
+                        {media && segments ? translateStudio("studioCopy.sdfdc2979607d", { p0: segments }) : ""}
                     </span>
                     <span className="flex-1" />
-                    <Button onClick={onClose}>取消</Button>
+                    <Button onClick={onClose}>{translateStudio("studioCopy.s2cd0f3be8738")}</Button>
                     <Button type="primary" disabled={!media && !prompts} onClick={submit}>
-                        确认打包
+                        {translateStudio("studioCopy.sba53ab74b75a")}
                     </Button>
                 </footer>
             </div>
@@ -118,7 +124,7 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
         let active = true;
         planDramaAssetImport(projectId, pkg, options)
             .then((value) => active && setPlan({ source: pkg, options, value }))
-            .catch((error) => active && setPlan({ source: pkg, options, error: error instanceof Error ? error.message : "读取当前作品失败" }));
+            .catch((error) => active && setPlan({ source: pkg, options, error: error instanceof Error ? error.message : translateStudio("studioCopy.se44c3cb1befe") }));
         return () => {
             active = false;
         };
@@ -151,7 +157,7 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
             const hasPrompts = opened.manifest.includes?.prompts === true;
             setOptions({ ...IMPORT_DEFAULTS, segmentPrompts: hasPrompts, shotPrompts: false });
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "无法读取资产包");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s1e4f32e04997"));
         } finally {
             setOpening(false);
         }
@@ -162,8 +168,8 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
         const outcome = await applyDramaAssetImport(projectId, pkg, currentPlan.value, (done, total) => setProgress({ done, total }));
         setResult(outcome);
         await Promise.all([queryClient.invalidateQueries({ queryKey: dramaKeys.summary(projectId) }), queryClient.invalidateQueries({ queryKey: dramaKeys.cast(projectId) }), queryClient.invalidateQueries({ queryKey: dramaKeys.episodes(projectId) })]);
-        if (outcome.failed.length) message.warning(`已导入 ${outcome.succeeded} 项，${outcome.failed.length} 项失败`);
-        else message.success(`已导入 ${outcome.succeeded} 项`);
+        if (outcome.failed.length) message.warning(translateStudio("studioCopy.s0eac3fcfd53d", { p0: outcome.succeeded, p1: outcome.failed.length }));
+        else message.success(translateStudio("studioCopy.s6288b515ae8a", { p0: outcome.succeeded }));
     };
     const counts = useMemo(() => {
         const operations = currentPlan?.value?.operations || [];
@@ -177,14 +183,14 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
     const option = (key: keyof DramaAssetImportOptions) => ({ checked: options[key], disabled: importing || Boolean(result), onChange: (event: { target: { checked: boolean } }) => setOptions({ ...options, [key]: event.target.checked }) });
 
     return (
-        <AppModal open={open} onCancel={close} footer={null} title={null} closable={false} flush centered width="min(680px, calc(100vw - 32px))" rootClassName="drama-root" aria-label="导入资产包">
+        <AppModal open={open} onCancel={close} footer={null} title={null} closable={false} flush centered width="min(680px, calc(100vw - 32px))" rootClassName="drama-root" aria-label={translateStudio("studioCopy.s9e6aa30769fa")}>
             <div className="drama-composer drama-transfer">
                 <header className="drama-composer-head">
                     <div className="min-w-0">
-                        <strong>导入资产包</strong>
-                        <span>把影策导出的资产包套用到当前作品：按类型与名称匹配设定，按集号与段号匹配提示词。</span>
+                        <strong>{translateStudio("studioCopy.s9e6aa30769fa")}</strong>
+                        <span>{translateStudio("studioCopy.s860e0263da32")}</span>
                     </div>
-                    <Button type="text" icon={<X className="size-4" />} aria-label="关闭" disabled={importing} onClick={close} />
+                    <Button type="text" icon={<X className="size-4" />} aria-label={translateStudio("studioCopy.s3fd47edce45b")} disabled={importing} onClick={close} />
                 </header>
                 <div className="drama-transfer-body thin-scrollbar">
                     <input
@@ -205,33 +211,38 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
                                 <>
                                     <strong title={fileName}>{fileName}</strong>
                                     <span>
-                                        来自「{pkg.manifest.drama.name}」 · {pkg.manifest.cast.length} 个设定 · {pkg.manifest.episodes.length} 集{prompts ? " · 含提示词" : " · 不含提示词"}
+                                        {translateStudio("studioCopy.s13b186b0ffa7")}
+                                        {pkg.manifest.drama.name}」 · {pkg.manifest.cast.length}
+                                        {translateStudio("studioCopy.s2a54271f6424")}
+                                        {pkg.manifest.episodes.length}
+                                        {translateStudio("studioCopy.s5bbadd8f8c4f")}
+                                        {prompts ? translateStudio("studioCopy.s882305da839d") : translateStudio("studioCopy.se24e2a814239")}
                                     </span>
                                 </>
                             ) : (
                                 <>
-                                    <strong>选择资产包（.zip）</strong>
-                                    <span>只读取资产清单和需要的图片，大文件也不会整包载入。</span>
+                                    <strong>{translateStudio("studioCopy.s3b45ddea375c")}</strong>
+                                    <span>{translateStudio("studioCopy.sbf5829d17bc1")}</span>
                                 </>
                             )}
                         </div>
                         <Button loading={opening} disabled={importing} onClick={() => inputRef.current?.click()}>
-                            {pkg ? "重新选择" : "选择文件"}
+                            {pkg ? translateStudio("account.settings.profile.reselect") : translateStudio("studioCopy.s822fb37dba29")}
                         </Button>
                     </div>
                     {pkg ? (
                         <>
                             <div className="drama-transfer-options">
-                                <Checkbox {...option("castImages")}>设定参考图：替换同名设定的当前参考图（旧图保留在版本记录里）</Checkbox>
-                                <Checkbox {...option("castText")}>设定外观与简介：覆盖同名设定的文字</Checkbox>
+                                <Checkbox {...option("castImages")}>{translateStudio("studioCopy.sb0ab030580a4")}</Checkbox>
+                                <Checkbox {...option("castText")}>{translateStudio("studioCopy.scbb6ddabd175")}</Checkbox>
                                 <Checkbox {...option("segmentPrompts")} disabled={!prompts || importing || Boolean(result)}>
-                                    剧情段视频提示词：写入为同集同段的自定义提示词
+                                    {translateStudio("studioCopy.s26ff60a4cb28")}
                                 </Checkbox>
                                 <Checkbox {...option("shotPrompts")} disabled={!prompts || importing || Boolean(result)}>
-                                    镜头画面与运动描述：仅分镜数量一致的集
+                                    {translateStudio("studioCopy.s99359203b645")}
                                 </Checkbox>
                             </div>
-                            <p className="drama-transfer-note">已生成的剧情段视频不会自动重做；提示词里的「参考图N」编号沿用原作品，导入后请核对。视频与声音样本不导入。</p>
+                            <p className="drama-transfer-note">{translateStudio("studioCopy.sacc84feaf8a0")}</p>
                             <div className="drama-transfer-plan" role="status">
                                 {currentPlan?.error ? (
                                     <span className="drama-transfer-problem">
@@ -239,16 +250,29 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
                                         {currentPlan.error}
                                     </span>
                                 ) : !currentPlan ? (
-                                    <span>正在对照当前作品…</span>
+                                    <span>{translateStudio("studioCopy.sa4121110978b")}</span>
                                 ) : (
                                     <span>
-                                        将写入 {currentPlan.value!.operations.length} 项：参考图 {counts.images} · 设定文字 {counts.texts} · 段提示词 {counts.segments} · 镜头提示词 {counts.shots}
+                                        {translateStudio("studioCopy.se7ffc34d2720")}
+                                        {currentPlan.value!.operations.length}
+                                        {translateStudio("studioCopy.s28055a75703d")}
+                                        {counts.images}
+                                        {translateStudio("studioCopy.sa2121be5e112")}
+                                        {counts.texts}
+                                        {translateStudio("studioCopy.s8d1e3ffdc77b")}
+                                        {counts.segments}
+                                        {translateStudio("studioCopy.s061f9309471b")}
+                                        {counts.shots}
                                     </span>
                                 )}
                                 {progress ? <Progress percent={Math.round((progress.done / Math.max(progress.total, 1)) * 100)} size="small" /> : null}
                                 {currentPlan?.value?.skipped.length ? (
                                     <details>
-                                        <summary>跳过 {currentPlan.value.skipped.length} 项</summary>
+                                        <summary>
+                                            {translateStudio("studioCopy.sfc50a99caae0")}
+                                            {currentPlan.value.skipped.length}
+                                            {translateStudio("library.picker.itemUnit")}
+                                        </summary>
                                         <ul>
                                             {currentPlan.value.skipped.map((item) => (
                                                 <li key={item}>{item}</li>
@@ -258,7 +282,11 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
                                 ) : null}
                                 {result?.failed.length ? (
                                     <details open>
-                                        <summary>失败 {result.failed.length} 项</summary>
+                                        <summary>
+                                            {translateStudio("library.assets.batch.failed")}
+                                            {result.failed.length}
+                                            {translateStudio("library.picker.itemUnit")}
+                                        </summary>
                                         <ul>
                                             {result.failed.map((item) => (
                                                 <li key={item.label}>
@@ -273,19 +301,25 @@ export function AssetImportModal({ open, projectId, onClose }: { open: boolean; 
                     ) : null}
                 </div>
                 <footer className="drama-composer-foot">
-                    <span className="drama-composer-count">{result ? `完成：成功 ${result.succeeded} 项${result.failed.length ? `，失败 ${result.failed.length} 项` : ""}` : progress ? `正在导入 ${progress.done}/${progress.total}` : ""}</span>
+                    <span className="drama-composer-count">
+                        {result
+                            ? translateStudio("studioCopy.s011e33335080", { p0: result.succeeded, p1: result.failed.length ? translateStudio("studioCopy.s222a7bb37859", { p0: result.failed.length }) : "" })
+                            : progress
+                              ? translateStudio("studioCopy.s2f28bd329cd8", { p0: progress.done, p1: progress.total })
+                              : ""}
+                    </span>
                     <span className="flex-1" />
                     {result ? (
                         <Button type="primary" onClick={close}>
-                            完成
+                            {translateStudio("studioCopy.sc0b3fbff51cc")}
                         </Button>
                     ) : (
                         <>
                             <Button disabled={importing} onClick={close}>
-                                取消
+                                {translateStudio("studioCopy.s2cd0f3be8738")}
                             </Button>
                             <Button type="primary" loading={importing} disabled={!currentPlan?.value?.operations.length} onClick={() => void run()}>
-                                开始导入
+                                {translateStudio("studioCopy.sbb8aa0ddaaf3")}
                             </Button>
                         </>
                     )}
@@ -348,7 +382,7 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
             setRoot(result.draftRoot);
             setPreview(result);
         } catch (cause) {
-            if (!controller.signal.aborted && alive.current) setError(cause instanceof Error ? cause.message : "检查失败，请重试");
+            if (!controller.signal.aborted && alive.current) setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.s5cf1ec5afcf9"));
         } finally {
             if (request.current === controller) {
                 lock.current = false;
@@ -375,26 +409,29 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
         try {
             download.current = exportDramaJianyingDraft(projectId, episodeId, { draftRoot: preview.draftRoot, captions, revision: preview.revision, allowIncomplete, allowStale }, fail);
         } catch (cause) {
-            fail(cause instanceof Error ? cause.message : "浏览器没有提交下载，请重新检查后重试");
+            fail(cause instanceof Error ? cause.message : translateStudio("studioCopy.s8b04fc55ebc7"));
         } finally {
             lock.current = false;
         }
     };
     return (
-        <AppModal open={open} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(720px, calc(100vw - 32px))" rootClassName="drama-root" aria-label="导出剪映草稿">
+        <AppModal open={open} onCancel={onClose} footer={null} title={null} closable={false} flush centered width="min(720px, calc(100vw - 32px))" rootClassName="drama-root" aria-label={translateStudio("studioCopy.s5f1161330523")}>
             <div className="drama-composer drama-transfer">
                 <header className="drama-composer-head">
                     <div className="min-w-0">
-                        <strong>导出剪映草稿 · {episodeLabel}</strong>
-                        <span>先检查可用视频、缺段和旧版本，再按剧情段顺序交给剪映继续剪辑。</span>
+                        <strong>
+                            {translateStudio("studioCopy.sa0fc3582020f")}
+                            {episodeLabel}
+                        </strong>
+                        <span>{translateStudio("studioCopy.sb8dda6849cc2")}</span>
                     </div>
-                    <Button type="text" icon={<X className="size-4" />} aria-label="关闭" onClick={onClose} />
+                    <Button type="text" icon={<X className="size-4" />} aria-label={translateStudio("studioCopy.s3fd47edce45b")} onClick={onClose} />
                 </header>
                 <div className="drama-transfer-body thin-scrollbar">
                     <label className="drama-composer-field">
-                        <span className="drama-composer-label">本机剪映草稿目录</span>
+                        <span className="drama-composer-label">{translateStudio("studioCopy.sf519ac1292e9")}</span>
                         <Input
-                            aria-label="本机剪映草稿目录"
+                            aria-label={translateStudio("studioCopy.sf519ac1292e9")}
                             value={root}
                             disabled={checking || requested}
                             onChange={(event) => {
@@ -404,7 +441,7 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                             status={problem ? "warning" : undefined}
                             spellCheck={false}
                         />
-                        <span className={problem ? "drama-transfer-problem" : "drama-transfer-note"}>{problem || "从剪映设置中复制实际草稿位置。此路径会随导出请求发送，用于生成素材引用；服务器不会访问你的电脑，也不保存该目录配置。"}</span>
+                        <span className={problem ? "drama-transfer-problem" : "drama-transfer-note"}>{problem || translateStudio("studioCopy.s81e83a29bb6c")}</span>
                     </label>
                     <div className="flex flex-wrap gap-2">
                         <Button
@@ -415,7 +452,7 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                                 invalidate();
                             }}
                         >
-                            Windows 路径示例
+                            {translateStudio("studioCopy.s7585ce2e25e9")}
                         </Button>
                         <Button
                             size="small"
@@ -425,7 +462,7 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                                 invalidate();
                             }}
                         >
-                            macOS 路径示例
+                            {translateStudio("studioCopy.se0a83cd92dc3")}
                         </Button>
                     </div>
                     <div className="drama-transfer-options">
@@ -437,7 +474,7 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                                 invalidate();
                             }}
                         >
-                            附带台词字幕轨及 SRT（分镜估时，导入后需核对）
+                            {translateStudio("studioCopy.sf2e59c81d738")}
                         </Checkbox>
                     </div>
                     {error ? (
@@ -448,9 +485,14 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                     {preview ? (
                         <div className="drama-transfer-plan" role="status">
                             <strong>
-                                可导出 {preview.availableSegments} / {preview.totalSegments} 段 · {(preview.durationMs / 1000).toFixed(1)} 秒 · 媒体约 {formatBytes(preview.mediaBytes)}
+                                {translateStudio("studioCopy.s8eed02156c0e")}
+                                {preview.availableSegments} / {preview.totalSegments}
+                                {translateStudio("studioCopy.s5061056bb842")}
+                                {(preview.durationMs / 1000).toFixed(1)}
+                                {translateStudio("studioCopy.s9eb6d9e63f86")}
+                                {formatBytes(preview.mediaBytes)}
                             </strong>
-                            {!preview.availableSegments ? <p className="drama-transfer-problem">没有可导出的视频，请先生成或修复下列素材后重新检查。</p> : null}
+                            {!preview.availableSegments ? <p className="drama-transfer-problem">{translateStudio("studioCopy.s684390216aaa")}</p> : null}
                             {preview.warnings.length ? (
                                 <ul>
                                     {preview.warnings.map((warning) => (
@@ -458,15 +500,24 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                                     ))}
                                 </ul>
                             ) : (
-                                <p>已检查所选视频的资源记录与读取状态。下载时仍会再次核对。</p>
+                                <p>{translateStudio("studioCopy.sc09354586d97")}</p>
                             )}
                             <details open={preview.missingSegments > 0 || preview.staleSegments > 0}>
-                                <summary>查看剧情段清单</summary>
+                                <summary>{translateStudio("studioCopy.sf3bc976404bd")}</summary>
                                 <ul>
                                     {preview.segments.map((segment) => (
                                         <li key={segment.index}>
-                                            第 {segment.index + 1} 段 · {segment.title}：
-                                            {segment.included ? `${(segment.durationMs / 1000).toFixed(1)} 秒${segment.stale ? " · 旧版本" : ""}${segment.durationEstimated ? " · 时长估算" : ""}` : segment.reason}
+                                            {translateStudio("studioCopy.saf50a0fe2a50")}
+                                            {segment.index + 1}
+                                            {translateStudio("studioCopy.s5061056bb842")}
+                                            {segment.title}：
+                                            {segment.included
+                                                ? translateStudio("studioCopy.s2a1677dd8e45", {
+                                                      p0: (segment.durationMs / 1000).toFixed(1),
+                                                      p1: segment.stale ? translateStudio("studioCopy.sb9d286085117") : "",
+                                                      p2: segment.durationEstimated ? translateStudio("studioCopy.s3f0ecf083045") : "",
+                                                  })
+                                                : segment.reason}
                                         </li>
                                     ))}
                                 </ul>
@@ -474,12 +525,16 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                             <div className="drama-transfer-options">
                                 {preview.missingSegments > 0 ? (
                                     <Checkbox checked={allowIncomplete} disabled={requested} onChange={(event) => setAllowIncomplete(event.target.checked)}>
-                                        确认跳过 {preview.missingSegments} 个不可用剧情段，仅导出当前可用片段
+                                        {translateStudio("studioCopy.sc925686d895a")}
+                                        {preview.missingSegments}
+                                        {translateStudio("studioCopy.s63e183608c26")}
                                     </Checkbox>
                                 ) : null}
                                 {preview.staleSegments > 0 ? (
                                     <Checkbox checked={allowStale} disabled={requested} onChange={(event) => setAllowStale(event.target.checked)}>
-                                        确认使用 {preview.staleSegments} 个剧情段的旧版本视频
+                                        {translateStudio("studioCopy.s5acb7d61688e")}
+                                        {preview.staleSegments}
+                                        {translateStudio("studioCopy.sa602a90f4bdb")}
                                     </Checkbox>
                                 ) : null}
                             </div>
@@ -487,30 +542,30 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                     ) : null}
                     {requested ? (
                         <p className="drama-transfer-note" role="status">
-                            已提交下载请求。请在浏览器下载列表确认是否开始、进度和最终结果；页面无法确认文件已下载完成。可以关闭此窗口，下载仍由浏览器处理。
+                            {translateStudio("studioCopy.sb5ef0388b709")}
                         </p>
                     ) : null}
                     <ol className="drama-transfer-steps">
-                        <li>下载完成后关闭剪映，将 ZIP 解压到填写的目录；导出的草稿文件夹直接放在该目录下，不要改名，也不要多套一层文件夹。</li>
-                        <li>重新打开剪映，尝试从草稿列表打开同名草稿。不同客户端版本可能不识别外部草稿，尚未保证全部版本兼容。</li>
-                        <li>若提示素材丢失，重新链接草稿内 materials 文件夹；若草稿无法识别，仍可按文件名顺序导入其中的视频及台词字幕.srt。</li>
+                        <li>{translateStudio("studioCopy.s32898cb2a94c")}</li>
+                        <li>{translateStudio("studioCopy.s58b7c4d1ff35")}</li>
+                        <li>{translateStudio("studioCopy.s433acc2aaba8")}</li>
                     </ol>
                 </div>
                 <footer className="drama-composer-foot">
                     <span className="flex-1" />
-                    <Button onClick={onClose}>{requested ? "关闭" : "取消"}</Button>
+                    <Button onClick={onClose}>{requested ? translateStudio("studioCopy.s3fd47edce45b") : translateStudio("studioCopy.s2cd0f3be8738")}</Button>
                     {requested ? (
-                        <Button onClick={() => void inspect()}>未收到下载，重新检查</Button>
+                        <Button onClick={() => void inspect()}>{translateStudio("studioCopy.s598ab189cf62")}</Button>
                     ) : preview ? (
                         <>
-                            <Button onClick={() => void inspect()}>重新检查</Button>
+                            <Button onClick={() => void inspect()}>{translateStudio("studioCopy.sc25fb86b1e96")}</Button>
                             <Button type="primary" disabled={!canDownload} onClick={submit}>
-                                确认并请求下载
+                                {translateStudio("studioCopy.sc4834ca3b314")}
                             </Button>
                         </>
                     ) : (
                         <Button type="primary" loading={checking} disabled={Boolean(problem)} onClick={() => void inspect()}>
-                            检查导出内容
+                            {translateStudio("studioCopy.s0dc0fd753511")}
                         </Button>
                     )}
                 </footer>

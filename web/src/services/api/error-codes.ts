@@ -1,5 +1,4 @@
 import { currentLocale, translate } from "@/i18n";
-import { DEFAULT_LOCALE } from "@/i18n/locales";
 
 /**
  * 后端稳定错误原因（backend/internal/kernel/error_codes.go 的 ErrorReason）。
@@ -7,6 +6,7 @@ import { DEFAULT_LOCALE } from "@/i18n/locales";
  */
 export const API_ERROR_REASONS = [
     "invalid_argument",
+    "agent_managed_model_required",
     "unauthorized",
     "forbidden",
     "not_found",
@@ -56,6 +56,7 @@ const LOCALIZED_REASONS = new Set<string>([
 
 /** 返回面向用户的错误文案：中文界面保留后端原文，其他语言对明确的 reason 使用本地化文案。 */
 export function localizedApiErrorMessage(reason: string | undefined, fallback: string): string {
-    if (!reason || currentLocale() === DEFAULT_LOCALE || !LOCALIZED_REASONS.has(reason)) return fallback;
+    if (reason === "agent_managed_model_required" && currentLocale() !== "zh-CN") return "Select a server-managed text model. The agent cannot use browser API keys or custom upstream URLs.";
+    if (!reason || currentLocale() === "zh-CN" || !LOCALIZED_REASONS.has(reason)) return fallback;
     return translate(`errors.reason.${reason}`);
 }

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, Input, Select, Tag } from "antd";
@@ -12,7 +13,7 @@ import { ApiError } from "@/services/api/request";
 import { useUserStore } from "@/stores/use-user-store";
 
 export function TeamQueryError({ error, retry }: { error: Error; retry: () => unknown }) {
-    return <Alert type="error" showIcon title="读取失败" description={error.message} action={<Button onClick={() => void retry()}>重试</Button>} />;
+    return <Alert type="error" showIcon title={translateStudio("studioCopy.s6aa27f14bff1")} description={error.message} action={<Button onClick={() => void retry()}>{translateStudio("studioCopy.sb8784c8dd563")}</Button>} />;
 }
 
 export default function TeamsPage() {
@@ -43,27 +44,27 @@ export default function TeamsPage() {
     return (
         <WorkspacePage>
             <PageHeader
-                title="公司与团队"
-                description="进入已加入的公司和小组，管理成员与共享素材。"
+                title={translateStudio("studioCopy.s10aa79dff193")}
+                description={translateStudio("studioCopy.s5c3347f9710d")}
                 actions={
                     <>
                         <Button icon={<UserPlus className="size-4" />} onClick={openTeamInvitations}>
-                            团队邀请
+                            {translateStudio("studioCopy.s46292d8167d7")}
                         </Button>
                         <Button type="primary" icon={<Plus className="size-4" />} onClick={() => openCreate()}>
-                            创建空间
+                            {translateStudio("studioCopy.s9afb05b80ec1")}
                         </Button>
                     </>
                 }
             />
             <div className="mt-6">
                 {teams.isError ? <TeamQueryError error={teams.error} retry={teams.refetch} /> : null}
-                {teams.isPending ? <p role="status">正在读取团队…</p> : null}
+                {teams.isPending ? <p role="status">{translateStudio("studioCopy.sf6e6a091216e")}</p> : null}
                 {teams.data?.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-border p-12 text-center">
                         <Users className="mx-auto mb-3 size-8 text-foreground/40" />
-                        <h2 className="font-semibold">还没有加入团队</h2>
-                        <p className="mt-2 text-sm text-foreground/60">创建自己的团队，或在「团队邀请」中接受他人的邀请。</p>
+                        <h2 className="font-semibold">{translateStudio("studioCopy.s6e671848b616")}</h2>
+                        <p className="mt-2 text-sm text-foreground/60">{translateStudio("studioCopy.s55e5e08d0f8e")}</p>
                     </div>
                 ) : null}
                 <div className="grid items-start gap-4 md:grid-cols-2">
@@ -75,7 +76,7 @@ export default function TeamsPage() {
                                         <Building2 aria-hidden />
                                     </span>
                                     <h2 className="min-w-0 flex-1 truncate font-semibold">{team.name}</h2>
-                                    <Tag>{team.role === "owner" ? "所有者" : "成员"}</Tag>
+                                    <Tag>{team.role === "owner" ? translateStudio("studioCopy.s43a7f4b4c5c8") : translateStudio("studioCopy.s6e6d6ddbb7c1")}</Tag>
                                     <ArrowRight className="size-4" aria-hidden />
                                 </Link>
                                 <ul className="ml-4 border-l border-border pl-3">
@@ -92,7 +93,7 @@ export default function TeamsPage() {
                                 </ul>
                                 {team.role === "owner" ? (
                                     <Button type="text" size="small" className="mt-2" icon={<Plus className="size-3.5" />} onClick={() => openCreate(team.id)}>
-                                        创建小组
+                                        {translateStudio("studioCopy.s838435f9d37a")}
                                     </Button>
                                 ) : null}
                             </section>
@@ -101,41 +102,41 @@ export default function TeamsPage() {
             </div>
             <AppModal
                 centered
-                title={parentId ? "创建小组" : "创建空间"}
+                title={parentId ? translateStudio("studioCopy.s838435f9d37a") : translateStudio("studioCopy.s9afb05b80ec1")}
                 open={creating}
                 onCancel={() => {
                     if (!create.isPending) setParams({}, { replace: true });
                 }}
                 onOk={() => create.mutate()}
                 confirmLoading={create.isPending}
-                okText="创建"
+                okText={translateStudio("studioCopy.scde2cd071d25")}
                 okButtonProps={{ disabled: !name.trim() || !canCreateHere }}
             >
                 <label className="mb-4 block space-y-2">
-                    <span>所属空间</span>
+                    <span>{translateStudio("studioCopy.s76e2f76ee971")}</span>
                     <Select
-                        aria-label="所属空间"
+                        aria-label={translateStudio("studioCopy.s76e2f76ee971")}
                         className="w-full"
                         value={parentId}
                         disabled={create.isPending}
                         onChange={(parent: string) => setParams(parent ? { create: "1", parent } : { create: "1" }, { replace: true })}
-                        options={[{ value: "", label: "无上级 · 新建公司或独立团队" }, ...owned.map((company) => ({ value: company.id, label: company.name }))]}
+                        options={[{ value: "", label: translateStudio("studioCopy.s17bb67183222") }, ...owned.map((company) => ({ value: company.id, label: company.name }))]}
                     />
                 </label>
                 <label className="block space-y-2">
-                    <span>{parentId ? "小组名称" : "公司或团队名称"}</span>
+                    <span>{parentId ? translateStudio("studioCopy.sc4ff5dc6d3e1") : translateStudio("studioCopy.s9ed1d47c5908")}</span>
                     <Input
                         value={name}
                         onChange={(event) => setName(event.target.value)}
                         maxLength={80}
                         disabled={create.isPending}
-                        placeholder={parentId ? "例如：剪辑组" : "例如：星河工作室"}
+                        placeholder={parentId ? translateStudio("studioCopy.s5141958623fb") : translateStudio("studioCopy.s903da7d845c2")}
                         onPressEnter={() => {
                             if (name.trim() && canCreateHere && !create.isPending) create.mutate();
                         }}
                     />
                 </label>
-                <p className="mt-3 text-sm text-foreground/60">{parentId ? "从所属公司邀请成员加入小组。小组有独立的额度和素材库。" : "创建后可邀请平台用户加入，也可在公司下建立多个小组。"}</p>
+                <p className="mt-3 text-sm text-foreground/60">{parentId ? translateStudio("studioCopy.s6e1fd3162153") : translateStudio("studioCopy.sd4dbce73cb9c")}</p>
             </AppModal>
         </WorkspacePage>
     );
@@ -163,19 +164,19 @@ export function TeamWorkspacePage() {
     if (teamQuery.isError)
         return (
             <WorkspacePage>
-                <PageHeader title="团队空间无法访问" />
+                <PageHeader title={translateStudio("studioCopy.s38e08c06d5a9")} />
                 <div className="mt-5">
                     <TeamQueryError error={teamQuery.error} retry={teamQuery.refetch} />
                 </div>
                 <Link className="mt-4 inline-block" to="/teams">
-                    返回我的团队
+                    {translateStudio("studioCopy.s7fb0da1d012f")}
                 </Link>
             </WorkspacePage>
         );
     if (!teamQuery.data)
         return (
             <WorkspacePage>
-                <p role="status">正在验证团队身份…</p>
+                <p role="status">{translateStudio("studioCopy.s29f2c39187d1")}</p>
             </WorkspacePage>
         );
     return <Outlet key={`${userId}:${teamId}`} context={teamQuery.data} />;

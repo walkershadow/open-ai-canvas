@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { memo, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Film, Image as ImageIcon, LayoutGrid, LoaderCircle, LocateFixed, Send } from "lucide-react";
@@ -35,11 +36,25 @@ export const CanvasDramaSidebar = memo(function CanvasDramaSidebar({ summary, ca
 
     if (collapsed) {
         return (
-            <aside className="canvas-project-sidebar is-collapsed relative z-[var(--z-panel)] hidden w-11 shrink-0 flex-col items-center border-r border-border bg-background/94 py-2 backdrop-blur-xl lg:flex" aria-label="短剧侧栏">
-                <button type="button" className="grid size-7 place-items-center rounded-md text-foreground/55 hover:bg-surface-hover" title="展开短剧侧栏" aria-label="展开短剧侧栏" onClick={() => setCollapsed(false)}>
+            <aside
+                className="canvas-project-sidebar is-collapsed relative z-[var(--z-panel)] hidden w-11 shrink-0 flex-col items-center border-r border-border bg-background/94 py-2 backdrop-blur-xl lg:flex"
+                aria-label={translateStudio("studioCopy.s652fc570d442")}
+            >
+                <button
+                    type="button"
+                    className="grid size-7 place-items-center rounded-md text-foreground/55 hover:bg-surface-hover"
+                    title={translateStudio("studioCopy.s58249931a40a")}
+                    aria-label={translateStudio("studioCopy.s58249931a40a")}
+                    onClick={() => setCollapsed(false)}
+                >
                     <ChevronRight className="size-4" />
                 </button>
-                <Link to={studioPath} className="canvas-project-sidebar-back-link mt-2 grid size-7 place-items-center rounded-md text-foreground/55 hover:bg-surface-hover" title="打开短剧制作台" aria-label="打开短剧制作台">
+                <Link
+                    to={studioPath}
+                    className="canvas-project-sidebar-back-link mt-2 grid size-7 place-items-center rounded-md text-foreground/55 hover:bg-surface-hover"
+                    title={translateStudio("studioCopy.sb1ae75b0548f")}
+                    aria-label={translateStudio("studioCopy.sb1ae75b0548f")}
+                >
                     <Clapperboard className="size-4" />
                 </Link>
             </aside>
@@ -47,16 +62,28 @@ export const CanvasDramaSidebar = memo(function CanvasDramaSidebar({ summary, ca
     }
 
     return (
-        <aside className="canvas-project-sidebar canvas-drama-sidebar relative z-[var(--z-panel)] hidden w-[var(--canvas-sidebar-width)] shrink-0 flex-col border-r border-border bg-background/94 backdrop-blur-xl lg:flex" aria-label="短剧侧栏">
+        <aside
+            className="canvas-project-sidebar canvas-drama-sidebar relative z-[var(--z-panel)] hidden w-[var(--canvas-sidebar-width)] shrink-0 flex-col border-r border-border bg-background/94 backdrop-blur-xl lg:flex"
+            aria-label={translateStudio("studioCopy.s652fc570d442")}
+        >
             <header className="canvas-project-sidebar-header flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-2">
-                <Link to={studioPath} className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 text-xs font-semibold" title={`打开短剧制作台：${summary.project.name}`}>
+                <Link to={studioPath} className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 text-xs font-semibold" title={translateStudio("studioCopy.s5a2e1c2ecf75", { p0: summary.project.name })}>
                     <Clapperboard className="size-3.5 shrink-0" />
                     <span className="min-w-0">
                         <span className="block truncate">{summary.project.name}</span>
-                        <span className="block text-[var(--fs-micro)] font-normal text-foreground/42">{DRAMA_STATUS_LABEL[production.status]} · 精修画布</span>
+                        <span className="block text-[var(--fs-micro)] font-normal text-foreground/42">
+                            {DRAMA_STATUS_LABEL[production.status]}
+                            {translateStudio("studioCopy.s89ddd0762cf3")}
+                        </span>
                     </span>
                 </Link>
-                <button type="button" className="grid size-7 shrink-0 place-items-center rounded-md text-foreground/45 hover:bg-surface-hover" title="收起短剧侧栏" aria-label="收起短剧侧栏" onClick={() => setCollapsed(true)}>
+                <button
+                    type="button"
+                    className="grid size-7 shrink-0 place-items-center rounded-md text-foreground/45 hover:bg-surface-hover"
+                    title={translateStudio("studioCopy.s27c60ce11500")}
+                    aria-label={translateStudio("studioCopy.s27c60ce11500")}
+                    onClick={() => setCollapsed(true)}
+                >
                     <ChevronLeft className="size-4" />
                 </button>
             </header>
@@ -65,11 +92,12 @@ export const CanvasDramaSidebar = memo(function CanvasDramaSidebar({ summary, ca
                 <section aria-labelledby="canvas-drama-cast-heading">
                     <h2 id="canvas-drama-cast-heading" className="canvas-project-sidebar-section-heading flex h-9 items-center gap-2 px-3 text-[var(--fs-label)] font-medium">
                         <ImageIcon className="size-3.5" />
-                        设定 <span className="tabular-nums text-foreground/32">{orderedCast.length}</span>
+                        {translateStudio("studioCopy.sf6a7a5a5030e")}
+                        <span className="tabular-nums text-foreground/32">{orderedCast.length}</span>
                     </h2>
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5 px-2">
-                        {cast === undefined ? <SidebarNote>正在读取设定…</SidebarNote> : null}
-                        {cast && !orderedCast.length ? <SidebarNote>作品圣经完成后会出现角色、场景与道具</SidebarNote> : null}
+                        {cast === undefined ? <SidebarNote>{translateStudio("studioCopy.s00f8f1903474")}</SidebarNote> : null}
+                        {cast && !orderedCast.length ? <SidebarNote>{translateStudio("studioCopy.sdab44582667a")}</SidebarNote> : null}
                         {orderedCast.map((item) => {
                             const placed = presence.cast.has(item.id);
                             const busy = busyKey === `cast:${item.id}`;
@@ -80,7 +108,7 @@ export const CanvasDramaSidebar = memo(function CanvasDramaSidebar({ summary, ca
                                     className="canvas-project-sidebar-chapter-row group flex h-11 items-center gap-2 px-1 text-left text-xs"
                                     disabled={Boolean(busyKey)}
                                     onClick={() => onProjectCast(item.id)}
-                                    title={placed ? `在画布上定位「${dramaCastDisplayName(item)}」` : `把「${dramaCastDisplayName(item)}」的参考图投送到画布`}
+                                    title={placed ? translateStudio("studioCopy.s74165339fd8c", { p0: dramaCastDisplayName(item) }) : translateStudio("studioCopy.s28c8a0aac6bf", { p0: dramaCastDisplayName(item) })}
                                 >
                                     <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-[var(--r-sm)] bg-foreground/[.05] text-foreground/30">
                                         {item.imageResourceId ? (
@@ -93,7 +121,7 @@ export const CanvasDramaSidebar = memo(function CanvasDramaSidebar({ summary, ca
                                         <span className="block truncate text-foreground/78">{dramaCastDisplayName(item)}</span>
                                         <span className="block truncate text-[var(--fs-micro)] text-foreground/38">
                                             {DRAMA_CAST_KIND_LABEL[item.kind]}
-                                            {item.imageResourceId ? "" : " · 尚无参考图"}
+                                            {item.imageResourceId ? "" : translateStudio("studioCopy.sb9de865ca22b")}
                                         </span>
                                     </span>
                                     <RowState placed={placed} stale={Boolean(presence.cast.get(item.id))} busy={busy} />
@@ -106,10 +134,11 @@ export const CanvasDramaSidebar = memo(function CanvasDramaSidebar({ summary, ca
                 <section aria-labelledby="canvas-drama-episode-heading" className="mt-2">
                     <h2 id="canvas-drama-episode-heading" className="canvas-project-sidebar-section-heading flex h-9 items-center gap-2 px-3 text-[var(--fs-label)] font-medium">
                         <Film className="size-3.5" />
-                        分集 <span className="tabular-nums text-foreground/32">{summary.episodes.length}</span>
+                        {translateStudio("studioCopy.sdea789c82d1d")}
+                        <span className="tabular-nums text-foreground/32">{summary.episodes.length}</span>
                     </h2>
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5 px-2">
-                        {!summary.episodes.length ? <SidebarNote>分集规划完成后会出现在这里</SidebarNote> : null}
+                        {!summary.episodes.length ? <SidebarNote>{translateStudio("studioCopy.sad5590df62ae")}</SidebarNote> : null}
                         {summary.episodes.map((episode) => (
                             <EpisodeItem
                                 key={episode.id}
@@ -132,7 +161,7 @@ export const CanvasDramaSidebar = memo(function CanvasDramaSidebar({ summary, ca
             <footer className="canvas-project-sidebar-assets shrink-0 border-t border-border/70 p-2">
                 <div className="px-1 pb-2 text-[var(--fs-micro)] leading-5 text-foreground/50">
                     <div className="flex items-center justify-between gap-2">
-                        <span>已用积分</span>
+                        <span>{translateStudio("studioCopy.s261872ea5b07")}</span>
                         <span className="tabular-nums text-foreground/72">
                             {formatDramaCredits(production.spentMicrocredits)}
                             {production.budgetMicrocredits > 0 ? ` / ${formatDramaCredits(production.budgetMicrocredits)}` : ""}
@@ -140,14 +169,14 @@ export const CanvasDramaSidebar = memo(function CanvasDramaSidebar({ summary, ca
                     </div>
                     {production.canvasSpentMicrocredits > 0 ? (
                         <div className="flex items-center justify-between gap-2">
-                            <span>其中画布精修</span>
+                            <span>{translateStudio("studioCopy.sc7c037d82bb6")}</span>
                             <span className="tabular-nums">{formatDramaCredits(production.canvasSpentMicrocredits)}</span>
                         </div>
                     ) : null}
                 </div>
                 <Link to={studioPath} className="canvas-project-sidebar-assets-button flex h-9 w-full items-center gap-2 rounded-md border border-border/45 px-2 text-xs text-foreground/65">
                     <Clapperboard className="size-3.5 text-foreground/42" />
-                    <span className="flex-1 text-left">打开短剧制作台</span>
+                    <span className="flex-1 text-left">{translateStudio("studioCopy.sb1ae75b0548f")}</span>
                     <ArrowUpRight className="size-3.5 text-foreground/42" />
                 </Link>
             </footer>
@@ -196,7 +225,12 @@ function EpisodeItem({
                 <ChevronDown className={`size-3.5 shrink-0 text-foreground/35 transition-transform motion-reduce:transition-none ${expanded ? "" : "-rotate-90"}`} />
                 <span className="min-w-0 flex-1">
                     <span className="block truncate text-foreground/78">
-                        <span className="tabular-nums text-foreground/45">第 {episode.number} 集</span> {episode.title}
+                        <span className="tabular-nums text-foreground/45">
+                            {translateStudio("studioCopy.saf50a0fe2a50")}
+                            {episode.number}
+                            {translateStudio("studioCopy.s5bbadd8f8c4f")}
+                        </span>{" "}
+                        {episode.title}
                     </span>
                     <span className={`block truncate text-[var(--fs-micro)] ${status.error ? "" : "text-foreground/38"}`} style={status.error ? { color: "var(--status-error)" } : undefined}>
                         {status.text}
@@ -209,24 +243,24 @@ function EpisodeItem({
                     <div className="mb-1 grid grid-cols-2 gap-1">
                         <SidebarAction
                             icon={<LayoutGrid className="size-3" />}
-                            label="整集投送"
+                            label={translateStudio("studioCopy.s415899d0b4fd")}
                             busy={busyKey === `episode:${episode.id}`}
                             disabled={busy || !episode.stats.segments}
-                            title="把这一集的全部剧情段投送到画布（已投送的段跳过）"
+                            title={translateStudio("studioCopy.s8fe822b426f1")}
                             onClick={() => onProjectEpisode(episode.id)}
                         />
                         <SidebarAction
                             icon={finalPlaced ? <LocateFixed className="size-3" /> : <Film className="size-3" />}
-                            label={finalPlaced ? "定位成片" : "成片"}
+                            label={finalPlaced ? translateStudio("studioCopy.s0cbdda309635") : translateStudio("studioCopy.sd3ab65e11416")}
                             busy={busyKey === `final:${episode.id}`}
                             disabled={busy || (!finalPlaced && !episode.finalResourceId)}
-                            title={episode.finalResourceId || finalPlaced ? "把这一集的成片投送到画布" : "这一集还没有成片"}
+                            title={episode.finalResourceId || finalPlaced ? translateStudio("studioCopy.s6b0dd9166d8e") : translateStudio("studioCopy.s6172867f2b30")}
                             onClick={() => onProjectFinal(episode.id)}
                         />
                     </div>
-                    {detailQuery.isLoading ? <SidebarNote>正在读取剧情段…</SidebarNote> : null}
-                    {detailQuery.isError ? <SidebarNote tone="error">剧情段读取失败，请稍后重试</SidebarNote> : null}
-                    {detailQuery.data && !segments.length ? <SidebarNote>剧本和分镜完成后会出现剧情段</SidebarNote> : null}
+                    {detailQuery.isLoading ? <SidebarNote>{translateStudio("studioCopy.s1ea3ad38dc13")}</SidebarNote> : null}
+                    {detailQuery.isError ? <SidebarNote tone="error">{translateStudio("studioCopy.s352531251ba4")}</SidebarNote> : null}
+                    {detailQuery.data && !segments.length ? <SidebarNote>{translateStudio("studioCopy.sb072054be6ac")}</SidebarNote> : null}
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
                         {segments.map((segment) => {
                             const placed = presence.segment.has(segment.id);
@@ -237,7 +271,7 @@ function EpisodeItem({
                                     className="canvas-project-sidebar-chapter-row group flex h-9 items-center gap-2 px-1 text-left text-xs"
                                     disabled={busy}
                                     onClick={() => onProjectSegment(episode.id, segment.index)}
-                                    title={placed ? "在画布上定位这个剧情段" : "把这个剧情段（参考图、首帧、视频与镜头表）投送到画布"}
+                                    title={placed ? translateStudio("studioCopy.s60ed31d80df7") : translateStudio("studioCopy.s4a293b6d9a28")}
                                 >
                                     <SegmentStatusDot segment={segment} />
                                     <span className="min-w-0 flex-1 truncate text-foreground/72">
@@ -255,42 +289,50 @@ function EpisodeItem({
 }
 
 function episodeSummary(episode: DramaEpisodeRow) {
-    if (episode.error || episode.stats.failed > 0) return { text: "需要处理", error: true };
-    if (episode.finalResourceId && !episode.finalStale) return { text: "已成片", error: false };
-    if (episode.finalResourceId && episode.finalStale) return { text: "已修改 · 待重新合成", error: false };
-    if (episode.stats.segments) return { text: `视频 ${episode.stats.videoReady}/${episode.stats.segments} 段`, error: false };
-    return { text: episode.stage === "queued" ? "排队中" : "剧本准备中", error: false };
+    if (episode.error || episode.stats.failed > 0) return { text: translateStudio("studioCopy.sb7e3e715f18b"), error: true };
+    if (episode.finalResourceId && !episode.finalStale) return { text: translateStudio("studioCopy.s01870abca12c"), error: false };
+    if (episode.finalResourceId && episode.finalStale) return { text: translateStudio("studioCopy.s238cf70b4528"), error: false };
+    if (episode.stats.segments) return { text: translateStudio("studioCopy.s1b065278c7db", { p0: episode.stats.videoReady, p1: episode.stats.segments }), error: false };
+    return { text: episode.stage === "queued" ? translateStudio("studioCopy.sd6f766f2adf5") : translateStudio("studioCopy.s741fadca15b6"), error: false };
 }
 
 const SEGMENT_STATUS_TONE: Partial<Record<DramaSegment["videoStatus"], { color: string; label: string }>> = {
-    ready: { color: "var(--status-success)", label: "视频已生成" },
-    stale: { color: "var(--status-warning)", label: "视频需要重新生成" },
-    running: { color: "var(--status-loading)", label: "视频生成中" },
-    queued: { color: "var(--status-loading)", label: "视频排队中" },
-    failed: { color: "var(--status-error)", label: "视频生成失败" },
+    ready: { color: "var(--status-success)", label: translateStudio("studioCopy.sdd3baa83a846") },
+    stale: { color: "var(--status-warning)", label: translateStudio("studioCopy.se08bba581e86") },
+    running: { color: "var(--status-loading)", label: translateStudio("studioCopy.s1b9e939c3695") },
+    queued: { color: "var(--status-loading)", label: translateStudio("studioCopy.sb311d689ceb7") },
+    failed: { color: "var(--status-error)", label: translateStudio("studioCopy.s5a586025ef2c") },
 };
 
 function SegmentStatusDot({ segment }: { segment: DramaSegment }) {
     const tone = SEGMENT_STATUS_TONE[segment.videoStatus];
-    return <span className="size-1.5 shrink-0 rounded-full" style={{ background: tone?.color || "color-mix(in srgb, var(--foreground) 18%, transparent)" }} role="img" aria-label={tone?.label || "视频未生成"} title={tone?.label || "视频未生成"} />;
+    return (
+        <span
+            className="size-1.5 shrink-0 rounded-full"
+            style={{ background: tone?.color || "color-mix(in srgb, var(--foreground) 18%, transparent)" }}
+            role="img"
+            aria-label={tone?.label || translateStudio("studioCopy.s299b42af8c0f")}
+            title={tone?.label || translateStudio("studioCopy.s299b42af8c0f")}
+        />
+    );
 }
 
 function RowState({ placed, stale, busy }: { placed: boolean; stale: boolean; busy: boolean }) {
-    if (busy) return <LoaderCircle className="size-3.5 shrink-0 animate-spin text-foreground/45 motion-reduce:animate-none" aria-label="正在投送" />;
+    if (busy) return <LoaderCircle className="size-3.5 shrink-0 animate-spin text-foreground/45 motion-reduce:animate-none" aria-label={translateStudio("studioCopy.sbb32d4498b73")} />;
     return (
         <span className="flex shrink-0 items-center gap-1">
             {stale ? <StaleDot /> : null}
             {placed ? (
-                <LocateFixed className="size-3.5 text-foreground/32 group-hover:text-[var(--workspace-accent)]" aria-label="已在画布上" />
+                <LocateFixed className="size-3.5 text-foreground/32 group-hover:text-[var(--workspace-accent)]" aria-label={translateStudio("studioCopy.s94d9bd5f7a2d")} />
             ) : (
-                <Send className="size-3.5 text-foreground/25 group-hover:text-[var(--workspace-accent)]" aria-label="投送到画布" />
+                <Send className="size-3.5 text-foreground/25 group-hover:text-[var(--workspace-accent)]" aria-label={translateStudio("studioCopy.s0c0ed810d021")} />
             )}
         </span>
     );
 }
 
 function StaleDot() {
-    return <span className="size-1.5 shrink-0 rounded-full" style={{ background: "var(--status-warning)" }} role="img" aria-label="短剧侧有更新的版本" title="短剧侧有更新的版本，在画布节点上可同步" />;
+    return <span className="size-1.5 shrink-0 rounded-full" style={{ background: "var(--status-warning)" }} role="img" aria-label={translateStudio("studioCopy.s848fe66b934a")} title={translateStudio("studioCopy.s469b4057a5ed")} />;
 }
 
 function SidebarAction({ icon, label, title, busy, disabled, onClick }: { icon: ReactNode; label: string; title: string; busy: boolean; disabled: boolean; onClick: () => void }) {

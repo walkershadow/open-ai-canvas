@@ -1,3 +1,5 @@
+import { studioDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { Select } from "antd";
 import type { EcommerceDraft } from "@/services/api/ecommerce";
 import { commerceAllowsText, creativeControlFields, normalizeCreativeOptions } from "./creative-controls";
@@ -10,31 +12,23 @@ export function CreativeOptionsPanel({ draft, onChange }: { draft: EcommerceDraf
     const fixedNoText = Boolean(ecommerceTypeConfig[draft.imageType]?.noText) || draft.cloneOptions?.copyMode === "none" || platformNoText;
     const allowsText = commerceAllowsText(draft);
     return (
-        <section className="ecommerce-creative-options" aria-label="文案与视觉参数">
+        <section className="ecommerce-creative-options" aria-label={translateStudio("studioCopy.saf7413db6914")}>
             <div className="ecommerce-creative-grid">
                 {creativeControlFields.map((field) => (
                     <label className="ecommerce-field" key={field.key}>
-                        <span>{field.label}</span>
+                        <span>{studioDisplayText(field.label)}</span>
                         <Select<string>
                             variant="filled"
-                            aria-label={field.label}
+                            aria-label={studioDisplayText(field.label)}
                             value={!allowsText && field.key === "textMode" ? "none" : selected[field.key]}
-                            options={field.options}
+                            options={field.options.map((option) => ({ ...option, label: studioDisplayText(option.label) }))}
                             disabled={field.key === "textMode" ? fixedNoText : !allowsText && ["copyTone", "fontStyle", "informationDensity"].includes(field.key)}
                             onChange={(value) => onChange({ creativeOptions: { ...selected, [field.key]: value }, ...(field.key === "textMode" ? { noText: value === "none" } : {}) })}
                         />
                     </label>
                 ))}
             </div>
-            {!allowsText ? (
-                <p className="ecommerce-creative-note">
-                    {platformNoText
-                        ? "所选平台的 listing 主图须为纯白无字，只保留商品本身的 Logo 与包装原文；副图、A+ 等可添加文案。"
-                        : fixedNoText
-                          ? "当前创作类型为纯图，保留商品本身的 Logo 与包装原文。"
-                          : "已选择纯图无字。文案与字体设置保留，切回图文模式后生效。"}
-                </p>
-            ) : null}
+            {!allowsText ? <p className="ecommerce-creative-note">{platformNoText ? translateStudio("studioCopy.s79a70368e8e5") : fixedNoText ? translateStudio("studioCopy.sed8cf9bc40be") : translateStudio("studioCopy.s047b365cc717")}</p> : null}
         </section>
     );
 }

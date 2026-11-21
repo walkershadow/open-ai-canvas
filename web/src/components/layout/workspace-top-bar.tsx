@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { ChevronRight, Coins, PanelLeftClose, PanelLeftOpen, UserPlus } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -38,11 +39,11 @@ export function WorkspaceTopBar({ sidebarOpen, onToggleSidebar }: { sidebarOpen:
     const scopedCredit = data?.spaces.find((space) => space.teamId === teamId);
     const spaceCredit = teamId ? scopedCredit : data?.personal;
     const spaceBalance = spaceCredit ? teamCredits(spaceCredit.availableMicrocredits) : "—";
-    const spaceTitle = teamId ? "本空间积分" : "个人积分";
-    const teamTotal = !teamId && data?.spaces.length ? `团队 ${teamCredits(data.spaces.reduce((sum, space) => sum + space.availableMicrocredits, 0))}` : "";
-    const spaceLabel = [spaceTitle, spaceBalance, teamTotal].filter(Boolean).join(" ") + "，查看各空间额度";
+    const spaceTitle = teamId ? translateStudio("studioCopy.sa56b61dd8a61") : translateStudio("studioCopy.s6998c4dffae2");
+    const teamTotal = !teamId && data?.spaces.length ? translateStudio("studioCopy.s44ce2f21f026", { p0: teamCredits(data.spaces.reduce((sum, space) => sum + space.availableMicrocredits, 0)) }) : "";
+    const spaceLabel = translateStudio("studio.viewSpaceCredits", { label: [spaceTitle, spaceBalance, teamTotal].filter(Boolean).join(" ") });
     const sectionKey = workspacePageTitleKey(pathname);
-    const pageTitle = teamId ? scopedCredit?.name || "团队空间" : pathname === "/teams" ? "公司与团队" : sectionKey ? t(sectionKey) : brandName;
+    const pageTitle = teamId ? scopedCredit?.name || translateStudio("studioCopy.s2714df648cbd") : pathname === "/teams" ? translateStudio("studioCopy.s10aa79dff193") : sectionKey ? t(sectionKey) : brandName;
     const balance = availableMicrocredits === null ? "--" : (availableMicrocredits / 1_000_000).toLocaleString(currentLocale(), { maximumFractionDigits: 2 });
 
     return (
@@ -79,7 +80,7 @@ export function WorkspaceTopBar({ sidebarOpen, onToggleSidebar }: { sidebarOpen:
                         )}
                         {teamsEnabled && teamId ? (
                             <Link className="app-workspace-topbar-topup" to={`/teams/${encodeURIComponent(teamId)}/wallet`}>
-                                查看额度
+                                {translateStudio("studioCopy.s0137d526319b")}
                             </Link>
                         ) : (
                             <button type="button" className="app-workspace-topbar-topup" onClick={() => openWorkspaceWallet({ tab: "topup", category: "credits" })}>
@@ -92,7 +93,7 @@ export function WorkspaceTopBar({ sidebarOpen, onToggleSidebar }: { sidebarOpen:
                     <LanguageMenu />
                     {user ? <TopbarFeedbackButton /> : null}
                     {user && teamsEnabled ? (
-                        <button type="button" className="app-workspace-topbar-icon-button" aria-label="团队邀请" title="团队邀请" onClick={openTeamInvitations}>
+                        <button type="button" className="app-workspace-topbar-icon-button" aria-label={translateStudio("studioCopy.s46292d8167d7")} title={translateStudio("studioCopy.s46292d8167d7")} onClick={openTeamInvitations}>
                             <UserPlus />
                         </button>
                     ) : null}

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { App, Button } from "antd";
 import { Clapperboard, Eye, FileText, Image as ImageIcon, LockKeyhole, LogIn, Send, Share2, Video } from "lucide-react";
@@ -41,7 +42,7 @@ export default function SharedCanvasPage() {
     const viewportRef = useRef<ViewportTransform>({ x: 0, y: 0, k: 1 });
     const dragRef = useRef<DragState | null>(null);
     const toolbarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const [title, setTitle] = useState("共享画布");
+    const [title, setTitle] = useState(translateStudio("studioCopy.sf2f467bb0f56"));
     const [nodes, setNodes] = useState<CanvasNodeData[]>([]);
     const [connections, setConnections] = useState<Awaited<ReturnType<typeof getPublicCanvasShare>>["project"]["connections"]>([]);
     const [appearance, setAppearance] = useState<CanvasAppearance>(() => canvasAppearanceForTheme(colorTheme));
@@ -57,7 +58,7 @@ export default function SharedCanvasPage() {
     const pack = useThemePack();
     const brandName = useAppearanceStore((state) => state.appearance.brandName);
 
-    const unauthorized = useCallback(() => message.warning("未授权：分享画布仅供查看，该操作不会执行。"), [message]);
+    const unauthorized = useCallback(() => message.warning(translateStudio("studioCopy.sd8fc15a39794")), [message]);
     const infoNode = nodes.find((node) => node.id === infoNodeId) || null;
     const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
     const frameChildrenById = useMemo(() => {
@@ -101,7 +102,7 @@ export default function SharedCanvasPage() {
         getPublicCanvasShare(token)
             .then(({ project }) => {
                 if (!active) return;
-                setTitle(project.title || "共享画布");
+                setTitle(project.title || translateStudio("studioCopy.sf2f467bb0f56"));
                 setNodes((project.nodes || []).map(ensureMediaNodeMinimumSize));
                 setConnections(project.connections || []);
                 const nextAppearance = project.appearance ? normalizeCanvasAppearance(project.appearance, themeBeforeShare) : canvasAppearanceForTheme(themeBeforeShare);
@@ -114,7 +115,7 @@ export default function SharedCanvasPage() {
                 setViewport(initial);
             })
             .catch((error) => {
-                if (active) setLoadError(error instanceof Error ? error.message : "分享链接无效或已失效");
+                if (active) setLoadError(error instanceof Error ? error.message : translateStudio("studioCopy.sf5b8f7b805a2"));
             })
             .finally(() => {
                 if (active) setLoading(false);
@@ -235,15 +236,22 @@ export default function SharedCanvasPage() {
             {
                 id: `shared-${nanoid()}`,
                 type,
-                title: type === CanvasNodeType.Text ? "临时文本" : type === CanvasNodeType.Image ? "临时图片" : type === CanvasNodeType.Video ? "临时视频" : "临时分镜",
+                title:
+                    type === CanvasNodeType.Text
+                        ? translateStudio("studioCopy.s2723327c57d8")
+                        : type === CanvasNodeType.Image
+                          ? translateStudio("studioCopy.s33293cb64b59")
+                          : type === CanvasNodeType.Video
+                            ? translateStudio("studioCopy.s03ebb0891417")
+                            : translateStudio("studioCopy.s4b67731d9976"),
                 position: contextMenu.world,
                 width: size.width,
                 height: size.height,
-                metadata: type === CanvasNodeType.Text ? { content: "此节点只存在于当前浏览器页面，刷新后消失。" } : {},
+                metadata: type === CanvasNodeType.Text ? { content: translateStudio("studioCopy.s3755a11a0d8a") } : {},
             },
         ]);
         setContextMenu(null);
-        message.info("已添加临时节点，刷新页面后会消失");
+        message.info(translateStudio("studioCopy.sc8115da1dfd0"));
     };
     const toggleFrame = (nodeId: string) =>
         setNodes((current) =>
@@ -304,17 +312,17 @@ export default function SharedCanvasPage() {
     const toolbarNodeKey = selectedNodeId;
     const toolbarNode = toolbarNodeKey ? nodeById.get(toolbarNodeKey) || null : null;
 
-    if (loading) return <FullScreenLoader label="正在打开共享画布" detail="读取节点、连线和视图状态" />;
+    if (loading) return <FullScreenLoader label={translateStudio("studioCopy.sa15ebd8c4056")} detail={translateStudio("studioCopy.sae8c6356dde6")} />;
     if (loadError)
         return (
             <div className="grid h-screen place-items-center px-5" style={{ background: theme.canvas.background }}>
                 <WorkspaceState
                     icon="error"
-                    title="分享链接不可用"
+                    title={translateStudio("studioCopy.saa71dd14a8c7")}
                     description={loadError}
                     action={
                         <Link to="/">
-                            <Button>返回首页</Button>
+                            <Button>{translateStudio("auth.backHome")}</Button>
                         </Link>
                     }
                 />
@@ -329,12 +337,12 @@ export default function SharedCanvasPage() {
                     <span className="max-w-[45vw] truncate text-base font-semibold">{title}</span>
                     <span className="inline-flex items-center gap-1 text-xs" style={{ color: theme.node.muted }}>
                         <Eye className="size-3.5" />
-                        只读分享
+                        {translateStudio("studioCopy.sf92c5041056b")}
                     </span>
                 </div>
                 <AuthLoginLink className="pointer-events-auto">
                     <Button type="text" icon={<LogIn className="size-4" />}>
-                        登录
+                        {translateStudio("shell.login")}
                     </Button>
                 </AuthLoginLink>
             </header>
@@ -482,7 +490,7 @@ export default function SharedCanvasPage() {
                 <CanvasZoomControls scale={viewport.k} containerRef={containerRef} onScaleChange={setZoom} onFitContent={resetViewport} isMiniMapOpen={false} onToggleMiniMap={unauthorized} onOpenShortcuts={unauthorized} />
             </div>
             <div className="pointer-events-none absolute bottom-5 right-5 z-[var(--z-panel-floating)] max-w-[340px] text-right text-xs leading-5" style={{ color: theme.node.muted }}>
-                访客操作仅在当前页面临时生效
+                {translateStudio("studioCopy.s38177a7835ff")}
                 {pack?.copy?.sealGlyph ? (
                     <span className="shared-canvas-signature">
                         <i aria-hidden="true">{pack.copy.sealGlyph}</i>
@@ -525,18 +533,18 @@ function SharedContextMenu({ menu, onAdd, onInfo, onUnauthorized }: { menu: Cont
         >
             {menu.nodeId ? (
                 <>
-                    <MenuButton icon={<Eye />} label="查看节点信息" onClick={onInfo} />
-                    <MenuButton icon={<LockKeyhole />} label="编辑或生成" onClick={onUnauthorized} />
+                    <MenuButton icon={<Eye />} label={translateStudio("studioCopy.s2d5ffcbddfdd")} onClick={onInfo} />
+                    <MenuButton icon={<LockKeyhole />} label={translateStudio("studioCopy.sd31773abc729")} onClick={onUnauthorized} />
                 </>
             ) : (
                 <>
                     <div className="px-2 py-2 text-[var(--fs-label)]" style={{ color: theme.node.muted }}>
-                        添加临时节点
+                        {translateStudio("studioCopy.s4a8d2165350c")}
                     </div>
-                    <MenuButton icon={<FileText />} label="文本节点" onClick={() => onAdd(CanvasNodeType.Text)} />
-                    <MenuButton icon={<ImageIcon />} label="图片节点" onClick={() => onAdd(CanvasNodeType.Image)} />
-                    <MenuButton icon={<Video />} label="视频节点" onClick={() => onAdd(CanvasNodeType.Video)} />
-                    <MenuButton icon={<Clapperboard />} label="分镜脚本" onClick={() => onAdd(CanvasNodeType.Script)} />
+                    <MenuButton icon={<FileText />} label={translateStudio("studioCopy.sb8e995bcc0ad")} onClick={() => onAdd(CanvasNodeType.Text)} />
+                    <MenuButton icon={<ImageIcon />} label={translateStudio("canvasA.assetTray.imageNodeFallback")} onClick={() => onAdd(CanvasNodeType.Image)} />
+                    <MenuButton icon={<Video />} label={translateStudio("studioCopy.s991381c6cccc")} onClick={() => onAdd(CanvasNodeType.Video)} />
+                    <MenuButton icon={<Clapperboard />} label={translateStudio("studioCopy.s4b81fe4792ec")} onClick={() => onAdd(CanvasNodeType.Script)} />
                 </>
             )}
         </div>
@@ -561,7 +569,7 @@ function SharedConfigNode({ node, onUnauthorized }: { node: CanvasNodeData; onUn
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{node.title}</span>
             </div>
             <div className="min-h-0 flex-1 whitespace-pre-wrap break-words p-4 text-sm leading-6" style={{ color: theme.node.muted }}>
-                {nodeGenerationPrompt(node) || "未填写提示词"}
+                {nodeGenerationPrompt(node) || translateStudio("studioCopy.s4b45e3d9bb2e")}
             </div>
             <div className="flex h-12 shrink-0 items-center justify-end border-t px-3" style={{ borderColor: theme.node.stroke }}>
                 <Button
@@ -573,7 +581,7 @@ function SharedConfigNode({ node, onUnauthorized }: { node: CanvasNodeData; onUn
                         onUnauthorized();
                     }}
                 >
-                    生成
+                    {translateStudio("account.welcome.chapters.motion.label")}
                 </Button>
             </div>
         </div>
@@ -589,7 +597,8 @@ function SharedScriptNode({ node, onUnauthorized }: { node: CanvasNodeData; onUn
                 <Clapperboard className="size-4" />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{node.title}</span>
                 <span className="text-xs" style={{ color: theme.node.muted }}>
-                    {rows.length} 镜
+                    {rows.length}
+                    {translateStudio("studioCopy.s601e41f3ade6")}
                 </span>
                 <button
                     type="button"
@@ -599,7 +608,7 @@ function SharedScriptNode({ node, onUnauthorized }: { node: CanvasNodeData; onUn
                         event.stopPropagation();
                         onUnauthorized();
                     }}
-                    aria-label="一键创建视频节点"
+                    aria-label={translateStudio("studioCopy.s8752af60f46f")}
                 >
                     <Video className="size-3.5" />
                 </button>
@@ -624,7 +633,7 @@ function SharedScriptNode({ node, onUnauthorized }: { node: CanvasNodeData; onUn
                     ))
                 ) : (
                     <div className="grid h-full place-items-center text-sm" style={{ color: theme.node.muted }}>
-                        暂无分镜
+                        {translateStudio("studioCopy.sa1c92c6632e8")}
                     </div>
                 )}
             </div>

@@ -8,6 +8,8 @@ export type InspirationFeedEntry = {
     image: string;
     mode: "text" | "image" | "video";
     prompt: string;
+    originalPrompt?: string;
+    english?: { title: string; description: string; prompt: string; provenance: "upstream" | "translated" };
     category?: string;
     tags?: string[];
     sourceId: string;

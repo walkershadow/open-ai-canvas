@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "antd";
@@ -15,12 +16,12 @@ export default function SkillWorkbenchRoute() {
     const navigate = useNavigate();
     const user = useUserStore((state) => state.user);
     const detail = useQuery({ queryKey: ["skill-author-access", user?.id, skillId], queryFn: () => getSkill(skillId), enabled: Boolean(user?.id && skillId), staleTime: 0 });
-    if (detail.isPending) return <WorkspaceLoadingState label="正在读取技能" />;
+    if (detail.isPending) return <WorkspaceLoadingState label={translateStudio("studioCopy.s8a5489732128")} />;
     if (detail.isError) return <WorkspaceErrorState description={detail.error.message} onRetry={() => void detail.refetch()} />;
     if (user?.role === "admin" && !detail.data.skill.isOwner) return <Navigate to={`/admin/skills/${encodeURIComponent(skillId)}/edit`} replace />;
-    if (!detail.data.skill.isOwner) return <WorkspaceForbiddenState description="文件工作台仅供技能作者使用。你仍可在技能详情中浏览文件和使用技能。" action={<Button onClick={() => navigate("/skills")}>返回技能库</Button>} />;
+    if (!detail.data.skill.isOwner) return <WorkspaceForbiddenState description={translateStudio("studioCopy.see03ea2b871f")} action={<Button onClick={() => navigate("/skills")}>{translateStudio("studioCopy.s8bf997158c7a")}</Button>} />;
     return (
-        <Suspense fallback={<WorkspaceLoadingState label="正在打开技能工作台" />}>
+        <Suspense fallback={<WorkspaceLoadingState label={translateStudio("studioCopy.sa545b87928c1")} />}>
             <AuthorWorkbench />
         </Suspense>
     );

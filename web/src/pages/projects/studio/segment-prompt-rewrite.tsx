@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button, Input } from "antd";
 import { useEffect, useRef, useState } from "react";
 import type { DramaModelChoice, DramaSegment } from "@/services/api/drama";
@@ -45,7 +46,7 @@ export function SegmentPromptRewrite({
             setCandidate(next);
             setSource(baseline);
         } catch (reason) {
-            if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "AI 修改失败");
+            if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : translateStudio("studioCopy.sbc37de3f224a"));
         } finally {
             if (!controller.signal.aborted) setBusy(false);
         }
@@ -58,29 +59,29 @@ export function SegmentPromptRewrite({
             setCandidate("");
             setSource("");
         } catch (reason) {
-            setError(reason instanceof Error ? reason.message : "保存失败，请重试");
+            setError(reason instanceof Error ? reason.message : translateStudio("studioCopy.sf42a1238b44a"));
         } finally {
             setApplying(false);
         }
     };
     return (
         <details className="mt-3 rounded-[var(--radius-md)] border border-border p-3">
-            <summary className="cursor-pointer text-sm font-medium">让 AI 按要求修改</summary>
+            <summary className="cursor-pointer text-sm font-medium">{translateStudio("studioCopy.se424a17be8e5")}</summary>
             <div className="mt-3 flex flex-col gap-3">
-                <p className="text-sm text-muted-foreground">写明需要调整的暴力或敏感描写，也可粘贴生成失败原因并补充要求。先查看候选，不满意可继续修改，采用后保存。调用作品的提示词文本模型，按实际用量计费。</p>
+                <p className="text-sm text-muted-foreground">{translateStudio("studioCopy.sfecd51b1ffdb")}</p>
                 <Input.TextArea
-                    aria-label="提示词修改要求"
+                    aria-label={translateStudio("studioCopy.scf6b34307b8d")}
                     value={instruction}
                     maxLength={2000}
                     rows={3}
                     disabled={busy || applying}
                     onChange={(event) => setInstruction(event.target.value)}
-                    placeholder="例如：把打斗改为对峙，用人物反应和镜头切换表现冲突，去掉血腥描写，保留台词和参考图编号。"
+                    placeholder={translateStudio("studioCopy.s728a8be1adf7")}
                 />
-                {candidate ? <Input.TextArea aria-label="AI 修改候选" value={candidate} readOnly rows={8} /> : null}
+                {candidate ? <Input.TextArea aria-label={translateStudio("studioCopy.s7a15e824dfb4")} value={candidate} readOnly rows={8} /> : null}
                 {stale ? (
                     <p role="status" className="text-sm text-muted-foreground">
-                        本段内容已变化，请基于最新提示词、镜头脚本和参考素材重新修改。
+                        {translateStudio("studioCopy.s5c0f7a49a92e")}
                     </p>
                 ) : null}
                 {error ? (
@@ -90,12 +91,12 @@ export function SegmentPromptRewrite({
                 ) : null}
                 <div className="flex flex-wrap gap-2">
                     <Button loading={busy} disabled={disabled || applying || !prompt.trim() || !instruction.trim()} onClick={() => void rewrite()}>
-                        {candidate && !stale ? "按新要求继续修改" : "生成修改候选"}
+                        {candidate && !stale ? translateStudio("studioCopy.se8f65c07aa4e") : translateStudio("studioCopy.s1ce35359bd27")}
                     </Button>
                     {candidate ? (
                         <>
                             <Button type="primary" loading={applying} disabled={disabled || busy || applying || stale} onClick={() => void apply()}>
-                                采用这版提示词
+                                {translateStudio("studioCopy.s3d014d756696")}
                             </Button>
                             <Button
                                 disabled={busy || applying}
@@ -105,7 +106,7 @@ export function SegmentPromptRewrite({
                                     setError("");
                                 }}
                             >
-                                放弃候选
+                                {translateStudio("studioCopy.s287a54ae9d1a")}
                             </Button>
                         </>
                     ) : null}

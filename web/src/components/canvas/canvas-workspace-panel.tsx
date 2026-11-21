@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { CanvasWorkspaceAssetPanel } from "./canvas-workspace-asset-panel";
 import { CanvasWorkspaceHistoryPanel } from "./canvas-workspace-history-panel";
 import type { InsertAssetPayload } from "./asset-picker-modal";
@@ -64,7 +65,7 @@ export function CanvasWorkspacePanel({
     const tasks = useCanvasWorkspaceTasks(projectId, open && (tab === "tasks" || history));
     const content = (
         <div className="canvas-workspace-panel relative flex h-full min-h-0 flex-col text-foreground" data-canvas-wheel-scroll>
-            <button className="canvas-workspace-close" type="button" aria-label="关闭工作区" onClick={closePanel}>
+            <button className="canvas-workspace-close" type="button" aria-label={translateStudio("studioCopy.sd1341d406a7c")} onClick={closePanel}>
                 <X className="size-4" />
             </button>
             {tab === "nodes" && <CanvasWorkspaceNodeListPanel nodes={nodes} config={config} results={results} query={query} deferredQuery={deferredQuery} selectedNodeIds={selectedNodeIds} onQueryChange={setQuery} onFocus={onFocus} />}
@@ -73,10 +74,11 @@ export function CanvasWorkspacePanel({
                 <>
                     {tasks.error ? (
                         <div role="alert" className="p-4">
-                            任务加载失败。<Button onClick={() => void tasks.refetch()}>重试</Button>
+                            {translateStudio("studioCopy.s7c9b65ad2ce4")}
+                            <Button onClick={() => void tasks.refetch()}>{translateStudio("studioCopy.sb8784c8dd563")}</Button>
                         </div>
                     ) : tasks.loading ? (
-                        <p className="p-4">正在加载任务…</p>
+                        <p className="p-4">{translateStudio("studioCopy.sf6122dc87249")}</p>
                     ) : history ? (
                         <CanvasWorkspaceHistoryPanel tasks={tasks.allTasks} refreshing={tasks.refreshing} onRefresh={() => void tasks.refetch()} onCancelTask={onCancelTask} />
                     ) : (
@@ -92,10 +94,10 @@ export function CanvasWorkspacePanel({
         </div>
     );
     const entries = [
-        { id: "nodes", label: "节点", icon: Layers3 },
-        { id: "assets", label: "素材库", icon: Images },
-        { id: "tasks", label: "任务", icon: ListChecks },
-        { id: "history", label: "历史", icon: History },
+        { id: "nodes", label: translateStudio("studioCopy.s2410d860f093"), icon: Layers3 },
+        { id: "assets", label: translateStudio("studioCopy.s89e906481e9f"), icon: Images },
+        { id: "tasks", label: translateStudio("studioCopy.s5253040db864"), icon: ListChecks },
+        { id: "history", label: translateStudio("studioCopy.sb0385cfe4b42"), icon: History },
     ];
     return (
         <div
@@ -115,14 +117,14 @@ export function CanvasWorkspacePanel({
                     }
                 }}
             >
-                <nav className="canvas-workspace-rail" aria-label="画布左侧菜单" data-canvas-wheel-scroll>
+                <nav className="canvas-workspace-rail" aria-label={translateStudio("studioCopy.sdb8958a6ece3")} data-canvas-wheel-scroll>
                     <div className="canvas-workspace-rail-items">
                         {entries.map(({ id, label, icon: Icon }) => (
                             <button
                                 key={id}
                                 type="button"
                                 className="canvas-workspace-rail-button"
-                                title={open && tab === id ? `收起${label}` : `打开${label}`}
+                                title={open && tab === id ? translateStudio("studioCopy.s35cf803f0114", { p0: label }) : translateStudio("studioCopy.sde518ba9a000", { p0: label })}
                                 aria-pressed={open && tab === id}
                                 onPointerDown={markPointer}
                                 onKeyDown={markKeyboard}
@@ -149,15 +151,15 @@ export function CanvasWorkspacePanel({
                         onKeyDown={markKeyboard}
                         aria-expanded={open}
                         aria-controls={open ? "canvas-workspace-details" : undefined}
-                        aria-label={open ? "折叠面板" : "展开面板"}
-                        title={open ? "收起面板，扩大画布" : "展开工作区面板"}
+                        aria-label={open ? translateStudio("studioCopy.s24cc7160a77a") : translateStudio("studioCopy.s41457ebc161b")}
+                        title={open ? translateStudio("studioCopy.sd432503b0bbf") : translateStudio("studioCopy.s14ed5fd7cbb5")}
                     >
                         {open ? <PanelLeftClose /> : <PanelLeftOpen />}
-                        <span>{open ? "收起" : "展开"}</span>
+                        <span>{open ? translateStudio("studioCopy.safd4b783536b") : translateStudio("studioCopy.s00bd3960fea8")}</span>
                     </button>
                 </nav>
                 {open ? (
-                    <aside id="canvas-workspace-details" className="min-h-0 min-w-0 flex-1" aria-label="画布工作区">
+                    <aside id="canvas-workspace-details" className="min-h-0 min-w-0 flex-1" aria-label={translateStudio("studioCopy.sbb029ea454a7")}>
                         {content}
                     </aside>
                 ) : null}

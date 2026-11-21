@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
+import { translate } from "@/i18n";
 import { createBrowserRouter, Navigate, Outlet, redirectDocument, useLocation, type RouteObject } from "react-router";
 import { lazyAdminPage } from "@/pages/admin/admin-page-loader";
 
@@ -96,13 +97,13 @@ function deferred(element: ReactNode, fallback: ReactNode = <WorkspaceRouteLoade
 }
 
 function fullScreenDeferred(element: ReactNode) {
-    return <Suspense fallback={<FullScreenLoader label="正在打开创作空间" detail="准备当前页面" />}>{element}</Suspense>;
+    return <Suspense fallback={<FullScreenLoader label={translate("studio.openingWorkspace")} detail={translate("studio.preparingPage")} />}>{element}</Suspense>;
 }
 
 function AuthenticatedWorkspaceLayout() {
     const { pathname } = useLocation();
     const isCanvasProjectRoute = workspacePagePath(pathname).startsWith("/canvas/");
-    const fallback = isCanvasProjectRoute ? <CanvasRefreshShell /> : <FullScreenLoader label="正在打开创作空间" detail="准备当前页面" />;
+    const fallback = isCanvasProjectRoute ? <CanvasRefreshShell /> : <FullScreenLoader label={translate("studio.openingWorkspace")} detail={translate("studio.preparingPage")} />;
     return (
         <RequireAuth allowAnonymous={isGuestWorkspacePath(pathname)}>
             <Suspense fallback={fallback}>

@@ -292,14 +292,15 @@
 }
 
 .canvas-entry-suggestions button {
-    height: 28px;
-    padding: 0 var(--space-3);
+    min-height: 28px;
+    max-width: 100%;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid var(--canvas-entry-hairline);
     border-radius: var(--r-full);
     background: var(--canvas-entry-chip);
     color: var(--canvas-entry-muted);
     font-size: var(--fs-label);
-    white-space: nowrap;
+    white-space: normal;
     transition:
         background-color var(--motion-state) ease,
         color var(--motion-state) ease;
@@ -355,18 +356,16 @@
     gap: 2px;
 }
 .canvas-entry-paths strong {
-    overflow: hidden;
     font-size: var(--fs-caption);
     font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 .canvas-entry-paths small {
-    overflow: hidden;
     color: var(--canvas-entry-muted);
     font-size: var(--fs-tiny);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Input, Modal, type InputRef } from "antd";
 import { AudioLines, BookOpenText, Clock3, FileText, Image, Pencil, Search, Video } from "lucide-react";
@@ -54,7 +55,7 @@ export function CanvasNodeSearchModal({ open, nodes, onClose, onFocus }: { open:
 
     return (
         <Modal
-            title="搜索画布节点"
+            title={translateStudio("studioCopy.s6e4dc6c8fb1b")}
             open={open}
             footer={null}
             width="min(760px, calc(100vw - 32px))"
@@ -74,20 +75,20 @@ export function CanvasNodeSearchModal({ open, nodes, onClose, onFocus }: { open:
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={handleInputKeyDown}
                 prefix={<Search className="size-4 opacity-50" />}
-                placeholder="搜索节点、章节、镜头、模型或标签…"
-                aria-label="搜索画布节点"
+                placeholder={translateStudio("studioCopy.sb09cc00abb3e")}
+                aria-label={translateStudio("studioCopy.s6e4dc6c8fb1b")}
                 aria-controls={RESULT_LIST_ID}
                 aria-activedescendant={results[activeIndex] ? `canvas-node-search-result-${results[activeIndex].id}` : undefined}
             />
             <div className="mt-2 flex min-h-7 items-center justify-between gap-3 border-b pb-2 text-[var(--fs-label)] tracking-[0.015em] text-foreground/45">
-                <span className="tabular-nums">{query.trim() ? `找到 ${results.length} 个节点` : `最近编辑 · ${results.length} 个节点`}</span>
-                <span className="hidden sm:inline">↑↓ 选择 · Enter 定位 · Esc 关闭</span>
+                <span className="tabular-nums">{query.trim() ? translateStudio("studioCopy.s5f93760bc40d", { p0: results.length }) : translateStudio("studioCopy.sd9ecd69ef813", { p0: results.length })}</span>
+                <span className="hidden sm:inline">{translateStudio("studioCopy.sdbeafbd4d66a")}</span>
             </div>
-            <div id={RESULT_LIST_ID} role="listbox" aria-label="画布节点搜索结果" className="thin-scrollbar max-h-[54vh] overflow-y-auto overscroll-contain py-2">
+            <div id={RESULT_LIST_ID} role="listbox" aria-label={translateStudio("studioCopy.s7c14ee6708f8")} className="thin-scrollbar max-h-[54vh] overflow-y-auto overscroll-contain py-2">
                 {results.length ? (
                     results.map((node, index) => <CanvasNodeSearchResult key={node.id} node={node} config={config} active={index === activeIndex} onActivate={() => setActiveIndex(index)} onSelect={() => focusNode(node)} />)
                 ) : (
-                    <WorkspaceState icon="canvas" compact title="没有匹配节点" description="换一个节点、章节、镜头、模型或标签继续搜索。" />
+                    <WorkspaceState icon="canvas" compact title={translateStudio("studioCopy.sdc5a8d2d13fc")} description={translateStudio("studioCopy.s011add5da0a5")} />
                 )}
             </div>
         </Modal>
@@ -135,24 +136,26 @@ const CanvasNodeSearchResult = memo(function CanvasNodeSearchResult({ node, conf
                 </span>
                 <span className="mt-1 hidden items-center gap-3 text-[var(--fs-label)] tabular-nums tracking-[0.015em] text-foreground/40 max-sm:flex">
                     <time dateTime={times.createdAt} title={fullTime(times.createdAt)}>
-                        创建 {times.createdLabel}
+                        {translateStudio("studioCopy.scde2cd071d25")}
+                        {times.createdLabel}
                     </time>
                     <time dateTime={times.updatedAt} title={fullTime(times.updatedAt)}>
-                        编辑 {times.updatedLabel}
+                        {translateStudio("studioCopy.s051836569928")}
+                        {times.updatedLabel}
                     </time>
                 </span>
             </span>
             <span className="grid min-w-[112px] gap-0.5 border-l pl-3 text-[var(--fs-label)] tabular-nums tracking-[0.015em] text-foreground/40 max-sm:hidden" style={{ borderColor: "color-mix(in srgb, var(--foreground) 8%, transparent)" }}>
                 <span className="flex items-center gap-2">
                     <Clock3 className="size-3" />
-                    <span>创建</span>
+                    <span>{translateStudio("studioCopy.scde2cd071d25")}</span>
                     <time className="ml-auto" dateTime={times.createdAt} title={fullTime(times.createdAt)}>
                         {times.createdLabel}
                     </time>
                 </span>
                 <span className="flex items-center gap-2">
                     <Pencil className="size-3" />
-                    <span>编辑</span>
+                    <span>{translateStudio("studioCopy.s051836569928")}</span>
                     <time className="ml-auto" dateTime={times.updatedAt} title={fullTime(times.updatedAt)}>
                         {times.updatedLabel}
                     </time>
@@ -232,6 +235,6 @@ function CanvasNodeSearchThumbnail({ node }: { node: CanvasNodeData }) {
 }
 
 function fullTime(value?: string) {
-    if (!value) return "时间未记录";
+    if (!value) return translateStudio("studioCopy.sa07a9e97ea31");
     return new Date(value).toLocaleString("zh-CN", { hour12: false });
 }

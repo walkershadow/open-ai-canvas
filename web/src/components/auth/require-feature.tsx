@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "antd";
 import { useNavigate } from "react-router";
@@ -10,14 +11,14 @@ import { useUserStore } from "@/stores/use-user-store";
 type FeatureKey = "shortDramaEnabled" | "taskCenterEnabled" | "creditsEnabled" | "teamsEnabled" | "frontendModelsEnabled" | "pluginCenterEnabled" | "imageWorkbenchEnabled" | "videoWorkbenchEnabled";
 
 const featureNames: Record<FeatureKey, string> = {
-    shortDramaEnabled: "短剧创作",
-    taskCenterEnabled: "任务中心",
-    creditsEnabled: "积分中心",
-    teamsEnabled: "团队空间",
-    frontendModelsEnabled: "前台模型",
-    pluginCenterEnabled: "插件中心",
-    imageWorkbenchEnabled: "生图",
-    videoWorkbenchEnabled: "视频",
+    shortDramaEnabled: translateStudio("studioCopy.s91addf293c52"),
+    taskCenterEnabled: translateStudio("studioCopy.s00b514c36a6c"),
+    creditsEnabled: translateStudio("studioCopy.s62a7cd028180"),
+    teamsEnabled: translateStudio("studioCopy.s2714df648cbd"),
+    frontendModelsEnabled: translateStudio("studioCopy.sc318ba80288d"),
+    pluginCenterEnabled: translateStudio("studioCopy.sb1e1262a1205"),
+    imageWorkbenchEnabled: translateStudio("studioCopy.s79f2577b0e0a"),
+    videoWorkbenchEnabled: translateStudio("studioCopy.sc20f7618d330"),
 };
 
 export function RequireFeature({ feature, children }: { feature: FeatureKey; children: ReactNode }) {
@@ -32,7 +33,7 @@ export function RequireFeature({ feature, children }: { feature: FeatureKey; chi
         setError("");
         refreshFeatureAvailability()
             .catch((reason) => {
-                if (!cancelled) setError(reason instanceof Error ? reason.message : "读取功能开放状态失败");
+                if (!cancelled) setError(reason instanceof Error ? reason.message : translateStudio("studioCopy.scfec137da762"));
             })
             .finally(() => {
                 if (!cancelled) setChecking(false);
@@ -45,28 +46,28 @@ export function RequireFeature({ feature, children }: { feature: FeatureKey; chi
     if (checking)
         return (
             <WorkspacePage>
-                <WorkspaceLoadingState label="正在确认功能状态" detail={featureNames[feature]} rows={3} />
+                <WorkspaceLoadingState label={translateStudio("studioCopy.s54c0e0e71394")} detail={featureNames[feature]} rows={3} />
             </WorkspacePage>
         );
     if (error)
         return (
             <WorkspacePage>
-                <WorkspaceErrorState title="无法确认功能状态" description={error} actionLabel="返回创作台" onRetry={() => navigate("/", { replace: true })} />
+                <WorkspaceErrorState title={translateStudio("studioCopy.s66fe1bd56744")} description={error} actionLabel={translateStudio("studioCopy.s11a2bc4882b0")} onRetry={() => navigate("/", { replace: true })} />
             </WorkspacePage>
         );
     if (!features[feature]) {
         // 管理员页面返回到管理后台首页，用户页面返回到创作台
         const isAdminFeature = feature === "frontendModelsEnabled";
         const backPath = isAdminFeature ? "/admin" : "/";
-        const backLabel = isAdminFeature ? "返回管理后台" : "返回创作台";
+        const backLabel = isAdminFeature ? translateStudio("studioCopy.scc11b6991e28") : translateStudio("studioCopy.s11a2bc4882b0");
 
         return (
             <WorkspacePage>
                 <WorkspaceState
                     kind="forbidden"
                     icon="settings"
-                    title={`${featureNames[feature]}暂未开放`}
-                    description="当前功能已由平台管理员关闭。"
+                    title={translateStudio("studioCopy.scaf563261091", { p0: featureNames[feature] })}
+                    description={translateStudio("studioCopy.sb24a4b5ea281")}
                     action={
                         <Button type="primary" onClick={() => navigate(backPath, { replace: true })}>
                             {backLabel}

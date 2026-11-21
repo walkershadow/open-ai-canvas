@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { Button, Checkbox } from "antd";
 import { AntTooltip as Tooltip } from "@/components/ui/base/tooltip/ant-tooltip";
@@ -116,7 +117,7 @@ const SegmentCard = memo(function SegmentCard({ segment, segmentShots, aspectRat
             role="option"
             aria-selected={isSelected}
             aria-current={focused}
-            aria-label={`第 ${segment.index + 1} 段 ${segment.title}，${state.label}`}
+            aria-label={translateStudio("studioCopy.s920b527e9da9", { p0: segment.index + 1, p1: segment.title, p2: state.label })}
             className={`drama-sg is-${state.tone} ${isSelected ? "is-selected" : ""} ${focused ? "is-focused" : ""}`}
             onClick={(event) => act().handleCardClick(event, segment.index)}
             onDoubleClick={(event) => {
@@ -134,7 +135,7 @@ const SegmentCard = memo(function SegmentCard({ segment, segmentShots, aspectRat
                             act().selectRange(anchor, segment.index, true);
                         }
                     }}
-                    aria-label={`选择第 ${segment.index + 1} 段`}
+                    aria-label={translateStudio("studioCopy.s360e9b865589", { p0: segment.index + 1 })}
                 />
                 <span className="drama-seg-num">{segment.index + 1}</span>
                 <button type="button" className="drama-sg-title" title={segment.title} onClick={() => act().onOpen(segment.index)}>
@@ -142,16 +143,16 @@ const SegmentCard = memo(function SegmentCard({ segment, segmentShots, aspectRat
                 </button>
                 {error ? (
                     <Tooltip title={error}>
-                        <AlertCircle className="size-3.5 flex-none text-[var(--drama-err)]" aria-label="失败原因" />
+                        <AlertCircle className="size-3.5 flex-none text-[var(--drama-err)]" aria-label={translateStudio("library.tasks.detail.failedReason")} />
                     </Tooltip>
                 ) : segment.request.warning ? (
                     <Tooltip title={segment.request.warning}>
-                        <TriangleAlert className="size-3.5 flex-none text-[var(--drama-warn)]" aria-label="提示" />
+                        <TriangleAlert className="size-3.5 flex-none text-[var(--drama-warn)]" aria-label={translateStudio("studioCopy.sf56c6c82203b")} />
                     </Tooltip>
                 ) : null}
             </header>
             <div className="drama-sg-body">
-                <button type="button" className="drama-sg-cover" style={{ aspectRatio: aspectRatioValue(aspectRatio) }} onClick={() => act().onOpen(segment.index)} aria-label={`打开第 ${segment.index + 1} 段`}>
+                <button type="button" className="drama-sg-cover" style={{ aspectRatio: aspectRatioValue(aspectRatio) }} onClick={() => act().onOpen(segment.index)} aria-label={translateStudio("studioCopy.s1a012653ea99", { p0: segment.index + 1 })}>
                     {segment.tailFrameResourceId && segment.videoResourceId ? (
                         <MediaThumb resourceId={segment.tailFrameResourceId} alt="" />
                     ) : segment.videoResourceId && hasVideo(segment) ? (
@@ -172,16 +173,18 @@ const SegmentCard = memo(function SegmentCard({ segment, segmentShots, aspectRat
                     <div className="drama-sg-meta">
                         <SegmentStatus segment={segment} />
                         <span>
-                            {segmentShots.length} 镜{segment.request.maxVideoSeconds ? ` · 上限 ${segment.request.maxVideoSeconds}s` : ""}
+                            {segmentShots.length}
+                            {translateStudio("studioCopy.s601e41f3ade6")}
+                            {segment.request.maxVideoSeconds ? translateStudio("studioCopy.s5bad9c4afd75", { p0: segment.request.maxVideoSeconds }) : ""}
                         </span>
                     </div>
                     <SegmentInputs segment={segment} castById={castById} compact />
                     {segmentShots.length === 1 ? (
                         <button type="button" className="drama-sg-single" onClick={() => act().onOpen(segment.index, segmentShots[0].id)}>
-                            <span className="drama-sg-single-action">{segmentShots[0].action || segmentShots[0].imagePrompt || "未描述画面"}</span>
+                            <span className="drama-sg-single-action">{segmentShots[0].action || segmentShots[0].imagePrompt || translateStudio("studioCopy.sdc8dde638808")}</span>
                             {segmentShots[0].dialogue ? (
                                 <span className="drama-sg-single-line">
-                                    <em>{segmentShots[0].speaker || "旁白"}</em>
+                                    <em>{segmentShots[0].speaker || translateStudio("studioCopy.s101f6e6d6095")}</em>
                                     {segmentShots[0].dialogue}
                                 </span>
                             ) : null}
@@ -190,34 +193,40 @@ const SegmentCard = memo(function SegmentCard({ segment, segmentShots, aspectRat
                         <ol className="drama-sg-shots">
                             {segmentShots.slice(0, SHOT_PREVIEW).map((shot) => (
                                 <li key={shot.id}>
-                                    <button type="button" onClick={() => act().onOpen(segment.index, shot.id)} title={shot.dialogue ? `${shot.speaker || "旁白"}：${shot.dialogue}` : shot.action}>
+                                    <button type="button" onClick={() => act().onOpen(segment.index, shot.id)} title={shot.dialogue ? `${shot.speaker || translateStudio("studioCopy.s101f6e6d6095")}：${shot.dialogue}` : shot.action}>
                                         <b>{shot.position + 1}</b>
                                         <span>
                                             {shot.dialogue ? (
                                                 <>
-                                                    <em>{shot.speaker || "旁白"}</em>
+                                                    <em>{shot.speaker || translateStudio("studioCopy.s101f6e6d6095")}</em>
                                                     {shot.dialogue}
                                                 </>
                                             ) : (
-                                                shot.action || shot.imagePrompt || "未描述画面"
+                                                shot.action || shot.imagePrompt || translateStudio("studioCopy.sdc8dde638808")
                                             )}
                                         </span>
                                     </button>
                                 </li>
                             ))}
-                            {segmentShots.length > SHOT_PREVIEW ? <li className="drama-sg-more">还有 {segmentShots.length - SHOT_PREVIEW} 镜</li> : null}
+                            {segmentShots.length > SHOT_PREVIEW ? (
+                                <li className="drama-sg-more">
+                                    {translateStudio("studioCopy.s83eec76b3911")}
+                                    {segmentShots.length - SHOT_PREVIEW}
+                                    {translateStudio("studioCopy.s601e41f3ade6")}
+                                </li>
+                            ) : null}
                         </ol>
                     )}
                 </div>
             </div>
             <footer className="drama-sg-foot">
                 <span className="drama-sg-model" title={segment.videoModel?.label}>
-                    {segment.videoModel?.label || defaultModelLabel || "默认视频模型"}
+                    {segment.videoModel?.label || defaultModelLabel || translateStudio("account.settings.models.video.title")}
                 </span>
                 <span className="drama-sg-actions">
                     {segment.videoReprocessable ? (
-                        <Button size="small" type="primary" icon={<RotateCcw className="size-3" />} disabled={busy} loading={reprocessing} title="只重新处理已生成的视频，不重新生成、不扣费" onClick={() => act().onReprocess(segment.index)}>
-                            重新处理
+                        <Button size="small" type="primary" icon={<RotateCcw className="size-3" />} disabled={busy} loading={reprocessing} title={translateStudio("studioCopy.s8f516eb045ea")} onClick={() => act().onReprocess(segment.index)}>
+                            {translateStudio("studioCopy.sec981a4aedf0")}
                         </Button>
                     ) : null}
                     <Button
@@ -225,10 +234,18 @@ const SegmentCard = memo(function SegmentCard({ segment, segmentShots, aspectRat
                         type={generatable(segment) && !hasVideo(segment) ? "primary" : "default"}
                         icon={<Play className="size-3" />}
                         disabled={busy || !generatable(segment)}
-                        title={!promptReady(segment) ? "先撰写或确认本段视频提示词" : hasVideo(segment) ? "重新调用视频模型生成本段，会产生新的费用" : undefined}
+                        title={!promptReady(segment) ? translateStudio("studioCopy.s756698590905") : hasVideo(segment) ? translateStudio("studioCopy.sf53e52384d6f") : undefined}
                         onClick={() => act().onGenerate([segment.index])}
                     >
-                        {mediaBusy(segment.videoStatus) ? (segment.videoStatus === "queued" && segment.videoWait ? "等待中" : segment.request.firstFramePending ? "等上一段" : "生成中") : hasVideo(segment) ? "重新生成" : "生成"}
+                        {mediaBusy(segment.videoStatus)
+                            ? segment.videoStatus === "queued" && segment.videoWait
+                                ? translateStudio("studioCopy.s26c8cfcbf763")
+                                : segment.request.firstFramePending
+                                  ? translateStudio("studioCopy.s5406b764674d")
+                                  : translateStudio("studioCopy.s969ef41f7e5b")
+                            : hasVideo(segment)
+                              ? translateStudio("studioCopy.s3221a042ea36")
+                              : translateStudio("account.welcome.chapters.motion.label")}
                     </Button>
                 </span>
             </footer>
@@ -382,16 +399,24 @@ export function Storyboard({ shots, segments, aspectRatio, castById, defaultVide
             <div className={`drama-board-toolbar ${selected.size ? "is-selecting" : ""}`}>
                 {selected.size ? (
                     <>
-                        <b className="text-[var(--fs-label)]">已选 {selected.size} 段</b>
+                        <b className="text-[var(--fs-label)]">
+                            {translateStudio("studioCopy.s7ecf1cde6486")}
+                            {selected.size}
+                            {translateStudio("studioCopy.s0477dbbdee99")}
+                        </b>
                         <div className="drama-board-model">
-                            <DramaModelPicker capability="video" size="sm" value={batchModel || defaultVideoModel} onChange={setBatchModel} placeholder="视频模型" aspectRatio={aspectRatio} />
+                            <DramaModelPicker capability="video" size="sm" value={batchModel || defaultVideoModel} onChange={setBatchModel} placeholder={translateStudio("studioCopy.sa0afda31af33")} aspectRatio={aspectRatio} />
                         </div>
                         {batchFallback ? (
                             <span className="drama-sdx-hint w-full">
-                                所选模型不支持 {videoResolution ? formatVideoResolutionLabel(videoResolution) : ""}，将按模型默认{batchOption?.defaultVideoResolution ? ` ${formatVideoResolutionLabel(batchOption.defaultVideoResolution)}` : ""}出片。
+                                {translateStudio("studioCopy.sc25c36af3e4a")}
+                                {videoResolution ? formatVideoResolutionLabel(videoResolution) : ""}
+                                {translateStudio("studioCopy.se7b37b344208")}
+                                {batchOption?.defaultVideoResolution ? ` ${formatVideoResolutionLabel(batchOption.defaultVideoResolution)}` : ""}
+                                {translateStudio("studioCopy.s6920912112fc")}
                             </span>
                         ) : null}
-                        <Tooltip title={toGenerate.length < selected.size ? `${selected.size - toGenerate.length} 段提示词未就绪或正在生成，会跳过` : undefined}>
+                        <Tooltip title={toGenerate.length < selected.size ? translateStudio("studioCopy.sbde36638f663", { p0: selected.size - toGenerate.length }) : undefined}>
                             <Button
                                 size="small"
                                 type="primary"
@@ -402,7 +427,9 @@ export function Storyboard({ shots, segments, aspectRatio, castById, defaultVide
                                     setSelected(new Set());
                                 }}
                             >
-                                生成视频 · {toGenerate.length} 段
+                                {translateStudio("studioCopy.sa4c586584f9a")}
+                                {toGenerate.length}
+                                {translateStudio("studioCopy.s0477dbbdee99")}
                             </Button>
                         </Tooltip>
                         <Button
@@ -414,28 +441,33 @@ export function Storyboard({ shots, segments, aspectRatio, castById, defaultVide
                                 setSelected(new Set());
                             }}
                         >
-                            重新撰写提示词 · {toWrite.length} 段
+                            {translateStudio("studioCopy.s2c986f28878f")}
+                            {toWrite.length}
+                            {translateStudio("studioCopy.s0477dbbdee99")}
                         </Button>
                         <Button size="small" type="text" onClick={() => setSelected(new Set(order))}>
-                            全选
+                            {translateStudio("studioCopy.s3a5040b68abf")}
                         </Button>
                         <Button size="small" type="text" icon={<X className="size-3.5" />} className="!ml-auto" onClick={() => setSelected(new Set())}>
-                            取消选择
+                            {translateStudio("studioCopy.s74966e20df2e")}
                         </Button>
                     </>
                 ) : (
                     <>
                         <span className="drama-board-stat">
-                            <b>{segments.length}</b>段
+                            <b>{segments.length}</b>
+                            {translateStudio("studioCopy.s0477dbbdee99")}
                         </span>
                         <span className="drama-board-stat">
-                            <b>{shots.length}</b>镜
+                            <b>{shots.length}</b>
+                            {translateStudio("studioCopy.s601e41f3ade6")}
                         </span>
                         <span className="drama-board-stat">
-                            <b>{formatClock(totals.durationMs)}</b>时长
+                            <b>{formatClock(totals.durationMs)}</b>
+                            {translateStudio("studioCopy.s04a95e0654d3")}
                         </span>
-                        <span className="drama-board-meter" aria-label={`提示词 ${totals.prompts}/${segments.length}`}>
-                            提示词
+                        <span className="drama-board-meter" aria-label={translateStudio("studioCopy.sd054a235311a", { p0: totals.prompts, p1: segments.length })}>
+                            {translateStudio("studioCopy.s4b47dbae97ba")}
                             <i>
                                 <em style={progressFillStyle((totals.prompts / Math.max(segments.length, 1)) * 100)} />
                             </i>
@@ -443,8 +475,8 @@ export function Storyboard({ shots, segments, aspectRatio, castById, defaultVide
                                 {totals.prompts}/{segments.length}
                             </b>
                         </span>
-                        <span className="drama-board-meter is-video" aria-label={`视频 ${totals.videos}/${segments.length}`}>
-                            视频
+                        <span className="drama-board-meter is-video" aria-label={translateStudio("studioCopy.se527605e2cbf", { p0: totals.videos, p1: segments.length })}>
+                            {translateStudio("studioCopy.sc20f7618d330")}
                             <i>
                                 <em style={progressFillStyle((totals.videos / Math.max(segments.length, 1)) * 100)} />
                             </i>
@@ -452,11 +484,11 @@ export function Storyboard({ shots, segments, aspectRatio, castById, defaultVide
                                 {totals.videos}/{segments.length}
                             </b>
                         </span>
-                        <span className="ml-auto drama-board-hint">段按顺序生成，第 2 段起以上一段最后一帧为首帧</span>
+                        <span className="ml-auto drama-board-hint">{translateStudio("studioCopy.s92ae60561f8d")}</span>
                     </>
                 )}
             </div>
-            <div ref={gridRef} className={`drama-sg-grid ${aspectRatio === "16:9" || aspectRatio === "4:3" ? "is-landscape" : ""}`} role="listbox" aria-multiselectable aria-label="剧情段">
+            <div ref={gridRef} className={`drama-sg-grid ${aspectRatio === "16:9" || aspectRatio === "4:3" ? "is-landscape" : ""}`} role="listbox" aria-multiselectable aria-label={translateStudio("canvasA.dramaAdopt.segment")}>
                 {segments.map((segment) => (
                     <SegmentCard
                         key={segment.id || segment.index}
@@ -473,31 +505,40 @@ export function Storyboard({ shots, segments, aspectRatio, castById, defaultVide
                     />
                 ))}
             </div>
-            <div className="drama-kbd-hint" aria-label="键盘快捷键">
+            <div className="drama-kbd-hint" aria-label={translateStudio("studioCopy.s89ce481a4b23")}>
                 <span>
                     <kbd>⌘</kbd>
-                    <kbd>A</kbd>全选
+                    <kbd>A</kbd>
+                    {translateStudio("studioCopy.s3a5040b68abf")}
                 </span>
                 <span>
-                    <kbd>⌘</kbd>单击 多选
+                    <kbd>⌘</kbd>
+                    {translateStudio("studioCopy.s6d965596c92f")}
                 </span>
                 <span>
-                    <kbd>⇧</kbd>单击 / <kbd>⇧</kbd>
+                    <kbd>⇧</kbd>
+                    {translateStudio("studioCopy.s550cb0f92cc0")}
+                    <kbd>⇧</kbd>
                     <kbd>←</kbd>
-                    <kbd>→</kbd> 连选
+                    <kbd>→</kbd>
+                    {translateStudio("studioCopy.s9ae465eb2cf1")}
                 </span>
                 <span>
-                    <kbd>X</kbd>/<kbd>空格</kbd>选中当前
+                    <kbd>X</kbd>/<kbd>{translateStudio("studioCopy.sbfa4a6e0fe42")}</kbd>
+                    {translateStudio("studioCopy.s4172693f0f03")}
                 </span>
                 <span>
                     <kbd>J</kbd>
-                    <kbd>K</kbd>/方向键 切换
+                    <kbd>K</kbd>
+                    {translateStudio("studioCopy.sd96a48dd7c84")}
                 </span>
                 <span>
-                    <kbd>Enter</kbd>打开
+                    <kbd>Enter</kbd>
+                    {translateStudio("library.workbench.explorer.open")}
                 </span>
                 <span>
-                    <kbd>Esc</kbd>取消选择
+                    <kbd>Esc</kbd>
+                    {translateStudio("studioCopy.s74966e20df2e")}
                 </span>
             </div>
         </div>

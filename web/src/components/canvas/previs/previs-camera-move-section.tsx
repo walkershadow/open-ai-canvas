@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Button, InputNumber, Select } from "antd";
 import { Clapperboard, Plus, Route, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -55,7 +56,7 @@ export function PrevisCameraMoveSection({
     const commit = (next: PrevisCameraMoveSegment[]) => {
         const updated = addPrevisCameraMoves(camera, next);
         if (!updated) {
-            message.warning(`每台摄影机最多 ${PREVIS_CAMERA_MAX_MOVES} 段运镜，先删掉一些再添加`);
+            message.warning(translateStudio("studioCopy.sd4a3d79e57ef", { p0: PREVIS_CAMERA_MAX_MOVES }));
             return;
         }
         onChange(updated.moves);
@@ -86,7 +87,7 @@ export function PrevisCameraMoveSection({
                 placeholder={placeholder}
                 onChange={(value) => setSubjectId(value)}
                 options={subjects.map((item) => ({ value: item.id, label: item.name }))}
-                aria-label="运镜主体"
+                aria-label={translateStudio("studioCopy.sa1a938a82ebb")}
             />
         </div>
     );
@@ -96,15 +97,18 @@ export function PrevisCameraMoveSection({
         return (
             <div className="pv-travel pv-camera-move">
                 <div className="previs-inspector-note">
-                    一键套用整套运镜，从播放头 {start.toFixed(1)}s 起铺满剩余 {remaining.toFixed(1)}s。
+                    {translateStudio("studioCopy.s7fd2875ae6a5")}
+                    {start.toFixed(1)}
+                    {translateStudio("studioCopy.s58d9ca463692")}
+                    {remaining.toFixed(1)}s。
                 </div>
-                {subjectSelect({ label: "主体", placeholder: subjects.length ? "选择人物或物体" : "场景里还没有人物或物体", clearable: true })}
-                {!activeSubject && blockedCount ? <div className="previs-inspector-note">灰色的手法要跟着人物或物体，先在上面选主体。</div> : null}
-                <div className="pv-world__presets" role="group" aria-label="大师手法">
+                {subjectSelect({ label: translateStudio("studioCopy.sd6a7576b7962"), placeholder: subjects.length ? translateStudio("studioCopy.sd43560acff27") : translateStudio("studioCopy.s3c0a2991d50a"), clearable: true })}
+                {!activeSubject && blockedCount ? <div className="previs-inspector-note">{translateStudio("studioCopy.sddc57d372a1d")}</div> : null}
+                <div className="pv-world__presets" role="group" aria-label={translateStudio("studioCopy.s147152fdc206")}>
                     {PREVIS_CAMERA_RECIPES.map((recipe) => {
                         const blocked = recipe.subject === "required" && !activeSubject;
                         return (
-                            <button key={recipe.id} type="button" className="pv-world__chip" disabled={blocked} title={`${recipe.source}：${recipe.hint}${blocked ? "（先选主体）" : ""}`} onClick={() => applyRecipe(recipe)}>
+                            <button key={recipe.id} type="button" className="pv-world__chip" disabled={blocked} title={`${recipe.source}：${recipe.hint}${blocked ? translateStudio("studioCopy.sc83475becf02") : ""}`} onClick={() => applyRecipe(recipe)}>
                                 {recipe.label}
                             </button>
                         );
@@ -129,7 +133,13 @@ export function PrevisCameraMoveSection({
                 </div>
             ))}
             <div className="previs-inspector-note">{info.hint}</div>
-            {info.subject !== "none" ? subjectSelect(info.subject === "required" ? { label: "主体", placeholder: "选择跟随的人物或物体", clearable: false } : { label: "围绕", placeholder: "焦点（不指定主体）", clearable: true }) : null}
+            {info.subject !== "none"
+                ? subjectSelect(
+                      info.subject === "required"
+                          ? { label: translateStudio("studioCopy.sd6a7576b7962"), placeholder: translateStudio("studioCopy.sf0bcb45c1341"), clearable: false }
+                          : { label: translateStudio("studioCopy.s5b92e085ddaa"), placeholder: translateStudio("studioCopy.se6147cb22cdb"), clearable: true },
+                  )
+                : null}
             {info.params.length ? (
                 <div className="pv-camera-move__params">
                     {info.params.map((spec) =>
@@ -141,7 +151,7 @@ export function PrevisCameraMoveSection({
                                     value={params.side ?? "behind"}
                                     onChange={(side: PrevisCameraFollowSide) => setParams((current) => ({ ...current, side }))}
                                     options={PREVIS_CAMERA_FOLLOW_SIDES.map((item) => ({ value: item.value, label: item.label }))}
-                                    aria-label="跟拍方位"
+                                    aria-label={translateStudio("studioCopy.s69fcec109e1e")}
                                 />
                             </label>
                         ) : spec.kind === "shotSize" ? (
@@ -151,10 +161,10 @@ export function PrevisCameraMoveSection({
                                     size="small"
                                     allowClear
                                     value={params.shotSize}
-                                    placeholder="按方位默认距离"
+                                    placeholder={translateStudio("studioCopy.sac66a2199d85")}
                                     onChange={(shotSize: PrevisShotSize | undefined) => setParams((current) => ({ ...current, shotSize }))}
                                     options={PREVIS_CAMERA_FOLLOW_SHOT_SIZES.map((item) => ({ value: item.value, label: item.label }))}
-                                    aria-label="跟拍景别"
+                                    aria-label={translateStudio("studioCopy.s288996727adc")}
                                 />
                             </label>
                         ) : (
@@ -169,7 +179,7 @@ export function PrevisCameraMoveSection({
                                     max={spec.max}
                                     step={spec.step}
                                     value={params[spec.key] ?? null}
-                                    placeholder={spec.defaultValue !== undefined ? String(spec.defaultValue) : (spec.autoHint ?? "自动")}
+                                    placeholder={spec.defaultValue !== undefined ? String(spec.defaultValue) : (spec.autoHint ?? translateStudio("studioCopy.s7eb336e42cb5"))}
                                     onChange={(value) => setNumber(spec.key, value)}
                                     aria-label={spec.label}
                                 />
@@ -180,8 +190,8 @@ export function PrevisCameraMoveSection({
             ) : null}
             {info.layer ? null : (
                 <div className="pv-camera-move__group">
-                    <span className="pv-camera-move__group-label">运动规律</span>
-                    <div className="pv-world__presets" role="group" aria-label="运镜运动规律">
+                    <span className="pv-camera-move__group-label">{translateStudio("studioCopy.s6d772a5f561e")}</span>
+                    <div className="pv-world__presets" role="group" aria-label={translateStudio("studioCopy.s84ad850b6ce2")}>
                         {PREVIS_PATH_EASINGS.map((item) => (
                             <button key={item.value} type="button" title={item.hint} aria-pressed={easing === item.value} className={`pv-world__chip ${easing === item.value ? "is-active" : ""}`} onClick={() => setEasing(item.value)}>
                                 {item.label}
@@ -191,7 +201,10 @@ export function PrevisCameraMoveSection({
                 </div>
             )}
             <div className="pv-travel__row">
-                <span className="pv-travel__hint">{start.toFixed(1)}s 起，用时</span>
+                <span className="pv-travel__hint">
+                    {start.toFixed(1)}
+                    {translateStudio("studioCopy.s897cfd6debb1")}
+                </span>
                 <InputNumber
                     size="small"
                     min={0.1}
@@ -199,15 +212,22 @@ export function PrevisCameraMoveSection({
                     step={0.5}
                     value={duration}
                     placeholder={String(Number(Math.min(info.duration ?? remaining, remaining).toFixed(2)))}
-                    suffix="秒"
+                    suffix={translateStudio("studioCopy.s9dcdc2b289b9")}
                     onChange={(value) => setDuration(value)}
-                    aria-label="运镜时长"
+                    aria-label={translateStudio("studioCopy.s0f93139b7eb9")}
                 />
-                <Button size="small" type="primary" icon={<Plus className="size-3.5" />} disabled={needsSubject} title={needsSubject ? "先选择跟随的主体" : `从 ${start.toFixed(1)}s 添加${info.label}`} onClick={add}>
-                    添加
+                <Button
+                    size="small"
+                    type="primary"
+                    icon={<Plus className="size-3.5" />}
+                    disabled={needsSubject}
+                    title={needsSubject ? translateStudio("studioCopy.s6890c7c149a4") : translateStudio("studioCopy.saf12e4e4c3be", { p0: start.toFixed(1), p1: info.label })}
+                    onClick={add}
+                >
+                    {translateStudio("studioCopy.s7a8a11ead507")}
                 </Button>
             </div>
-            {moves.length ? null : <div className="previs-inspector-note">多段运镜按时间先后叠加，后一段从前一段结束的机位继续；手持、震动可以与其他运镜重叠。</div>}
+            {moves.length ? null : <div className="previs-inspector-note">{translateStudio("studioCopy.scf8bda755063")}</div>}
         </div>
     );
 }
@@ -238,30 +258,34 @@ export function PrevisCameraMotionList({
     if (!count) return null;
     return (
         <>
-            <ul className="pv-travel__list" aria-label="已有运镜">
+            <ul className="pv-travel__list" aria-label={translateStudio("studioCopy.scb8a42d12920")}>
                 {path ? (
                     <li>
-                        <button type="button" className="pv-camera-move__seek" title="把播放头移到运镜路径开始" onClick={() => onSeek(path.startDelay)}>
+                        <button type="button" className="pv-camera-move__seek" title={translateStudio("studioCopy.sf8bc785d1264")} onClick={() => onSeek(path.startDelay)}>
                             <Route className="size-3" aria-hidden />
                             <span>
-                                画出的运镜路径 · {path.points.length} 个点 · {path.startDelay.toFixed(1)}s 起
+                                {translateStudio("studioCopy.sfc0687e5f069")}
+                                {path.points.length}
+                                {translateStudio("studioCopy.s5c875db2eb7c")}
+                                {path.startDelay.toFixed(1)}
+                                {translateStudio("studioCopy.s4260a5bd599c")}
                             </span>
                         </button>
-                        <button type="button" aria-label="删除运镜路径" title="删除运镜路径" onClick={() => onChange(clearedCameraPath())}>
+                        <button type="button" aria-label={translateStudio("studioCopy.sd42d5495df73")} title={translateStudio("studioCopy.sd42d5495df73")} onClick={() => onChange(clearedCameraPath())}>
                             <Trash2 className="size-3.5" />
                         </button>
                     </li>
                 ) : null}
                 {moves.map((move) => (
                     <li key={move.id}>
-                        <button type="button" className="pv-camera-move__seek" title="把播放头移到这段运镜开始" onClick={() => onSeek(move.start)}>
+                        <button type="button" className="pv-camera-move__seek" title={translateStudio("studioCopy.sb6d66a01c649")} onClick={() => onSeek(move.start)}>
                             <Clapperboard className="size-3" aria-hidden />
                             <span>{describePrevisCameraMove(move, scene)}</span>
                         </button>
                         <button
                             type="button"
-                            aria-label="删除这段运镜"
-                            title="删除这段运镜"
+                            aria-label={translateStudio("studioCopy.sbf14a68ea207")}
+                            title={translateStudio("studioCopy.sbf14a68ea207")}
                             onClick={() => {
                                 const rest = moves.filter((item) => item.id !== move.id);
                                 onChange({ moves: rest.length ? rest : undefined });
@@ -274,7 +298,9 @@ export function PrevisCameraMotionList({
             </ul>
             {count > 1 ? (
                 <Button size="small" danger icon={<Trash2 className="size-3.5" />} onClick={() => onChange({ moves: undefined, ...(path ? clearedCameraPath() : {}) })}>
-                    清空运镜（{count} 项）
+                    {translateStudio("studioCopy.sfa77c985017d")}
+                    {count}
+                    {translateStudio("studioCopy.s1f41b36769ce")}
                 </Button>
             ) : null}
         </>

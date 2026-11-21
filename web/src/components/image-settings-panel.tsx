@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { ImageSizePicker } from "./image-size-picker";
 import { ImageParameterFields } from "./image-parameter-fields";
 import { imageResolutionUsesQuality, imageSizePresets } from "@/lib/image-size-presets";
@@ -97,7 +98,7 @@ export function ImageProfileControls({
         return (
             <ImageSettingsTheme theme={theme}>
                 <div className={className}>
-                    {showTitle ? <div className="mb-3 text-base font-semibold">图像设置</div> : null}
+                    {showTitle ? <div className="mb-3 text-base font-semibold">{translateStudio("studioCopy.sb9f836f3f053")}</div> : null}
                     <ImageParameterFields profile={profile} config={config} onChange={onConfigChange} showSize={showSize} showCount={showCount} showQuality={showQuality} showTransparent={showTransparent} countLimit={countLimit} />
                 </div>
             </ImageSettingsTheme>
@@ -114,11 +115,11 @@ export function ImageProfileControls({
                     if (document.activeElement instanceof HTMLInputElement && event.currentTarget.contains(document.activeElement)) document.activeElement.blur();
                 }}
             >
-                {showTitle ? <div className="text-base font-semibold">图像设置</div> : null}
+                {showTitle ? <div className="text-base font-semibold">{translateStudio("studioCopy.sb9f836f3f053")}</div> : null}
                 {/* 张数与透明背景放在最前：尺寸列表较长，放在后面时需要滚动才能看到。 */}
                 {showCount && effectiveMaxCount > 1 ? (
                     <div className="space-y-2">
-                        <SettingTitle color={theme.node.muted}>生成张数</SettingTitle>
+                        <SettingTitle color={theme.node.muted}>{translateStudio("studioCopy.s151d02eb4bdd")}</SettingTitle>
                         <div className="grid grid-cols-4 gap-2">
                             {Array.from({ length: Math.min(3, effectiveMaxCount) }, (_, index) => index + 1).map((value) => (
                                 <OptionPill key={value} selected={count === value} theme={theme} onClick={() => onConfigChange("count", String(value))}>
@@ -132,19 +133,19 @@ export function ImageProfileControls({
                 {showTransparent && profile.transparentBackground.supported ? (
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <SettingTitle color={theme.node.muted}>透明背景</SettingTitle>
+                            <SettingTitle color={theme.node.muted}>{translateStudio("studioCopy.sccaf5558456e")}</SettingTitle>
                             <div className="mt-1 text-[var(--fs-label)]" style={{ color: theme.node.muted }}>
-                                请求模型输出保留 Alpha 通道的 PNG
+                                {translateStudio("studioCopy.s062dfac8b16b")}
                             </div>
                         </div>
-                        <span title="是否支持透明背景由当前模型接口决定" onMouseDown={(event) => event.stopPropagation()}>
+                        <span title={translateStudio("studioCopy.sc7006fd19cdb")} onMouseDown={(event) => event.stopPropagation()}>
                             <Switch size="sm" checked={transparentBackground} onChange={(checked) => onConfigChange("transparentBackground", checked ? "true" : "false")} />
                         </span>
                     </div>
                 ) : null}
                 {showQuality && profile.quality.supported && !imageResolutionUsesQuality(profile) ? (
                     <div className="space-y-2">
-                        <SettingTitle color={theme.node.muted}>{isGrokResolutionQuality(profile) ? "分辨率" : "质量"}</SettingTitle>
+                        <SettingTitle color={theme.node.muted}>{isGrokResolutionQuality(profile) ? translateStudio("studioCopy.sb92421822c21") : translateStudio("studioCopy.s55847d2e5bed")}</SettingTitle>
                         <div className={`grid gap-2 ${activeQualityOptions.length <= 2 ? "grid-cols-2" : "grid-cols-4"}`}>
                             {activeQualityOptions.map((item) => (
                                 <OptionPill
@@ -307,7 +308,7 @@ function CountStepperInput({ value, max, theme, onChange }: { value: number; max
             <input
                 type="text"
                 inputMode="numeric"
-                aria-label="自定义生成张数"
+                aria-label={translateStudio("studioCopy.se3cef37f0cdb")}
                 value={draftValue}
                 onChange={handleInputChange}
                 onBlur={handleInputBlur}
@@ -328,8 +329,8 @@ function CountStepperInput({ value, max, theme, onChange }: { value: number; max
                     onClick={handleStepUp}
                     disabled={value >= max && isSelected}
                     className="flex flex-1 w-full items-center justify-center hover:bg-black/15 dark:hover:bg-white/15 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    title="增加 1 张"
-                    aria-label="增加 1 张"
+                    title={translateStudio("studioCopy.s94a2afcc448c")}
+                    aria-label={translateStudio("studioCopy.s94a2afcc448c")}
                 >
                     <ChevronUp className="size-2.5 opacity-70" />
                 </button>
@@ -339,8 +340,8 @@ function CountStepperInput({ value, max, theme, onChange }: { value: number; max
                     onClick={handleStepDown}
                     disabled={value <= 1 && isSelected}
                     className="flex flex-1 w-full items-center justify-center hover:bg-black/15 dark:hover:bg-white/15 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    title="减少 1 张"
-                    aria-label="减少 1 张"
+                    title={translateStudio("studioCopy.sf45a625ed0a3")}
+                    aria-label={translateStudio("studioCopy.sf45a625ed0a3")}
                 >
                     <ChevronDown className="size-2.5 opacity-70" />
                 </button>

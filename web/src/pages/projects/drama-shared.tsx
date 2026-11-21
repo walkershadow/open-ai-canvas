@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { InputNumber } from "antd";
 import { AlertTriangle } from "lucide-react";
@@ -7,57 +8,57 @@ import { getResourceAccess, resolveResourceAccessURL, resourceFileUrl, type Reso
 import type { DramaEpisodeRow, DramaEpisodeStage, DramaMediaMode, DramaMediaStatus, DramaSourceFormat, DramaVideoContinuity } from "@/services/api/drama";
 
 export const PIPELINE_STEPS: Array<{ key: Exclude<DramaEpisodeStage, "queued" | "review" | "done">; label: string }> = [
-    { key: "script", label: "剧本" },
-    { key: "prompts", label: "段提示词" },
-    { key: "video", label: "视频" },
-    { key: "render", label: "成片" },
+    { key: "script", label: translateStudio("studioCopy.s0f83503407ff") },
+    { key: "prompts", label: translateStudio("studioCopy.s81d1e1baad4e") },
+    { key: "video", label: translateStudio("studioCopy.sc20f7618d330") },
+    { key: "render", label: translateStudio("studioCopy.sd3ab65e11416") },
 ];
 
 const STAGE_INDEX: Record<DramaEpisodeStage, number> = { queued: -1, script: 0, prompts: 1, review: 2, video: 2, render: 3, done: 4 };
 
 export const STAGE_LABEL: Record<DramaEpisodeStage, string> = {
-    queued: "排队中",
-    script: "改编剧本",
-    prompts: "撰写段提示词",
-    review: "等待审阅",
-    video: "生成视频",
-    render: "合成成片",
-    done: "已完成",
+    queued: translateStudio("canvasPage.taskStatus.queued"),
+    script: translateStudio("studioCopy.sa18ff7300d1c"),
+    prompts: translateStudio("studioCopy.s8552841ad11a"),
+    review: translateStudio("studioCopy.s7645cd9b0d2e"),
+    video: translateStudio("studioCopy.s56e56614fed0"),
+    render: translateStudio("studioCopy.sbb20bd429856"),
+    done: translateStudio("studioCopy.sf28461bb49c8"),
 };
 
 export { DRAMA_CAST_KIND_LABEL as CAST_KIND_LABEL, DRAMA_STATUS_LABEL as STATUS_LABEL, formatDramaCredits as formatCredits } from "@/lib/drama/drama-format";
 
 /** 段落衔接方式的文案：新建页与设置页共用。 */
 export const VIDEO_CONTINUITY_LABEL: Record<DramaVideoContinuity, { title: string; detail: string }> = {
-    tail_frame: { title: "尾帧续接", detail: "第 2 段起用上一段最后一帧做首帧，同集按顺序逐段生成，画面衔接更稳" },
-    parallel: { title: "并行出片", detail: "每段只按角色与场景参考图独立生成，同集各段一起提交，适合按班次批量出片的渠道" },
+    tail_frame: { title: translateStudio("studioCopy.sa35abac9fcfe"), detail: translateStudio("studioCopy.s16a97662e482") },
+    parallel: { title: translateStudio("studioCopy.s41383991254a"), detail: translateStudio("studioCopy.s41b1fad326bb") },
 };
 
 /** 生成节奏的文案：新建页与设置页共用。 */
 export const MEDIA_MODE_LABEL: Record<DramaMediaMode, { title: string; detail: string }> = {
-    manual: { title: "先出剧本与提示词，手动生成", detail: "只跑文本：作品圣经、分集、剧本、分镜、设定与各段视频提示词。确认后再逐集或全部生成参考图与视频" },
-    auto: { title: "全自动出片", detail: "剧本写好后直接生成参考图和带原声的段视频，一路跑到成片" },
+    manual: { title: translateStudio("studioCopy.s7b934953685c"), detail: translateStudio("studioCopy.sa39f59f33f77") },
+    auto: { title: translateStudio("studioCopy.se3de6ccbb53f"), detail: translateStudio("studioCopy.s4b078d154e67") },
 };
 
 /** 素材类型文案：新建页、追加单集与原文编辑共用。placeholder 是粘贴框的格式提示。 */
 export const SOURCE_FORMAT_LABEL: Record<DramaSourceFormat, { title: string; detail: string; placeholder: string; guide: string[] }> = {
     novel: {
-        title: "小说原文",
-        detail: "按原文改编成镜头，引号里的对白逐字保留",
-        placeholder: "粘贴小说正文。对白放在引号里，会逐字保留为台词。",
-        guide: ["引号“”「」里的对白逐字保留为台词", "叙述与心理描写改成可拍到的动作和表情", "需要旁白时只摘原文句子，不另写"],
+        title: translateStudio("studioCopy.sbf238681c693"),
+        detail: translateStudio("studioCopy.sb93c5358965e"),
+        placeholder: translateStudio("studioCopy.s94644c6f1759"),
+        guide: [translateStudio("studioCopy.s7f201e7a7e49"), translateStudio("studioCopy.sa57dd7cb27f7"), translateStudio("studioCopy.s1f0126788cf1")],
     },
     script: {
-        title: "剧本",
-        detail: "已写好的剧情与台词，只拆镜头，台词一字不改",
-        placeholder: "粘贴本集剧本，例如：\n第1场 内景 客厅 夜\n△林晚推门而入。\n林晚（冷笑）：你怎么还在这里？\n顾言：我等你很久了。",
-        guide: ["一行一句：角色：台词，或 角色（表情）：台词", "△ 开头的行写动作与画面", "旁白写成 旁白：……；台词一字不改"],
+        title: translateStudio("studioCopy.s0f83503407ff"),
+        detail: translateStudio("studioCopy.s83ec3b5facd2"),
+        placeholder: translateStudio("studioCopy.sa6fe76df7589"),
+        guide: [translateStudio("studioCopy.sc75cf5bfbb6b"), translateStudio("studioCopy.sff91bb41a2c3"), translateStudio("studioCopy.s5143ff9064e3")],
     },
     storyboard: {
-        title: "分镜",
-        detail: "已做好的分镜表，按原镜头转录；表格可直接导入",
-        placeholder: "粘贴分镜表（Markdown 表格或从表格软件复制的内容），第一行为表头，例如：\n| 场景 | 角色 | 景别 | 画面 | 台词 | 时长 |\n| 客厅 | 林晚 | 近景 | 林晚推门而入 | 林晚：你怎么还在这里？ | 3 |",
-        guide: ["第一行是表头：场景、角色、景别、运镜、画面、台词、时长、转场", "Markdown 表格或从 Excel 复制的内容直接导入，不经过模型", "一格多句台词用 <br> 分开，会拆成连续镜头"],
+        title: translateStudio("account.welcome.chapters.shots.label"),
+        detail: translateStudio("studioCopy.s75ae58adf5f0"),
+        placeholder: translateStudio("studioCopy.sedd76e10646b"),
+        guide: [translateStudio("studioCopy.sf0a373eb8440"), translateStudio("studioCopy.s7a2104247d7f"), translateStudio("studioCopy.sfe3e7f60d1cd")],
     },
 };
 
@@ -65,12 +66,16 @@ export const SOURCE_FORMAT_LABEL: Record<DramaSourceFormat, { title: string; det
 export function EpisodeGroupField({ value, onChange, chapterCount, error, disabled }: { value: number; onChange: (value: number) => void; chapterCount?: number; error?: string; disabled?: boolean }) {
     return (
         <div className="drama-episode-group">
-            <span>每</span>
-            <InputNumber size="small" min={1} max={12} precision={0} value={value} disabled={disabled} onChange={(next) => onChange(Math.max(1, Math.min(12, Number(next) || 1)))} aria-label="每集章数" />
-            <span>章一集</span>
+            <span>{translateStudio("studioCopy.sd8b82d5765fa")}</span>
+            <InputNumber size="small" min={1} max={12} precision={0} value={value} disabled={disabled} onChange={(next) => onChange(Math.max(1, Math.min(12, Number(next) || 1)))} aria-label={translateStudio("studioCopy.s18991ca6a0aa")} />
+            <span>{translateStudio("studioCopy.sc2e98e5ccfd3")}</span>
             {chapterCount ? (
                 <small>
-                    共 {chapterCount} 章 → {Math.ceil(chapterCount / value)} 集
+                    {translateStudio("studioCopy.s76e547a8fa54")}
+                    {chapterCount}
+                    {translateStudio("studioCopy.s0066fb09f554")}
+                    {Math.ceil(chapterCount / value)}
+                    {translateStudio("studioCopy.s5bbadd8f8c4f")}
                 </small>
             ) : null}
             {error ? (
@@ -89,7 +94,7 @@ export function sourceFormatOf(value: string | undefined): DramaSourceFormat {
 
 export function SourceFormatPicker({ value, onChange, disabled, row }: { value: DramaSourceFormat; onChange: (value: DramaSourceFormat) => void; disabled?: boolean; row?: boolean }) {
     return (
-        <div className={`drama-media-modes ${row ? "is-row" : ""}`} role="radiogroup" aria-label="素材类型">
+        <div className={`drama-media-modes ${row ? "is-row" : ""}`} role="radiogroup" aria-label={translateStudio("library.assets.page.kindFilter")}>
             {(Object.keys(SOURCE_FORMAT_LABEL) as DramaSourceFormat[]).map((format) => (
                 <button key={format} type="button" role="radio" aria-checked={value === format} className="drama-media-mode" disabled={disabled} onClick={() => onChange(format)}>
                     <span className="drama-radio" />
@@ -115,17 +120,17 @@ export function episodeTone(episode: DramaEpisodeRow): EpisodeTone {
 }
 
 export function episodeStatusText(episode: DramaEpisodeRow) {
-    if (episode.error) return "需要处理";
-    if (episode.awaitingMedia) return `剧本就绪 · ${episode.shotCount} 镜 · 待生成画面`;
-    if (episode.stage === "done" && episode.finalStale) return "已修改 · 待重新合成";
+    if (episode.error) return translateStudio("studioCopy.sb7e3e715f18b");
+    if (episode.awaitingMedia) return translateStudio("studioCopy.s310e57904412", { p0: episode.shotCount });
+    if (episode.stage === "done" && episode.finalStale) return translateStudio("studioCopy.s238cf70b4528");
     const { stats } = episode;
     switch (episode.stage) {
         case "prompts":
-            return stats.segments ? `提示词 ${stats.promptReady}/${stats.segments}` : STAGE_LABEL.prompts;
+            return stats.segments ? translateStudio("studioCopy.sd054a235311a", { p0: stats.promptReady, p1: stats.segments }) : STAGE_LABEL.prompts;
         case "video":
-            return stats.segments ? `视频 ${stats.videoReady}/${stats.segments}` : STAGE_LABEL.video;
+            return stats.segments ? translateStudio("studioCopy.se527605e2cbf", { p0: stats.videoReady, p1: stats.segments }) : STAGE_LABEL.video;
         case "done":
-            return `已完成 · ${formatDuration(episode.durationMs)}`;
+            return translateStudio("studioCopy.s2b2fd520df0c", { p0: formatDuration(episode.durationMs) });
     }
     return STAGE_LABEL[episode.stage];
 }
@@ -162,7 +167,7 @@ export function StagePips({ episode, size = "sm" }: { episode: DramaEpisodeRow; 
 export function formatDuration(ms: number) {
     const seconds = Math.max(0, Math.round(ms / 1000));
     const minutes = Math.floor(seconds / 60);
-    return minutes ? `${minutes}分${String(seconds % 60).padStart(2, "0")}秒` : `${seconds}秒`;
+    return minutes ? translateStudio("studioCopy.s7277f47935cb", { p0: minutes, p1: String(seconds % 60).padStart(2, "0") }) : translateStudio("studioCopy.s20ca30689361", { p0: seconds });
 }
 
 export function formatClock(ms: number) {
@@ -171,7 +176,7 @@ export function formatClock(ms: number) {
 }
 
 export function formatCount(value: number) {
-    if (value >= 10_000) return `${(value / 10_000).toFixed(value >= 100_000 ? 0 : 1)}万`;
+    if (value >= 10_000) return translateStudio("studioCopy.sdbc3674b5bf4", { p0: (value / 10_000).toFixed(value >= 100_000 ? 0 : 1) });
     return value.toLocaleString("zh-CN");
 }
 

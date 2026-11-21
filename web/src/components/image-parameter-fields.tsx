@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Input, InputNumber, Switch } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { ImageSizePresetsEditor } from "./image-size-presets-editor";
@@ -49,14 +50,14 @@ export function ImageParameterInput({
                                     <span>
                                         {option === "auto"
                                             ? field.name === "size"
-                                                ? "自动尺寸"
+                                                ? translateStudio("studioCopy.s1686c16bcb0e")
                                                 : field.name === "quality"
-                                                  ? "自动质量"
-                                                  : "自动"
+                                                  ? translateStudio("studioCopy.sbbcffede3059")
+                                                  : translateStudio("studioCopy.s7eb336e42cb5")
                                             : typeof option === "boolean"
                                               ? option
-                                                  ? "开启"
-                                                  : "关闭"
+                                                  ? translateStudio("studioCopy.s8da97ddda990")
+                                                  : translateStudio("studioCopy.s3fd47edce45b")
                                               : field.name === "imageResolution"
                                                 ? String(option).toUpperCase()
                                                 : String(option)}
@@ -67,7 +68,7 @@ export function ImageParameterInput({
                     </div>
                     {!field.required && field.default === undefined ? (
                         <button type="button" className="image-size-auto" disabled={disabled} aria-pressed={value === undefined} onClick={() => onChange(undefined)}>
-                            跟随模型默认
+                            {translateStudio("studioCopy.s362c80e23488")}
                         </button>
                     ) : null}
                 </div>
@@ -80,8 +81,8 @@ export function ImageParameterInput({
                 disabled={disabled}
                 allowClear={!field.required}
                 value={value === undefined ? undefined : String(value)}
-                placeholder="跟随模型默认"
-                options={field.values.map((v) => ({ value: String(v), label: typeof v === "boolean" ? (v ? "开启" : "关闭") : String(v) }))}
+                placeholder={translateStudio("studioCopy.s362c80e23488")}
+                options={field.values.map((v) => ({ value: String(v), label: typeof v === "boolean" ? (v ? translateStudio("studioCopy.s8da97ddda990") : translateStudio("studioCopy.s3fd47edce45b")) : String(v) }))}
                 onChange={(next) => onChange(field.values!.find((v) => String(v) === next))}
             />
         );
@@ -106,7 +107,7 @@ export function ImageParameterInput({
                 max={field.max}
                 step={field.step ?? (field.type === "integer" ? 1 : undefined)}
                 precision={field.type === "integer" ? 0 : undefined}
-                placeholder="跟随模型默认"
+                placeholder={translateStudio("studioCopy.s362c80e23488")}
                 onChange={(next) => changeDraft(next ?? undefined)}
             />
         );
@@ -117,7 +118,7 @@ export function ImageParameterInput({
             value={typeof draft === "string" ? draft : ""}
             status={invalid ? "error" : undefined}
             maxLength={field.maxLength}
-            placeholder="跟随模型默认"
+            placeholder={translateStudio("studioCopy.s362c80e23488")}
             onFocus={() => {
                 editing.current = true;
             }}
@@ -194,7 +195,7 @@ export function ImageParameterFields({
                     const countVal = countLimit === undefined ? Number(values.count ?? config.count ?? 1) : Math.max(1, Math.min(max, Math.floor(Number(config.count ?? 1)) || 1));
                     return (
                         <div className="space-y-2" key="count">
-                            <div className="text-xs font-medium">生成张数</div>
+                            <div className="text-xs font-medium">{translateStudio("studioCopy.s151d02eb4bdd")}</div>
                             <div className="grid grid-cols-4 gap-2">
                                 {Array.from({ length: Math.min(3, max) }, (_, i) => i + 1).map((val) => (
                                     <button
@@ -266,18 +267,27 @@ export function ImageParameterChoices({ field, definition, suggestions, disabled
     };
     return (
         <div className="min-w-0 space-y-2">
-            <div role="group" aria-label={resolution ? "分辨率快捷选择" : `${field.label}支持值`} className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label={resolution ? translateStudio("studioCopy.sc2a7c412476f") : translateStudio("studioCopy.sb9338e0975f9", { p0: field.label })} className="flex flex-wrap gap-1.5">
                 {choices.map((value) => {
                     const selected = values.includes(value);
                     const isDefault = field.default === value;
-                    const label = value === "auto" ? "自动" : resolution && /^\d+(?:\.\d+)?k$/i.test(String(value)) ? String(value).toUpperCase() : typeof value === "boolean" ? (value ? "开启" : "关闭") : String(value);
+                    const label =
+                        value === "auto"
+                            ? translateStudio("studioCopy.s7eb336e42cb5")
+                            : resolution && /^\d+(?:\.\d+)?k$/i.test(String(value))
+                              ? String(value).toUpperCase()
+                              : typeof value === "boolean"
+                                ? value
+                                    ? translateStudio("studioCopy.s8da97ddda990")
+                                    : translateStudio("studioCopy.s3fd47edce45b")
+                                : String(value);
                     return (
                         <span key={`${typeof value}:${value}`} className={`inline-flex max-w-full items-center rounded-md border ${selected ? "border-foreground/25 bg-muted/40" : "border-border"}`}>
                             <button
                                 type="button"
                                 disabled={disabled}
                                 aria-pressed={selected}
-                                aria-label={`${field.label}支持 ${label}`}
+                                aria-label={translateStudio("studioCopy.sdc71c4f4a57a", { p0: field.label, p1: label })}
                                 className="flex min-h-8 min-w-0 items-center gap-1 px-2 text-sm focus-visible:ring-2"
                                 onClick={() => changeValues(selected ? values.filter((item) => item !== value) : [...values, value])}
                             >
@@ -288,8 +298,8 @@ export function ImageParameterChoices({ field, definition, suggestions, disabled
                                 <button
                                     type="button"
                                     disabled={disabled}
-                                    aria-label={`设${field.label} ${label} 为默认`}
-                                    title={`设 ${label} 为默认`}
+                                    aria-label={translateStudio("studioCopy.s4fdbc549d830", { p0: field.label, p1: label })}
+                                    title={translateStudio("studioCopy.sf721be2028f9", { p0: label })}
                                     aria-pressed={isDefault}
                                     className="shrink-0 p-1.5 focus-visible:ring-2"
                                     onClick={() => update({ default: value })}
@@ -307,8 +317,8 @@ export function ImageParameterChoices({ field, definition, suggestions, disabled
                         <Input
                             size="small"
                             className="max-w-36"
-                            aria-label={`新增${field.label}支持值`}
-                            placeholder="自定义值，回车添加"
+                            aria-label={translateStudio("studioCopy.sfd6e75c5b02b", { p0: field.label })}
+                            placeholder={translateStudio("studioCopy.s1a329d4023b5")}
                             value={draft}
                             disabled={disabled}
                             onChange={(event) => setDraft(event.target.value)}
@@ -317,14 +327,14 @@ export function ImageParameterChoices({ field, definition, suggestions, disabled
                                 if (!event.nativeEvent.isComposing) add();
                             }}
                         />
-                        <button type="button" className="rounded p-1 focus-visible:ring-2" aria-label={`添加${field.label}支持值`} disabled={disabled || !canAdd} onClick={add}>
+                        <button type="button" className="rounded p-1 focus-visible:ring-2" aria-label={translateStudio("studioCopy.s9f177c47a0a0", { p0: field.label })} disabled={disabled || !canAdd} onClick={add}>
                             <Plus size={15} />
                         </button>
                     </>
                 )}
                 {!field.required && values.length > 0 && (
                     <button type="button" className="rounded px-1 py-1 text-xs text-muted-foreground hover:underline focus-visible:ring-2" aria-pressed={field.default === undefined} disabled={disabled} onClick={() => update({ default: undefined })}>
-                        跟随模型默认
+                        {translateStudio("studioCopy.s362c80e23488")}
                     </button>
                 )}
             </div>
@@ -349,9 +359,9 @@ export function ImageParameterSchemaEditor({ definitions, parameters, disabled, 
                             <div>
                                 <span className="text-sm font-medium">{field.label}</span>
                                 <code className="ml-2 text-xs text-muted-foreground">{field.name}</code>
-                                {definition.pricing ? <span className="ml-2 text-xs text-foreground/50">可计价</span> : null}
+                                {definition.pricing ? <span className="ml-2 text-xs text-foreground/50">{translateStudio("studioCopy.s8a0bd541080c")}</span> : null}
                             </div>
-                            <Switch aria-label={`启用${field.label}`} checked={field.enabled !== false} disabled={disabled || definition.required} onChange={(enabled) => update(field.name, { enabled })} />
+                            <Switch aria-label={translateStudio("studioCopy.sd7bac6a1bd18", { p0: field.label })} checked={field.enabled !== false} disabled={disabled || definition.required} onChange={(enabled) => update(field.name, { enabled })} />
                         </div>
                         {field.description ? <p className="text-xs text-foreground/55">{field.description}</p> : null}
                         {field.enabled !== false ? (
@@ -360,10 +370,10 @@ export function ImageParameterSchemaEditor({ definitions, parameters, disabled, 
                                 {(field.type === "number" || field.type === "integer") && !definition.values?.length ? (
                                     <div className="grid grid-cols-2 gap-2">
                                         <label className="space-y-2 text-xs">
-                                            <span>最小值</span>
+                                            <span>{translateStudio("studioCopy.sb2dcdcfabb6a")}</span>
                                             <InputNumber
                                                 className="w-full"
-                                                aria-label={`${field.label}最小值`}
+                                                aria-label={translateStudio("studioCopy.s39c6fb50f89b", { p0: field.label })}
                                                 disabled={disabled}
                                                 min={definition.min}
                                                 max={field.max}
@@ -372,10 +382,10 @@ export function ImageParameterSchemaEditor({ definitions, parameters, disabled, 
                                             />
                                         </label>
                                         <label className="space-y-2 text-xs">
-                                            <span>最大值</span>
+                                            <span>{translateStudio("studioCopy.s1e7a22820768")}</span>
                                             <InputNumber
                                                 className="w-full"
-                                                aria-label={`${field.label}最大值`}
+                                                aria-label={translateStudio("studioCopy.s0ad814aeca94", { p0: field.label })}
                                                 disabled={disabled}
                                                 min={field.min}
                                                 max={definition.max}
@@ -387,7 +397,7 @@ export function ImageParameterSchemaEditor({ definitions, parameters, disabled, 
                                 ) : null}
                                 {!field.values?.length && (
                                     <div className="space-y-2 text-xs">
-                                        <span>默认值</span>
+                                        <span>{translateStudio("studioCopy.s306da767a461")}</span>
                                         <ImageParameterInput field={definition.values?.length ? { ...field, values: definition.values } : field} value={field.default} disabled={disabled} onChange={(value) => update(field.name, { default: value })} />
                                     </div>
                                 )}
@@ -446,7 +456,7 @@ export function ImageParameterSizeEditor({
         const value = draft.trim().replace(/\s/g, "").replace("：", ":");
         const parts = value.split(":").map(Number);
         if (parts.length !== 2 || parts.some((v) => !Number.isFinite(v) || v <= 0)) {
-            setError("请输入正数比例，例如 17:11");
+            setError(translateStudio("studioCopy.s5d5ba1ba6f19"));
             return;
         }
         if (!profile.size.values.includes(value)) toggle(value);
@@ -459,19 +469,19 @@ export function ImageParameterSizeEditor({
         <section className="min-w-0 space-y-3 border-b border-border pb-4">
             <div className="flex items-center justify-between gap-3">
                 <div>
-                    <h3 className="text-sm font-medium">尺寸参数</h3>
+                    <h3 className="text-sm font-medium">{translateStudio("studioCopy.s61047278399b")}</h3>
                 </div>
-                <Switch aria-label={`启用${field.label}`} disabled={disabled || definition.required} checked={field.enabled !== false} onChange={(enabled) => updateField({ enabled })} />
+                <Switch aria-label={translateStudio("studioCopy.sd7bac6a1bd18", { p0: field.label })} disabled={disabled || definition.required} checked={field.enabled !== false} onChange={(enabled) => updateField({ enabled })} />
             </div>
             {!grouped && pixelSize && singleTier === undefined && (profile.size.presets?.length ?? 0) > 0 ? (
                 <p role="alert" className="image-size-error">
-                    已有多组尺寸，请先开启分辨率并设置默认档位，再关闭分辨率。
+                    {translateStudio("studioCopy.s365e2622d67a")}
                 </p>
             ) : null}
             {field.enabled !== false ? (
                 grouped && !tiers.length ? (
                     <p role="status" className="image-size-hint">
-                        请先在上方分辨率中选择支持的档位，再配置各档位的比例和尺寸。
+                        {translateStudio("studioCopy.sd25c3b6ec7ea")}
                     </p>
                 ) : grouped || pixelSize ? (
                     <ImageSizePresetsEditor
@@ -499,7 +509,7 @@ export function ImageParameterSizeEditor({
                 ) : (
                     <>
                         <div className="image-size-picker">
-                            <div className="image-size-ratios" role="group" aria-label="支持的宽高比">
+                            <div className="image-size-ratios" role="group" aria-label={translateStudio("studioCopy.s69d5e6e8166e")}>
                                 {ratios.map((ratio) => (
                                     <button type="button" key={ratio} disabled={disabled} aria-pressed={profile.size.values.includes(ratio)} onClick={() => toggle(ratio)}>
                                         {ratio}
@@ -509,19 +519,26 @@ export function ImageParameterSizeEditor({
                         </div>
                         {!definition.values?.length ? (
                             <div className="image-size-preset-add">
-                                <Input aria-label="自定义比例" placeholder="其他比例，如 17:11" value={draft} disabled={disabled} onChange={(e) => setDraft(e.target.value)} onPressEnter={addRatio} />
+                                <Input
+                                    aria-label={translateStudio("studioCopy.sb49d6bdf6e80")}
+                                    placeholder={translateStudio("studioCopy.s2075c6997bc2")}
+                                    value={draft}
+                                    disabled={disabled}
+                                    onChange={(e) => setDraft(e.target.value)}
+                                    onPressEnter={addRatio}
+                                />
                                 <button type="button" disabled={disabled || !draft.trim()} onClick={addRatio}>
-                                    添加
+                                    {translateStudio("studioCopy.s7a8a11ead507")}
                                 </button>
                             </div>
                         ) : null}
                         {error ? <p role="alert">{error}</p> : null}
                         <div className="image-size-defaults">
-                            <strong>默认输出</strong>
-                            <div className="image-size-default-options" role="group" aria-label="默认输出">
+                            <strong>{translateStudio("studioCopy.sa562171fe545")}</strong>
+                            <div className="image-size-default-options" role="group" aria-label={translateStudio("studioCopy.sa562171fe545")}>
                                 {!definition.required && (
                                     <button type="button" disabled={disabled} aria-pressed={field.default === undefined} onClick={() => updateField({ default: undefined })}>
-                                        跟随模型默认
+                                        {translateStudio("studioCopy.s362c80e23488")}
                                     </button>
                                 )}
                                 {profile.size.values.map((value) => (
@@ -557,8 +574,8 @@ export function ImagePixelMappingEditor({ profile, disabled, onChange }: { profi
     return (
         <section className="rounded-lg border border-border p-4 space-y-3">
             <div>
-                <h3 className="text-sm font-medium">比例对应的像素尺寸</h3>
-                <p className="mt-1 text-xs leading-relaxed text-foreground/55">此接口接收像素。按已启用的分辨率和比例填写尺寸，保存后用于请求换算。</p>
+                <h3 className="text-sm font-medium">{translateStudio("studioCopy.s47bf332db0d9")}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-foreground/55">{translateStudio("studioCopy.sad4cb07d3b51")}</p>
             </div>
             <div className="space-y-2">
                 {rows.map((preset, index) => (
@@ -567,12 +584,30 @@ export function ImagePixelMappingEditor({ profile, disabled, onChange }: { profi
                             {preset.tier ? `${preset.tier.toUpperCase()} · ` : ""}
                             {preset.ratio}
                         </span>
-                        <InputNumber className="w-full" aria-label={`${preset.tier} ${preset.ratio} 宽度`} min={1} precision={0} disabled={disabled} value={preset.width || null} placeholder="宽度" onChange={(v) => update(index, "width", v)} />
-                        <InputNumber className="w-full" aria-label={`${preset.tier} ${preset.ratio} 高度`} min={1} precision={0} disabled={disabled} value={preset.height || null} placeholder="高度" onChange={(v) => update(index, "height", v)} />
+                        <InputNumber
+                            className="w-full"
+                            aria-label={translateStudio("studioCopy.s6da3396155bb", { p0: preset.tier, p1: preset.ratio })}
+                            min={1}
+                            precision={0}
+                            disabled={disabled}
+                            value={preset.width || null}
+                            placeholder={translateStudio("studioCopy.s3b730da0ad1a")}
+                            onChange={(v) => update(index, "width", v)}
+                        />
+                        <InputNumber
+                            className="w-full"
+                            aria-label={translateStudio("studioCopy.saefb3c7e1b76", { p0: preset.tier, p1: preset.ratio })}
+                            min={1}
+                            precision={0}
+                            disabled={disabled}
+                            value={preset.height || null}
+                            placeholder={translateStudio("studioCopy.s968dd036cbb1")}
+                            onChange={(v) => update(index, "height", v)}
+                        />
                     </div>
                 ))}
             </div>
-            <p className="text-xs text-foreground/60">尺寸以供应商支持范围为准，也可将画幅支持值直接配置为像素尺寸。</p>
+            <p className="text-xs text-foreground/60">{translateStudio("studioCopy.sd44043f38ef9")}</p>
         </section>
     );
 }
@@ -647,7 +682,7 @@ function ImageCountStepper({ value, max, onChange }: { value: number; max: numbe
             <input
                 type="text"
                 inputMode="numeric"
-                aria-label="自定义生成张数"
+                aria-label={translateStudio("studioCopy.se3cef37f0cdb")}
                 value={draftValue}
                 onChange={handleInputChange}
                 onBlur={handleInputBlur}
@@ -667,8 +702,8 @@ function ImageCountStepper({ value, max, onChange }: { value: number; max: numbe
                     onClick={handleStepUp}
                     disabled={value >= max && isSelected}
                     className="flex flex-1 w-full items-center justify-center hover:bg-black/15 dark:hover:bg-white/15 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    title="增加 1 张"
-                    aria-label="增加 1 张"
+                    title={translateStudio("studioCopy.s94a2afcc448c")}
+                    aria-label={translateStudio("studioCopy.s94a2afcc448c")}
                 >
                     <ChevronUp className="size-2.5 opacity-70" />
                 </button>
@@ -678,8 +713,8 @@ function ImageCountStepper({ value, max, onChange }: { value: number; max: numbe
                     onClick={handleStepDown}
                     disabled={value <= 1 && isSelected}
                     className="flex flex-1 w-full items-center justify-center hover:bg-black/15 dark:hover:bg-white/15 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    title="减少 1 张"
-                    aria-label="减少 1 张"
+                    title={translateStudio("studioCopy.sf45a625ed0a3")}
+                    aria-label={translateStudio("studioCopy.sf45a625ed0a3")}
                 >
                     <ChevronDown className="size-2.5 opacity-70" />
                 </button>

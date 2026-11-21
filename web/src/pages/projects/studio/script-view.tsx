@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { App, Button } from "antd";
@@ -16,9 +17,21 @@ import type { EpisodeEmpty } from "./storyboard";
 
 function storyboardSummary(value: DramaStoryboardSettings) {
     const rules = normalizeStoryboard(value);
-    const dialogue = rules.dialogue === "custom" ? `自定义（每秒 ${rules.speechRate} 字，每 ${rules.lineSeconds} 秒一句）` : { dense: "密集", standard: "标准", sparse: "克制" }[rules.dialogue];
-    const duration = `${PACING_LABEL[rules.pacing]}（平均 ${averageShotSeconds(rules)} 秒/镜）· 对白${dialogue} · 剧情段${{ auto: "智能切分", fixed: `固定 ${rules.segmentSeconds} 秒`, range: `${rules.segmentMinSeconds}–${rules.segmentMaxSeconds} 秒` }[rules.segmentMode]}`;
-    const transition = rules.transition === "auto" ? "转场智能" : `转场统一${TRANSITION_LABEL[rules.transition]}`;
+    const dialogue =
+        rules.dialogue === "custom"
+            ? translateStudio("studioCopy.s3e6a88da567f", { p0: rules.speechRate, p1: rules.lineSeconds })
+            : { dense: translateStudio("studioCopy.s638668bac9d5"), standard: translateStudio("library.assets.density.standard"), sparse: translateStudio("studioCopy.s1228949e418e") }[rules.dialogue];
+    const duration = translateStudio("studioCopy.sa5d61bcfee55", {
+        p0: PACING_LABEL[rules.pacing],
+        p1: averageShotSeconds(rules),
+        p2: dialogue,
+        p3: {
+            auto: translateStudio("studioCopy.s6bbb9a905c2c"),
+            fixed: translateStudio("studioCopy.s13c19d7513a5", { p0: rules.segmentSeconds }),
+            range: translateStudio("studioCopy.s1f6950b83ddb", { p0: rules.segmentMinSeconds, p1: rules.segmentMaxSeconds }),
+        }[rules.segmentMode],
+    });
+    const transition = rules.transition === "auto" ? translateStudio("studioCopy.sff253c14a429") : translateStudio("studioCopy.s755777eccdd5", { p0: TRANSITION_LABEL[rules.transition] });
     return `${duration} · ${transition}`;
 }
 
@@ -88,20 +101,20 @@ export function ScriptView({
     }, [shots]);
     const confirmDelete = (shot: DramaShot) =>
         modal.confirm({
-            title: `删除镜头 ${String(shot.position + 1).padStart(2, "0")}？`,
-            content: shot.dialogue ? `这个镜头的台词“${shot.dialogue}”会一起删除，本段视频提示词与视频标记过期。` : "本段视频提示词与视频会标记过期，需要重新撰写和生成。",
-            okText: "删除",
+            title: translateStudio("studioCopy.s6c51e6ed0e2b", { p0: String(shot.position + 1).padStart(2, "0") }),
+            content: shot.dialogue ? translateStudio("studioCopy.s75f3adb26604", { p0: shot.dialogue }) : translateStudio("studioCopy.s2a932dd9a7db"),
+            okText: translateStudio("studioCopy.s2f9daa828907"),
             okButtonProps: { danger: true },
-            cancelText: "取消",
+            cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
             centered: true,
             onOk: () => onDeleteShot(shot),
         });
     const confirmRescript = () =>
         modal.confirm({
-            title: `重新改编第 ${episode.number} 集？`,
-            content: "会基于原文重新生成剧本、镜头与剧情段，各段视频提示词与视频都需要重新生成；已生成的段视频保留在版本记录中。",
-            okText: "重新改编",
-            cancelText: "取消",
+            title: translateStudio("studioCopy.s33f6ea8e929e", { p0: episode.number }),
+            content: translateStudio("studioCopy.s3ef188256ae0"),
+            okText: translateStudio("studioCopy.s774aa1955094"),
+            cancelText: translateStudio("studioCopy.s2cd0f3be8738"),
             centered: true,
             onOk: onRescript,
         });
@@ -111,47 +124,52 @@ export function ScriptView({
             <div className="drama-scriptv-main thin-scrollbar">
                 <section className="drama-scriptv-brief">
                     <div className="drama-scriptv-brief-head">
-                        <span className="drama-eyebrow">本集梗概</span>
+                        <span className="drama-eyebrow">{translateStudio("studioCopy.sfd719fc2daf8")}</span>
                         <span className="drama-scriptv-format" title={SOURCE_FORMAT_LABEL[format].detail}>
-                            素材：{SOURCE_FORMAT_LABEL[format].title}
+                            {translateStudio("studioCopy.s305c79efd96f")}
+                            {SOURCE_FORMAT_LABEL[format].title}
                         </span>
                         <div className="ml-auto flex items-center gap-2">
                             {detail.scriptJob ? (
                                 <Button size="small" type="text" icon={<ScanSearch className="size-3.5" />} onClick={() => setProcessOpen(true)}>
-                                    改编过程
+                                    {translateStudio("studioCopy.sfb3a79385e7b")}
                                 </Button>
                             ) : null}
                             <Button size="small" type="text" icon={<PenLine className="size-3.5" />} disabled={busy} onClick={confirmRescript}>
-                                重新改编
+                                {translateStudio("studioCopy.s774aa1955094")}
                             </Button>
-                            <Tooltip title={sourceOpen ? "收起原文" : "对照原文"}>
+                            <Tooltip title={sourceOpen ? translateStudio("studioCopy.sb5269ef5aea2") : translateStudio("studioCopy.s61139b7a82e1")}>
                                 <Button
                                     size="small"
                                     type="text"
                                     icon={sourceOpen ? <PanelRightClose className="size-3.5" /> : <PanelRightOpen className="size-3.5" />}
                                     aria-pressed={sourceOpen}
-                                    aria-label={sourceOpen ? "收起原文" : "对照原文"}
+                                    aria-label={sourceOpen ? translateStudio("studioCopy.sb5269ef5aea2") : translateStudio("studioCopy.s61139b7a82e1")}
                                     onClick={() => setSourceOpen((open) => !open)}
                                 />
                             </Tooltip>
                         </div>
                     </div>
-                    <p className="drama-scriptv-synopsis">{episode.synopsis || "改编完成后显示本集梗概。"}</p>
+                    <p className="drama-scriptv-synopsis">{episode.synopsis || translateStudio("studioCopy.sfdb2b92ef8f9")}</p>
                     <div className="drama-scriptv-beats">
                         <div>
-                            <span>开场钩子</span>
+                            <span>{translateStudio("studioCopy.seb7bc873c8cd")}</span>
                             <p>{episode.hook || "—"}</p>
                         </div>
                         <div>
-                            <span>结尾悬念</span>
+                            <span>{translateStudio("studioCopy.s0a98808b97b5")}</span>
                             <p>{episode.cliffhanger || "—"}</p>
                         </div>
                     </div>
                     <div className="drama-scriptv-rules">
-                        <span>分镜规则</span>
+                        <span>{translateStudio("studioCopy.scff64d1df754")}</span>
                         <b>{storyboardSummary(storyboard)}</b>
                         <span>
-                            · 实际 {shots.length} 镜 · {(shots.reduce((sum, shot) => sum + shot.durationMs, 0) / 1000).toFixed(0)} 秒
+                            {translateStudio("studioCopy.s8785492f1943")}
+                            {shots.length}
+                            {translateStudio("studioCopy.s145096351986")}
+                            {(shots.reduce((sum, shot) => sum + shot.durationMs, 0) / 1000).toFixed(0)}
+                            {translateStudio("studioCopy.s9dcdc2b289b9")}
                         </span>
                     </div>
                     {detail.dialogueCheck ? <DialogueCheckNotice check={detail.dialogueCheck} busy={busy} onRescript={confirmRescript} /> : null}
@@ -162,10 +180,16 @@ export function ScriptView({
                         {scenes.map((group, sceneIndex) => (
                             <section key={group.key} className="drama-screenplay-scene">
                                 <header>
-                                    <span className="drama-screenplay-scene-no">场 {sceneIndex + 1}</span>
-                                    <strong>{group.scene || "未命名场景"}</strong>
+                                    <span className="drama-screenplay-scene-no">
+                                        {translateStudio("studioCopy.s62e299326e5f")}
+                                        {sceneIndex + 1}
+                                    </span>
+                                    <strong>{group.scene || translateStudio("studioCopy.se5bd38f46b7c")}</strong>
                                     <span className="drama-screenplay-scene-meta">
-                                        {group.shots.length} 镜 · {(group.shots.reduce((sum, shot) => sum + shot.durationMs, 0) / 1000).toFixed(0)} 秒
+                                        {group.shots.length}
+                                        {translateStudio("studioCopy.s145096351986")}
+                                        {(group.shots.reduce((sum, shot) => sum + shot.durationMs, 0) / 1000).toFixed(0)}
+                                        {translateStudio("studioCopy.s9dcdc2b289b9")}
                                     </span>
                                 </header>
                                 {group.shots.map((shot) => (
@@ -193,11 +217,16 @@ export function ScriptView({
                                                 {shot.shotSize ? <span>{shot.shotSize}</span> : null}
                                                 {shot.camera && shot.camera !== "固定" ? <span>{shot.camera}</span> : null}
                                                 <span>{(shot.durationMs / 1000).toFixed(1)}s</span>
-                                                {shot.transition && shot.transition !== "cut" ? <span className="is-transition">{TRANSITION_LABEL[shot.transition as keyof typeof TRANSITION_LABEL]}进入</span> : null}
+                                                {shot.transition && shot.transition !== "cut" ? (
+                                                    <span className="is-transition">
+                                                        {TRANSITION_LABEL[shot.transition as keyof typeof TRANSITION_LABEL]}
+                                                        {translateStudio("studioCopy.sf88182fcd575")}
+                                                    </span>
+                                                ) : null}
                                                 {shot.sourceQuote ? (
                                                     <span className="is-source">
                                                         <Quote className="size-3" />
-                                                        有原文出处
+                                                        {translateStudio("studioCopy.s5c123575d14b")}
                                                     </span>
                                                 ) : null}
                                             </div>
@@ -207,18 +236,18 @@ export function ScriptView({
                                                     <ShotEditor shot={shot} onPatch={(patch) => onPatchShot(shot, patch)} />
                                                     <div className="drama-screenplay-editor-actions">
                                                         <Button size="small" icon={<ArrowUpToLine className="size-3.5" />} disabled={busy} onClick={() => onInsertShot(shot, "before")}>
-                                                            在前面插入镜头
+                                                            {translateStudio("studioCopy.s94aedb3d0955")}
                                                         </Button>
                                                         <Button size="small" icon={<ArrowDownToLine className="size-3.5" />} disabled={busy} onClick={() => onInsertShot(shot, "after")}>
-                                                            在后面插入镜头
+                                                            {translateStudio("studioCopy.s3509718974eb")}
                                                         </Button>
                                                         <Button size="small" type="text" icon={<MessageCircle className="size-3.5" />} disabled={busy} onClick={() => onDiscussShot(shot)}>
-                                                            与小影讨论
+                                                            {translateStudio("studioCopy.s22948061b91b")}
                                                         </Button>
                                                         <span className="flex-1" />
-                                                        <Tooltip title={(segmentSizes.get(shot.segmentIndex) || 0) <= 1 ? "这是本剧情段唯一的镜头，删除会改变分段；可以改写内容或重新改编本集" : ""}>
+                                                        <Tooltip title={(segmentSizes.get(shot.segmentIndex) || 0) <= 1 ? translateStudio("studioCopy.s43c4180b71b0") : ""}>
                                                             <Button size="small" danger type="text" icon={<Trash2 className="size-3.5" />} disabled={busy || (segmentSizes.get(shot.segmentIndex) || 0) <= 1} onClick={() => confirmDelete(shot)}>
-                                                                删除镜头
+                                                                {translateStudio("studioCopy.s382c8d6e426c")}
                                                             </Button>
                                                         </Tooltip>
                                                     </div>
@@ -228,11 +257,11 @@ export function ScriptView({
                                                     {shot.action ? <p className="drama-screenplay-action">{shot.action}</p> : null}
                                                     {shot.dialogue ? (
                                                         <div className="drama-screenplay-line">
-                                                            <b>{shot.speaker || "旁白"}</b>
+                                                            <b>{shot.speaker || translateStudio("studioCopy.s101f6e6d6095")}</b>
                                                             <p>{shot.dialogue}</p>
                                                         </div>
                                                     ) : null}
-                                                    {!shot.action && !shot.dialogue ? <p className="drama-screenplay-action is-empty">空镜头，点击填写动作或台词</p> : null}
+                                                    {!shot.action && !shot.dialogue ? <p className="drama-screenplay-action is-empty">{translateStudio("studioCopy.sc8c6ecd775ce")}</p> : null}
                                                 </>
                                             )}
                                         </div>
@@ -245,7 +274,10 @@ export function ScriptView({
                     <div className="drama-scriptv-pending">
                         <Clapperboard className="size-7" />
                         <strong>{empty.title}</strong>
-                        <span>{empty.text} 右侧可以先读本集对应的小说原文。</span>
+                        <span>
+                            {empty.text}
+                            {translateStudio("studioCopy.se8f9c42830de")}
+                        </span>
                         {empty.action}
                     </div>
                 )}
@@ -276,7 +308,9 @@ function DialogueCheckNotice({ check, busy, onRescript }: { check: DramaDialogue
         return (
             <div className="drama-dialogue-check is-ok">
                 <CheckCircle2 className="size-3.5 shrink-0" />
-                原文 {check.sourceLines} 句台词都已逐字保留在镜头里
+                {translateStudio("studioCopy.s354b28c85333")}
+                {check.sourceLines}
+                {translateStudio("studioCopy.sa2cfcf04b04f")}
             </div>
         );
     }
@@ -286,14 +320,18 @@ function DialogueCheckNotice({ check, busy, onRescript }: { check: DramaDialogue
             <div className="drama-dialogue-check-head">
                 <AlertTriangle className="size-4 shrink-0" />
                 <strong>
-                    原文 {check.sourceLines} 句台词中有 {check.missingCount} 句没有逐字出现在镜头里
+                    {translateStudio("studioCopy.s354b28c85333")}
+                    {check.sourceLines}
+                    {translateStudio("studioCopy.s716b2f68ee46")}
+                    {check.missingCount}
+                    {translateStudio("studioCopy.s3604ca153765")}
                 </strong>
                 <span className="flex-1" />
                 <Button size="small" disabled={busy} onClick={onRescript}>
-                    重新改编
+                    {translateStudio("studioCopy.s774aa1955094")}
                 </Button>
             </div>
-            <span className="drama-dialogue-check-hint">可能被删掉或改写了。可以点镜头直接改台词、插入镜头补上，或重新改编本集。</span>
+            <span className="drama-dialogue-check-hint">{translateStudio("studioCopy.s93ee25e462f0")}</span>
             <ul>
                 {shown.map((line) => (
                     <li key={line}>「{line}」</li>
@@ -301,7 +339,7 @@ function DialogueCheckNotice({ check, busy, onRescript }: { check: DramaDialogue
             </ul>
             {check.missing.length > 3 ? (
                 <button type="button" className="drama-link" onClick={() => setExpanded((value) => !value)}>
-                    {expanded ? "收起" : `展开全部${check.missingCount > check.missing.length ? `（显示前 ${check.missing.length} 句）` : ""}`}
+                    {expanded ? translateStudio("nav.sidebar.showLess") : translateStudio("studioCopy.s1ec002df632e", { p0: check.missingCount > check.missing.length ? translateStudio("studioCopy.sddf89ae91f21", { p0: check.missing.length }) : "" })}
                 </button>
             ) : null}
         </div>
@@ -327,40 +365,43 @@ function SourcePane({ projectId, chapters, quote, onEdit }: { projectId: string;
             <aside className="drama-source">
                 <div className="drama-source-empty">
                     <BookOpenText className="size-6" />
-                    本集还没有关联原文章节
+                    {translateStudio("studioCopy.s80577e0dc40f")}
                 </div>
             </aside>
         );
     }
     return (
-        <aside className="drama-source" aria-label="小说原文">
+        <aside className="drama-source" aria-label={translateStudio("studioCopy.sbf238681c693")}>
             <header className="drama-source-head">
                 <div className="drama-source-title">
                     <span className="drama-eyebrow">
                         <BookOpen className="size-3.5" />
-                        原文对照
+                        {translateStudio("studioCopy.se1cb0e32ebb6")}
                     </span>
                     {activeChapter ? (
                         <div className="flex items-center gap-1">
                             <ChapterRenameButton key={activeChapter.id} projectId={projectId} chapter={activeChapter} />
                             <Button size="small" type="text" icon={<Pencil className="size-3.5" />} onClick={() => onEdit(activeId)}>
-                                编辑原文
+                                {translateStudio("studioCopy.sedd6fd715398")}
                             </Button>
                         </div>
                     ) : null}
                 </div>
-                <div className="drama-source-tabs thin-scrollbar" role="tablist" aria-label="原文章节">
+                <div className="drama-source-tabs thin-scrollbar" role="tablist" aria-label={translateStudio("studioCopy.s0b85432cb031")}>
                     {chapters.map((chapter) => (
                         <button key={chapter.id} type="button" role="tab" aria-selected={chapter.id === activeId} onClick={() => setChapterId(chapter.id)}>
                             {chapter.title}
-                            <span>{formatCount(chapter.wordCount)} 字</span>
+                            <span>
+                                {formatCount(chapter.wordCount)}
+                                {translateStudio("studioCopy.sc55038b272b1")}
+                            </span>
                         </button>
                     ))}
                 </div>
             </header>
             <div className="drama-source-text thin-scrollbar">
                 {query.isLoading ? (
-                    <div className="drama-source-empty">正在读取原文…</div>
+                    <div className="drama-source-empty">{translateStudio("studioCopy.s4e8dbea41eda")}</div>
                 ) : hit >= 0 ? (
                     <>
                         {text.slice(0, hit)}
@@ -372,11 +413,11 @@ function SourcePane({ projectId, chapters, quote, onEdit }: { projectId: string;
                 )}
             </div>
             {quote && hit < 0 && text ? (
-                <footer className="drama-source-foot">当前镜头的出处不在这一章，可切换章节查看</footer>
+                <footer className="drama-source-foot">{translateStudio("studioCopy.sbf28f88d36f7")}</footer>
             ) : quote ? (
-                <footer className="drama-source-foot is-hit">已高亮当前镜头的原文出处</footer>
+                <footer className="drama-source-foot is-hit">{translateStudio("studioCopy.sde2185316ea0")}</footer>
             ) : (
-                <footer className="drama-source-foot">点选左侧镜头，自动定位对应原文</footer>
+                <footer className="drama-source-foot">{translateStudio("studioCopy.s2b166706286a")}</footer>
             )}
         </aside>
     );

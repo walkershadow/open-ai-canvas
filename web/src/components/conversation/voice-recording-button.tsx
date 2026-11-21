@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Button } from "antd";
 import { Tooltip } from "@/components/ui/base/tooltip";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -30,7 +31,7 @@ export function VoiceRecordingButton({ onTranscribed, disabled, className }: Voi
 
     return (
         <>
-            <Tooltip title="实时对话">
+            <Tooltip title={translateStudio("studioCopy.se6bb7faf862d")}>
                 <Button
                     type="text"
                     shape="circle"
@@ -39,11 +40,11 @@ export function VoiceRecordingButton({ onTranscribed, disabled, className }: Voi
                     style={className ? undefined : { color: theme.node.muted }}
                     icon={<Mic className="size-4" />}
                     onClick={() => setOpen(true)}
-                    aria-label="实时对话"
+                    aria-label={translateStudio("studioCopy.se6bb7faf862d")}
                 />
             </Tooltip>
             {open && !disabled ? (
-                <Suspense fallback={<span role="status">正在打开语音输入…</span>}>
+                <Suspense fallback={<span role="status">{translateStudio("studioCopy.s0f75e8cf5dbb")}</span>}>
                     <VoiceRecordingInline
                         onTranscribed={(text) => {
                             setOpen(false);

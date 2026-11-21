@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Modal } from "antd";
 import { Images, MoreHorizontal, Trash2 } from "lucide-react";
 import { HistoryIcon } from "@/components/ui/ecommerce-icons";
@@ -8,13 +9,13 @@ import { CachedResourceImage } from "@/components/cached-resource-image";
 
 function historyGroup(date: string) {
     const value = new Date(date);
-    if (Number.isNaN(value.getTime())) return "更早";
+    if (Number.isNaN(value.getTime())) return translateStudio("studioCopy.sc56a5bb657de");
     const today = new Date();
     const day = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
     const updated = new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
-    if (updated === day) return "今天";
-    if (updated === day - 86_400_000) return "昨天";
-    return "更早";
+    if (updated === day) return translateStudio("studioCopy.sd5f5a7a01073");
+    if (updated === day - 86_400_000) return translateStudio("studioCopy.s0c184871f658");
+    return translateStudio("studioCopy.sc56a5bb657de");
 }
 
 export function CompactEcommerceHistory({
@@ -61,7 +62,7 @@ export function CompactEcommerceHistory({
                 }
             })
             .catch((cause) => {
-                if (!cancelled) setError(cause instanceof Error ? cause.message : "历史记录加载失败");
+                if (!cancelled) setError(cause instanceof Error ? cause.message : translateStudio("studioCopy.sbc20eef4a9ff"));
             })
             .finally(() => {
                 if (!cancelled) setLoading(false);
@@ -95,11 +96,11 @@ export function CompactEcommerceHistory({
             setDeleteTarget(null);
             setMenuId(null);
             setRevision((value) => value + 1);
-            message.success("项目已删除");
+            message.success(translateStudio("studioCopy.sdd35672e3b9d"));
         } catch (cause) {
             setDeleteTarget(null);
             setRevision((value) => value + 1);
-            message.error(cause instanceof Error ? cause.message : "删除失败，请重试");
+            message.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.s2026b0d30e91"));
         } finally {
             setDeleting(false);
         }
@@ -107,20 +108,20 @@ export function CompactEcommerceHistory({
     if (!open) return null;
     let previousGroup = "";
     return (
-        <div className="commerce-compact-history" ref={root} role="dialog" aria-label="历史记录">
+        <div className="commerce-compact-history" ref={root} role="dialog" aria-label={translateStudio("studioCopy.s5467922dce50")}>
             <div className="commerce-compact-history-heading">
                 <HistoryIcon size={15} />
-                <strong>历史记录</strong>
-                <span>{total ? `${total} 个项目` : ""}</span>
+                <strong>{translateStudio("studioCopy.s5467922dce50")}</strong>
+                <span>{total ? translateStudio("studioCopy.s67ea625135dc", { p0: total }) : ""}</span>
             </div>
             <div className="commerce-compact-history-list" data-canvas-wheel-scroll>
                 {loading ? (
-                    <p role="status">正在加载历史记录…</p>
+                    <p role="status">{translateStudio("studioCopy.s3cfa1cf6b1a1")}</p>
                 ) : error ? (
                     <p role="alert">
                         {error}
                         <button type="button" onClick={() => setRevision((value) => value + 1)}>
-                            重试
+                            {translateStudio("studioCopy.sb8784c8dd563")}
                         </button>
                     </p>
                 ) : projects.length ? (
@@ -129,13 +130,13 @@ export function CompactEcommerceHistory({
                         const showGroup = group !== previousGroup;
                         previousGroup = group;
                         const draft = projectDraft(project);
-                        const title = project.name?.trim() || draft.productName?.trim() || "未命名商品";
+                        const title = project.name?.trim() || draft.productName?.trim() || translateStudio("studioCopy.s54e0d8e8d65e");
                         const cover = draft.references.find((ref) => ref.role === "primary" && ref.resourceId);
                         return (
                             <div className="commerce-compact-history-entry" key={project.id}>
                                 {showGroup ? <div className="commerce-compact-history-date">{group}</div> : null}
                                 <div className={`commerce-compact-history-row${project.id === activeId ? " is-current" : ""}`}>
-                                    <button type="button" className="commerce-compact-history-open" disabled={disabled} onClick={() => onOpen(project)} aria-label={`打开项目：${title}`}>
+                                    <button type="button" className="commerce-compact-history-open" disabled={disabled} onClick={() => onOpen(project)} aria-label={translateStudio("studioCopy.s91bad368c879", { p0: title })}>
                                         <span className="commerce-compact-history-cover">
                                             {cover ? (
                                                 <CachedResourceImage storageKey={resourceStorageKey(cover.resourceId)} alt="" loading="lazy" decoding="async" fallback={<Images size={18} />} loadingFallback={<Images size={18} />} />
@@ -149,7 +150,7 @@ export function CompactEcommerceHistory({
                                         type="button"
                                         className="commerce-compact-history-more"
                                         disabled={disabled}
-                                        aria-label={`${title}的更多操作`}
+                                        aria-label={translateStudio("studioCopy.s748c991efa66", { p0: title })}
                                         aria-expanded={menuId === project.id}
                                         onClick={() => setMenuId((value) => (value === project.id ? null : project.id))}
                                     >
@@ -165,7 +166,7 @@ export function CompactEcommerceHistory({
                                             }}
                                         >
                                             <Trash2 size={13} />
-                                            删除
+                                            {translateStudio("studioCopy.s2f9daa828907")}
                                         </button>
                                     ) : null}
                                 </div>
@@ -173,27 +174,31 @@ export function CompactEcommerceHistory({
                         );
                     })
                 ) : (
-                    <p>暂无历史项目，开始创作后会显示在这里。</p>
+                    <p>{translateStudio("studioCopy.sf1e56b357007")}</p>
                 )}
             </div>
             {total > 20 ? (
                 <button type="button" className="commerce-compact-history-all" onClick={onShowAll}>
-                    查看全部 {total} 个项目
+                    {translateStudio("studioCopy.sfa2ff3c379a7")} {total} {translateStudio("studioCopy.s5e7e88508a09")}
                 </button>
             ) : null}
             <Modal
-                title="删除这个项目？"
+                title={translateStudio("studioCopy.s70ee599f5e21")}
                 open={Boolean(deleteTarget)}
                 centered
-                okText="确认删除"
+                okText={translateStudio("studioCopy.sa3ea3c17b401")}
                 okButtonProps={{ danger: true, loading: deleting }}
-                cancelText="取消"
+                cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
                 onOk={() => void remove()}
                 onCancel={() => {
                     if (!deleting) setDeleteTarget(null);
                 }}
             >
-                <p>将删除「{deleteTarget?.name?.trim() || "未命名商品"}」。删除后项目无法恢复，已生成的图片仍保留在资产库。</p>
+                <p>
+                    {translateStudio("studioCopy.sfbc9178f86b7")}
+                    {deleteTarget?.name?.trim() || translateStudio("studioCopy.s54e0d8e8d65e")}
+                    {translateStudio("studioCopy.s1e1a9aac7a7b")}
+                </p>
             </Modal>
         </div>
     );

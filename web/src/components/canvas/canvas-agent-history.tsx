@@ -1,3 +1,4 @@
+import { currentLocale, translate as translateStudio } from "@/i18n";
 import { useMemo, useRef, useState } from "react";
 import { Button, Input, Popconfirm, type InputRef } from "antd";
 import { ArrowLeft, CircleAlert, Cloud, HardDrive, History, LoaderCircle, MessageSquarePlus, RefreshCw, Search, Trash2, X } from "lucide-react";
@@ -6,22 +7,22 @@ import { markdownPlainText } from "@/lib/markdown-plain-text";
 import { cloudAgentConversationServerId, type CloudAgentConversation } from "@/services/cloud-agent-conversations";
 import { parseCloudAgentFormAnswer } from "./canvas-cloud-agent-chat-ui";
 
-const clock = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const monthDay = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric" });
-const yearMonthDay = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "long", day: "numeric" });
+const clock = new Intl.DateTimeFormat(currentLocale(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const monthDay = new Intl.DateTimeFormat(currentLocale(), { month: "long", day: "numeric" });
+const yearMonthDay = new Intl.DateTimeFormat(currentLocale(), { year: "numeric", month: "long", day: "numeric" });
 
 function historyPreview(conversation: CloudAgentConversation) {
     const draft = conversation.draft?.trim();
-    if (draft) return `草稿 · ${markdownPlainText(draft)}`;
+    if (draft) return translateStudio("studioCopy.sc67d8b037a98", { p0: markdownPlainText(draft) });
     for (let index = conversation.messages.length - 1; index >= 0; index--) {
         const message = conversation.messages[index];
         if (message.reasoning || (message.role !== "assistant" && message.role !== "user")) continue;
-        if (message.role === "user" && message.text.trimStart().startsWith("{") && parseCloudAgentFormAnswer(message.text)) return "已确认创作方向";
+        if (message.role === "user" && message.text.trimStart().startsWith("{") && parseCloudAgentFormAnswer(message.text)) return translateStudio("studioCopy.sbafc6bb31e77");
         const text = markdownPlainText(message.text);
         if (text) return text;
         if (message.attachments?.length) return message.attachments.map((attachment) => attachment.name).join("、");
     }
-    return conversation.messages.length ? "查看工作记录" : "暂无消息";
+    return conversation.messages.length ? translateStudio("studioCopy.s891112cb39ff") : translateStudio("studioCopy.s98b9751bbf85");
 }
 
 function highlightMatch(text: string, keyword: string) {
@@ -82,24 +83,34 @@ export function AgentHistory({
     );
     const visible = keyword ? rows.filter(({ item, preview }) => item.title.toLowerCase().includes(keyword) || preview.toLowerCase().includes(keyword)) : rows;
     const groups = Map.groupBy(visible, ({ date }) => {
-        if (!Number.isFinite(date.getTime())) return "日期未知";
-        if (date.toDateString() === today.toDateString()) return "今天";
-        if (date.toDateString() === yesterday.toDateString()) return "昨天";
+        if (!Number.isFinite(date.getTime())) return translateStudio("studioCopy.s0a680746ce36");
+        if (date.toDateString() === today.toDateString()) return translateStudio("studioCopy.sd5f5a7a01073");
+        if (date.toDateString() === yesterday.toDateString()) return translateStudio("studioCopy.s0c184871f658");
         return (date.getFullYear() === today.getFullYear() ? monthDay : yearMonthDay).format(date);
     });
     const disabled = Boolean(disabledReason || openingId);
     return (
         <div className="canvas-agent-history-root flex min-h-0 min-w-0 flex-1 flex-col">
             <header data-agent-drag-handle className="agent-panel-header flex shrink-0 items-center gap-2">
-                <Button type="text" shape="circle" icon={<ArrowLeft className="size-4" />} onClick={onBack} aria-label="返回对话" />
-                <h2 className="canvas-agent-history-heading">历史对话</h2>
-                <span className="canvas-agent-history-count" role="status" aria-label={`${visible.length} 个对话`}>
+                <Button type="text" shape="circle" icon={<ArrowLeft className="size-4" />} onClick={onBack} aria-label={translateStudio("studioCopy.s39755d00a27c")} />
+                <h2 className="canvas-agent-history-heading">{translateStudio("studioCopy.s60636ba247a0")}</h2>
+                <span className="canvas-agent-history-count" role="status" aria-label={translateStudio("studioCopy.s37617a8a8c46", { p0: visible.length })}>
                     {keyword ? `${visible.length} / ${rows.length}` : rows.length}
                 </span>
                 <div className="ml-auto flex items-center">
-                    {onRefresh ? <Button type="text" shape="circle" loading={loading} icon={<RefreshCw className="size-4" />} onClick={onRefresh} aria-label="刷新云端对话" title="刷新云端对话" /> : null}
-                    <Button type="text" shape="circle" icon={<MessageSquarePlus className="size-4" />} disabled={disabled} onClick={onNew} aria-label="新建对话" title={disabledReason || "新建对话"} />
-                    {onCollapse ? <Button type="text" shape="circle" icon={<X className="size-4" />} onClick={onCollapse} aria-label="收起 Agent" title="收起" /> : null}
+                    {onRefresh ? (
+                        <Button type="text" shape="circle" loading={loading} icon={<RefreshCw className="size-4" />} onClick={onRefresh} aria-label={translateStudio("studioCopy.s0d8885f36a1e")} title={translateStudio("studioCopy.s0d8885f36a1e")} />
+                    ) : null}
+                    <Button
+                        type="text"
+                        shape="circle"
+                        icon={<MessageSquarePlus className="size-4" />}
+                        disabled={disabled}
+                        onClick={onNew}
+                        aria-label={translateStudio("studioCopy.s6897a8ef070b")}
+                        title={disabledReason || translateStudio("studioCopy.s6897a8ef070b")}
+                    />
+                    {onCollapse ? <Button type="text" shape="circle" icon={<X className="size-4" />} onClick={onCollapse} aria-label={translateStudio("studioCopy.sf2f99eae496f")} title={translateStudio("studioCopy.safd4b783536b")} /> : null}
                 </div>
             </header>
             <div className="canvas-agent-history-toolbar">
@@ -110,8 +121,8 @@ export function AgentHistory({
                     allowClear
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    aria-label="搜索标题或摘要"
-                    placeholder="搜索标题或摘要"
+                    aria-label={translateStudio("studioCopy.sb7f79308bcae")}
+                    placeholder={translateStudio("studioCopy.sb7f79308bcae")}
                 />
             </div>
             <div className="canvas-agent-history-scroll thin-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto">
@@ -138,13 +149,13 @@ export function AgentHistory({
                                         <button type="button" className="canvas-agent-history-open" disabled={disabled} onClick={() => onOpen(item)} aria-current={current ? "page" : undefined} title={disabledReason || item.title}>
                                             <span className="canvas-agent-history-headline">
                                                 <span className="canvas-agent-history-title">{highlightMatch(item.title, keyword)}</span>
-                                                {current ? <span className="canvas-agent-history-current">当前</span> : null}
+                                                {current ? <span className="canvas-agent-history-current">{translateStudio("studioCopy.scb62ebd689ee")}</span> : null}
                                                 {Number.isFinite(date.getTime()) ? <time dateTime={item.updatedAt}>{clock.format(date)}</time> : null}
                                             </span>
                                             <span className="canvas-agent-history-subline">
-                                                <span className="canvas-agent-history-source" title={cloud ? "云端对话" : "本机对话"}>
+                                                <span className="canvas-agent-history-source" title={cloud ? translateStudio("studioCopy.sb7fe10d69ee6") : translateStudio("studioCopy.s20565768c489")}>
                                                     {openingId === item.id ? <LoaderCircle className="motion-safe:animate-spin" /> : cloud ? <Cloud /> : <HardDrive />}
-                                                    <span className="sr-only">{cloud ? "云端" : "本机"}</span>
+                                                    <span className="sr-only">{cloud ? translateStudio("studioCopy.s45a38d424be7") : translateStudio("studioCopy.s8a94c4a1cdbd")}</span>
                                                 </span>
                                                 <span className="canvas-agent-history-preview" title={preview}>
                                                     {highlightMatch(preview, keyword)}
@@ -154,8 +165,8 @@ export function AgentHistory({
                                         <Popconfirm
                                             title={cloud ? "删除这段云端对话？" : "删除这段本机对话？"}
                                             description={cloud ? "Agent 历史会从账号中删除，任务、画布和素材不会删除。" : "对话和排队消息都会从本机移除。"}
-                                            okText="删除"
-                                            cancelText="取消"
+                                            okText={translateStudio("studioCopy.s2f9daa828907")}
+                                            cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
                                             okButtonProps={{ danger: true }}
                                             onConfirm={() => onDelete(item.id)}
                                             getPopupContainer={(trigger) => trigger.closest<HTMLElement>(".canvas-agent-panel") || trigger.parentElement!}
@@ -167,7 +178,7 @@ export function AgentHistory({
                                                 disabled={disabled || Boolean(deletingId && deletingId !== item.id)}
                                                 className="canvas-agent-history-delete"
                                                 icon={deletingId === item.id ? <LoaderCircle className="size-3.5 motion-safe:animate-spin" /> : <Trash2 className="size-3.5" />}
-                                                aria-label={`删除对话 ${item.title}`}
+                                                aria-label={translateStudio("studioCopy.sb9af98595295", { p0: item.title })}
                                                 title={disabledReason || (cloud ? "删除云端对话" : "删除本机对话")}
                                             />
                                         </Popconfirm>
@@ -180,8 +191,8 @@ export function AgentHistory({
                 {!visible.length && (keyword || (!loading && !error)) ? (
                     <EmptyState
                         icon={keyword ? Search : History}
-                        title={keyword ? "没有匹配的对话" : "还没有历史对话"}
-                        description={keyword ? "可以换个标题或摘要里的词。" : "发送第一条消息后，可以在这里继续对话。"}
+                        title={keyword ? translateStudio("studioCopy.s90966ce2e02a") : translateStudio("studioCopy.s98a3482e9223")}
+                        description={keyword ? translateStudio("studioCopy.s86c9d17bfd41") : translateStudio("studioCopy.s3d5c139ec4f8")}
                         action={
                             keyword ? (
                                 <Button
@@ -191,11 +202,11 @@ export function AgentHistory({
                                         inputRef.current?.focus();
                                     }}
                                 >
-                                    清除搜索
+                                    {translateStudio("studioCopy.see32f25f7050")}
                                 </Button>
                             ) : (
                                 <Button size="small" onClick={onBack}>
-                                    返回对话
+                                    {translateStudio("studioCopy.s39755d00a27c")}
                                 </Button>
                             )
                         }
@@ -204,7 +215,7 @@ export function AgentHistory({
                 {!rows.length && loading && !keyword ? (
                     <p className="canvas-agent-history-notice" role="status">
                         <LoaderCircle className="size-4 motion-safe:animate-spin" />
-                        正在读取对话…
+                        {translateStudio("studioCopy.s8cb83e6faa1c")}
                     </p>
                 ) : null}
             </div>

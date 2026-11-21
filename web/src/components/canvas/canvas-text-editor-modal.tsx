@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Button, ColorPicker, Dropdown, Input, Popover } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
 import { AppModal } from "@/components/ui/product/app-modal";
@@ -43,19 +44,19 @@ export function CanvasTextEditorModal({ node, open, onClose, onChange, onFormatC
         void Promise.resolve()
             .then(() => current.onChange(current.node!.id, nextTitle, content, richText))
             .catch((error) => {
-                console.warn("文本草稿写回尚未完成", error);
+                console.warn(translateStudio("studioCopy.sfc92d8b7d1bd"), error);
             });
     };
     const publishRef = useRef(publish);
     publishRef.current = publish;
     const editor = useEditor({
         immediatelyRender: false,
-        extensions: createCanvasRichTextExtensions("输入文本内容…"),
+        extensions: createCanvasRichTextExtensions(translateStudio("studioCopy.s2d13e1539e38")),
         content: emptyTextDocument(),
         editorProps: {
             attributes: {
                 class: "min-h-full px-8 py-7 text-[var(--fs-body-lg)] leading-7 outline-none sm:px-12 lg:px-16",
-                "aria-label": "文本节点富文本编辑区",
+                "aria-label": translateStudio("studioCopy.sccec947c5468"),
             },
             handleDOMEvents: {
                 compositionstart: (view) => {
@@ -93,7 +94,7 @@ export function CanvasTextEditorModal({ node, open, onClose, onChange, onFormatC
 
     useEffect(() => {
         if (!open || !node) return;
-        setTitle(node.title || "文本");
+        setTitle(node.title || translateStudio("studioCopy.sdd81861811e5"));
         setMarkdownContent(node.metadata?.content || "");
         if (isMarkdown) {
             window.setTimeout(() => markdownEditorRef.current?.focus(), 0);
@@ -151,11 +152,11 @@ export function CanvasTextEditorModal({ node, open, onClose, onChange, onFormatC
                             );
                         }}
                         className="!h-9 min-w-0 max-w-[360px] flex-1 !px-1 text-sm font-semibold"
-                        placeholder="文本节点标题"
-                        aria-label="文本节点标题"
+                        placeholder={translateStudio("studioCopy.s89005c738233")}
+                        aria-label={translateStudio("studioCopy.s89005c738233")}
                     />
                     <span className="hidden shrink-0 text-[var(--fs-label)] sm:inline" style={{ color: theme.node.muted }}>
-                        {characterCount.toLocaleString("zh-CN")} 字 · {wordCount.toLocaleString("zh-CN")} 词
+                        {translateStudio("studio.textCounts", { characters: characterCount, words: wordCount })}
                     </span>
                     {onFormatChange && node ? (
                         <SegmentedControl<"plain" | "markdown">
@@ -163,7 +164,7 @@ export function CanvasTextEditorModal({ node, open, onClose, onChange, onFormatC
                             value={isMarkdown ? "markdown" : "plain"}
                             disabled={readOnly}
                             options={[
-                                { value: "plain", label: "文本" },
+                                { value: "plain", label: translateStudio("studioCopy.sdd81861811e5") },
                                 { value: "markdown", label: "Markdown" },
                             ]}
                             onChange={(format) => {
@@ -172,10 +173,10 @@ export function CanvasTextEditorModal({ node, open, onClose, onChange, onFormatC
                         />
                     ) : null}
                     <span className="ml-auto hidden text-[var(--fs-label)] sm:inline" style={{ color: theme.node.muted }}>
-                        画布内容
+                        {translateStudio("studioCopy.sef9c8902c71f")}
                     </span>
-                    <Tooltip title="关闭">
-                        <Button size="small" type="text" icon={<X className="size-4" />} aria-label="关闭文本编辑器" onClick={close} />
+                    <Tooltip title={translateStudio("studioCopy.s3fd47edce45b")}>
+                        <Button size="small" type="text" icon={<X className="size-4" />} aria-label={translateStudio("studioCopy.s4b464a292f3c")} onClick={close} />
                     </Tooltip>
                 </header>
 
@@ -185,8 +186,8 @@ export function CanvasTextEditorModal({ node, open, onClose, onChange, onFormatC
                             size="sm"
                             value={markdownPreview ? "preview" : "edit"}
                             options={[
-                                { value: "edit", label: "编辑" },
-                                { value: "preview", label: "预览" },
+                                { value: "edit", label: translateStudio("studioCopy.s051836569928") },
+                                { value: "preview", label: translateStudio("studioCopy.s13d61fea9f17") },
                             ]}
                             onChange={(value) => setMarkdownPreview(value === "preview")}
                         />
@@ -226,10 +227,10 @@ export function CanvasTextEditorModal({ node, open, onClose, onChange, onFormatC
                                     draftRef.current.markdownContent = merged;
                                     publish(merged, {});
                                 }}
-                                placeholder="输入 Markdown 内容…"
+                                placeholder={translateStudio("studioCopy.sb252c0cdcb3c")}
                                 autoSize={false}
                                 className="!min-h-[calc(min(88dvh,840px)-126px)] !h-full !resize-none !border-0 !bg-transparent !px-8 !py-7 !text-sm !leading-7 !shadow-none focus:!border-0 focus:!shadow-none sm:!px-12 lg:!px-16"
-                                aria-label="Markdown 源码编辑区"
+                                aria-label={translateStudio("studioCopy.s39dfcbf3e407")}
                             />
                         ) : (
                             <EditorContent editor={editor} />
@@ -269,14 +270,21 @@ function TextEditorToolbar({ editor }: { editor: Editor | null }) {
         };
     }, [editor]);
 
-    const blockLabel = editor?.isActive("heading", { level: 1 }) ? "标题 1" : editor?.isActive("heading", { level: 2 }) ? "标题 2" : editor?.isActive("heading", { level: 3 }) ? "标题 3" : "正文";
+    const blockKey = editor?.isActive("heading", { level: 1 }) ? "1" : editor?.isActive("heading", { level: 2 }) ? "2" : editor?.isActive("heading", { level: 3 }) ? "3" : "paragraph";
+    const blockOptions = [
+        { key: "paragraph", label: translateStudio("studio.paragraph") },
+        { key: "1", label: translateStudio("studioCopy.s01688534704e") },
+        { key: "2", label: translateStudio("studioCopy.se4b20eb0491d") },
+        { key: "3", label: translateStudio("studioCopy.s58d87d61e367") },
+    ];
+    const blockLabel = blockOptions.find((option) => option.key === blockKey)!.label;
     const alignment = editor?.isActive({ textAlign: "center" }) ? "center" : editor?.isActive({ textAlign: "right" }) ? "right" : editor?.isActive({ textAlign: "justify" }) ? "justify" : "left";
     const alignmentIcon = alignment === "center" ? <AlignCenter /> : alignment === "right" ? <AlignRight /> : alignment === "justify" ? <AlignJustify /> : <AlignLeft />;
     const applyLink = () => {
         const href = linkValue.trim();
         if (!editor) return;
         if (href && !isSafeCanvasRichTextLink(href)) {
-            message.error("链接仅支持 http、https、mailto 或 tel 协议");
+            message.error(translateStudio("studioCopy.s346a2a43346f"));
             return;
         }
         if (href) editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
@@ -286,43 +294,47 @@ function TextEditorToolbar({ editor }: { editor: Editor | null }) {
 
     return (
         <div className="hide-scrollbar flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto border-b px-2" style={{ borderColor: theme.node.stroke, background: theme.node.panel }}>
-            <EditorToolButton label="撤销" onClick={() => editor?.chain().focus().undo().run()}>
+            <EditorToolButton label={translateStudio("studioCopy.s926a50b98ece")} onClick={() => editor?.chain().focus().undo().run()}>
                 <Undo2 />
             </EditorToolButton>
-            <EditorToolButton label="重做" onClick={() => editor?.chain().focus().redo().run()}>
+            <EditorToolButton label={translateStudio("studioCopy.s03717b6f1070")} onClick={() => editor?.chain().focus().redo().run()}>
                 <Redo2 />
             </EditorToolButton>
             <ToolbarDivider />
             <Dropdown
                 trigger={["click"]}
                 menu={{
-                    selectedKeys: [blockLabel],
-                    items: ["正文", "标题 1", "标题 2", "标题 3"].map((label) => ({ key: label, label })),
+                    selectedKeys: [blockKey],
+                    items: blockOptions,
                     onClick: ({ key }) =>
-                        key === "正文"
+                        key === "paragraph"
                             ? editor?.chain().focus().setParagraph().run()
                             : editor
                                   ?.chain()
                                   .focus()
-                                  .toggleHeading({ level: Number(key.slice(-1)) as 1 | 2 | 3 })
+                                  .toggleHeading({ level: Number(key) as 1 | 2 | 3 })
                                   .run(),
                 }}
             >
-                <button type="button" className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8" aria-label="段落格式">
+                <button
+                    type="button"
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8"
+                    aria-label={translateStudio("studioCopy.s7db6cd85414a")}
+                >
                     <span>{blockLabel}</span>
                     <ChevronDown className="size-3" />
                 </button>
             </Dropdown>
-            <EditorToolButton label="粗体" active={Boolean(editor?.isActive("bold"))} onClick={() => editor?.chain().focus().toggleBold().run()}>
+            <EditorToolButton label={translateStudio("studioCopy.sf6da93ed21e7")} active={Boolean(editor?.isActive("bold"))} onClick={() => editor?.chain().focus().toggleBold().run()}>
                 <Bold />
             </EditorToolButton>
-            <EditorToolButton label="斜体" active={Boolean(editor?.isActive("italic"))} onClick={() => editor?.chain().focus().toggleItalic().run()}>
+            <EditorToolButton label={translateStudio("studioCopy.s217901c51a44")} active={Boolean(editor?.isActive("italic"))} onClick={() => editor?.chain().focus().toggleItalic().run()}>
                 <Italic />
             </EditorToolButton>
-            <EditorToolButton label="下划线" active={Boolean(editor?.isActive("underline"))} onClick={() => editor?.chain().focus().toggleUnderline().run()}>
+            <EditorToolButton label={translateStudio("studioCopy.sd3b4a22b4725")} active={Boolean(editor?.isActive("underline"))} onClick={() => editor?.chain().focus().toggleUnderline().run()}>
                 <Underline />
             </EditorToolButton>
-            <EditorToolButton label="删除线" active={Boolean(editor?.isActive("strike"))} onClick={() => editor?.chain().focus().toggleStrike().run()}>
+            <EditorToolButton label={translateStudio("studioCopy.s5b050892a8d5")} active={Boolean(editor?.isActive("strike"))} onClick={() => editor?.chain().focus().toggleStrike().run()}>
                 <Strikethrough />
             </EditorToolButton>
             <ToolbarDivider />
@@ -331,26 +343,26 @@ function TextEditorToolbar({ editor }: { editor: Editor | null }) {
                 menu={{
                     selectedKeys: [alignment],
                     items: [
-                        { key: "left", icon: <AlignLeft className="size-3.5" />, label: "左对齐" },
-                        { key: "center", icon: <AlignCenter className="size-3.5" />, label: "居中" },
-                        { key: "right", icon: <AlignRight className="size-3.5" />, label: "右对齐" },
-                        { key: "justify", icon: <AlignJustify className="size-3.5" />, label: "两端对齐" },
+                        { key: "left", icon: <AlignLeft className="size-3.5" />, label: translateStudio("studioCopy.s2bd74486069f") },
+                        { key: "center", icon: <AlignCenter className="size-3.5" />, label: translateStudio("studioCopy.s4cc3885c182e") },
+                        { key: "right", icon: <AlignRight className="size-3.5" />, label: translateStudio("studioCopy.s331c711e0660") },
+                        { key: "justify", icon: <AlignJustify className="size-3.5" />, label: translateStudio("studioCopy.sc5cd15befd20") },
                     ],
                     onClick: ({ key }) => editor?.chain().focus().setTextAlign(key).run(),
                 }}
             >
-                <button type="button" className="inline-flex size-8 shrink-0 items-center justify-center gap-0.5 rounded-md outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8" aria-label="文字对齐">
+                <button type="button" className="inline-flex size-8 shrink-0 items-center justify-center gap-0.5 rounded-md outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8" aria-label={translateStudio("studioCopy.s033e9bfd45bc")}>
                     <span className="[&_svg]:size-3.5">{alignmentIcon}</span>
                     <ChevronDown className="size-2.5" />
                 </button>
             </Dropdown>
-            <EditorToolButton label="无序列表" active={Boolean(editor?.isActive("bulletList"))} onClick={() => editor?.chain().focus().toggleBulletList().run()}>
+            <EditorToolButton label={translateStudio("studioCopy.s9ee5773e25a9")} active={Boolean(editor?.isActive("bulletList"))} onClick={() => editor?.chain().focus().toggleBulletList().run()}>
                 <List />
             </EditorToolButton>
-            <EditorToolButton label="有序列表" active={Boolean(editor?.isActive("orderedList"))} onClick={() => editor?.chain().focus().toggleOrderedList().run()}>
+            <EditorToolButton label={translateStudio("studioCopy.s5d0bb2712dc8")} active={Boolean(editor?.isActive("orderedList"))} onClick={() => editor?.chain().focus().toggleOrderedList().run()}>
                 <ListOrdered />
             </EditorToolButton>
-            <EditorToolButton label="引用" active={Boolean(editor?.isActive("blockquote"))} onClick={() => editor?.chain().focus().toggleBlockquote().run()}>
+            <EditorToolButton label={translateStudio("studioCopy.se0ec651f0dae")} active={Boolean(editor?.isActive("blockquote"))} onClick={() => editor?.chain().focus().toggleBlockquote().run()}>
                 <Quote />
             </EditorToolButton>
             <Popover
@@ -365,30 +377,34 @@ function TextEditorToolbar({ editor }: { editor: Editor | null }) {
                     <div className="flex w-72 gap-2">
                         <Input size="small" value={linkValue} placeholder="https://example.com" onChange={(event) => setLinkValue(event.target.value)} onPressEnter={applyLink} />
                         <Button size="small" type="primary" onClick={applyLink}>
-                            应用
+                            {translateStudio("studioCopy.s63c73c4730f4")}
                         </Button>
                     </div>
                 }
             >
                 <span>
-                    <EditorToolButton label="插入链接" active={Boolean(editor?.isActive("link"))} onClick={() => setLinkOpen(true)}>
+                    <EditorToolButton label={translateStudio("studioCopy.s1ad3caebdf47")} active={Boolean(editor?.isActive("link"))} onClick={() => setLinkOpen(true)}>
                         <Link2 />
                     </EditorToolButton>
                 </span>
             </Popover>
             <ToolbarDivider />
-            <Tooltip title="文字颜色">
+            <Tooltip title={translateStudio("studioCopy.sf21ef4aba5ab")}>
                 <ColorPicker value={String(editor?.getAttributes("textStyle").color || theme.node.text)} onChangeComplete={(color) => editor?.chain().focus().setColor(color.toHexString()).run()}>
-                    <button type="button" className="grid size-8 shrink-0 place-items-center rounded-md text-xs font-semibold outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8" aria-label="文字颜色">
+                    <button
+                        type="button"
+                        className="grid size-8 shrink-0 place-items-center rounded-md text-xs font-semibold outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8"
+                        aria-label={translateStudio("studioCopy.sf21ef4aba5ab")}
+                    >
                         <span className="border-b-2 px-0.5" style={{ borderColor: String(editor?.getAttributes("textStyle").color || theme.node.text) }}>
                             A
                         </span>
                     </button>
                 </ColorPicker>
             </Tooltip>
-            <Tooltip title="高亮颜色">
+            <Tooltip title={translateStudio("studioCopy.sd1bbaa6f91c1")}>
                 <ColorPicker value={String(editor?.getAttributes("highlight").color || "#fde68a")} onChangeComplete={(color) => editor?.chain().focus().toggleHighlight({ color: color.toHexString() }).run()}>
-                    <button type="button" className="grid size-8 shrink-0 place-items-center rounded-md outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8" aria-label="高亮颜色">
+                    <button type="button" className="grid size-8 shrink-0 place-items-center rounded-md outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8" aria-label={translateStudio("studioCopy.sd1bbaa6f91c1")}>
                         <Highlighter className="size-3.5" />
                     </button>
                 </ColorPicker>
@@ -398,11 +414,11 @@ function TextEditorToolbar({ editor }: { editor: Editor | null }) {
                 placement="bottomRight"
                 menu={{
                     items: [
-                        { key: "code", icon: <Code2 className="size-3.5" />, label: "行内代码" },
-                        { key: "codeBlock", icon: <span className="text-[var(--fs-tiny)] font-semibold">{"<>"}</span>, label: "代码块" },
-                        { key: "rule", icon: <Minus className="size-3.5" />, label: "插入分隔线" },
+                        { key: "code", icon: <Code2 className="size-3.5" />, label: translateStudio("studioCopy.s6711d91085b9") },
+                        { key: "codeBlock", icon: <span className="text-[var(--fs-tiny)] font-semibold">{"<>"}</span>, label: translateStudio("studioCopy.sddb4a628815d") },
+                        { key: "rule", icon: <Minus className="size-3.5" />, label: translateStudio("studioCopy.saa00ff616f02") },
                         { type: "divider" },
-                        { key: "clear", icon: <Eraser className="size-3.5" />, label: "清除格式" },
+                        { key: "clear", icon: <Eraser className="size-3.5" />, label: translateStudio("studioCopy.s0e40ec4be29c") },
                     ],
                     onClick: ({ key }) => {
                         if (key === "code") editor?.chain().focus().toggleCode().run();
@@ -412,7 +428,7 @@ function TextEditorToolbar({ editor }: { editor: Editor | null }) {
                     },
                 }}
             >
-                <button type="button" className="grid size-8 shrink-0 place-items-center rounded-md outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8" aria-label="更多格式">
+                <button type="button" className="grid size-8 shrink-0 place-items-center rounded-md outline-none hover:bg-black/5 focus-visible:ring-2 dark:hover:bg-white/8" aria-label={translateStudio("studioCopy.s2584975be912")}>
                     <MoreHorizontal className="size-4" />
                 </button>
             </Dropdown>

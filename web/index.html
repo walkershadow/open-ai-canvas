@@ -7,7 +7,7 @@
         <!-- 不写内置品牌资源：首屏必须品牌中性，favicon 由 use-appearance-store 解析出外观后写入。
              空 data URL 只是为了不让浏览器去请求 /favicon.ico（那会是一条 404）。 -->
         <link rel="icon" href="data:," />
-        <title>正在加载</title>
+        <title>Loading</title>
         <style>
             /* Fix layer order before production chunks can register utilities ahead of base. */
             @layer theme, base, components, utilities;
@@ -120,6 +120,26 @@
                 let slow = false;
                 let checkedVersion = false;
 
+            var bootLocale = "en-US";
+            try {
+                var bootSupported = ["zh-CN", "en-US", "fr-FR", "de-DE", "ja-JP", "ko-KR"];
+                var bootStored = JSON.parse(localStorage.getItem("yingce:locale") || "null");
+                var bootPreference = bootStored && bootStored.state && bootStored.state.locale;
+                if (bootSupported.indexOf(bootPreference) >= 0) bootLocale = bootPreference;
+                else {
+                    for (var bootLanguage of navigator.languages || []) {
+                        var bootMatch = bootSupported.find(function (candidate) {
+                            return candidate.toLowerCase().split("-")[0] === bootLanguage.toLowerCase().split(/[-_]/)[0];
+                        });
+                        if (bootMatch) {
+                            bootLocale = bootMatch;
+                            break;
+                        }
+                    }
+                }
+            } catch (e) {}
+            document.title = bootLocale === "zh-CN" ? "正在加载" : "Loading";
+                retry.textContent = bootLocale === "zh-CN" ? "重新加载" : "Reload";
                 function reload() {
                     var url = new URL(location.href);
                     url.searchParams.set("__chunk_recovery", String(Date.now()));
@@ -128,7 +148,7 @@
 
                 function updateMessage() {
                     const offline = navigator.onLine === false;
-                    message.textContent = offline ? "网络连接中断，请检查连接。" : failed ? "启动资源加载失败，请重试。" : slow ? "加载较慢，仍在继续…" : "正在打开创作空间";
+                    message.textContent = bootLocale !== "zh-CN" ? (offline ? "Connection lost. Check your network." : failed ? "Startup resources failed to load. Please retry." : slow ? "Loading is taking longer, still working…" : "Opening your workspace") : offline ? "网络连接中断，请检查连接。" : failed ? "启动资源加载失败，请重试。" : slow ? "加载较慢，仍在继续…" : "正在打开创作空间";
                     retry.hidden = !offline && !failed;
                 }
 

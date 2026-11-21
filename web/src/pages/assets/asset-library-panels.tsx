@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 素材库的批量操作条、空态、筛选组、详情抽屉与图片放大。
 
 import { Button, Drawer, Tag } from "antd";
@@ -7,7 +8,7 @@ import { AudioPlayButton, CharacterAssetCover } from "@/components/assets/asset-
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { StatusBadge } from "@/components/ui/base/badges";
 import { useCopyText } from "@/hooks/use-copy-text";
-import { currentLocale } from "@/i18n";
+import { currentLocale, translate } from "@/i18n";
 import { arkAssetStatusTone, arkCertificationBadgeKey, arkCertificationExpired, formatArkDate, type ArkLibraryProgress } from "@/lib/ark-assets";
 import { cn } from "@/lib/utils";
 import { useAppearanceStore } from "@/stores/use-appearance-store";
@@ -50,41 +51,43 @@ export function AssetsBatchBar({
     onDelete: () => void;
 }) {
     return (
-        <div className="assets-batch-bar" role="toolbar" aria-label="批量操作">
+        <div className="assets-batch-bar" role="toolbar" aria-label={translateStudio("studioCopy.s10c9416459ad")}>
             <span className="assets-batch-count">
-                已选择 <strong>{count}</strong> 个素材 · 点击卡片多选，Shift 连选
+                {translateStudio("studioCopy.s3f4ebc4aad97")}
+                <strong>{count}</strong>
+                {translateStudio("studioCopy.s983f7ebc47fd")}
             </span>
             <div className="assets-batch-actions">
                 <Button size="small" icon={<CheckCheck className="size-3.5" />} disabled={allSelected || busy || pageLoading} onClick={onSelectAll}>
-                    全选本页
+                    {translateStudio("studioCopy.s4cabaad3579b")}
                 </Button>
                 <Button size="small" disabled={busy} onClick={onClear}>
-                    取消选择
+                    {translateStudio("studioCopy.s74966e20df2e")}
                 </Button>
                 {isTrash ? (
                     <>
                         <Button size="small" type="primary" disabled={!count || busy} icon={<RotateCcw className="size-3.5" />} onClick={onRestore}>
-                            还原已选
+                            {translateStudio("studioCopy.sdb28b161acaf")}
                         </Button>
                         <Button size="small" danger disabled={!count || busy} icon={<Trash2 className="size-3.5" />} onClick={onDelete}>
-                            彻底删除已选
+                            {translateStudio("studioCopy.s6fbaf12ceb9d")}
                         </Button>
                     </>
                 ) : (
                     <>
                         {onShareTeam ? (
                             <Button size="small" disabled={!count || busy} onClick={onShareTeam}>
-                                共享到团队
+                                {translateStudio("studioCopy.sfeab3c714639")}
                             </Button>
                         ) : null}
                         <Button size="small" disabled={!count || busy} icon={<Download className="size-3.5" />} onClick={onExport}>
-                            导出
+                            {translateStudio("studioCopy.s76420433f22d")}
                         </Button>
                         <Button size="small" disabled={!count || busy} icon={<Trash2 className="size-3.5 text-amber-500" />} onClick={onArchive}>
-                            移入回收站
+                            {translateStudio("library.assets.archive.title")}
                         </Button>
                         <Button size="small" danger disabled={!count || busy} icon={<Trash2 className="size-3.5" />} onClick={onDelete}>
-                            彻底删除
+                            {translateStudio("library.picker.deletePermanently")}
                         </Button>
                     </>
                 )}
@@ -94,9 +97,9 @@ export function AssetsBatchBar({
 }
 
 export const assetsEmptyBannerFrames = [
-    { src: "/short-drama-styles/retro-hong-kong.jpg", caption: "ASSET.01 · 天台重逢" },
-    { src: "/short-drama-styles/cyberpunk-neon.jpg", caption: "ASSET.02 · 雨夜霓虹" },
-    { src: "/short-drama-styles/suspense-noir.jpg", caption: "ASSET.03 · 暗巷追逐" },
+    { src: "/short-drama-styles/retro-hong-kong.jpg", caption: translateStudio("studioCopy.s48f9993f6cf7") },
+    { src: "/short-drama-styles/cyberpunk-neon.jpg", caption: translateStudio("studioCopy.scdb81bcd5cea") },
+    { src: "/short-drama-styles/suspense-noir.jpg", caption: translateStudio("studioCopy.s1c8bc9ef73c2") },
 ];
 
 export function AssetsEmptyState({ onNew, onImport, onGoCanvas }: { onNew: () => void; onImport: () => void; onGoCanvas: () => void }) {
@@ -113,7 +116,10 @@ export function AssetsEmptyState({ onNew, onImport, onGoCanvas }: { onNew: () =>
                     </figure>
                 ))}
                 <span className="assets-empty-banner-caption">
-                    <span>{brandName}素材库</span>把每次创作的结果，留档成可复用的资产
+                    <span>
+                        {brandName} {translate("studio.assetLibrary")}
+                    </span>
+                    {translate("studio.assetDescription")}
                 </span>
             </div>
             <div className="assets-empty-cards">
@@ -121,22 +127,22 @@ export function AssetsEmptyState({ onNew, onImport, onGoCanvas }: { onNew: () =>
                     <span className="assets-empty-card-icon">
                         <Plus />
                     </span>
-                    <strong>新建素材</strong>
-                    <span>录入提示词、说明文案，或上传图片资产。</span>
+                    <strong>{translate("studio.newAsset")}</strong>
+                    <span>{translate("studio.newAssetHelp")}</span>
                 </button>
                 <button type="button" className="assets-empty-card" onClick={onImport}>
                     <span className="assets-empty-card-icon">
                         <FileUp />
                     </span>
-                    <strong>导入素材包</strong>
-                    <span>从素材压缩包一键恢复旧资产，继续创作。</span>
+                    <strong>{translate("studio.importAssets")}</strong>
+                    <span>{translate("studio.importAssetsHelp")}</span>
                 </button>
                 <button type="button" className="assets-empty-card" onClick={onGoCanvas}>
                     <span className="assets-empty-card-icon">
                         <Clapperboard />
                     </span>
-                    <strong>去画布保存</strong>
-                    <span>把画布上满意的镜头与画面留档进素材库。</span>
+                    <strong>{translate("studio.saveCanvas")}</strong>
+                    <span>{translate("studio.saveCanvasHelp")}</span>
                 </button>
             </div>
         </div>
@@ -188,16 +194,16 @@ export function AssetFilterGroup({
 }
 
 const CHARACTER_PROFILE_FIELDS: Array<[string, string]> = [
-    ["role", "剧情身份"],
-    ["appearance", "外貌特征"],
-    ["physique", "体型姿态"],
-    ["clothing", "服装造型"],
-    ["personality", "性格气质"],
-    ["props", "标志道具"],
-    ["consistencyPrompt", "一致性要求"],
-    ["voiceLanguage", "语言口音"],
-    ["voiceAge", "声音年龄感"],
-    ["voiceTimbre", "音色气质"],
+    ["role", translateStudio("canvasA.characterStudio.fields.role.label")],
+    ["appearance", translateStudio("canvasA.characterStudio.fields.appearance.label")],
+    ["physique", translateStudio("canvasA.characterStudio.fields.physique.label")],
+    ["clothing", translateStudio("canvasA.characterStudio.fields.clothing.label")],
+    ["personality", translateStudio("canvasA.characterStudio.fields.personality.label")],
+    ["props", translateStudio("canvasA.characterStudio.fields.props.label")],
+    ["consistencyPrompt", translateStudio("canvasA.characterStudio.fields.consistencyPrompt.label")],
+    ["voiceLanguage", translateStudio("canvasA.characterStudio.fields.voiceLanguage.label")],
+    ["voiceAge", translateStudio("studioCopy.s404a8032fa51")],
+    ["voiceTimbre", translateStudio("canvasA.characterStudio.fields.voiceTimbre.label")],
 ];
 
 /** 素材档案里的角色卡：立绘主视觉 + 声音试听 + 已填写的设定，只读；编辑在画布角色卡里完成。 */
@@ -209,7 +215,7 @@ function CharacterArchive({ asset }: { asset: Extract<LibraryAsset, { kind: "ent
         ? ({
               id: `${asset.id}:voice`,
               kind: "audio",
-              title: asset.data.voiceName || "角色声音",
+              title: asset.data.voiceName || translateStudio("studioCopy.s1a2eb2233b92"),
               coverUrl: "",
               tags: [],
               createdAt: asset.createdAt,
@@ -223,7 +229,12 @@ function CharacterArchive({ asset }: { asset: Extract<LibraryAsset, { kind: "ent
                 <CharacterAssetCover asset={asset} size="hero" />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-4">
                     <div className="text-[var(--fs-label)] font-medium uppercase tracking-[.24em] text-white/55">Character{asset.data.version ? ` · v${asset.data.version}` : ""}</div>
-                    {aliases.length ? <div className="mt-1 truncate text-xs text-white/70">又名 {aliases.join("、")}</div> : null}
+                    {aliases.length ? (
+                        <div className="mt-1 truncate text-xs text-white/70">
+                            {translateStudio("studioCopy.s28b0593eb867")}
+                            {aliases.join("、")}
+                        </div>
+                    ) : null}
                 </div>
             </div>
             <div className="flex items-center gap-3 rounded-[var(--r-lg)] bg-foreground/[.04] px-4 py-3">
@@ -235,10 +246,12 @@ function CharacterArchive({ asset }: { asset: Extract<LibraryAsset, { kind: "ent
                     </span>
                 )}
                 <span className="min-w-0">
-                    <span className="block text-[var(--fs-label)] text-foreground/45">声音</span>
-                    <span className="block truncate text-sm font-medium">{asset.data.voiceName || "未绑定声音"}</span>
+                    <span className="block text-[var(--fs-label)] text-foreground/45">{translateStudio("canvasA.characterStudio.tabVoice")}</span>
+                    <span className="block truncate text-sm font-medium">{asset.data.voiceName || translateStudio("canvasA.characterStudio.noVoice")}</span>
                 </span>
-                <span className={`ml-auto shrink-0 text-xs ${asset.data.visualStatus === "ready" ? "text-emerald-600 dark:text-emerald-400" : "text-foreground/45"}`}>{asset.data.visualStatus === "ready" ? "形象就绪" : "形象待完善"}</span>
+                <span className={`ml-auto shrink-0 text-xs ${asset.data.visualStatus === "ready" ? "text-emerald-600 dark:text-emerald-400" : "text-foreground/45"}`}>
+                    {asset.data.visualStatus === "ready" ? translateStudio("canvasA.characterLibrary.visualReady") : translateStudio("canvasA.characterNode.visualPending")}
+                </span>
             </div>
             {rows.length ? (
                 <dl className="divide-y divide-border/60 border-y border-border/60">
@@ -250,7 +263,7 @@ function CharacterArchive({ asset }: { asset: Extract<LibraryAsset, { kind: "ent
                     ))}
                 </dl>
             ) : (
-                <p className="text-sm text-foreground/45">还没有填写角色设定，可在画布上打开角色卡补充。</p>
+                <p className="text-sm text-foreground/45">{translateStudio("studioCopy.sb7fb4d48f0fa")}</p>
             )}
         </div>
     );
@@ -276,7 +289,7 @@ export function AssetDrawer({
     const kind = asset && isKnownAssetKind(asset.kind) ? asset.kind : undefined;
     const KindIcon = asset ? (kind ? assetKindIcons[kind] : FileText) : Clapperboard;
     return (
-        <Drawer className="library-drawer" title="素材档案" open={Boolean(asset)} size="large" onClose={onClose}>
+        <Drawer className="library-drawer" title={translateStudio("studioCopy.s1d01c46e7ad1")} open={Boolean(asset)} size="large" onClose={onClose}>
             {asset ? (
                 <div className="space-y-4">
                     <div className="asset-archive-header">
@@ -286,13 +299,14 @@ export function AssetDrawer({
                         <div className="min-w-0">
                             <h2 className="asset-archive-title">{asset.title}</h2>
                             <p className="asset-archive-subtitle">
-                                {assetCategoryLabel(asset.category)} · {formatAssetDateTime(asset.createdAt)} 创建
+                                {assetCategoryLabel(asset.category)} · {formatAssetDateTime(asset.createdAt)}
+                                {translateStudio("canvasA.characterLibrary.create")}
                             </p>
                         </div>
                     </div>
                     {asset.kind === "entity" && (asset.category === "environment" || asset.category === "prop") ? (
                         <div className="asset-archive-preview-note">
-                            <p>{String(asset.data.definition.description || "待生成图片")}</p>
+                            <p>{String(asset.data.definition.description || translateStudio("studioCopy.sa3ba91c19eb5"))}</p>
                             <p>{String(asset.data.definition.prompt || "")}</p>
                         </div>
                     ) : asset.kind === "entity" ? (
@@ -326,8 +340,9 @@ export function AssetDrawer({
                             </Tag>
                         ))}
                         {asset.arkAssetId && !ark ? (
-                            <Tag className="m-0" color="geekblue" title="火山方舟素材 ID，生成视频时可直接 asset:// 引用">
-                                方舟 {asset.arkAssetId}
+                            <Tag className="m-0" color="geekblue" title={translateStudio("studioCopy.s02deb16f1f67")}>
+                                {translateStudio("studioCopy.sab6332201523")}
+                                {asset.arkAssetId}
                             </Tag>
                         ) : null}
                         <StorageTag asset={asset} />
@@ -345,19 +360,19 @@ export function AssetDrawer({
                     </div>
                     <div className="asset-archive-link">
                         <Link2 />
-                        <span>所属项目</span>
+                        <span>{translateStudio("studioCopy.sb358d3e0aca9")}</span>
                         <strong>{assetProjectLabel(asset)}</strong>
                     </div>
                     {asset.note ? (
                         <div className="asset-archive-section">
-                            <span className="asset-archive-section-title">备注</span>
+                            <span className="asset-archive-section-title">{translateStudio("library.assets.form.note")}</span>
                             <p className="asset-archive-section-body">{asset.note}</p>
                         </div>
                     ) : null}
                     <div className="asset-archive-actions">
                         {asset.kind === "text" ? (
                             <Button type="primary" icon={<Copy className="size-4" />} onClick={() => onCopy(asset)}>
-                                复制文本
+                                {translateStudio("studioCopy.sbefad318258f")}
                             </Button>
                         ) : null}
                         {asset.kind === "image" || asset.kind === "video" || asset.kind === "audio" || asset.kind === "model" ? (
@@ -497,16 +512,16 @@ export function AssetImageZoom({ asset }: { asset: LibraryAsset & { kind: "image
                 style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}
             />
             <div className="asset-zoom-controls" data-canvas-no-zoom>
-                <button type="button" title="缩小" aria-label="缩小" onClick={() => setScale((value) => Math.max(0.25, value / 1.25))}>
+                <button type="button" title={translateStudio("canvasA.focusBar.zoomOut")} aria-label={translateStudio("canvasA.focusBar.zoomOut")} onClick={() => setScale((value) => Math.max(0.25, value / 1.25))}>
                     <ZoomOut className="size-4" />
                 </button>
-                <button type="button" title="恢复适应" aria-label="恢复适应" onClick={reset}>
+                <button type="button" title={translateStudio("studioCopy.sf1f7b0d81aa6")} aria-label={translateStudio("studioCopy.sf1f7b0d81aa6")} onClick={reset}>
                     {Math.round(scale * 100)}%
                 </button>
-                <button type="button" title="放大" aria-label="放大" onClick={() => setScale((value) => Math.min(4, value * 1.25))}>
+                <button type="button" title={translateStudio("canvasA.focusBar.zoomIn")} aria-label={translateStudio("canvasA.focusBar.zoomIn")} onClick={() => setScale((value) => Math.min(4, value * 1.25))}>
                     <ZoomIn className="size-4" />
                 </button>
-                <button type="button" title="查看原图尺寸" aria-label="查看原图尺寸" onClick={() => setScale(1)}>
+                <button type="button" title={translateStudio("studioCopy.s0c23e2bf99d8")} aria-label={translateStudio("studioCopy.s0c23e2bf99d8")} onClick={() => setScale(1)}>
                     <Maximize2 className="size-4" />
                 </button>
             </div>
@@ -516,34 +531,34 @@ export function AssetImageZoom({ asset }: { asset: LibraryAsset & { kind: "image
 
 export function assetArchiveFacts(asset: LibraryAsset, audioSampleRate?: number) {
     const facts: Array<{ label: string; value: string }> = [
-        { label: "类型", value: assetKindLabel(asset.kind, asset.category) },
-        { label: "分类", value: assetCategoryLabel(asset.category) },
+        { label: translateStudio("studioCopy.sba40014ff496"), value: assetKindLabel(asset.kind, asset.category) },
+        { label: translateStudio("studioCopy.s515559957fd3"), value: assetCategoryLabel(asset.category) },
     ];
     if (asset.kind === "image" || asset.kind === "video") {
         const tier = asset.kind === "video" ? videoResolutionTierLabel(asset.data.width, asset.data.height) : imageResolutionTierLabel(asset.data.width, asset.data.height);
-        facts.push({ label: "清晰度", value: tier || "未知" });
-        facts.push({ label: "画幅", value: mediaAspectRatioLabel(asset.data.width, asset.data.height) || "未知" });
-        facts.push({ label: "尺寸", value: assetSizeLabel(asset.data.width, asset.data.height) });
+        facts.push({ label: translateStudio("studioCopy.s0e22652107f5"), value: tier || translateStudio("studioCopy.s4d8c1c5b4283") });
+        facts.push({ label: translateStudio("studioCopy.s9b7a0bf8b525"), value: mediaAspectRatioLabel(asset.data.width, asset.data.height) || translateStudio("studioCopy.s4d8c1c5b4283") });
+        facts.push({ label: translateStudio("canvasA.assetView.size"), value: assetSizeLabel(asset.data.width, asset.data.height) });
     }
     if (asset.kind === "video" || asset.kind === "audio") {
-        facts.push({ label: "时长", value: formatAssetClock(asset.data.durationMs) || "未知" });
+        facts.push({ label: translateStudio("studioCopy.s04a95e0654d3"), value: formatAssetClock(asset.data.durationMs) || translateStudio("studioCopy.s4d8c1c5b4283") });
     }
     if (asset.kind === "audio") {
         const sampleRate = formatAudioSampleRate(audioSampleRate);
         // Apple 播客音频规范把 44.1 kHz 作为最低采样率；低于它的素材做配乐或成片时音质会受限。
         const belowRecommended = audioSampleRate && audioSampleRate < RECOMMENDED_MIN_AUDIO_SAMPLE_RATE;
-        facts.push({ label: "采样率", value: sampleRate ? `${sampleRate}${belowRecommended ? "（低于 44.1 kHz）" : ""}` : "未知" });
+        facts.push({ label: translateStudio("studioCopy.s0f549853799d"), value: sampleRate ? `${sampleRate}${belowRecommended ? translateStudio("studioCopy.sb260ffe4cb1e") : ""}` : translateStudio("studioCopy.s4d8c1c5b4283") });
         const bitrate = audioAverageBitrateKbps(asset.data.bytes, asset.data.durationMs);
-        if (bitrate) facts.push({ label: isLosslessAudioMimeType(asset.data.mimeType) ? "码率（无损）" : "平均码率", value: `${bitrate} kbps` });
+        if (bitrate) facts.push({ label: isLosslessAudioMimeType(asset.data.mimeType) ? translateStudio("studioCopy.s6ce6d7d01620") : translateStudio("studioCopy.scff68e061a2d"), value: `${bitrate} kbps` });
     }
     if (asset.kind !== "text" && asset.kind !== "entity") {
-        facts.push({ label: "大小", value: formatBytes(asset.data.bytes) });
-        facts.push({ label: "格式", value: mediaFormatLabel(asset.data.mimeType) || "未知" });
-        facts.push({ label: "存储", value: resourceStorageLabel(asset.data.storageKey) });
+        facts.push({ label: translateStudio("canvasA.assetView.fileSize"), value: formatBytes(asset.data.bytes) });
+        facts.push({ label: translateStudio("studioCopy.s0e8b1c78c5f3"), value: mediaFormatLabel(asset.data.mimeType) || translateStudio("studioCopy.s4d8c1c5b4283") });
+        facts.push({ label: translateStudio("studioCopy.sa3434acddb75"), value: resourceStorageLabel(asset.data.storageKey) });
     }
-    if (asset.kind !== "entity" || asset.source) facts.push({ label: "来源", value: asset.source || "未标注" });
-    facts.push({ label: "创建", value: formatAssetDateTime(asset.createdAt) });
-    facts.push({ label: "更新", value: formatAssetDateTime(asset.updatedAt) });
+    if (asset.kind !== "entity" || asset.source) facts.push({ label: translateStudio("studioCopy.sa488e93d69cc"), value: asset.source || translateStudio("studioCopy.s97cdcdb8a9bc") });
+    facts.push({ label: translateStudio("canvasA.characterLibrary.create"), value: formatAssetDateTime(asset.createdAt) });
+    facts.push({ label: translateStudio("canvasA.assetView.updated"), value: formatAssetDateTime(asset.updatedAt) });
     return facts;
 }
 

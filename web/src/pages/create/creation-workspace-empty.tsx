@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 创作页空态：横幅、推荐提示词与精选作品。
 
 import { useAppearanceStore } from "@/stores/use-appearance-store";
@@ -62,7 +63,7 @@ export const creationEmptySuggestions: Array<{ mode: CreationMode; icon: typeof 
         get hint() {
             return translate("create.empty.suggest.firstShotHint");
         },
-        prompt: "雨夜天台，镜头缓缓推近霓虹灯牌下的主角，她回眸看向镜头，强对比电影感布光",
+        prompt: translateStudio("studioCopy.s12cc73da4c2a"),
     },
     {
         mode: "image",
@@ -85,7 +86,7 @@ export const creationEmptySuggestions: Array<{ mode: CreationMode; icon: typeof 
         get hint() {
             return translate("create.empty.suggest.storyHint");
         },
-        prompt: "帮我续写一个短剧故事，先聊聊剧情走向：",
+        prompt: translateStudio("studioCopy.sace13d210751"),
     },
     {
         mode: "video",
@@ -96,7 +97,7 @@ export const creationEmptySuggestions: Array<{ mode: CreationMode; icon: typeof 
         get hint() {
             return translate("create.empty.suggest.skillHint");
         },
-        prompt: "调用分镜技能，帮我规划这个镜头的拍摄方案：",
+        prompt: translateStudio("studioCopy.scbb29202469e"),
     },
 ];
 
@@ -147,7 +148,7 @@ export function CreationFeaturedWorks({ onStartPrompt }: { onStartPrompt: (mode:
     const filtered = curatedInspirations.filter((item) => filter === "all" || item.mode === filter);
     // 只列出真正用到的外部来源；原创条目不写来源声明。
     const declaredSources = Array.from(new Set(curatedInspirations.map((item) => item.sourceId ?? "original")))
-        .map((id) => inspirationSources[id])
+        .map((id) => inspirationSourceOf({ sourceId: id } as (typeof curatedInspirations)[number]))
         .filter((source) => source.notice);
     return (
         <section className="creation-featured-works" aria-labelledby="creation-featured-title">

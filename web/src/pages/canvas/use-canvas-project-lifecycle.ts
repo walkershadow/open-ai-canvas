@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { workspacePath } from "@/lib/workspace-routes";
 import { useSkillLibraryAccess } from "@/lib/skill-access";
 import { translate } from "@/i18n";
@@ -495,7 +496,7 @@ export function useCanvasProjectLifecycle({
                 useCanvasStore.getState().materializeDraft(projectId);
                 await waitForCanvasSync(flushCanvasStorePersistence());
             } catch (error) {
-                console.warn("画布本地持久化暂未完成", error);
+                console.warn(translateStudio("studioCopy.s95156f1f39f3"), error);
             }
             try {
                 if (options.requireRemote === false) {
@@ -507,7 +508,7 @@ export function useCanvasProjectLifecycle({
                 }
                 return true;
             } catch (error) {
-                console.warn("画布等待后台同步", error);
+                console.warn(translateStudio("studioCopy.s66d35f6eb720"), error);
                 return false;
             }
         },

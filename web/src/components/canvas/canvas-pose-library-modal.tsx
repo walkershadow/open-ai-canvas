@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { App, Button, Input } from "antd";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { Check, ImageOff, Maximize2, PersonStanding, Search, X } from "lucide-react";
@@ -98,7 +99,7 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
             const next = new Map(current);
             if (next.has(item.id)) next.delete(item.id);
             else if (next.size >= POSE_LIBRARY_MAX_USE) {
-                message.warning(`一次最多选择 ${POSE_LIBRARY_MAX_USE} 张姿势图`);
+                message.warning(translateStudio("studioCopy.sb36606ddca2b", { p0: POSE_LIBRARY_MAX_USE }));
                 return current;
             } else next.set(item.id, { item, pose });
             return next;
@@ -121,10 +122,10 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                 height: copy.resource.height,
                 bytes: copy.resource.size,
                 mimeType: copy.resource.mimeType,
-                title: `姿势参考·${copy.name}·${copy.angle}`,
+                title: translateStudio("studioCopy.sae7354f1d351", { p0: copy.name, p1: copy.angle }),
             }));
         } catch (error) {
-            message.error(error instanceof Error ? error.message : "姿势图复制失败");
+            message.error(error instanceof Error ? error.message : translateStudio("studioCopy.s0f84c230d023"));
             setInserting(false);
             return;
         }
@@ -139,16 +140,16 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
         }
     };
 
-    const angleOptions = [{ value: ALL, label: "全部视角" }, ...(facets?.angles || []).map((item) => ({ value: item.name, label: item.name }))];
-    const scopeLabel = [system || "全部姿势", category].filter(Boolean).join(" · ");
+    const angleOptions = [{ value: ALL, label: translateStudio("studioCopy.sfc11a814269f") }, ...(facets?.angles || []).map((item) => ({ value: item.name, label: item.name }))];
+    const scopeLabel = [system || translateStudio("studioCopy.sb6ac96205003"), category].filter(Boolean).join(" · ");
     const selection = Array.from(picked.values());
 
     let content;
     if (query.isError && !poses.length) {
-        content = <WorkspaceErrorState compact title="姿势库读取失败" description={query.error instanceof Error ? query.error.message : undefined} onRetry={() => void query.refetch()} />;
+        content = <WorkspaceErrorState compact title={translateStudio("studioCopy.s61e355add0ff")} description={query.error instanceof Error ? query.error.message : undefined} onRetry={() => void query.refetch()} />;
     } else if (query.isPending) {
         content = (
-            <div className="pose-grid" aria-busy="true" aria-label="正在读取姿势库">
+            <div className="pose-grid" aria-busy="true" aria-label={translateStudio("studioCopy.s51fbcdd9447a")}>
                 {Array.from({ length: SKELETON_CARDS }, (_, index) => (
                     <PoseCardSkeleton key={index} />
                 ))}
@@ -158,12 +159,12 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
         content = (
             <WorkspaceState
                 compact
-                title="姿势库还没有内容"
-                description={isAdmin ? "在后台「姿势库」导入姿势数据并同步图片后，就能在这里选用。" : "站点管理员添加姿势后即可在这里选用。"}
+                title={translateStudio("studioCopy.s650e43150c3b")}
+                description={isAdmin ? translateStudio("studioCopy.s595531014ed9") : translateStudio("studioCopy.s9828aa34f1ad")}
                 action={
                     isAdmin ? (
                         <Button type="primary" href="/admin/pose-library" target="_blank" rel="noopener">
-                            前往后台管理
+                            {translateStudio("studioCopy.sd49a6461d534")}
                         </Button>
                     ) : undefined
                 }
@@ -182,7 +183,7 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                     {query.isFetchingNextPage ? Array.from({ length: 6 }, (_, index) => <PoseCardSkeleton key={`more-${index}`} />) : null}
                 </div>
                 <div ref={sentinelRef} className="pose-grid-end">
-                    {!query.hasNextPage && poses.length > PAGE_SIZE ? `已显示全部 ${firstPage?.total || 0} 个姿势` : null}
+                    {!query.hasNextPage && poses.length > PAGE_SIZE ? translateStudio("studioCopy.sd511ef202d1c", { p0: firstPage?.total || 0 }) : null}
                 </div>
             </>
         );
@@ -197,8 +198,8 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                             <PersonStanding className="size-[18px]" />
                         </span>
                         <div className="min-w-0">
-                            <h2 className="pose-header-title">姿势库</h2>
-                            <p className="pose-header-subtitle">挑选动作参考图插入画布，连到生图节点后人物会照着这个姿势生成</p>
+                            <h2 className="pose-header-title">{translateStudio("studioCopy.sa9626e9d58d8")}</h2>
+                            <p className="pose-header-subtitle">{translateStudio("studioCopy.sfeaed1ca113d")}</p>
                         </div>
                         {libraryEmpty ? null : (
                             <Input
@@ -206,8 +207,8 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                                 className="pose-header-search"
                                 prefix={<Search className="size-4 text-[var(--text-tertiary)]" />}
                                 value={keyword}
-                                placeholder="搜索姿势名称、分类或编号"
-                                aria-label="搜索姿势"
+                                placeholder={translateStudio("studioCopy.s32e86e8aa4f9")}
+                                aria-label={translateStudio("studioCopy.scb9869ac9fe7")}
                                 onChange={(event) => setKeyword(event.target.value)}
                             />
                         )}
@@ -215,10 +216,10 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
 
                     <div className="pose-layout" data-empty={libraryEmpty || undefined}>
                         {libraryEmpty ? null : (
-                            <nav className="pose-side" aria-label="姿势筛选">
+                            <nav className="pose-side" aria-label={translateStudio("studioCopy.sa0c48ee1e5ac")}>
                                 <PoseSideGroup
-                                    label="体系"
-                                    allLabel="全部姿势"
+                                    label={translateStudio("studioCopy.s53ff29bd1507")}
+                                    allLabel={translateStudio("studioCopy.sb6ac96205003")}
                                     allCount={systemTotal}
                                     facets={facets?.systems}
                                     value={system}
@@ -227,7 +228,7 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                                         setCategory(ALL);
                                     }}
                                 />
-                                <PoseSideGroup label="分类" allLabel="全部分类" facets={facets?.categories} value={category} onChange={setCategory} />
+                                <PoseSideGroup label={translateStudio("studioCopy.s515559957fd3")} allLabel={translateStudio("studioCopy.sa1054434857f")} facets={facets?.categories} value={category} onChange={setCategory} />
                             </nav>
                         )}
 
@@ -236,14 +237,19 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                                 <div className="pose-toolbar">
                                     <div className="pose-toolbar-scope">
                                         <span className="truncate">{scopeLabel}</span>
-                                        {firstPage ? <span className="pose-toolbar-count">{firstPage.total} 个姿势</span> : null}
+                                        {firstPage ? (
+                                            <span className="pose-toolbar-count">
+                                                {firstPage.total}
+                                                {translateStudio("studioCopy.sb344ae44965c")}
+                                            </span>
+                                        ) : null}
                                         {filtered ? (
                                             <button type="button" className="pose-toolbar-reset" onClick={resetFilters}>
-                                                清除筛选
+                                                {translateStudio("studioCopy.s657d9cbf45ec")}
                                             </button>
                                         ) : null}
                                     </div>
-                                    {facets?.angles.length ? <SegmentedControl size="sm" ariaLabel="视角" value={angle} options={angleOptions} onChange={setAngle} className="pose-toolbar-angles" /> : null}
+                                    {facets?.angles.length ? <SegmentedControl size="sm" ariaLabel={translateStudio("studioCopy.s89c3e9d8bd81")} value={angle} options={angleOptions} onChange={setAngle} className="pose-toolbar-angles" /> : null}
                                 </div>
                             )}
                             <div ref={bodyRef} className="pose-body" data-canvas-wheel-scroll>
@@ -253,10 +259,17 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                     </div>
 
                     <footer className="pose-dock">
-                        <div className="pose-dock-tray" aria-label="已选姿势">
+                        <div className="pose-dock-tray" aria-label={translateStudio("studioCopy.s2a3d9e105f3b")}>
                             {selection.length ? (
                                 selection.map(({ item, pose }) => (
-                                    <button key={item.id} type="button" className="pose-dock-item" title={`移除 ${pose.name}（${item.angle}）`} aria-label={`移除 ${pose.name} ${item.angle}`} onClick={() => toggle(pose, item)}>
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        className="pose-dock-item"
+                                        title={translateStudio("studioCopy.sb5539507ea30", { p0: pose.name, p1: item.angle })}
+                                        aria-label={translateStudio("studioCopy.sd728e48ab12a", { p0: pose.name, p1: item.angle })}
+                                        onClick={() => toggle(pose, item)}
+                                    >
                                         <PoseImage src={poseLibraryFileUrl(item)} alt="" />
                                         <span className="pose-dock-remove">
                                             <X className="size-3" strokeWidth={2.5} />
@@ -264,19 +277,24 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                                     </button>
                                 ))
                             ) : (
-                                <span className="pose-dock-hint">点击卡片选择姿势，可以切换视角多选，一次最多 {POSE_LIBRARY_MAX_USE} 张</span>
+                                <span className="pose-dock-hint">
+                                    {translateStudio("studioCopy.s72c6fcd51315")}
+                                    {POSE_LIBRARY_MAX_USE}
+                                    {translateStudio("studioCopy.sf56a049fcc23")}
+                                </span>
                             )}
                         </div>
                         <span className="pose-dock-count">
-                            已选 <strong>{selection.length}</strong> / {POSE_LIBRARY_MAX_USE}
+                            {translateStudio("studioCopy.s7ecf1cde6486")}
+                            <strong>{selection.length}</strong> / {POSE_LIBRARY_MAX_USE}
                         </span>
                         {selection.length ? (
                             <Button type="text" disabled={inserting} onClick={() => setPicked(new Map())}>
-                                清空
+                                {translateStudio("studioCopy.s1ef3de06b32e")}
                             </Button>
                         ) : null}
                         <Button type="primary" loading={inserting} disabled={!selection.length} onClick={() => void insert()}>
-                            插入画布
+                            {translateStudio("studioCopy.s0048255c5fef")}
                         </Button>
                     </footer>
                 </div>
@@ -298,7 +316,7 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                             </div>
                             {preview.pose.items.length > 1 ? (
                                 <div>
-                                    <div className="pose-preview-label">视角</div>
+                                    <div className="pose-preview-label">{translateStudio("studioCopy.s89c3e9d8bd81")}</div>
                                     <div className="pose-preview-angles">
                                         {preview.pose.items.map((option) => (
                                             <button
@@ -318,10 +336,10 @@ export function CanvasPoseLibraryModal({ open, onClose, onInsert }: { open: bool
                             ) : null}
                             <div className="pose-preview-actions">
                                 <Button block type={picked.has(preview.item.id) ? "default" : "primary"} icon={picked.has(preview.item.id) ? undefined : <Check className="size-4" />} onClick={() => toggle(preview.pose, preview.item)}>
-                                    {picked.has(preview.item.id) ? "取消选择" : `选择${preview.item.angle}`}
+                                    {picked.has(preview.item.id) ? translateStudio("studioCopy.s74966e20df2e") : translateStudio("studioCopy.s0b3e336e9a45", { p0: preview.item.angle })}
                                 </Button>
                                 <Button block type="text" onClick={() => setPreview(null)}>
-                                    返回列表
+                                    {translateStudio("studioCopy.se9d5ca6c1406")}
                                 </Button>
                             </div>
                         </aside>
@@ -371,14 +389,20 @@ function PoseCard({
     return (
         <article className="pose-card" data-selected={selected || undefined}>
             <div className="pose-card-media">
-                <button type="button" className="pose-card-hit" aria-pressed={selected} aria-label={`${selected ? "取消选择" : "选择"} ${pose.name} ${item.angle}`} onClick={() => onToggle(pose, item)}>
+                <button
+                    type="button"
+                    className="pose-card-hit"
+                    aria-pressed={selected}
+                    aria-label={`${selected ? translateStudio("studioCopy.s74966e20df2e") : translateStudio("studioCopy.sc11330b85234")} ${pose.name} ${item.angle}`}
+                    onClick={() => onToggle(pose, item)}
+                >
                     <PoseImage src={poseLibraryFileUrl(item)} alt={`${pose.name}（${item.angle}）`} />
                 </button>
                 {pose.code ? <span className="pose-card-code">{pose.code}</span> : null}
                 <span className="pose-card-check" aria-hidden>
                     <Check className="size-3.5" strokeWidth={3} />
                 </span>
-                <button type="button" className="pose-card-zoom" aria-label={`查看 ${pose.name} 大图`} title="查看大图" onClick={() => onPreview(item)}>
+                <button type="button" className="pose-card-zoom" aria-label={translateStudio("studioCopy.s64d228094040", { p0: pose.name })} title={translateStudio("studioCopy.sa858e5aa221b")} onClick={() => onPreview(item)}>
                     <Maximize2 className="size-3.5" />
                 </button>
             </div>
@@ -390,12 +414,12 @@ function PoseCard({
                     <span className="truncate">{pose.category}</span>
                     <span className="pose-card-angle">
                         {item.angle}
-                        {pickedAngles > 1 ? ` · 已选 ${pickedAngles}` : ""}
+                        {pickedAngles > 1 ? translateStudio("studioCopy.s8a438a694e1b", { p0: pickedAngles }) : ""}
                     </span>
                 </div>
             </div>
             {pose.items.length > 1 ? (
-                <div className="pose-card-angles" role="group" aria-label={`${pose.name} 视角`}>
+                <div className="pose-card-angles" role="group" aria-label={translateStudio("studioCopy.sb0a85417daa9", { p0: pose.name })}>
                     {pose.items.map((option) => (
                         <button
                             key={option.id}

@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { mediaSettingIssues } from "@/lib/media-settings";
 import { modelCapabilityConfigFor, videoProfileForOperation } from "@/lib/model-capabilities";
 import { InputNumber } from "antd";
@@ -424,7 +425,7 @@ export function CanvasNodePromptPanel({
         <div
             className="canvas-node-composer-header cursor-grab select-none active:cursor-grabbing"
             data-canvas-node-drag-handle
-            title="拖动节点"
+            title={translateStudio("studioCopy.sd1d4ad839acc")}
             onPointerDown={(event) => {
                 const target = event.target instanceof Element ? event.target : null;
                 if (!target?.closest('button, input, textarea, select, a, [contenteditable="true"], [data-canvas-no-drag]')) onNodeMouseDown?.(event, node.id);
@@ -440,7 +441,7 @@ export function CanvasNodePromptPanel({
                     <span className="canvas-node-composer-mode-icon" style={{ color: monochromeAccent }}>
                         <GenerationModeIcon mode={mode} />
                     </span>
-                    <span className="canvas-node-composer-mode-title truncate">{modeDisplayName(mode)}生成</span>
+                    <span className="canvas-node-composer-mode-title truncate">{translateStudio("studio.generationTitle", { mode: modeDisplayName(mode) })}</span>
                     {activeReferenceCount > 0 ? <span className="canvas-node-composer-reference-heading">{referenceShelfHeading(activeReferences)}</span> : null}
                     {videoMode && (
                         <SegmentedControl<CanvasVideoReferenceMode>
@@ -506,10 +507,10 @@ export function CanvasNodePromptPanel({
                     <CanvasPresetPicker mode={mode} skillReferences={skillReferences} open={expanded ? expandedPresetOpen : presetOpen} onOpenChange={expanded ? setExpandedPresetOpen : setPresetOpen} onSelect={applyPreset} dense appearance="quiet" />
                 ) : null}
                 {canOptimizePrompt ? (
-                    <Tooltip title="用 AI 润色提示词">
-                        <button type="button" className="canvas-node-composer-header-action is-labeled" onClick={() => setPromptOptimizerOpen(true)} aria-label="润色提示词">
+                    <Tooltip title={translateStudio("studioCopy.sf2449acade66")}>
+                        <button type="button" className="canvas-node-composer-header-action is-labeled" onClick={() => setPromptOptimizerOpen(true)} aria-label={translateStudio("studioCopy.sc2fed4548150")}>
                             <PenLine />
-                            <span>润色</span>
+                            <span>{translateStudio("studioCopy.s8a5ab07cb9ce")}</span>
                         </button>
                     </Tooltip>
                 ) : null}
@@ -517,15 +518,15 @@ export function CanvasNodePromptPanel({
             <div className="canvas-node-composer-window-tools" data-canvas-no-drag>
                 <CanvasPromptFontSizeControl compact />
                 {!expanded && canExpandPrompt ? (
-                    <Tooltip title="放大编辑">
-                        <button type="button" className="canvas-node-composer-header-action is-icon" onClick={() => setExpandedPromptOpen(true)} aria-label="放大编辑提示词">
+                    <Tooltip title={translateStudio("studioCopy.s857b73853b9e")}>
+                        <button type="button" className="canvas-node-composer-header-action is-icon" onClick={() => setExpandedPromptOpen(true)} aria-label={translateStudio("studioCopy.s8582b6462a43")}>
                             <Maximize2 />
                         </button>
                     </Tooltip>
                 ) : null}
                 {!expanded && onClose ? (
-                    <Tooltip title="关闭">
-                        <button type="button" className="canvas-node-composer-header-action is-icon" onClick={onClose} aria-label="关闭创作面板">
+                    <Tooltip title={translateStudio("studioCopy.s3fd47edce45b")}>
+                        <button type="button" className="canvas-node-composer-header-action is-icon" onClick={onClose} aria-label={translateStudio("studioCopy.s228309054d29")}>
                             <X />
                         </button>
                     </Tooltip>
@@ -543,15 +544,20 @@ export function CanvasNodePromptPanel({
             );
         const showCost = creditsEnabled && credits !== null;
         const formattedCredits = credits?.toLocaleString("zh-CN", { maximumFractionDigits: 6 });
-        const actionLabel = isRunning ? "生成中" : showCost ? `${routeQuote?.estimated ? "预估" : "消耗"} ${formattedCredits} 积分，生成` : "生成";
+        const actionLabel = isRunning
+            ? translateStudio("studioCopy.s969ef41f7e5b")
+            : showCost
+              ? translateStudio("studioCopy.s0a03a5a96153", { p0: routeQuote?.estimated ? translateStudio("studioCopy.sf1131cab1a72") : translateStudio("studioCopy.s0214e71438a4"), p1: formattedCredits })
+              : translateStudio("studioCopy.s1ad1463fe16f");
         return (
             <div className="canvas-node-generate">
                 {showCost ? (
                     <span className="canvas-node-generate-cost" title={routeQuote ? modelQuoteDescription(routeQuote) : actionLabel}>
                         <CreditSymbol />
                         <span>
-                            {routeQuote?.estimated ? "约 " : ""}
-                            {formattedCredits} 积分
+                            {routeQuote?.estimated ? translateStudio("studioCopy.s5890c084b931") : ""}
+                            {formattedCredits}
+                            {translateStudio("studioCopy.s10939f548645")}
                         </span>
                     </span>
                 ) : null}
@@ -566,7 +572,7 @@ export function CanvasNodePromptPanel({
         simpleMode ? (
             <div className="canvas-node-composer-footer">
                 <span className="min-w-0 truncate px-2 text-[var(--fs-tiny)]" style={{ color: theme.node.muted }}>
-                    {activeReferenceCount ? `已连接 ${activeReferenceCount} 个素材` : "将使用默认模型与参数"}
+                    {activeReferenceCount ? translateStudio("studioCopy.s97ffcd48e63f", { p0: activeReferenceCount }) : translateStudio("studioCopy.s64aa0fa9e633")}
                 </span>
                 <ReferenceToolsPopover canAutoMention={canAutoMention} autoLinkEnabled={autoLinkEnabled} onAutoMention={() => updatePrompt(autoMentionedPrompt)} onAutoLinkEnabledChange={setAutoLinkEnabled} accent={monochromeAccent} compact />
                 {renderSubmitButton(expanded)}
@@ -601,7 +607,7 @@ export function CanvasNodePromptPanel({
                                     style={!node.metadata?.listMode ? { background: theme.toolbar.activeBg, color: theme.toolbar.activeText } : { color: theme.node.muted }}
                                 >
                                     <FileText className="size-3" />
-                                    文本
+                                    {translateStudio("studioCopy.sdd81861811e5")}
                                 </button>
                                 <button
                                     type="button"
@@ -611,11 +617,11 @@ export function CanvasNodePromptPanel({
                                     style={node.metadata?.listMode ? { background: theme.toolbar.activeBg, color: theme.toolbar.activeText } : { color: theme.node.muted }}
                                 >
                                     <LayoutList className="size-3" />
-                                    列表
+                                    {translateStudio("studioCopy.saedd6814ff8c")}
                                 </button>
                             </div>
                             {!node.metadata?.listMode ? (
-                                <Tooltip title={`文本生成份数（默认 1，可在生成配置中调整）`}>
+                                <Tooltip title={translateStudio("studioCopy.s3fce85fde5f7")}>
                                     <InputNumber
                                         size="small"
                                         min={1}
@@ -626,13 +632,13 @@ export function CanvasNodePromptPanel({
                                                 textCount: Math.max(1, Math.min(Math.min(15, batchLimit), Math.floor(Math.abs(Number(value) || 1)))),
                                             })
                                         }
-                                        aria-label="文本生成份数"
+                                        aria-label={translateStudio("studioCopy.sb935e4f08677")}
                                         className="!w-14 !h-7 [&_.ant-input-number-input]:!text-[var(--fs-tiny)]"
                                     />
                                 </Tooltip>
                             ) : (
                                 <span className="text-[var(--fs-label)]" style={{ color: theme.node.muted }}>
-                                    行数和列结构由模型判断
+                                    {translateStudio("studioCopy.s31617d022c7d")}
                                 </span>
                             )}
                         </>
@@ -715,7 +721,7 @@ export function CanvasNodePromptPanel({
                         }
                         style={{ color: theme.node.text, outline: "none", boxShadow: "none", fontSize, lineHeight: 1.6 }}
                         placeholder={selectedPresetPlaceholder || promptPlaceholder(mode, hasImageContent, hasTextContent)}
-                        aria-label={`${modeDisplayName(mode)}提示词`}
+                        aria-label={translateStudio("studioCopy.s3827e513ac3d", { p0: modeDisplayName(mode) })}
                     />
                 </div>
                 {!expanded && <PromptResizeHandle height={height} min={bounds.min} max={bounds.max} onResize={setManualPromptHeight} />}
@@ -730,7 +736,7 @@ export function CanvasNodePromptPanel({
                         {onUploadRemakeImage && !inputSummary.imageCount && !inputSummary.characterCount ? (
                             <button type="button" className="ms-2 inline-flex items-center gap-1 underline" onClick={onUploadRemakeImage}>
                                 <ImagePlus className="size-3.5" aria-hidden="true" />
-                                上传参考图
+                                {translateStudio("studioCopy.s464d140c37a3")}
                             </button>
                         ) : null}
                     </span>

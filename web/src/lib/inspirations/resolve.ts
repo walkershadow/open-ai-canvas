@@ -3,6 +3,8 @@
  * 三个集合都不改内置数据本身，这样外部目录重新导入后用户的改动仍然对得上 id。
  */
 import { catalogIdOf, type CreationInspiration } from "./catalog";
+import { localizeInspiration } from "./localize";
+import { currentLocale } from "@/i18n";
 
 /** 用户可以改写的字段。id 与 sourceId 是归属标识，不参与改写。 */
 export type InspirationOverride = Partial<Pick<CreationInspiration, "title" | "description" | "image" | "mode" | "prompt" | "promptZh" | "category" | "tags" | "ratio">>;
@@ -39,7 +41,8 @@ export function resolveInspirations(builtIn: CreationInspiration[], overlay: Ins
         const id = catalogIdOf(item);
         if (hidden.has(id)) return [];
         const override = overlay.overrides[id];
-        return [override ? { ...item, ...withoutUndefined(override) } : item];
+        const localized = localizeInspiration(item);
+        return [override ? { ...localized, ...withoutUndefined(override), english: undefined } : localized];
     });
     return [...overlay.custom, ...resolved];
 }
@@ -54,5 +57,5 @@ export function itemsBySource(items: CreationInspiration[], sourceId: string): C
  * 中文界面下把英文整段塞进编辑器是坏体验，双语来源就用中文那版。
  */
 export function fillablePrompt(item: CreationInspiration): string {
-    return (item.promptZh || item.prompt || "").trim();
+    return (currentLocale() === "zh-CN" ? item.promptZh || item.prompt || "" : item.english?.prompt || item.prompt || "").trim();
 }

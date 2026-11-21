@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Camera, Footprints, Plus, Route, Trash2, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
@@ -55,27 +56,27 @@ export function PrevisPathMenu({
             <div className="pv-point-menu__head">
                 <Route className="size-3.5" aria-hidden />
                 <span className="pv-point-menu__coord">{title}</span>
-                <button type="button" className="pv-point-menu__close" aria-label="关闭" onClick={onClose}>
+                <button type="button" className="pv-point-menu__close" aria-label={translateStudio("studioCopy.s3fd47edce45b")} onClick={onClose}>
                     <X className="size-3.5" />
                 </button>
             </div>
             {onInsertPoint ? (
                 <button type="button" role="menuitem" className="pv-point-menu__item" onClick={run(onInsertPoint)}>
                     <Plus className="size-3.5" aria-hidden />
-                    在这个点后面插入途经点
+                    {translateStudio("studioCopy.s016b8e70fc10")}
                 </button>
             ) : null}
             {onRemovePoint ? (
                 <button type="button" role="menuitem" className="pv-point-menu__item" disabled={!canRemovePoint} onClick={run(onRemovePoint)}>
                     <Trash2 className="size-3.5" aria-hidden />
-                    删除这个途经点
-                    {canRemovePoint ? null : <small>路径至少保留 2 个点</small>}
+                    {translateStudio("studioCopy.s0edfca1aa179")}
+                    {canRemovePoint ? null : <small>{translateStudio("studioCopy.s7bdadb576064")}</small>}
                 </button>
             ) : null}
             {onActorWalk && actors.length ? (
                 <div className="pv-point-menu__travel">
-                    <div className="pv-point-menu__label">让人物走这条轨迹，镜头跟在后面</div>
-                    <div className="pv-point-menu__styles" role="group" aria-label="走这条轨迹的人物">
+                    <div className="pv-point-menu__label">{translateStudio("studioCopy.s39c23e92ae65")}</div>
+                    <div className="pv-point-menu__styles" role="group" aria-label={translateStudio("studioCopy.sc1a2cfdbeab9")}>
                         {actors.slice(0, 8).map((actor) => (
                             <button key={actor.id} type="button" onClick={run(() => onActorWalk(actor.id))}>
                                 <Footprints className="size-3" aria-hidden />
@@ -88,12 +89,13 @@ export function PrevisPathMenu({
             {onCameraFly ? (
                 <button type="button" role="menuitem" className="pv-point-menu__item" onClick={run(onCameraFly)}>
                     <Camera className="size-3.5" aria-hidden />
-                    当前摄影机沿这条轨迹运镜
+                    {translateStudio("studioCopy.sea15b4255af0")}
                 </button>
             ) : null}
             <button type="button" role="menuitem" className="pv-point-menu__item is-danger" onClick={run(onRemovePath)}>
                 <Trash2 className="size-3.5" aria-hidden />
-                删除整条{onInsertPoint ? "路径" : "参考轨迹"}
+                {translateStudio("studioCopy.s8fa2fc35d0d9")}
+                {onInsertPoint ? translateStudio("studioCopy.s77e1ea5c5688") : translateStudio("studioCopy.s3d8d0643ea20")}
             </button>
         </div>
     );

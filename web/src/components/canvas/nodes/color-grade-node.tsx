@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Palette, RotateCcw } from "lucide-react";
 
 import { useUpstreamNodes } from "@/components/canvas/canvas-node-graph-context";
@@ -13,10 +14,10 @@ type ColorGradeNodeContentProps = {
 };
 
 const SLIDERS: Array<{ key: keyof CanvasColorGrade; label: string; min: number; max: number }> = [
-    { key: "brightness", label: "亮度", min: 0, max: 200 },
-    { key: "contrast", label: "对比", min: 0, max: 200 },
-    { key: "saturate", label: "饱和", min: 0, max: 200 },
-    { key: "hueRotate", label: "色相", min: -180, max: 180 },
+    { key: "brightness", label: translateStudio("studioCopy.s8e2f643ad160"), min: 0, max: 200 },
+    { key: "contrast", label: translateStudio("studioCopy.sbc4b2dbbb77b"), min: 0, max: 200 },
+    { key: "saturate", label: translateStudio("studioCopy.s1394938c0161"), min: 0, max: 200 },
+    { key: "hueRotate", label: translateStudio("studioCopy.s3ff6d1c07cfc"), min: -180, max: 180 },
 ];
 
 /**
@@ -39,7 +40,7 @@ export function ColorGradeNodeContent({ node, theme }: ColorGradeNodeContentProp
         return (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center" style={{ color: theme.node.muted }}>
                 <Palette className="size-5 opacity-60" />
-                <span style={{ fontSize: "var(--fs-label)" }}>连接一张图片即可调色</span>
+                <span style={{ fontSize: "var(--fs-label)" }}>{translateStudio("studioCopy.s4c2b9c04611a")}</span>
             </div>
         );
     }
@@ -50,31 +51,20 @@ export function ColorGradeNodeContent({ node, theme }: ColorGradeNodeContentProp
     return (
         <div className="flex h-full w-full flex-col overflow-hidden" style={{ background: theme.node.fill }}>
             <div className="relative min-h-0 flex-1">
-                <img src={url} alt={node.title || "调色"} className="h-full w-full object-contain" draggable={false} style={{ filter: colorGradeCssFilter(grade) }} />
+                <img src={url} alt={node.title || translateStudio("studioCopy.s139e3d0e3a51")} className="h-full w-full object-contain" draggable={false} style={{ filter: colorGradeCssFilter(grade) }} />
                 {isNeutralColorGrade(grade) ? (
-                    <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/55 px-2 py-0.5 text-white" style={{ fontSize: "var(--fs-tiny)" }}>未调色</span>
+                    <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/55 px-2 py-0.5 text-white" style={{ fontSize: "var(--fs-tiny)" }}>
+                        {translateStudio("studioCopy.s98d8e0ecafa6")}
+                    </span>
                 ) : null}
             </div>
 
             {editable ? (
-                <div
-                    className="shrink-0 border-t px-2 py-2"
-                    data-canvas-no-zoom
-                    style={{ borderColor: theme.node.stroke }}
-                    onWheel={(event) => event.stopPropagation()}
-                    onMouseDown={(event) => event.stopPropagation()}
-                >
+                <div className="shrink-0 border-t px-2 py-2" data-canvas-no-zoom style={{ borderColor: theme.node.stroke }} onWheel={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()}>
                     {SLIDERS.map((slider) => (
                         <label key={slider.key} className="flex items-center gap-2" style={{ fontSize: "var(--fs-tiny)", color: theme.node.muted }}>
                             <span className="w-6 shrink-0">{slider.label}</span>
-                            <input
-                                type="range"
-                                className="min-w-0 flex-1"
-                                min={slider.min}
-                                max={slider.max}
-                                value={grade[slider.key]}
-                                onChange={(event) => update(slider.key, Number(event.target.value))}
-                            />
+                            <input type="range" className="min-w-0 flex-1" min={slider.min} max={slider.max} value={grade[slider.key]} onChange={(event) => update(slider.key, Number(event.target.value))} />
                             <span className="w-8 shrink-0 text-right tabular-nums">{grade[slider.key]}</span>
                         </label>
                     ))}
@@ -84,7 +74,8 @@ export function ColorGradeNodeContent({ node, theme }: ColorGradeNodeContentProp
                         style={{ fontSize: "var(--fs-tiny)", color: theme.node.muted }}
                         onClick={() => updateMetadata?.(node.id, { colorGrade: DEFAULT_COLOR_GRADE })}
                     >
-                        <RotateCcw className="size-3" />复位
+                        <RotateCcw className="size-3" />
+                        {translateStudio("studioCopy.s95ac0ce3b08b")}
                     </button>
                 </div>
             ) : null}

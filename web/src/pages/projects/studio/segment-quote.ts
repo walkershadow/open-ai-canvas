@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 // 剧情段视频的报价检查：与 ModelPicker「当前规格无报价」同一判断（priceTiersForCurrentSelection），
 // 只是把规格换成本段实际发送的时长、分辨率、声音与参考图，而不是创作端的全局参数。
 import { dramaChoiceKey, dramaChoiceToModel, dramaVideoResolutionValue } from "@/lib/drama/model-choice";
@@ -7,7 +8,7 @@ import type { DramaModelChoice, DramaModelOption, DramaSegmentRequest } from "@/
 import { videoResolutionComparisonKey } from "@/lib/video-generation-options";
 import { modelOptionName, resolveModelChannel, type AiConfig } from "@/stores/use-config-store";
 
-export const SEGMENT_NO_QUOTE_HINT = "当前规格无报价，请调整时长、分辨率或更换模型";
+export const SEGMENT_NO_QUOTE_HINT = translateStudio("studioCopy.sb15f20aefd54");
 const PLAIN_RESOLUTION = /^\d+p$/;
 
 /**

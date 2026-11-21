@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { CircleDashed, Focus, Grip, HelpCircle, Map, Minus, Plus, RotateCcw, Search } from "lucide-react";
 import { subscribeCanvasViewportPreview } from "@/lib/canvas/canvas-live-viewport";
@@ -140,14 +141,14 @@ export function CanvasZoomControls({ scale, onScaleChange, onFitContent, onAutoA
     }
 
     const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl ";
-    const connectionLabel = hideNodeConnections ? "显示全部连线" : "设置隐藏节点连线";
-    const mapLabel = isMiniMapOpen ? "关闭小地图" : "打开小地图";
+    const connectionLabel = hideNodeConnections ? translateStudio("studioCopy.s0ff5d033c361") : translateStudio("studioCopy.s8579516f9fba");
+    const mapLabel = isMiniMapOpen ? translateStudio("studioCopy.s8755138a451e") : translateStudio("studioCopy.s437e35f838c0");
 
     return (
         <div ref={rootRef} data-canvas-no-zoom className="canvas-zoom-controls relative z-[var(--z-toolbar)]" onMouseDown={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()}>
-            <div className="canvas-view-pill" role="group" aria-label="画布视图控制">
+            <div className="canvas-view-pill" role="group" aria-label={translateStudio("studioCopy.sb66f69bf3dab")}>
                 {onAutoArrange && (
-                    <button type="button" aria-label="自动整理节点" title="自动整理节点" onClick={onAutoArrange}>
+                    <button type="button" aria-label={translateStudio("studioCopy.s13978c59e9bd")} title={translateStudio("studioCopy.s13978c59e9bd")} onClick={onAutoArrange}>
                         <Grip />
                     </button>
                 )}
@@ -161,8 +162,8 @@ export function CanvasZoomControls({ scale, onScaleChange, onFitContent, onAutoA
                     ref={triggerRef}
                     type="button"
                     className="canvas-view-scale"
-                    aria-label="精确缩放"
-                    title="精确缩放"
+                    aria-label={translateStudio("studioCopy.s38af26348758")}
+                    title={translateStudio("studioCopy.s38af26348758")}
                     aria-describedby={scaleDescriptionId}
                     aria-expanded={precisionOpen}
                     aria-haspopup="dialog"
@@ -181,7 +182,7 @@ export function CanvasZoomControls({ scale, onScaleChange, onFitContent, onAutoA
                         id={panelId}
                         className="canvas-zoom-menu"
                         role="dialog"
-                        aria-label="画布缩放"
+                        aria-label={translateStudio("studioCopy.sc4508b687c35")}
                         data-canvas-wheel-scroll
                         onBlur={(event) => {
                             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== triggerRef.current) setPrecisionOpen(false);
@@ -196,26 +197,39 @@ export function CanvasZoomControls({ scale, onScaleChange, onFitContent, onAutoA
                             buttons[next]?.focus();
                         }}
                     >
-                        <button type="button" aria-label="放大画布" onClick={() => commitScale(liveScaleRef.current + 0.1)}>
+                        <button type="button" aria-label={translateStudio("studioCopy.sc6c87ee566a0")} onClick={() => commitScale(liveScaleRef.current + 0.1)}>
                             <Plus />
-                            放大<kbd>{modifier}+</kbd>
+                            {translateStudio("studioCopy.s80f8fbcfa011")}
+                            <kbd>{modifier}+</kbd>
                         </button>
-                        <button type="button" aria-label="缩小画布" onClick={() => commitScale(liveScaleRef.current - 0.1)}>
+                        <button type="button" aria-label={translateStudio("studioCopy.sa13155621432")} onClick={() => commitScale(liveScaleRef.current - 0.1)}>
                             <Minus />
-                            缩小<kbd>{modifier}−</kbd>
+                            {translateStudio("studioCopy.s290f68030501")}
+                            <kbd>{modifier}−</kbd>
                         </button>
                         <hr />
-                        <button type="button" aria-label="适应画布" onClick={onFitContent}>
+                        <button type="button" aria-label={translateStudio("studioCopy.sef2acc41ef85")} onClick={onFitContent}>
                             <Focus />
-                            适应画布<kbd>{modifier}2</kbd>
+                            {translateStudio("studioCopy.sef2acc41ef85")}
+                            <kbd>{modifier}2</kbd>
                         </button>
                         <button type="button" onClick={() => commitScale(1)}>
                             <RotateCcw />
-                            缩放到 100%<kbd>{modifier}0</kbd>
+                            {translateStudio("studioCopy.se0509e1a69e4")}
+                            <kbd>{modifier}0</kbd>
                         </button>
                         <hr />
                         <div className="canvas-zoom-range-row">
-                            <input ref={rangeRef} type="range" min="5" max="200" step="1" defaultValue={Math.round(liveScaleRef.current * 100)} onChange={(event) => commitScale(Number(event.target.value) / 100)} aria-label="精确缩放画布" />
+                            <input
+                                ref={rangeRef}
+                                type="range"
+                                min="5"
+                                max="200"
+                                step="1"
+                                defaultValue={Math.round(liveScaleRef.current * 100)}
+                                onChange={(event) => commitScale(Number(event.target.value) / 100)}
+                                aria-label={translateStudio("studioCopy.s663459cca17d")}
+                            />
                             <span ref={panelLabelRef}>{Math.round(liveScaleRef.current * 100)}%</span>
                         </div>
                         <div className="canvas-zoom-stops">
@@ -231,7 +245,7 @@ export function CanvasZoomControls({ scale, onScaleChange, onFitContent, onAutoA
                     <Map />
                 </button>
             </div>
-            <button type="button" className="canvas-view-help" aria-label="画布快捷键" title="画布快捷键" onClick={onOpenShortcuts}>
+            <button type="button" className="canvas-view-help" aria-label={translateStudio("studioCopy.s90bc2fb4fcf6")} title={translateStudio("studioCopy.s90bc2fb4fcf6")} onClick={onOpenShortcuts}>
                 <HelpCircle />
             </button>
         </div>

@@ -1,3 +1,5 @@
+import { studioDisplayText } from "@/lib/studio-display-text";
+import { translate as translateStudio } from "@/i18n";
 import { App, Button } from "antd";
 import { Clapperboard, Image as ImageIcon, RotateCcw } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
@@ -111,7 +113,7 @@ function mediaKindOfFile(file: File): MediaKind | null {
 }
 
 function mediaLabel(kind: MediaKind) {
-    return kind === "image" ? "图片" : kind === "video" ? "视频" : "音频";
+    return kind === "image" ? translateStudio("studioCopy.sd24c10d37db0") : kind === "video" ? translateStudio("studioCopy.sc20f7618d330") : translateStudio("studioCopy.s296c632ec857");
 }
 
 /** 视频的首帧、尾帧各只能有一个；新设为首帧/尾帧时把原来的降为普通参考。 */
@@ -233,7 +235,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const quickTools = useMemo(() => workbenchQuickTools(tools), [tools]);
     const promptRequired = workbenchPromptRequired(tool);
     const missingInput = missingWorkbenchInput(tool, references);
-    const kindLabel = kind === "image" ? "图片" : "视频";
+    const kindLabel = kind === "image" ? translateStudio("studioCopy.sd24c10d37db0") : translateStudio("studioCopy.sc20f7618d330");
 
     const promptReferences = useMemo<CanvasResourceReference[]>(
         () =>
@@ -267,7 +269,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                     setTools(directory.tools.filter((item) => item.kind === kind && item.enabled !== false && (!capabilitySupportedModes(item).length || capabilitySupportedModes(item).includes(kind))).sort((a, b) => a.sortOrder - b.sortOrder));
                 })
                 .catch((error) => {
-                    if (!signal?.aborted) setDirectoryError(errorMessage(error, "场景目录加载失败"));
+                    if (!signal?.aborted) setDirectoryError(errorMessage(error, translateStudio("studioCopy.s9fe493b80199")));
                 })
                 .finally(() => {
                     if (!signal?.aborted) setDirectoryLoading(false);
@@ -427,7 +429,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
             setTasks(result);
             return result;
         } catch (error) {
-            if (!loadFailedRef.current) message.error(errorMessage(error, "作品列表加载失败"));
+            if (!loadFailedRef.current) message.error(errorMessage(error, translateStudio("studioCopy.s5f1e3c6ed393")));
             loadFailedRef.current = true;
             return null;
         } finally {
@@ -580,7 +582,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                     const detailLoaded = Boolean(detail?.resultJson);
                     const missing = detailLoaded || detailErrors.has(task.id) ? 0 : Math.max(0, expected - taskOutputs.length);
                     for (let slot = 0; slot < missing; slot += 1) tiles.push({ type: "loading", key: `${task.id}:loading:${slot}`, task });
-                    if (detailLoaded && !taskOutputs.length) tiles.push({ type: "failed", key: `${task.id}:missing`, task: { ...task, status: "failed", error: "作品已生成，但暂时无法载入预览" } });
+                    if (detailLoaded && !taskOutputs.length) tiles.push({ type: "failed", key: `${task.id}:missing`, task: { ...task, status: "failed", error: translateStudio("studioCopy.s41becc72c780") } });
                     if (detailLoaded) counts.total += taskOutputs.length - expected;
                     return;
                 }
@@ -698,7 +700,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         }
         dropped.forEach(revokeReferencePreview);
         setReferences(kept);
-        if (dropped.length) message.info(`${dropped.length} 个素材不适用于${next ? `“${next.name}”` : "自由创作"}，已移除`);
+        if (dropped.length) message.info(translateStudio("studioCopy.s9b9c106974c9", { p0: dropped.length, p1: next ? `“${next.name}”` : translateStudio("studioCopy.s370ea69e2728") }));
     };
 
     const chooseTool = (next: WorkbenchTool | null) => {
@@ -767,8 +769,11 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 if (!target) {
                     rejected.add(
                         preferredSlotKey
-                            ? `“${slots.find((entry) => entry.key === preferredSlotKey)?.name || "该槽位"}”只接受${(slots.find((entry) => entry.key === preferredSlotKey)?.mediaTypes || []).map(mediaLabel).join("、")}或已满`
-                            : `没有可以放${mediaLabel(item.kind)}的素材位置`,
+                            ? translateStudio("studioCopy.sf9c4def6a8d6", {
+                                  p0: slots.find((entry) => entry.key === preferredSlotKey)?.name || translateStudio("studioCopy.s84cda282730d"),
+                                  p1: (slots.find((entry) => entry.key === preferredSlotKey)?.mediaTypes || []).map(mediaLabel).join("、"),
+                              })
+                            : translateStudio("studioCopy.sf3fe1153b26f", { p0: mediaLabel(item.kind) }),
                     );
                     if (item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
                     continue;
@@ -779,7 +784,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 const sameKind = [...referencesRef.current, ...pending].filter((entry) => entry.kind === item.kind).length;
                 const limit = referenceLimitFor(item.kind);
                 if (sameKind >= limit) {
-                    rejected.add(limit ? `${mediaLabel(item.kind)}最多 ${limit} 个` : `当前模型不支持参考${mediaLabel(item.kind)}`);
+                    rejected.add(limit ? translateStudio("studioCopy.s486e30c284e9", { p0: mediaLabel(item.kind), p1: limit }) : translateStudio("studioCopy.sca063408c7a2", { p0: mediaLabel(item.kind) }));
                     if (item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
                     continue;
                 }
@@ -812,7 +817,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
             const mediaKind = mediaKindOfFile(file);
             return mediaKind && allowed.includes(mediaKind) ? [{ file, mediaKind }] : [];
         });
-        if (typed.length < list.length) message.warning(kind === "image" ? "只能上传图片" : "只能上传图片、视频或音频");
+        if (typed.length < list.length) message.warning(kind === "image" ? translateStudio("studioCopy.sf8441fb91629") : translateStudio("studioCopy.s6b5852e8c3a2"));
         const accepted = appendReferences(
             typed.map(({ file, mediaKind }) => ({ kind: mediaKind, name: mediaKind === "audio" ? audioUploadTitleFromFileName(file.name) : file.name, previewUrl: URL.createObjectURL(file), file })),
             preferredSlotKey,
@@ -826,7 +831,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                     });
                     setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, resourceId: resource.id, uploading: false, progress: 100 } : item)));
                 } catch (error) {
-                    setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, uploading: false, error: errorMessage(error, "上传失败") } : item)));
+                    setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, uploading: false, error: errorMessage(error, translateStudio("studioCopy.s219481a6dde7")) } : item)));
                 }
             }),
         );
@@ -836,7 +841,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const addResourceReferences = async (items: Array<{ resourceId: string; kind: MediaKind; name: string }>, preferredSlotKey?: string) => {
         const resolved = await Promise.all(items.map(async (item) => ({ ...item, previewUrl: (await resolveWorkbenchResourceURL(item.resourceId, item.kind === "image" ? "thumbnail" : "original")) || "" })));
         const available = resolved.filter((item) => item.previewUrl);
-        if (available.length < resolved.length) message.warning(`${resolved.length - available.length} 个素材已不存在或暂时无法读取，未添加`);
+        if (available.length < resolved.length) message.warning(translateStudio("studioCopy.s870d90f035f2", { p0: resolved.length - available.length }));
         return appendReferences(available, preferredSlotKey);
     };
 
@@ -872,8 +877,8 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         params.delete("ref");
         setSearchParams(params, { replace: true });
         if (!/^[A-Za-z0-9_-]{1,80}$/.test(resourceId)) return;
-        void addResourceReferences([{ resourceId, kind: "image", name: "商品图" }]).then((accepted) => {
-            if (accepted.length) message.success("已放入商品首帧，描述镜头后即可生成视频");
+        void addResourceReferences([{ resourceId, kind: "image", name: translateStudio("studioCopy.s2b05cc6bb787") }]).then((accepted) => {
+            if (accepted.length) message.success(translateStudio("studioCopy.se1fa8bda6373"));
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [directoryLoading, kind, searchParams, tool]);
@@ -916,7 +921,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         params.delete("tool");
         params.delete("preset");
         setSearchParams(params, { replace: true });
-        message.success("创作面板已重置，作品不受影响");
+        message.success(translateStudio("studioCopy.s17b14af6dca8"));
     };
 
     // ---------- 提交 ----------
@@ -926,27 +931,27 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const disabledReason = settingsError
         ? settingsError
         : !selectedModel
-          ? `先选择${kindLabel}模型`
+          ? translateStudio("studioCopy.s07f092595a09", { p0: kindLabel })
           : missingInput
-            ? `请上传“${missingInput.name || "必填素材"}”`
+            ? translateStudio("studioCopy.s144ccf92a860", { p0: missingInput.name || translateStudio("studioCopy.s9b0c98f07ec6") })
             : references.some((reference) => reference.uploading)
-              ? "素材上传中，请稍候"
+              ? translateStudio("studioCopy.se3d6f1cf5599")
               : references.some((reference) => reference.error)
-                ? "请移除上传失败的素材"
+                ? translateStudio("studioCopy.s4b418e822a66")
                 : promptRequired && !prompt.trim()
-                  ? "请填写画面描述"
+                  ? translateStudio("studioCopy.s2ef27f800650")
                   : undefined;
 
     const buildBatchRequest = (): BatchRequest | string => {
         if (settingsError) return settingsError;
         const submittedPrompt = normalizeCanvasNodeMentionTokens(prompt.trim(), promptReferences);
-        if (promptRequired && !submittedPrompt) return "请填写画面描述";
+        if (promptRequired && !submittedPrompt) return translateStudio("studioCopy.s2ef27f800650");
         const missing = missingWorkbenchInput(tool, references);
-        if (missing) return `请上传“${missing.name || "必填素材"}”`;
-        if (!selectedModel || !models.includes(selectedModel)) return `请选择可用的${kindLabel}模型`;
-        if (!isAiConfigReady(config, selectedModel)) return "当前模型配置不完整，请先完成模型设置";
-        if (references.some((reference) => reference.uploading || reference.error || !reference.resourceId)) return "请等待素材上传完成，或移除上传失败的素材";
-        if (submittedPrompt.length > promptMaxChars) return "描述超过当前模型支持的长度";
+        if (missing) return translateStudio("studioCopy.s144ccf92a860", { p0: missing.name || translateStudio("studioCopy.s9b0c98f07ec6") });
+        if (!selectedModel || !models.includes(selectedModel)) return translateStudio("studioCopy.sb4ecbd0fbad9", { p0: kindLabel });
+        if (!isAiConfigReady(config, selectedModel)) return translateStudio("studioCopy.se2992be201d8");
+        if (references.some((reference) => reference.uploading || reference.error || !reference.resourceId)) return translateStudio("studioCopy.sf49795fa4a6e");
+        if (submittedPrompt.length > promptMaxChars) return translateStudio("studioCopy.sb5d23f6399cf");
         const logicalModelId = logicalModelIDForConfig({ ...composerConfig, model: selectedModel });
         const channel = resolveModelChannel(config, selectedModel);
         const imageRequest =
@@ -1060,7 +1065,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                     updateLocalBatch(batchId, (batch) => ({ ...batch, states: batch.states.map((state, itemIndex) => (itemIndex === index ? "created" : state)), receipts: { ...batch.receipts, [index]: task } }));
                 } catch (error) {
                     // 一个任务失败（并发上限、积分不足、参数被拒）时后面的大概率同样失败：停下来，交给用户决定是否继续提交。
-                    failure = errorMessage(error, "任务提交失败");
+                    failure = errorMessage(error, translateStudio("studioCopy.s55329eae0e78"));
                     const remaining = new Set(indices.slice(position));
                     updateLocalBatch(batchId, (batch) => ({ ...batch, error: failure, states: batch.states.map((state, itemIndex) => (remaining.has(itemIndex) ? "failed" : state)) }));
                     break;
@@ -1071,10 +1076,10 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
             setBusy(false);
             pollKickRef.current();
         }
-        const unit = kind === "image" ? "批" : "条";
-        if (created && !failure) message.success(created > 1 ? `已提交 ${created} 个任务，正在生成` : "已提交，正在生成");
-        else if (created) message.warning(`已提交 ${created} 个任务，其余未提交：${failure}`);
-        else if (failure) message.error(indices.length > 1 ? `这${unit}没有提交成功：${failure}` : failure);
+        const unit = kind === "image" ? translateStudio("studioCopy.s3c7d528881fd") : translateStudio("studio.videoUnit");
+        if (created && !failure) message.success(created > 1 ? translateStudio("studioCopy.sa31cdce43b5f", { p0: created }) : translateStudio("studioCopy.seae4906f790c"));
+        else if (created) message.warning(translateStudio("studioCopy.s2c29c6b71ce6", { p0: created, p1: failure }));
+        else if (failure) message.error(indices.length > 1 ? translateStudio("studioCopy.s819851dd6ede", { p0: unit, p1: failure }) : failure);
     };
 
     const submit = async () => {
@@ -1133,9 +1138,9 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         markTaskBusy(task.id, true);
         try {
             applyTaskUpdate(await cancelGenerationTask(task.id));
-            if (notify) message.success("任务已取消");
+            if (notify) message.success(translateStudio("studioCopy.s6f96c2add214"));
         } catch (error) {
-            message.error(errorMessage(error, "取消任务失败"));
+            message.error(errorMessage(error, translateStudio("studioCopy.s2bb7ec1ac349")));
         } finally {
             markTaskBusy(task.id, false);
         }
@@ -1145,11 +1150,11 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         markTaskBusy(task.id, true);
         try {
             applyTaskUpdate(await retryGenerationTask(task.id));
-            if (notify) message.success("已重新提交");
+            if (notify) message.success(translateStudio("studioCopy.s5773d93ad835"));
             pollKickRef.current();
             return true;
         } catch (error) {
-            message.error(errorMessage(error, "重新生成失败"));
+            message.error(errorMessage(error, translateStudio("studioCopy.s7f8f9593f5c4")));
             return false;
         } finally {
             markTaskBusy(task.id, false);
@@ -1165,13 +1170,13 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 detail = await queryGenerationTask(first.id);
                 setDetails((current) => ({ ...current, [first.id]: detail! }));
             } catch (error) {
-                message.error(errorMessage(error, "参数读取失败"));
+                message.error(errorMessage(error, translateStudio("studioCopy.sc86b363c9976")));
                 return;
             }
         }
         const snapshot = workbenchTaskSnapshot(detail);
         if (!snapshot || snapshot.kind !== kind) {
-            message.warning("这组作品没有可复用的参数");
+            message.warning(translateStudio("studioCopy.s75229aacc665"));
             return;
         }
         const restoredTool = snapshot.toolId ? tools.find((item) => item.id === snapshot.toolId) || null : null;
@@ -1231,7 +1236,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         setSearchParams(params, { replace: true });
         setViewer(null);
         setMobileTab("compose");
-        message.success("参数已载入创作面板，确认后点击生成");
+        message.success(translateStudio("studioCopy.sb8d0d9c374ca"));
     };
 
     const downloadOutputs = async (items: Array<{ output: WorkbenchOutput; ordinal: number }>, baseName: string) => {
@@ -1246,23 +1251,23 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         const failures: string[] = [];
         for (const result of resolved) {
             if (result.status === "rejected") {
-                failures.push(errorMessage(result.reason, "下载失败"));
+                failures.push(errorMessage(result.reason, translateStudio("studioCopy.s8a03e35ad323")));
                 continue;
             }
             if (started > 0) await new Promise((resolve) => window.setTimeout(resolve, BATCH_DOWNLOAD_INTERVAL_MS));
             startBrowserDownload(result.value.href, result.value.fileName);
             started += 1;
         }
-        if (!started) message.error(`下载失败：${failures[0] || "没有可下载的作品"}`);
-        else if (failures.length) message.warning(`已开始下载 ${started} 个文件，${failures.length} 个失败：${failures[0]}`);
-        else if (items.length > 1) message.success(`已开始下载 ${started} 个文件`);
+        if (!started) message.error(translateStudio("studioCopy.sf4cf24bca46c", { p0: failures[0] || translateStudio("studioCopy.s6f525a90d29c") }));
+        else if (failures.length) message.warning(translateStudio("studioCopy.sbb2830dbc2bf", { p0: started, p1: failures.length, p2: failures[0] }));
+        else if (items.length > 1) message.success(translateStudio("studioCopy.s154ae24160ed", { p0: started }));
     };
 
     const useAsReference = async (output: WorkbenchOutput) => {
         if (!output.resourceId) return;
-        const accepted = await addResourceReferences([{ resourceId: output.resourceId, kind: "image", name: "生成结果" }]);
+        const accepted = await addResourceReferences([{ resourceId: output.resourceId, kind: "image", name: translateStudio("studioCopy.sa78c1924def7") }]);
         if (accepted.length) {
-            message.success("已加入商品素材，可继续调整描述再生成");
+            message.success(translateStudio("studioCopy.sc4f397003ae8"));
             setViewer(null);
             setMobileTab("compose");
         }
@@ -1276,9 +1281,9 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const copyText = async (text: string) => {
         try {
             await navigator.clipboard.writeText(text);
-            message.success("提示词已复制");
+            message.success(translateStudio("studioCopy.s07ccffa34aa4"));
         } catch {
-            message.error("复制失败，请手动选择文本复制");
+            message.error(translateStudio("studioCopy.sc883084221db"));
         }
     };
 
@@ -1304,14 +1309,14 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
             const active = batch.tasks.filter(isActiveWorkbenchTask);
             if (!active.length) return;
             modal.confirm({
-                title: `取消这组 ${active.length} 个未完成的任务？`,
-                content: "已完成的作品会保留；未完成的任务停止生成，费用按任务计费规则处理。",
-                okText: "取消任务",
-                cancelText: "返回",
+                title: translateStudio("studioCopy.sd3f3e0f2cfb3", { p0: active.length }),
+                content: translateStudio("studioCopy.sb5f08f29ee75"),
+                okText: translateStudio("studioCopy.s537d17f1c531"),
+                cancelText: translateStudio("studioCopy.s572cf45ba436"),
                 okButtonProps: { danger: true },
                 onOk: async () => {
                     for (const task of active) await cancelTask(task, false);
-                    message.success("已取消未完成的任务");
+                    message.success(translateStudio("studioCopy.sc17fb439c99d"));
                 },
             });
         },
@@ -1322,7 +1327,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 if (!(await retryTask(task, false))) break;
                 retried += 1;
             }
-            if (retried) message.success(`已重新提交 ${retried} 个任务`);
+            if (retried) message.success(translateStudio("studioCopy.s7d0c2637d585", { p0: retried }));
         },
         resume: (batch) => {
             const local = localBatchesRef.current.find((item) => `batch:${item.id}` === batch.key);
@@ -1366,32 +1371,35 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const viewerDetail = viewerOutput ? details[viewerOutput.taskId] : undefined;
 
     // ---------- 文案 ----------
-    const unit = kind === "image" ? "张" : "条";
+    const unit = kind === "image" ? translateStudio("studioCopy.sf56a049fcc23") : translateStudio("studio.videoUnit");
     const estimateLabel = !creditsEnabled
         ? ""
         : estimate.credits !== null
-          ? `${estimate.estimated || estimate.tone !== "quote" ? "预估" : "预计"} ${estimate.credits.toLocaleString("zh-CN", { maximumFractionDigits: 6 })} 积分`
+          ? translateStudio("studioCopy.s988d86736f4b", {
+                p0: estimate.estimated || estimate.tone !== "quote" ? translateStudio("studioCopy.sf1131cab1a72") : translateStudio("studioCopy.s535c45e22096"),
+                p1: estimate.credits.toLocaleString("zh-CN", { maximumFractionDigits: 6 }),
+            })
           : estimate.tone === "loading"
-            ? "正在计算积分"
+            ? translateStudio("studioCopy.sc70908552e6c")
             : estimate.tone === "usage"
-              ? "按实际用量结算"
-              : "报价暂不可用";
+              ? translateStudio("studioCopy.s6c3367b594b6")
+              : translateStudio("studioCopy.s2778cbc39d63");
     const countHint =
         kind === "image"
             ? plan.length > 1
-                ? `模型单次最多 ${maxOutputsPerTask} 张，将拆成 ${plan.length} 个任务并行生成`
+                ? translateStudio("studioCopy.sa99e4e4acbbc", { p0: maxOutputsPerTask, p1: plan.length })
                 : requestedCount > 1
-                  ? `一个任务一次出 ${requestedCount} 张`
-                  : `最多 ${batchLimit} 张`
+                  ? translateStudio("studioCopy.s6ea46e71e379", { p0: requestedCount })
+                  : translateStudio("studioCopy.s0dd2f749b6fd", { p0: batchLimit })
             : requestedCount > 1
-              ? `并行提交 ${requestedCount} 个任务，每条独立生成`
-              : `最多 ${batchLimit} 条`;
-    const limitHint = requestedCount >= batchLimit && batchLimit < (kind === "image" ? 12 : 8) ? `账号同时最多 ${activeTaskLimit} 个任务` : "";
+              ? translateStudio("studioCopy.s5cf0edabc709", { p0: requestedCount })
+              : translateStudio("studioCopy.sb2bebb6fca31", { p0: batchLimit });
+    const limitHint = requestedCount >= batchLimit && batchLimit < (kind === "image" ? 12 : 8) ? translateStudio("studioCopy.sb113a1299883", { p0: activeTaskLimit }) : "";
     const durationOptions = videoProfile
         ? (videoProfile.duration.selection === "enum"
               ? videoProfile.duration.values || []
               : Array.from({ length: Math.floor(((videoProfile.duration.max || 15) - (videoProfile.duration.min || 1)) / (videoProfile.duration.step || 1)) + 1 }, (_, index) => (videoProfile.duration.min || 1) + index * (videoProfile.duration.step || 1))
-          ).map((value) => ({ value: String(value), label: `${value} 秒` }))
+          ).map((value) => ({ value: String(value), label: translateStudio("studioCopy.s6b820b047c58", { p0: value }) }))
         : [];
     const bothKinds = features.imageWorkbenchEnabled && features.videoWorkbenchEnabled;
     const galleryCount = galleryBatches.reduce((sum, batch) => sum + batch.outputs.length, 0);
@@ -1402,7 +1410,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 <ImageSizePicker profile={imageProfile} size={ratio} quality={quality} imageResolution={imageResolution} declaredSizeOptions ratioHint={(value) => workbenchRatioUsage("image", value)} onChange={updateImageSettings} />
                 {imageProfile.quality.supported && !imageResolutionUsesQuality(imageProfile) && imageProfile.quality.values.length > 1 ? (
                     <ChoiceChips
-                        label="画质"
+                        label={translateStudio("studioCopy.s77ccdb7ba817")}
                         value={quality}
                         options={imageProfile.quality.values.map((value) => ({ value, label: imageQualityLabel(value) }))}
                         onChange={(value) => {
@@ -1416,7 +1424,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
             <>
                 {videoProfile.durationSupported !== false && durationOptions.length ? (
                     <ChoiceChips
-                        label="时长"
+                        label={translateStudio("studioCopy.s04a95e0654d3")}
                         value={seconds}
                         options={durationOptions}
                         onChange={(value) => {
@@ -1427,7 +1435,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 ) : null}
                 {videoProfile.ratios.length ? (
                     <ChoiceChips
-                        label="画幅"
+                        label={translateStudio("studioCopy.s9b7a0bf8b525")}
                         value={ratio}
                         options={videoRatioOptions(videoProfile.ratios)}
                         columns={videoProfile.ratios.length <= 4 ? videoProfile.ratios.length : 3}
@@ -1439,7 +1447,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 ) : null}
                 {videoProfile.resolutions.length ? (
                     <ChoiceChips
-                        label="清晰度"
+                        label={translateStudio("studioCopy.s0e22652107f5")}
                         value={videoQuality}
                         options={videoProfile.resolutions.map((value) => ({ value: value.replace(/p$/i, ""), label: value }))}
                         onChange={(value) => {
@@ -1451,10 +1459,26 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 <SwitchRow
                     items={[
                         ...(videoProfile.generateAudio.supported
-                            ? [{ key: "audio", label: "生成音频", detail: "同步生成环境音或配乐", checked: config.videoGenerateAudio === "true", onChange: (value: boolean) => updateConfig("videoGenerateAudio", String(value)) }]
+                            ? [
+                                  {
+                                      key: "audio",
+                                      label: translateStudio("studioCopy.sb311c8ba2968"),
+                                      detail: translateStudio("studioCopy.se5e4ceb9d93e"),
+                                      checked: config.videoGenerateAudio === "true",
+                                      onChange: (value: boolean) => updateConfig("videoGenerateAudio", String(value)),
+                                  },
+                              ]
                             : []),
                         ...(videoProfile.watermark.supported
-                            ? [{ key: "watermark", label: "添加水印", detail: "投放素材建议关闭", checked: config.videoWatermark === "true", onChange: (value: boolean) => updateConfig("videoWatermark", String(value)) }]
+                            ? [
+                                  {
+                                      key: "watermark",
+                                      label: translateStudio("studioCopy.s6a6a8b31ada2"),
+                                      detail: translateStudio("studioCopy.s00d6942ef08d"),
+                                      checked: config.videoWatermark === "true",
+                                      onChange: (value: boolean) => updateConfig("videoWatermark", String(value)),
+                                  },
+                              ]
                             : []),
                     ]}
                 />
@@ -1467,34 +1491,34 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 <div className="wb-mobile-tabs">
                     <SegmentedControl<"compose" | "gallery">
                         block
-                        ariaLabel="切换创作面板与作品"
+                        ariaLabel={translateStudio("studioCopy.s68b907d119e9")}
                         value={mobileTab}
                         onChange={setMobileTab}
                         options={[
-                            { value: "compose", label: "创作" },
-                            { value: "gallery", label: galleryCount ? `作品 ${galleryCount}` : "作品" },
+                            { value: "compose", label: translateStudio("studioCopy.s685ad5410207") },
+                            { value: "gallery", label: galleryCount ? translateStudio("studioCopy.s2094d4e692f5", { p0: galleryCount }) : translateStudio("studioCopy.s37a3a796866b") },
                         ]}
                     />
                 </div>
-                <aside className="wb-composer" aria-label={`${kindLabel}创作面板`} onPasteCapture={handlePaste}>
+                <aside className="wb-composer" aria-label={translateStudio("studioCopy.s51120006eb3c", { p0: kindLabel })} onPasteCapture={handlePaste}>
                     <header className="wb-composer-head">
-                        <h1 className="sr-only">{kindLabel}生成</h1>
+                        <h1 className="sr-only">{translateStudio("studio.workbenchHeading", { kind: kindLabel })}</h1>
                         {bothKinds ? (
-                            <nav className="wb-kind-switch" aria-label="切换生成类型">
+                            <nav className="wb-kind-switch" aria-label={translateStudio("studioCopy.s48d546079ffb")}>
                                 <button type="button" aria-pressed={kind === "image"} className={kind === "image" ? "is-active" : ""} onClick={() => kind !== "image" && navigate("/toolbox/image")}>
                                     <ImageIcon />
-                                    商品图片
+                                    {translateStudio("studioCopy.sced036e2c686")}
                                 </button>
                                 <button type="button" aria-pressed={kind === "video"} className={kind === "video" ? "is-active" : ""} onClick={() => kind !== "video" && navigate("/toolbox/video")}>
                                     <Clapperboard />
-                                    商品视频
+                                    {translateStudio("studioCopy.s45c3488cd270")}
                                 </button>
                             </nav>
                         ) : (
-                            <strong className="wb-composer-title">{kind === "image" ? "商品图片" : "商品视频"}</strong>
+                            <strong className="wb-composer-title">{kind === "image" ? translateStudio("studioCopy.sced036e2c686") : translateStudio("studioCopy.s45c3488cd270")}</strong>
                         )}
-                        <Tooltip title="清空场景、素材、描述和参数（作品不受影响）">
-                            <button type="button" className="wb-icon-button" data-icon-only aria-label="重置创作面板" onClick={resetComposer}>
+                        <Tooltip title={translateStudio("studioCopy.s396025cba3d3")}>
+                            <button type="button" className="wb-icon-button" data-icon-only aria-label={translateStudio("studioCopy.sbc5d447d8c65")} onClick={resetComposer}>
                                 <RotateCcw />
                             </button>
                         </Tooltip>
@@ -1531,7 +1555,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                             }}
                             editor={
                                 <CanvasResourceMentionTextarea
-                                    aria-label="画面描述，可输入 @ 引用素材"
+                                    aria-label={translateStudio("studioCopy.s6c41e49369db")}
                                     className="wb-prompt-input"
                                     containerClassName="wb-prompt-editor"
                                     value={prompt}
@@ -1540,12 +1564,12 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                                     onSubmit={() => void submit()}
                                     sendOnEnter={false}
                                     style={{ color: "var(--wb-ink)" }}
-                                    placeholder={kind === "image" ? "例如：白色陶瓷马克杯放在浅色原木桌面上，清晨自然窗光，背景简洁，商品居中，保留杯身印花与把手细节" : "例如：镜头从商品正面缓慢推近，柔和光线从左向右扫过瓶身，结尾停在完整包装上 1 秒"}
+                                    placeholder={kind === "image" ? translateStudio("studioCopy.s1026270b3383") : translateStudio("studioCopy.s223070cbf46c")}
                                     maxLength={promptMaxChars}
                                 />
                             }
                         />
-                        <ComposerSection title="模型与规格" hint="可选参数随模型变化">
+                        <ComposerSection title={translateStudio("studioCopy.s5a23fe595967")} hint={translateStudio("studioCopy.s002b9e8db3be")}>
                             {models.length ? (
                                 <ModelPicker
                                     config={config}
@@ -1561,13 +1585,13 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                                         updateConfig(kind === "image" ? "imageModel" : "videoModel", value);
                                         updateConfig("model", value);
                                     }}
-                                    placeholder={`选择${kindLabel}模型`}
+                                    placeholder={translateStudio("studioCopy.s9318be163367", { p0: kindLabel })}
                                 />
                             ) : (
                                 <div className="wb-inline-error">
-                                    <span>暂无可用的{kindLabel}模型</span>
+                                    <span>{translateStudio("studio.noWorkbenchModel", { kind: kindLabel })}</span>
                                     <a href="/settings?section=models" target="_blank" rel="noreferrer">
-                                        去模型设置
+                                        {translateStudio("studioCopy.se6e4546bc46a")}
                                     </a>
                                 </div>
                             )}
@@ -1598,9 +1622,9 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                                     {specControls}
                                 </>
                             ) : null}
-                            {selectedModel ? <p className="wb-muted-note">{WORKBENCH_SPEC_TIPS[kind]}</p> : null}
+                            {selectedModel ? <p className="wb-muted-note">{studioDisplayText(WORKBENCH_SPEC_TIPS[kind])}</p> : null}
                         </ComposerSection>
-                        <ComposerSection title="生成数量" hint={limitHint ? `${countHint} · ${limitHint}` : countHint}>
+                        <ComposerSection title={translateStudio("studioCopy.s1e3c56a9a4ca")} hint={limitHint ? `${countHint} · ${limitHint}` : countHint}>
                             <CountStepper kind={kind} value={requestedCount} max={batchLimit} onChange={changeCount} />
                         </ComposerSection>
                     </div>
@@ -1696,22 +1720,28 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
             ) : null}
 
             <AppModal
-                title="描述里已有内容"
+                title={translateStudio("studioCopy.s1891c31719a4")}
                 open={Boolean(presetPending)}
                 onCancel={() => setPresetPending(null)}
                 footer={[
                     <Button key="cancel" onClick={() => setPresetPending(null)}>
-                        返回
+                        {translateStudio("studioCopy.s572cf45ba436")}
                     </Button>,
                     <Button key="append" onClick={() => applyPreset("append")}>
-                        追加到末尾
+                        {translateStudio("studioCopy.s8ce66b0fa49c")}
                     </Button>,
                     <Button key="replace" type="primary" onClick={() => applyPreset("replace")}>
-                        替换
+                        {translateStudio("studioCopy.s131b13aa2659")}
                     </Button>,
                 ]}
             >
-                {presetPending ? <p className="wb-modal-copy">将应用“{presetPending.name}”模板。可以替换当前描述，也可以追加到末尾。</p> : null}
+                {presetPending ? (
+                    <p className="wb-modal-copy">
+                        {translateStudio("studioCopy.s0fd1d465a15c")}
+                        {presetPending.name}
+                        {translateStudio("studioCopy.sce5f43daf293")}
+                    </p>
+                ) : null}
             </AppModal>
         </WorkspacePage>
     );

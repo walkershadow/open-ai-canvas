@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Cable, Cloud, Hash, MessageSquareText, PlugZap, RefreshCw, Shapes } from "lucide-react";
 import { Tooltip } from "@/components/ui/base/tooltip";
@@ -14,13 +15,13 @@ type AgentConnectorsBarProps = {
 };
 
 function connectionState(connection: MCPConnection) {
-    if (connection.enabled) return { label: `${connection.allowedTools.length} 个工具可用`, tone: "ready" as const };
-    if (connection.lastTestAt) return { label: "待授权", tone: "pending" as const };
-    return { label: "待检测", tone: "muted" as const };
+    if (connection.enabled) return { label: translateStudio("studioCopy.sd7c7c4b63304", { p0: connection.allowedTools.length }), tone: "ready" as const };
+    if (connection.lastTestAt) return { label: translateStudio("studioCopy.sff930381e0da"), tone: "pending" as const };
+    return { label: translateStudio("studioCopy.sd80109d7decd"), tone: "muted" as const };
 }
 
 function connectionLabel(connection: MCPConnection) {
-    return connection.scope === "platform" ? `${connection.name} · 平台` : connection.name;
+    return connection.scope === "platform" ? translateStudio("studioCopy.s065108ecbbf8", { p0: connection.name }) : connection.name;
 }
 
 function connectorVisual(name: string) {
@@ -45,7 +46,7 @@ function ConnectorItem({ connection, onOpen }: { connection: MCPConnection; onOp
                 data-no-press
                 className={`agent-connector-item is-${state.tone}`}
                 onClick={onOpen}
-                aria-label={`${connectionLabel(connection)}，${state.label}，打开 MCP 连接设置`}
+                aria-label={translateStudio("studioCopy.s7131fdd9e459", { p0: connectionLabel(connection), p1: state.label })}
                 style={{ backgroundColor: visual.color, color: visual.ink }}
             >
                 <Icon className="agent-connector-glyph" aria-hidden="true" />
@@ -68,24 +69,24 @@ export function AgentConnectorsBar({ onOpenMCP }: AgentConnectorsBarProps) {
     const items = connections.data?.items ?? [];
     const loading = Boolean(userId) && connections.isPending;
     return (
-        <div className="agent-connectors" role="group" aria-label="MCP 连接器">
-            <button type="button" className="agent-connectors-heading" onClick={() => onOpenMCP?.("connections")} aria-label="管理连接器">
+        <div className="agent-connectors" role="group" aria-label={translateStudio("studioCopy.s912a8cfb53b5")}>
+            <button type="button" className="agent-connectors-heading" onClick={() => onOpenMCP?.("connections")} aria-label={translateStudio("studioCopy.s67d754a840f3")}>
                 <Cable className="agent-connectors-brand size-4" aria-hidden="true" />
-                <span>连接器</span>
+                <span>{translateStudio("studioCopy.s7587a6fe20a9")}</span>
             </button>
-            <div className="agent-connectors-list thin-scrollbar" aria-label="已安装连接器">
-                {loading ? <span className="agent-connectors-loading" role="status" aria-label="正在读取 MCP 连接器" /> : null}
+            <div className="agent-connectors-list thin-scrollbar" aria-label={translateStudio("studioCopy.s7e78641f1d1c")}>
+                {loading ? <span className="agent-connectors-loading" role="status" aria-label={translateStudio("studioCopy.s1a09f15c9d27")} /> : null}
                 {items.map((connection) => (
                     <ConnectorItem key={connection.id} connection={connection} onOpen={() => onOpenMCP?.("connections")} />
                 ))}
                 {connections.isError ? (
-                    <button type="button" className="agent-connector-action" aria-label="重新读取 MCP 连接器" title="重新读取" onClick={() => void connections.refetch()}>
+                    <button type="button" className="agent-connector-action" aria-label={translateStudio("studioCopy.s06966ee41394")} title={translateStudio("studioCopy.sdf7392cc96be")} onClick={() => void connections.refetch()}>
                         <RefreshCw className="size-3.5" />
                     </button>
                 ) : null}
             </div>
             <button type="button" className="agent-connectors-market" onClick={() => onOpenMCP?.("market")}>
-                <span>浏览插件市场</span>
+                <span>{translateStudio("studioCopy.sb445c87638cf")}</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
             </button>
         </div>

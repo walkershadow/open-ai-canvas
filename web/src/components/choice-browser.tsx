@@ -1,3 +1,4 @@
+import { translate as translateStudio } from "@/i18n";
 import { Input } from "antd";
 import { Search } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
@@ -19,7 +20,7 @@ export function ChoiceBrowser({
     onChange,
     options,
     label,
-    placeholder = "搜索名称、来源或请求路径",
+    placeholder = translateStudio("studioCopy.s55e8f84d9a0e"),
     loading = false,
     error = "",
     disabled = false,
@@ -47,10 +48,20 @@ export function ChoiceBrowser({
 
     return (
         <div className="choice-browser">
-            <Input id={id} {...aria} allowClear aria-label={`搜索${label}`} disabled={unavailable} prefix={<Search className="size-3.5" aria-hidden="true" />} placeholder={placeholder} value={query} onChange={(event) => setQuery(event.target.value)} />
+            <Input
+                id={id}
+                {...aria}
+                allowClear
+                aria-label={translateStudio("studioCopy.s0ad7adce6deb", { p0: label })}
+                disabled={unavailable}
+                prefix={<Search className="size-3.5" aria-hidden="true" />}
+                placeholder={placeholder}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+            />
             {loading || error || !options.length ? (
                 <div className="choice-browser-state" role={error ? "alert" : "status"}>
-                    {loading ? "正在读取可选项…" : error || "暂无可用选项"}
+                    {loading ? translateStudio("studioCopy.sc6a2231d6bf5") : error || translateStudio("studioCopy.sbcba72a0272b")}
                 </div>
             ) : (
                 <div className="choice-browser-panels">
@@ -69,12 +80,12 @@ export function ChoiceBrowser({
                         ))}
                         {!visible.length && (
                             <div className="choice-browser-state" role="status">
-                                没有匹配的选项
+                                {translateStudio("studioCopy.se4a57cc0e60d")}
                             </div>
                         )}
                     </div>
                     <div className="choice-browser-detail" aria-live="polite">
-                        <span>当前选择</span>
+                        <span>{translateStudio("studioCopy.s8d30e0eb426f")}</span>
                         {selected ? (
                             <>
                                 <strong>{selected.label}</strong>
@@ -88,7 +99,7 @@ export function ChoiceBrowser({
                                 </dl>
                             </>
                         ) : (
-                            <p>{value ? `当前配置 ${value} 不在可用目录中，请重新选择。` : "选择左侧选项查看详情"}</p>
+                            <p>{value ? translateStudio("studioCopy.scb01c50b20f7", { p0: value }) : translateStudio("studioCopy.sda4501cea5f4")}</p>
                         )}
                     </div>
                 </div>
