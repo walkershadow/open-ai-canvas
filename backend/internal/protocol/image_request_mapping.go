@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-// StandardImageSizeEncoding identifies transport shape from the actual create
-// endpoint. Plugin IDs and configured capability values are not wire contracts.
+// StandardImageSizeEncoding supplies a fallback for recognized endpoints.
+// Explicit template mappings take precedence over this path-based convention.
 func StandardImageSizeEncoding(create string) string {
 	path := strings.TrimSuffix(strings.SplitN(create, "?", 2)[0], "/")
 	if strings.HasSuffix(path, "/images/generations") || strings.HasSuffix(path, "/images/edits") {
@@ -60,7 +60,8 @@ func completeCommonImageRequest(spec RequestSpec, operation ManifestOperation, r
 	}
 	// A raw adapter call has no saved presets available for conversion. Reject
 	// mismatched shapes instead of sending them under a standard API field.
-	if openAI && strings.Contains(request.AspectRatio, ":") && !manifestDeclaresImageField(operation, "size") || gemini && strings.Contains(request.AspectRatio, "x") && !manifestDeclaresImageField(operation, "generationConfig.imageConfig.aspectRatio") {
+	explicitSize := manifestConsumesImageValue(operation, "request.aspectRatio", "request.imageParameters.size")
+	if !explicitSize && (openAI && strings.Contains(request.AspectRatio, ":") && !manifestDeclaresImageField(operation, "size") || gemini && strings.Contains(request.AspectRatio, "x") && !manifestDeclaresImageField(operation, "generationConfig.imageConfig.aspectRatio")) {
 		return RequestSpec{}, fmt.Errorf("图片参数 size 缺少目标接口的 %s 尺寸转换", encoding)
 	}
 	names := map[string]bool{}
@@ -71,6 +72,16 @@ func completeCommonImageRequest(spec RequestSpec, operation ManifestOperation, r
 		names["size"] = true
 	}
 	for name := range names {
+		if field, common := CommonImageParameter(name); common {
+			path := "request." + field.Binding
+			if name == "transparentBackground" {
+				path = "request.extra.transparentBackground"
+			}
+			if manifestConsumesImageValue(operation, path, "request.imageParameters."+name) {
+				mapped[name] = true
+				continue
+			}
+		}
 		if openAI {
 			switch name {
 			case "imageResolution":

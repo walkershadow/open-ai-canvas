@@ -81,6 +81,37 @@ func TestCommonImageStandardMappingRejectsUnconvertedSize(t *testing.T) {
 	}
 }
 
+func TestCommonImageExplicitRatioMappingOnOpenAIPaths(t *testing.T) {
+	for _, path := range []string{"/v1/images/generations", "/v1/images/edits"} {
+		t.Run(path, func(t *testing.T) {
+			operation := ManifestOperation{Method: "POST", Path: path, ContentType: "application/json", Body: map[string]any{
+				"model":        map[string]any{"$ref": "request.model"},
+				"prompt":       map[string]any{"$ref": "request.prompt"},
+				"aspect_ratio": map[string]any{"$ref": "request.aspectRatio"},
+				"resolution":   map[string]any{"$ref": "request.resolution"},
+				"n":            1,
+				"images":       map[string]any{"$map": map[string]any{"from": map[string]any{"$ref": "request.images"}, "as": "media", "in": map[string]any{"$ref": "media.value"}}},
+			}}
+			a := mappingTestAdapter(operation, CapabilityImage)
+			r := GenerationRequest{Capability: CapabilityImage, Model: "gpt-image-2-count-fd-1", Prompt: "reference portrait", ImageParameters: map[string]any{"size": "1:1", "imageResolution": "1k", "count": 1}, Images: []MediaReference{
+				{URL: "https://example.com/face.png"}, {URL: "https://example.com/clothes.png"}, {URL: "https://example.com/pose.png"},
+			}}
+			spec, err := a.BuildCreate(context.Background(), RequestContext{Request: r})
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := manifestTestBody(t, spec)
+			if body["aspect_ratio"] != "1:1" || body["resolution"] != "1k" || body["size"] != nil || body["n"] != float64(1) {
+				t.Fatalf("explicit mapping changed: %#v", body)
+			}
+			images, ok := body["images"].([]any)
+			if !ok || len(images) != 3 || images[0] != r.Images[0].URL || images[2] != r.Images[2].URL {
+				t.Fatalf("reference images changed: %#v", body["images"])
+			}
+		})
+	}
+}
+
 func TestCommonImageConfigurationOwnsRangesButCannotChangeBindings(t *testing.T) {
 	max := 3.0
 	definitions := []ImageParameter{{Name: "quality", Label: "Quality", Type: "string", Values: []any{"standard"}, Binding: "quality", Models: []string{"other"}}, {Name: "count", Label: "Count", Type: "integer", Max: &max, Binding: "imageCount"}}

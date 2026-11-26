@@ -1,4 +1,5 @@
 import { App, Button, Form, Input, InputNumber, Segmented, Spin, Switch } from "antd";
+import { translate as t } from "@/i18n";
 import { AdminModal } from "@/pages/admin/ui/overlays";
 import { ChevronRight, Copy, Download, GripVertical, ListOrdered, Pencil, Plus, Power, Search, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -390,7 +391,7 @@ export default function ChannelsPage() {
                     onClick: () => toggleChannel(channel),
                 },
                 { key: "edit", label: "编辑 Key", icon: <Pencil className="size-3.5" />, onClick: () => openDrawer(channel) },
-                { key: "sort", label: "模型排序", icon: <ListOrdered className="size-3.5" />, onClick: openSort },
+                { key: "sort", label: t("modelPicker.sort"), icon: <ListOrdered className="size-3.5" />, onClick: openSort },
                 { key: "duplicate", label: "复制", icon: <Copy className="size-3.5" />, disabled: Boolean(duplicatingChannelId), onClick: () => duplicateChannel(channel) },
                 { key: "export", label: "导出", icon: <Download className="size-3.5" />, disabled: transferring, onClick: () => exportChannels(channel) },
                 {

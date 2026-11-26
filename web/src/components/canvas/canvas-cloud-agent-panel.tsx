@@ -1889,6 +1889,7 @@ export const CanvasCloudAgentPanel = memo(function CanvasCloudAgentPanel() {
             } catch {
                 // Preserve the pending approval so the same decision can be retried.
             }
+            void appMessage.error(cause instanceof Error ? cause.message : translateStudio("studioCopy.s901e6c8ddb9d"));
             setMessages((current) => appendAgentError(current, `approval-error-${Date.now()}`, cause, translateStudio("studioCopy.s901e6c8ddb9d")));
         } finally {
             if (approvalRequestRef.current === approvalId) approvalRequestRef.current = null;

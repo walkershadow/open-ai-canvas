@@ -8,6 +8,7 @@
     color: var(--user-ink);
 }
 .commerce-market-head {
+    flex-shrink: 0;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -44,6 +45,8 @@
 }
 .commerce-market-body {
     display: grid;
+    grid-auto-rows: max-content;
+    align-content: start;
     gap: var(--space-5);
     min-height: 0;
     overflow-y: auto;
@@ -165,6 +168,8 @@
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
     gap: var(--space-1);
     max-height: none;
+    /* The modal body owns scrolling; an inner scroll container can collapse its grid row. */
+    overflow: visible;
     margin: calc(var(--space-2) * -1) 0 0;
     padding: var(--space-2);
     border: 0;
@@ -237,6 +242,7 @@
     text-underline-offset: 3px;
 }
 .commerce-market-foot {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;

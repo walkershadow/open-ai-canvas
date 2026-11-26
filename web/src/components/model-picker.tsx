@@ -6,7 +6,7 @@ import { usePopoverAnchorAlign } from "@/hooks/use-popover-anchor-align";
 
 import { imageQualityLabel } from "@/lib/image-quality";
 import { canvasThemes, type CanvasTheme } from "@/lib/canvas-theme";
-import { modelCapabilityConfigFor, videoDurationOptions } from "@/lib/model-capabilities";
+import { modelCapabilityConfigFor } from "@/lib/model-capabilities";
 import { formatPriceRange, modelQuoteDescription, modelQuoteRequest, normalizeTierResolution, priceTierSummaryLabel, priceTiersForCurrentSelection, tokenPriceRuleDescription } from "@/lib/model-pricing";
 import { compatibleModelInGroup, configuredModelDisplayName, modelCompatibilityError, resolveCompatibleModel, type ModelRequirements } from "@/lib/model-selection";
 import { groupModelsForPicker, isDirectSystemModel, modelChannelLabel, type ModelPickerGroup } from "@/lib/model-picker-groups";
@@ -18,6 +18,7 @@ import { useModelCatalogStore } from "@/stores/use-model-catalog-store";
 import { ModelLogo } from "@/components/model-logo";
 import { ModelTags } from "@/components/model-tags";
 import { referenceCapabilityTag } from "@/lib/model-tags";
+import { modelConfigDescription } from "@/lib/model-config-description";
 import { quoteModel, type LogicalModelQuote, type PublicChannelModelAvailability } from "@/services/api/logical-models";
 
 type ModelPickerProps = {
@@ -504,14 +505,12 @@ export function ModelLabel({
     const meta = modelMenuMeta(model, capability);
     const channel = resolveModelChannel(config, model);
     const logicalCost = channel.modelCosts?.find((item) => item.model === modelOptionName(model));
-    const logicalSpec = logicalCost?.logicalCapabilitySpec;
     const videoProfile = capability === "video" ? modelCapabilityConfigFor(config, model).video : undefined;
-    const videoSummary = videoProfile ? [videoProfile.durationSupported === false ? "" : formatDurationSummary(videoProfile), videoProfile.resolutions.map((item) => item.toUpperCase()).join("/")].filter(Boolean).join(" · ") : "";
     // 文本模型同样标出能识别几张图、几个视频；未开启识图 / 视频识别时上限为 0，不出标签。
     const textReferences = capability === "text" ? modelCapabilityConfigFor(config, model).text?.references : undefined;
     const capabilityTag = referenceCapabilityTag(videoProfile?.references ?? textReferences);
     const modelTags = capabilityTag ? [capabilityTag, ...(logicalCost?.tags || [])] : logicalCost?.tags;
-    const capabilitySummary = disabledReason || logicalCost?.description?.trim() || (isDirectSystemModel(config, model) ? "" : logicalSpec ? logicalCapabilitySummary(logicalSpec) : videoProfile ? videoSummary : meta.description);
+    const capabilitySummary = disabledReason || modelConfigDescription(config, model, capability);
     return (
         <span className="flex w-full min-w-0 items-center gap-2 overflow-hidden py-0">
             <span className="canvas-model-picker-option-logo grid size-6 shrink-0 place-items-center">
@@ -535,7 +534,7 @@ export function ModelLabel({
                     </span>
                     <ModelAvailabilityBadge availability={modelAvailability(config, model)} available={logicalCost?.available ?? true} showAvailability={channel.scope === "system"} />
                 </span>
-                <span className={cn("canvas-model-picker-description mt-1 block", showDescription && "is-visible")} style={{ color: theme.node.muted }}>
+                <span title={capabilitySummary} className={cn("canvas-model-picker-description mt-1 block", showDescription && "is-visible")} style={{ color: theme.node.muted }}>
                     {capabilitySummary}
                 </span>
                 <ModelTags tags={modelTags} />
@@ -547,66 +546,6 @@ export function ModelLabel({
             ) : null}
         </span>
     );
-}
-
-function logicalCapabilitySummary(spec: NonNullable<NonNullable<AiConfig["channels"][number]["modelCosts"]>[number]["logicalCapabilitySpec"]>) {
-    const operationLabels: Record<string, string> = {
-        text_to_video: translateStudio("studioCopy.s0ea604fc4a26"),
-        image_to_video: translateStudio("studioCopy.s840231c9f408"),
-        reference_to_video: translateStudio("studioCopy.s885f1a3a47c7"),
-        audio_to_video: translateStudio("studioCopy.sce8c82b6b325"),
-        extend: translateStudio("studioCopy.s6042c5e9e4e0"),
-        inpaint: translateStudio("studioCopy.sa8785a41828d"),
-        replace_element: translateStudio("studioCopy.s4189fcea4294"),
-        camera_motion: translateStudio("studioCopy.sd3b5668bea7a"),
-        style_transfer: translateStudio("studioCopy.s1eb36e02abf9"),
-    };
-    const inputLabels: Record<string, { label: string; unit: string }> = {
-        image: { label: spec.capability === "text" ? translateStudio("studioCopy.sce1ca0a2d377") : translateStudio("studioCopy.s0b04d17d6729"), unit: translateStudio("studioCopy.sf56a049fcc23") },
-        video: { label: spec.capability === "text" ? translateStudio("studioCopy.s2c7cdc65109a") : translateStudio("studioCopy.s6ae00de796e0"), unit: translateStudio("studioCopy.s3a116815bc9d") },
-        audio: { label: translateStudio("studioCopy.s244b7fda3072"), unit: translateStudio("studioCopy.s3a116815bc9d") },
-        mask: { label: translateStudio("studioCopy.se7c802f4a183"), unit: translateStudio("studioCopy.sf56a049fcc23") },
-    };
-    const optionLabels: Record<string, string> = {
-        size: translateStudio("studioCopy.s5c6d39030a4a"),
-        aspectRatio: translateStudio("studioCopy.s5c6d39030a4a"),
-        quality: translateStudio("studioCopy.sfd5c73a0f56d"),
-        count: translateStudio("studioCopy.sf7cef5f3b8b5"),
-        videoSeconds: translateStudio("studioCopy.s271665640dc3"),
-        duration: translateStudio("studioCopy.s271665640dc3"),
-        vquality: translateStudio("studioCopy.s248a33b7b353"),
-        resolution: translateStudio("studioCopy.s248a33b7b353"),
-        audioVoice: translateStudio("studioCopy.s6ab9d2bde92c"),
-        audioFormat: translateStudio("studioCopy.s13d2e4730757"),
-        audioSpeed: translateStudio("studioCopy.scd97a36868f3"),
-    };
-    const values: string[] = [];
-    values.push(...(spec.operations || []).map((operation) => operationLabels[operation] || operation));
-    for (const [name, constraint] of Object.entries(spec.inputs || {})) {
-        if (constraint.max <= 0) continue;
-        const definition = inputLabels[name];
-        if (!definition) continue;
-        values.push(spec.capability === "text" ? translateStudio("studioCopy.s76ac2b85e6cb", { p0: definition.label }) : translateStudio("studioCopy.sf8bc0644f5f3", { p0: definition.label, p1: constraint.max, p2: definition.unit }));
-    }
-    for (const [name, constraint] of Object.entries(spec.options || {})) {
-        const label = optionLabels[name];
-        if (!label) continue;
-        if (constraint.values?.length) values.push(`${label} ${constraint.values.map(publicScalarLabel).join("/")}`);
-        else if (constraint.min !== undefined && constraint.max !== undefined) values.push(`${label} ${constraint.min}-${constraint.max}`);
-    }
-    return values.slice(0, 2).join(" · ") || translateStudio("studioCopy.sed5380906ee2");
-}
-
-function publicScalarLabel(value: unknown) {
-    if (value === true) return translateStudio("studioCopy.sd93373f81363");
-    if (value === false) return translateStudio("studioCopy.s3fd47edce45b");
-    return String(value);
-}
-
-function formatDurationSummary(profile: NonNullable<ReturnType<typeof modelCapabilityConfigFor>["video"]>) {
-    const values = videoDurationOptions(profile);
-    if (profile.duration.selection === "enum") return values.map((item) => `${item}s`).join("/");
-    return `${profile.duration.min || values[0]}-${profile.duration.max || values[values.length - 1]}s`;
 }
 
 type ModelMenuPrice = { kind: "tiers"; label: string; compactLabel: string; title: string } | { kind: "estimate"; label?: string; title?: string } | { kind: "fixed"; value: number; unit: string };

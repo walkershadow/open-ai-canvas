@@ -14,6 +14,7 @@ import { personalAppearanceMessages } from "./personal-appearance-messages";
 import { personalAvatarMessages } from "./personal-avatar-messages";
 import { studioMessages } from "./studio-messages";
 import { studioCopy } from "./studio-copy";
+import { modelPickerMessages } from "./model-picker-messages";
 
 const CORE_CATALOGS: Record<AppLocale, object> = { "zh-CN": zhCN, "en-US": enUS, "fr-FR": frFR, "de-DE": deDE, "ja-JP": jaJP, "ko-KR": koKR };
 
@@ -27,6 +28,7 @@ function buildResources(): Resource {
                     ...CORE_CATALOGS[code],
                     studio: code === "zh-CN" ? studioMessages["zh-CN"] : studioMessages["en-US"],
                     studioCopy: code === "zh-CN" ? studioCopy["zh-CN"] : studioCopy["en-US"],
+                    modelPicker: code === "zh-CN" ? modelPickerMessages["zh-CN"] : modelPickerMessages["en-US"],
                     personalAppearance: personalAppearanceMessages[code],
                     personalAvatar: personalAvatarMessages[code],
                     ...Object.fromEntries(Object.entries(AREA_CATALOGS).map(([area, catalog]) => [area, catalog[code]])),
