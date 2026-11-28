@@ -7,6 +7,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -15,7 +16,8 @@ import (
 )
 
 func RegisterExternalImageRoutes(r *gin.RouterGroup, svc *service.Service) {
-	r.POST("/images/generations", RequireExternalAPI(svc, "tasks:write"), externalImageGeneration(svc, 100*time.Second))
+	r.POST("/images/generations", RequireExternalAPI(svc, "tasks:write"), externalImageSubmission(svc, 100*time.Second, false))
+	r.POST("/images/edits", RequireExternalAPI(svc, "tasks:write"), externalImageSubmission(svc, 100*time.Second, true))
 	r.GET("/images/requests/:id", RequireExternalAPI(svc, "tasks:read"), func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(c.Request.Context(), 100*time.Second)
 		defer cancel()
@@ -29,7 +31,7 @@ func RegisterExternalImageRoutes(r *gin.RouterGroup, svc *service.Service) {
 	})
 }
 
-func externalImageGeneration(svc *service.Service, budget time.Duration) gin.HandlerFunc {
+func externalImageSubmission(svc *service.Service, budget time.Duration, edit bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ctx, cancel := context.WithTimeout(c.Request.Context(), budget)
 		defer cancel()
@@ -45,21 +47,39 @@ func externalImageGeneration(svc *service.Service, budget time.Duration) gin.Han
 			return
 		}
 		contentType, _, err := mime.ParseMediaType(c.GetHeader("Content-Type"))
-		if err != nil || contentType != "application/json" {
-			failExternal(c, service.BadAuthRequest("use application/json"))
+		if err != nil || (!edit && contentType != "application/json") || (edit && contentType != "multipart/form-data") {
+			message := "use application/json"
+			if edit {
+				message = "image edits require multipart/form-data"
+			}
+			failExternal(c, service.BadAuthRequest(message))
 			return
 		}
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
-		var req service.ExternalImageRequest
-		decoder := json.NewDecoder(c.Request.Body)
-		if decoder.Decode(&req.Fields) != nil || req.Fields == nil {
-			failExternal(c, service.BadAuthRequest("invalid JSON object"))
-			return
-		}
-		var extra any
-		if decoder.Decode(&extra) != io.EOF {
-			failExternal(c, service.BadAuthRequest("expected one JSON object"))
-			return
+		req := service.ExternalImageRequest{Edit: edit}
+		if edit {
+			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 32<<20)
+			if err = c.Request.ParseMultipartForm(2 << 20); err != nil {
+				failExternal(c, service.BadAuthRequest("invalid or oversized multipart body"))
+				return
+			}
+			defer c.Request.MultipartForm.RemoveAll()
+			req, err = externalImageEditForm(c)
+			if err != nil {
+				failExternal(c, err)
+				return
+			}
+		} else {
+			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
+			decoder := json.NewDecoder(c.Request.Body)
+			if decoder.Decode(&req.Fields) != nil || req.Fields == nil {
+				failExternal(c, service.BadAuthRequest("invalid JSON object"))
+				return
+			}
+			var extra any
+			if decoder.Decode(&extra) != io.EOF {
+				failExternal(c, service.BadAuthRequest("expected one JSON object"))
+				return
+			}
 		}
 		var idem *string
 		if values, ok := c.Request.Header["Idempotency-Key"]; ok {
@@ -95,6 +115,42 @@ func externalImageGeneration(svc *service.Service, budget time.Duration) gin.Han
 		}
 		externalImageJSON(c, result)
 	}
+}
+
+func externalImageEditForm(c *gin.Context) (service.ExternalImageRequest, error) {
+	form := c.Request.MultipartForm
+	req := service.ExternalImageRequest{Edit: true, Fields: map[string]json.RawMessage{}, Images: form.File["image"]}
+	if len(form.File["image[]"]) > 0 {
+		if len(req.Images) > 0 {
+			return req, service.BadAuthRequest("use either image or image[], not both")
+		}
+		req.Images = form.File["image[]"]
+	}
+	if len(form.File["mask"]) > 1 || len(form.Value["mask"]) > 0 {
+		return req, service.BadAuthRequest("mask must be one uploaded file")
+	}
+	if len(form.File["mask"]) == 1 {
+		req.Mask = form.File["mask"][0]
+	}
+	for name, values := range form.Value {
+		if len(values) != 1 {
+			switch name {
+			case "model", "prompt", "n", "size", "quality", "background", "response_format", "output_format", "output_compression", "resolution":
+				return req, service.BadAuthRequest("duplicate field: " + name)
+			}
+			continue
+		}
+		if name == "n" {
+			count, err := strconv.Atoi(values[0])
+			if err != nil {
+				return req, service.BadAuthRequest("n must be an integer")
+			}
+			req.Fields[name], _ = json.Marshal(count)
+		} else {
+			req.Fields[name], _ = json.Marshal(values[0])
+		}
+	}
+	return req, nil
 }
 
 func externalImageJSON(c *gin.Context, result *service.ExternalImages) {

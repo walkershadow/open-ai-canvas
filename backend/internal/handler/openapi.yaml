@@ -90,12 +90,61 @@ paths:
         "502": { $ref: "#/components/responses/ExternalError" }
         "504":
           description: image_wait_timeout；error 带 request_id、task_id、recovery_url。按任务 ID 查询，或用相同幂等键和原生成参数重试，不能换键重新生成。
+  /v1/images/edits:
+    servers: [{ url: / }]
+    post:
+      tags: [integration]
+      summary: OpenAI 风格同步参考图编辑
+      description: Bearer tasks:write。multipart 上传 image 或 image[]，支持按模型限制的单图/多图和 PNG mask。总正文最多 32 MiB；蒙版最多 4 MiB且尺寸须与第一张源图一致。未知字段及未知文件字段忽略，支持参数强校验。使用 image.edit 幂等命名空间；摘要包含有序图片内容 SHA-256、蒙版内容及是否有蒙版，不含文件名。与同步生图共享每账号每分钟 60 次限流、100 秒等待、任务/账务与自有资源交付。
+      security: [{ externalBearer: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/paths/~1v1~1images~1generations/post/requestBody/content/application~1json/schema"
+                - type: object
+                  oneOf:
+                    - required: [image]
+                    - required: ["image[]"]
+                  properties:
+                    image: { type: string, format: binary, description: "源图 PNG/JPEG/WebP；至少一张源图，image 与 image[] 不可同时使用" }
+                    image[]:
+                      type: array
+                      minItems: 1
+                      maxItems: 16
+                      items: { type: string, format: binary }
+                      description: 多图源图，按上传顺序；最多 16 张且不超过模型限制
+                    mask: { type: string, format: binary, description: 可选 PNG 蒙版，模型须支持蒙版编辑 }
+      responses:
+        "200":
+          description: 与同步生图相同的 OpenAI 图片响应和任务关联头
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExternalImages" }
+        "400": { $ref: "#/components/responses/ExternalError" }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "409": { $ref: "#/components/responses/ExternalError" }
+        "429": { $ref: "#/components/responses/ExternalError" }
+        "502": { $ref: "#/components/responses/ExternalError" }
+        "504":
+          description: 超时不取消任务或退款；按 recovery_url 查询，或用原幂等键和相同图片内容/生成参数重试
+  /api/v1/images/edits:
+    $ref: "#/paths/~1v1~1images~1edits"
+  /api/openai/v1/images/edits:
+    $ref: "#/paths/~1v1~1images~1edits"
   /v1/images/requests/{id}:
     servers: [{ url: / }]
     get:
       tags: [integration]
       summary: 图片结果恢复查询（平台扩展）
-      description: tasks:read；仅原 API Key。未就绪返回 409 image_not_ready；生成失败 502；成功返回与同步生图相同的资源响应。不调用上游、不新建任务或扣费。
+      description: tasks:read；仅原 API Key，可查询 image.create 与 image.edit 的任务。未就绪返回 409 image_not_ready；生成失败 502；成功返回与同步生图相同的资源响应。不调用上游、不新建任务或扣费。
       security: [{ externalBearer: [] }]
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }

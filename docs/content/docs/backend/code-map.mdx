@@ -9,8 +9,8 @@ description: 从产品功能快速定位主要代码入口
 
 - `handler/external_video.go`：标准 `/v1/videos` 和两个旧核心前缀的请求解析、薄 DTO 转换、Bearer 权限及内容交付。`cmd/server/main.go` 挂根路径，`handler/api.go` 挂 `/api` 别名，Nginx/Vite 代理标准前缀。
 - `app/external_video_input.go`：仅提取支持字段，按本站模型归一规格/参考，复用资源导入与能力校验。`app/external_video.go` / `app/external_image.go` 共用 `app/external_generation.go` 的 `CreateTask.creationPrepare` 和 `SubmitExternalTask` 原子提交，不另建计费流程。
-- `handler/external_image.go`：OpenAI 同步生图 JSON、100 秒等待与结果恢复。`app/external_image.go`：模型参数归一、持久任务等待、所有权/完整产物校验及自有资源 URL/Base64 交付；`storage.GetOriginObjectRangeContext` 让对象读取遵守请求取消。
-- `repository.ExternalVideoRequestForTask` 限当前账号的 video.create 记录；查询只取自有 ready 视频，下载复用 `PrepareResourceDelivery`。新代码不改 Schema。
+- `handler/external_image.go`：OpenAI 同步生图 JSON、编辑 multipart、100 秒等待与结果恢复。`app/external_image.go`：模型参数归一、持久任务等待、所有权/完整产物校验及自有资源 URL/Base64 交付；`app/external_image_edit.go` 验证源图/蒙版、计算内容摘要并复用资源上传。`storage.GetOriginObjectRangeContext` 让对象读取遵守请求取消。
+- `repository.ExternalRequestForTask` 限当前账号、任务 ID 和明确的 operation 集合（视频为 video.create，图片为 image.create/image.edit）；下载复用原资源交付。新代码不改 Schema。
 
 ## 钱包分项和受限策略
 

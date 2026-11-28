@@ -90,7 +90,28 @@ description: 信封、错误码与 OpenAPI
 
 建议始终发送 `Idempotency-Key`（1–128 位无空白可打印 ASCII）。超时后使用原 Key、原幂等键和相同生成参数重试；额外未知字段不影响指纹。没有幂等键的 POST 每次都是新任务，不可通过再次 POST 恢复。
 
-`GET /v1/images/requests/:id?response_format=url` 是平台恢复扩展（另有上述两个 `/api` 前缀别名），要求原 API Key 的 `tasks:read`。成功返回同样的图片响应，未完成/资源未保存/订单不确定时返回 409 `image_not_ready`，确认失败返回 502，不存在或不属于原 Key 返回 404；只查询持久任务和资源，不生成、不预留费用。需要完整任务状态时，可继续使用 `GET /api/external/requests/image.create` 携带原幂等键。图片编辑和文本接口尚未在本阶段实现。
+`GET /v1/images/requests/:id?response_format=url` 是平台恢复扩展（另有上述两个 `/api` 前缀别名），要求原 API Key 的 `tasks:read`，支持生图和编辑任务。成功返回同样的图片响应，未完成/资源未保存/订单不确定时返回 409 `image_not_ready`，确认失败返回 502，不存在或不属于原 Key 返回 404；只查询持久任务和资源，不生成、不预留费用。需要完整任务状态时，可继续使用 `GET /api/external/requests/image.create` 或 `/api/external/requests/image.edit` 携带原幂等键。文本接口尚未实现。
+
+### 参考图编辑（P3.2）
+
+`POST /v1/images/edits`（另有 `/api/v1/images/edits`、`/api/openai/v1/images/edits`）使用 `multipart/form-data`，要求 `tasks:write`。字段 `model`、`prompt`、`n`、规格和交付格式沿用同步生图；不要求客户端指定渠道或供应商密钥。
+
+- 必须上传至少一张 PNG/JPEG/WebP 源图，字段为 `image` 或 `image[]`；两种字段不能混用。同字段多文件按上传顺序处理，最多 16 张且不得超过模型允许数量。按实际文件内容验证格式，不信任文件扩展名或客户端 MIME。
+- 可选 `mask` 为单个 PNG 文件，最多 4 MiB，尺寸须与第一张源图一致；只允许已启用蒙版能力的模型。蒙版透明区域的编辑含义沿用模型协议，不把蒙版转换为另一种生成能力。
+- 总 multipart 正文最多 32 MiB；单张源图受模型 `MaxImageBytes` 与平台 32 MiB 上限共同约束。未知普通字段、未知文件字段忽略，不导入资源、不参与指纹；重复核心标量、混用源图字段或非法已支持参数返回 400。
+- 先做文件/模型能力校验，再复用资源上传和任务准入。源图/蒙版保存为当前用户资源引用，计费按既有 `image_to_image` 规格；不新增账本或编辑专用任务类型。任务准入失败前已成功上传的素材沿用既有资源保留规则，不主动删除可能被其他任务引用的文件。
+- `image.edit` 与 `image.create` 使用不同幂等命名空间。摘要含有序源图文件内容 SHA-256、是否有蒙版和蒙版内容；文件名、multipart boundary、未知字段和 `response_format` 不影响生成身份。相同图片内容换文件名重试不会再次预留费用；换图、换顺序或换蒙版使用同键返回 409。
+- 与生图共用每账号每分钟 60 次提交限制、100 秒等待和自有资源 URL/Base64 响应；超时/断线不会重新下单。恢复可以用原幂等键重传相同图片，或直接按返回的任务 ID 查询，无需重新上传。
+
+```bash
+curl "$API_BASE/v1/images/edits" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Idempotency-Key: edit-example-1" \
+  -F "model=本站渠道模型公开ID" \
+  -F "prompt=保留人物，改为海边背景" \
+  -F "image[]=@source.png" \
+  -F "response_format=url"
+```
 
 ## 团队空间
 

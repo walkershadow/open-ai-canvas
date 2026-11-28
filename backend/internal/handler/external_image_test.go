@@ -1,8 +1,12 @@
 package handler
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"image"
+	"image/png"
+	"mime/multipart"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -48,7 +52,8 @@ func TestExternalImageHTTPSynchronousAndRecovery(t *testing.T) {
 	svc := service.New(repository.New(db), dir) // Never start worker or call a paid provider.
 	t.Cleanup(func() { svc.Close(); sqlDB, _ := db.DB(); _ = sqlDB.Close() })
 	router := gin.New()
-	router.POST("/v1/images/generations", RequireExternalAPI(svc, "tasks:write"), externalImageGeneration(svc, 2*time.Second))
+	router.POST("/v1/images/generations", RequireExternalAPI(svc, "tasks:write"), externalImageSubmission(svc, 2*time.Second, false))
+	router.POST("/v1/images/edits", RequireExternalAPI(svc, "tasks:write"), externalImageSubmission(svc, 2*time.Second, true))
 	RegisterExternalImageRoutes(router.Group("/api/v1"), svc)
 	RegisterExternalImageRoutes(router.Group("/api/openai/v1"), svc)
 	key, err := svc.CreateExternalAPIKey(context.Background(), "user", service.CreateExternalAPIKeyRequest{Name: "images", Scopes: []string{"tasks:write", "tasks:read"}})
@@ -149,6 +154,74 @@ func TestExternalImageHTTPSynchronousAndRecovery(t *testing.T) {
 	for _, path := range []string{"/api/v1/images/generations", "/api/openai/v1/images/generations"} {
 		if !storageReadOnlyExempt("POST", path) {
 			t.Fatalf("cookie guard intercepts key owner: %s", path)
+		}
+	}
+	var source bytes.Buffer
+	if err = png.Encode(&source, image.NewNRGBA(image.Rect(0, 0, 2, 2))); err != nil {
+		t.Fatal(err)
+	}
+	edit := func(path, imageField string, mixed bool) *httptest.ResponseRecorder {
+		var body bytes.Buffer
+		writer := multipart.NewWriter(&body)
+		for name, value := range map[string]string{"model": "image-cm", "prompt": "Edit the source", "n": "1", "unknown": "ignored"} {
+			if err := writer.WriteField(name, value); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if imageField != "" {
+			part, err := writer.CreateFormFile(imageField, "source.png")
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, _ = part.Write(source.Bytes())
+		}
+		if mixed {
+			part, err := writer.CreateFormFile("image[]", "source2.png")
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, _ = part.Write(source.Bytes())
+		}
+		part, err := writer.CreateFormFile("unused-file", "ignored.txt")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _ = part.Write([]byte("ignored"))
+		_ = writer.Close()
+		req := httptest.NewRequest("POST", path, &body)
+		req.Header.Set("Content-Type", writer.FormDataContentType())
+		req.Header.Set("Authorization", "Bearer "+key.Secret)
+		req.Header.Set("Idempotency-Key", "sync-test")
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, req)
+		return response
+	}
+	if bad := edit("/v1/images/edits", "", false); bad.Code != 400 {
+		t.Fatalf("missing source %d %s", bad.Code, bad.Body.String())
+	}
+	if bad := edit("/v1/images/edits", "image", true); bad.Code != 400 {
+		t.Fatalf("ambiguous sources %d", bad.Code)
+	}
+	accepted := edit("/v1/images/edits", "image", false)
+	if accepted.Code != 504 || accepted.Header().Get("X-Task-ID") == "" {
+		t.Fatalf("edit submission %d %s", accepted.Code, accepted.Body.String())
+	}
+	editID := accepted.Header().Get("X-Task-ID")
+	if editID == taskID {
+		t.Fatal("edit reused generation task")
+	}
+	if err = db.Model(&model.Task{}).Where("id = ?", editID).Updates(map[string]any{"status": model.TaskStatusSucceeded, "result_json": `{"images":[{"resourceId":"output"}]}`}).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/v1/images/edits", "/api/v1/images/edits", "/api/openai/v1/images/edits"} {
+		replayed := edit(path, "image[]", false)
+		if replayed.Code != 200 || replayed.Header().Get("X-Task-ID") != editID {
+			t.Fatalf("edit alias %s %d %s", path, replayed.Code, replayed.Body.String())
+		}
+	}
+	for _, path := range []string{"/api/v1/images/edits", "/api/openai/v1/images/edits"} {
+		if !storageReadOnlyExempt("POST", path) {
+			t.Fatalf("cookie guard intercepts edits %s", path)
 		}
 	}
 }

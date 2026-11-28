@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"mime/multipart"
 	"strconv"
 	"strings"
 	"time"
@@ -17,7 +18,12 @@ import (
 	"yingce/backend/internal/storage"
 )
 
-type ExternalImageRequest struct{ Fields map[string]json.RawMessage }
+type ExternalImageRequest struct {
+	Fields map[string]json.RawMessage
+	Edit   bool
+	Images []*multipart.FileHeader
+	Mask   *multipart.FileHeader
+}
 type ExternalImageData struct {
 	URL     string `json:"url,omitempty"`
 	B64JSON string `json:"b64_json,omitempty"`
@@ -58,6 +64,17 @@ func (s *Service) CreateExternalImage(ctx context.Context, p *ExternalAPIPrincip
 	}
 	if cm.Capability != "image" || profile == nil || profile.Image == nil {
 		return nil, "", BadAuthRequest("model must support image generation")
+	}
+	operation, taskOperation := "image.create", "text_to_image"
+	var references []externalImageReference
+	if req.Edit {
+		operation, taskOperation = "image.edit", "image_to_image"
+		references, err = normalizeExternalImageReferences(ctx, req, profile.Image)
+		if err != nil {
+			return nil, "", err
+		}
+	} else if len(req.Images) > 0 || req.Mask != nil {
+		return nil, "", BadAuthRequest("references require the image edits endpoint")
 	}
 	count := 1
 	if raw, ok := req.Fields["n"]; ok {
@@ -115,12 +132,42 @@ func (s *Service) CreateExternalImage(ctx context.Context, p *ExternalAPIPrincip
 		return nil, "", err
 	}
 	input := map[string]any{"mode": "image", "prompt": strings.TrimSpace(prompt), "config": map[string]any{"channelId": cm.ChannelID, "model": cm.ModelKey, "count": strconv.Itoa(count), "imageParameters": values}, "externalImageCount": count}
-	effective := ExternalEffectiveInput{Model: modelID, Prompt: strings.TrimSpace(prompt), Parameters: map[string]any{"operation": "text_to_image", "n": count, "imageParameters": values}}
-	receipt, err := s.submitExternalGeneration(ctx, p, "image.create", idem, effective, func() (CreateTaskRequest, error) {
+	effective := ExternalEffectiveInput{Model: modelID, Prompt: strings.TrimSpace(prompt), Parameters: map[string]any{"operation": taskOperation, "n": count, "imageParameters": values}}
+	if req.Edit {
+		effective.Parameters["mask"] = req.Mask != nil
+		for _, ref := range references {
+			effective.References = append(effective.References, ExternalInputReference{SHA256: ref.hash})
+		}
+	}
+	receipt, err := s.submitExternalGeneration(ctx, p, operation, idem, effective, func() (CreateTaskRequest, error) {
 		if err := s.RequireStorageWritable(p.UserID); err != nil {
 			return CreateTaskRequest{}, err
 		}
-		return CreateTaskRequest{Type: "canvas_image", Operation: "text_to_image", Prompt: effective.Prompt, Model: modelID, Input: input}, nil
+		if req.Edit {
+			// Admit the actual reference counts before importing files. Resource
+			// identities are filled by the existing upload path before CreateTask.
+			imageInputs := []any{}
+			for _, ref := range references {
+				metadata := map[string]any{"width": ref.width, "height": ref.height, "bytes": ref.file.Size}
+				if ref.mask {
+					input["mask"] = metadata
+				} else {
+					imageInputs = append(imageInputs, metadata)
+				}
+			}
+			input["referenceImages"] = imageInputs
+			access, err := s.userGroupAccess(p.UserID)
+			if err != nil {
+				return CreateTaskRequest{}, err
+			}
+			if _, err = s.resolveSystemChannelModelSelection(access, input, "canvas_image", taskOperation); err != nil {
+				return CreateTaskRequest{}, err
+			}
+			if err = s.importExternalImageReferences(ctx, p.UserID, input, references); err != nil {
+				return CreateTaskRequest{}, err
+			}
+		}
+		return CreateTaskRequest{Type: "canvas_image", Operation: taskOperation, Prompt: effective.Prompt, Model: modelID, Input: input}, nil
 	})
 	return receipt, format, err
 }
@@ -149,7 +196,7 @@ func (s *Service) externalImages(ctx context.Context, p *ExternalAPIPrincipal, t
 		if err := externalapi.New(s.repo.WithContext(ctx)).RequireScope(p, scope); err != nil {
 			return nil, err
 		}
-		receipt, err := s.repo.WithContext(ctx).ExternalRequestForTask(p.UserID, taskID, "image.create")
+		receipt, err := s.repo.WithContext(ctx).ExternalRequestForTask(p.UserID, taskID, "image.create", "image.edit")
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, NotFound("image request not found")
 		}

@@ -23,6 +23,8 @@ var storageReadOnlyExemptPrefixes = []string{
 }
 
 var storageReadOnlyExemptRoutes = map[string]struct{}{
+	"/v1/images/edits":        {},
+	"/openai/v1/images/edits": {},
 	// Bearer generation admission checks the key owner's storage state in app.
 	"/v1/images/generations":          {},
 	"/openai/v1/images/generations":   {},
