@@ -5,7 +5,7 @@ description: 新站用户发起、签名站间适配、原子入账和再次迁�
 
 # 双站 USD 余额迁移（P5 新站侧）
 
-本页描述已实现的新站合同，**不是已上线的双站迁移**。海外版会话只读核对 `6d474521` 后确认源站尚无 authorize/exchange/reserve/status/commit/release、hold 或累计转出结构。新站默认关闭入口，旧站实现、协议交叉验收、密钥和白名单齐全前不得开启。不改 Workbench，不启用每日赠送，不做付费测试。
+本页描述已实现的新站合同，**不是已上线的双站迁移**。海外版会话已按合同推进源站 authorize/exchange/reserve/status/commit/release、hold 与累计转出实现；具体完成和验收证据见下方对齐记录。新站默认关闭入口，双方实现、协议交叉验收、密钥和白名单齐全前不得开启。本会话不修改 Workbench；源站由海外版会话负责，不启用每日赠送，不做付费测试。
 
 ## 用户和管理员入口
 
@@ -41,9 +41,9 @@ Schema 113 新增迁移记录和授权/绑定记录，复用原 CreditAccount �
 
 状态：awaiting_authorization → authorized → destination_credited → completed。入账前取消进入 cancelled，源站肯定释放后进入 released；尚未交换身份的取消可直接 released。已入账不可取消，必须继续 commit。零余额不入账、不消耗成功次数，可取消原单后重试；未知 reserve 结果仍保留原单。源站返回 committed 而目标尚未入账属于状态矛盾，不自动补款。
 
-失败不改写已知资金状态：destination_credited 表示新站确实入账、源站确认待恢复；cancelled 表示禁止再入账、源站释放尚待确认。completed 只表示资金转移完成，独立 syncStatus 为 pending/deferred/succeeded/failed；同步未成功不展示成已同步，不回滚新站金额。当前提供用户恢复入口，后台定时对账调度尚待接入，不会自动发起新的用户迁移。
+失败不改写已知资金状态：destination_credited 表示新站确实入账、源站确认待恢复；cancelled 表示禁止再入账、源站释放尚待确认。completed 只表示资金转移完成，独立 syncStatus 为 pending/deferred/succeeded/failed；同步未成功不展示成已同步，不回滚新站金额。released 若同步尚未成功，也可恢复原单：重放 release 时继续提供原 cancelled 证明，空 snapshot_hash/ledger_id，不改为 commit，不产生入账；succeeded 后停止释放重试。当前提供用户恢复入口，后台定时对账调度尚待接入，不会自动发起新的用户迁移。
 
-## 源站适配合同（旧站待实现）
+## 源站适配合同（海外版会话实施）
 
 新站作为协调器主动调用以下源站端点，不开放可由浏览器直接提交快照的 credit 接口。P0 的目标 credit/cancel 在新站应用/仓储事务内实现；取消及入账证明通过下述服务身份签名请求传给源站。
 
@@ -56,7 +56,7 @@ Schema 113 新增迁移记录和授权/绑定记录，复用原 CreditAccount �
 - POST `/:id/commit` 或 `/:id/release`：接收 migration_id、destination_user_id、status、snapshot_hash、ledger_id。服务签名证明目标持久结果，旧站必须校验身份/快照及允许的目标状态；commit 仅接受 destination_credited/completed，release 仅接受 cancelled。不能凭超时或未签名 404 释放。返回 committed/released、snapshot_hash（commit 必须匹配）和 sync_status。未曾 reserve 的合法取消也应返回肯定的 released。
 - 源站 release 必须写入持久 released 墓碑并与 reserve 原子互斥，包括未曾 reserve 的取消，防止延迟 reserve 再锁钱；committed 不得 release。取消墓碑标识即 migration_id + destination_user_id + status=cancelled；新站未入账时 snapshot_hash、ledger_id 传空字符串，不是 null/省略，不要求提供不存在的入账流水。源站如已有 hold，以自身原快照释放，不能从空字段推导金额。commit 是 hold 转为累计已转出，不能再扣一次可用额；release 只恢复 hold。
 
-所有成功源站响应为 HTTP 200 的直接 JSON，无业务信封；错误、404 也要签名。源站响应最大 64 KiB。旧站不能返回上游 new-api 余额来替代本地 paid quota。源站 hold/commit/release 和原同步队列仍由海外版会话实施，当前适配仅经本地 TLS 模拟验收。
+所有成功源站响应为 HTTP 200 的直接 JSON，无业务信封；可识别服务身份的错误、404 也要签名。未知 key/站点等无法确定签名密钥的身份拒绝可返回无签名 401，新站拒绝继续，不将它解释为未 reserve。源站响应最大 64 KiB。旧站不能返回上游 new-api 余额来替代本地 paid quota。源站 hold/commit/release 和原同步队列仍由海外版会话实施，当前适配仅经本地 TLS 模拟验收。
 
 ### 签名和快照
 
@@ -68,8 +68,61 @@ HMAC-SHA256 输入为以下十段按换行连接（无末尾换行）：`1`、pu
 
 snapshot 为下列固定顺序的结构，Go `encoding/json.Marshal` 的无空白 UTF-8 序列化（包括其 HTML/Unicode 转义）取 SHA-256 得到 snapshot_hash：contract_version、migration_id、source_site、source_user_id、destination_site、destination_user_id、binding_id、currency、paid_quota、quota_to_microcredits、target_microcredits、authorization_version、source_revision、source_receipt。金额、比例是字符串，authorization_version 是整数；contract_version=`1`、currency=`USD`、quota_to_microcredits=`200`。source_revision 和 source_receipt 是持久来源凭证标识，不能随重试变更。旧站须用共同测试向量核对序列化后再启用。
 
+## 共用向量与无付费联调方案
+
+### 当前对齐记录
+
+源站实现已由海外版会话提交 `18a356423dc1c2a7d5e38b6c9cea90dc938a4e51`，入口为 `src/lib/balance-migration/{protocol,http,service,paid}.ts`。路径、snake_case 字段、直接 JSON 响应、取消的空证明字段，以及源站 `reserved/committed/released` 状态已与新站只读核对；双方实际 Go/TypeScript 实现均通过同一固定向量。源站 authorization_version 接受非负 int32，新站从 1 开始递增，不能向源站发送超出其范围的授权版本。签名/序列化算法核对不等于两个真实服务已联调，也不表示已部署。
+
+海外版会话报告：6 项隔离 PostgreSQL 专项、补充边界测试、原有 144 项单元测试、TypeScript 检查及新增迁移 SQL 的临时 schema 验证通过。新站在同一本机临时实例的独立随机 schema 完成 12 路同单入账测试，余额只加一次、仅一条流水；测试后 schema 清理，源站会话也已清理临时容器。没有真实渠道调用、部署或付费测试。
+
+配置分工：新站仍使用 `CANVAS_BALANCE_MIGRATION_*`，源站使用 `WB_MIGRATION_ENABLED`（关闭）、`WB_MIGRATION_SITE`、`WB_MIGRATION_PEERS`（目标站与可接受 key_id 白名单）、`WB_MIGRATION_KEYS`。新站 SOURCE_SITE 必须等于旧站 SITE，新站 SITE 必须位于旧站 PEERS。源站响应身份无法识别时拒绝，新站不据此创建 reserve。
+
+源站通过现有 BalanceSyncJob 同步目标用户的绝对余额，保留减额在途延后及版本保护；迁移记录 syncStatus 由同步结果更新。新站 completed 重放 commit、released 且尚未同步重放 release，获取持久最新同步状态，不重新转款。源站实现及测试结果由海外版会话单独提交；本页不把该会话的局部测试代称为真实双站端到端验收。
+
+机器可读向量为仓库 `backend/internal/balancemigration/testdata/contract-v1.json`，由新站 Go `TestBalanceMigrationSharedContractVector` 消费，Workbench 必须由实际 TypeScript 签名/序列化实现读取同一份内容核验。固定期望值独立用 Python hashlib/hmac 计算，不在测试里用被测函数生成期望。其中 secret、账号、nonce 均为公开测试值，绝不能用于部署；固定时间戳仅用于纯算法测试，HTTP 验证使用当前 UTC 时间和新 nonce。
+
+向量包含 `500001 quota → 100000200 微积分`、中文、`<>&`、换行、U+2028/U+2029、GET 空 body、POST body、请求和 200/404 响应目的。固定快照哈希为 `16c1f8eae7d449216d93053ea89198cafda5aa6cc52526cd53e8b339d891c994`。POST 向量中的 body 用于验证字节签名，**不是 reserve 的业务入参示例**；实际 reserve 字段仍以上述 HTTP 合同为准。
+
+### 职责和准备
+
+- 新站会话维护登录接口、状态协调、入账/取消事务、原钱包流水、恢复 UI 和本页。海外版会话维护 Workbench 登录授权、持久授权码/票据绑定、nonce、hold/累计转出、所有旧站余额读写路径和 new-api 同步；本会话不写 Workbench。
+- 双站联调只使用独立临时数据库、合成用户/余额、测试服务密钥、固定本地域名或隔离 TLS 服务。new-api 同步使用本地替身，必须能够记录目标用户和绝对额度、返回成功/失败/延后；不接真实充值或生成渠道。
+- 部署配置及用户可见迁移入口始终关闭。本轮自动测试只在进程内通过临时环境变量构造发起记录，测试退出自动还原；不得为联调修改真实 `.env` 或开启线上入口。若要运行两个真实应用进程，应另开隔离联调环境并明确限定测试账号，不能复用生产数据库。
+- 两侧先记录 Git SHA、Schema/迁移版本、向量文件 SHA-256、测试命令和日志路径，再对齐站点 ID、HTTP 路径和 key_id。日志只保留迁移 ID、状态、快照哈希、流水 ID、同步状态；不记录 code、state、ticket、密钥或完整请求头。
+
+### 验收矩阵
+
+| 场景 | 注入点与操作 | 必须满足的结果 |
+| --- | --- | --- |
+| 字段与签名 | 两种语言运行共用向量；真实 HTTP body 原字节验签 | 哈希/HMAC 完全一致；未知 key、错 receiver、过期时间戳、重复 nonce 在源站被拒绝，错误响应亦签名 |
+| 授权响应丢失 | exchange 持久成功后丢弃响应，同 ID 重试 | 原用户/绑定/票据恢复；换 code、state、目标账号或授权版本拒绝；尚未 reserve，不扣钱 |
+| 授权过期 | 未交换 code 过期；已交换 code 重试；同单 ticket 恢复 | 首次过期拒绝；已绑定同单按合同恢复。新站自身 15 分钟 state 窗口过期且尚未持久绑定时，取消后重新发起，不能绕过新站授权时限 |
+| 最小精度/管理员调整 | 源站合成付费池含管理员调整、独立赠送池 | 只迁剩余付费池；1 quota 精确到 200 微积分，赠送不动；USD 之外拒绝 |
+| reserve 响应丢失 | 源站 hold 持久化后断开/503，再次恢复 | 查询原快照后仅入账一次；reserve 不重取新余额、不形成第二个 hold |
+| 入账失败 | 流水写入错误、余额溢出或快照字段冲突 | 新站余额/流水/成功次数全部不变；保留原记录，不能自动释放未知资金状态 |
+| commit 响应丢失 | 新站入账后源站提交成功但回复丢失 | 新站维持 destination_credited；同 ID 重试得 committed，源站不再次扣款，新站不再次加款 |
+| 取消与延迟 reserve | 取消已授权但未知 reserve 的记录；release 响应丢失 | 新站先持久 cancelled，不能再入账；源站持久 released 墓碑阻止延迟 reserve；恢复只确认 release |
+| 并发与重复 | 同用户两个发起、同 ID 并发恢复、取消/入账竞态 | 一个活动 ID、一个收入流水、一个终态；跨目标用户不能重复绑定同一旧账号 |
+| 异常响应 | 未签名 404、反射签名、错 nonce、重定向、大于 64 KiB、无效 JSON | 不触发新 reserve/入账；只有合法签名 GET 404 可进入 reserve |
+| 后来退款/充值 | reserve 后给源站加入模拟退款/充值；已有任务继续 | 原快照不变，新增余额留旧；旧站不被停用，无需等待在途任务排空 |
+| 同步与恢复 | new-api 替身返回 deferred/failed，随后成功 | 资金已提交与同步状态独立；恢复同步不重新迁款，源站同步采用既有同用户串行/重试规则 |
+| 再次迁移 | 首次完成后重试发起；管理员给一次许可；旧单晚到完成 | 默认拒绝；许可后仅下一次成功消耗，旧单不能覆盖新许可；所有调整有原因和审计 |
+| 关闭/轮换/重启 | 禁止新发起，保留配置后重启；双方先接收新旧 key 再轮换发送 key | 已有迁移可恢复，余额/授权不丢失；签名不得回退为不校验 |
+
+对账以同一 migration_id 为单位：源站 `reserved` 应对应 hold，`committed` 对应累计已转出且 hold 已移除；新站有且仅有 `paid_quota × 200` 的收入流水。取消释放后的新站增量为零，源站 hold 恢复一次。金额关系必须扣除实验中明确注入的退款/充值/消费，不能比较没有共同基线的两个当前余额。正常、丢回复和重复恢复三组都须留存数据库断言。
+
+### 执行顺序与证据边界
+
+1. 先运行共用向量和双方各自的状态机/数据库测试，冻结字段差异；不以 Mock 测试代替源站实现。
+2. 新站本地 TLS 替身覆盖失败恢复和 HTTP 安全边界，仓储用例覆盖余额/授权回滚。PostgreSQL 专项使用 `CANVAS_TEST_POSTGRES_DSN` 指向隔离测试库，未配置时明确跳过；不读取真实站点数据库。
+3. 海外版完成真实转出路径后，以真实两个服务和临时数据执行上表，new-api 仍用替身；增加 PostgreSQL/Redis 多进程和代理断线验证。当前仅准备方案，不把此阶段写为已通过。
+4. 浏览器登录/账号确认、权限、过期提示、恢复和管理员审计独立验收；确认负责人、恢复周期和历史访问期限后再单独决定是否开放。功能测试通过不自动开启开关。
+
+新站命令：`cd backend && go test -p 1 ./internal/balancemigration ./internal/repository ./internal/app -run '^TestBalanceMigration' -count=1 -v -timeout=240s`。采用项目本地 Go 缓存时另设 `GOCACHE`，测试仅创建临时 SQLite/TLS 服务；PostgreSQL 缺少隔离 DSN 的跳过不能算通过。Workbench 的具体命令与提交以海外版会话实际反馈为准。
+
 ## 待配置与上线阻塞
 
 `.env.example` 与 Compose 已透传：CANVAS_BALANCE_MIGRATION_ENABLED（默认 false）、SITE（目标站 ID）、SOURCE_SITE、SOURCE_URL（HTTPS 根地址）、KEY_ID、KEYS（key_id→至少 32 字节独立随机密钥的 JSON）。使用同前缀 `CANVAS_BALANCE_MIGRATION_`；不复用用户 Key/new-api Key。切换 KEY_ID 前源站先接受新旧密钥；保留旧站点 ID，不能靠改配置将活动记录指向另一站。
 
-剩余阻塞：源站授权/余额 hold/commit/release 实现，协议和共同签名向量验收，独立密钥及域名/回跳白名单，PostgreSQL/Redis 多进程及网络故障演练，恢复/人工对账负责人和处理周期。旧站维护期、历史访问期限另行配置。当前不自动启用配置，不修改每日赠送。
+剩余阻塞：真实双站 HTTP/数据库联调，独立密钥及域名/回跳白名单，PostgreSQL/Redis 多进程及网络故障演练，浏览器授权与恢复验收，恢复/人工对账负责人和处理周期。源站本地实现、共享签名向量和新站 PostgreSQL 同单并发已验证，不再列为“未实现”；尚未实现定时对账调度。旧站维护期、历史访问期限另行配置。当前不自动启用配置，不修改每日赠送。

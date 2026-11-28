@@ -7,9 +7,14 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 ## P5 双站余额迁移：新站侧
 
+- 本轮补充共享固定向量、reserve 持久后响应丢失的同单恢复、release 持久后响应丢失及取消墓碑、非法签名/nonce/404/重定向/超大响应/无效 JSON 拒绝路径；资金校验补充可用+预留额溢出及币种/绑定/版本/来源/金额/哈希冲突，断言余额、流水、状态、成功次数无副作用。
+- 修复 released 且同步未成功时无法恢复的问题：重复 release 仍提交 cancelled 证明，直到同步成功，不改为 commit；钱包保留恢复入口。最终 `go test -p 1 ./internal/app ./internal/handler -run '^TestBalanceMigration' -count=1 -timeout=240s` 通过（5.980 / 7.117 秒），前端 `bun test test/balance-migrations.test.ts` 两项通过（含组件子测试），`bun run typecheck`、`bun run lint`、gofmt 和 diff 检查通过；未跑全量或推送。
+- `TestBalanceMigrationSharedContractVector` 通过；直接只读加载海外版工作树实际 `src/lib/balance-migration/protocol.ts`，快照与四个 HMAC 向量亦通过。共用 JSON 文件 SHA-256：`84d5b3fe1f2f5fe4dc78587581c293fab4f08fa9b98d11a51773fa27ca5c61db`。这仅证明两种语言协议算法一致，不代表 HTTP/数据库双站联调通过。
+- 新站仓储 `go test ./internal/repository -run '^TestBalanceMigration' -count=1 -v -timeout=120s` 通过（9.897 秒）；首轮缺少 DSN 的 PostgreSQL 用例跳过后，复用海外版新建的仅本机临时 PostgreSQL，在独立随机 schema 单独运行 `TestBalanceMigrationPostgresConcurrentCredit` 通过（包 55.727 秒），12 路同单恢复仅一笔入账；schema 自动清理，不涉及生产数据。这不是双服务/Redis 多进程验收。双站临时数据/替身同步、故障注入及对账断言见[联调方案](../backend/balance-migration#共用向量与无付费联调方案)。
+
 - Schema 113 新增迁移及授权/身份绑定表，原 CreditAccount/收入流水入账；用户主动发起、授权码交换、恢复/取消与管理员再次授权已接入真实钱包/用户详情。新发起默认关闭，恢复允许继续；不改 Workbench、不启用每日赠送、不做付费测试。
 - 专项使用临时 SQLite、合成源站 TLS 和模拟签名凭证，覆盖 quota 最小精度/溢出、并发重复入账、流水失败回滚、取消竞争、版本授权、源身份唯一、未知 commit 后恢复、篡改响应、state、HTTP 权限及 Schema 升级不改旧钱包。不是旧站真实实现或生产演练。
-- 海外版会话只读确认 `6d474521` 尚无迁移授权/待转出/提交/释放接口及数据结构；新站适配合同已记录在迁移专题，须由海外版会话配合实施和交叉核对。
+- 海外版会话已提交源站 `18a3564`，报告 6 项隔离 PostgreSQL 专项、补充边界、原有 144 项单元测试、类型和 SQL 验证通过；入口仍关闭。双方协议算法和字段已交叉核对，源站提交/数据库证据与真实双站验收分开记录，见迁移专题。
 - 本地专项 `go test -p 1 ./internal/balancemigration ./internal/repository ./internal/database ./internal/app ./internal/handler -run '^TestBalanceMigration' -count=1 -timeout=240s` 全部通过；前端 `bun test test/balance-migrations.test.ts` 两项通过，包含真实钱包/管理员组件的模拟交互。`bun run typecheck`、`bun run lint`、OpenAPI/Compose YAML 解析及 diff 检查通过。未运行全量测试或推送。
 - [ ] 真实 PostgreSQL/Redis 多进程、旧站与新站签名/快照共同向量、旧站在途任务/退款/充值与 hold 竞争、同步 deferred/失败恢复。
 - [ ] 真实浏览器钱包/管理员流程、旧站登录与一次性码、配置轮换、HTTP 超时/客户端断线，以及上线前恢复负责人、周期和历史服务期限。未运行浏览器或部署验收；定时对账调度尚未实现。
