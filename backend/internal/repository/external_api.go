@@ -143,9 +143,9 @@ func (r *Repository) ExternalRequestForKey(userID, keyID, operation, idem string
 	return &receipt, err
 }
 
-func (r *Repository) ExternalVideoRequestForTask(userID, taskID string) (*model.ExternalRequest, error) {
+func (r *Repository) ExternalRequestForTask(userID, taskID, operation string) (*model.ExternalRequest, error) {
 	var receipt model.ExternalRequest
-	err := r.db.Where("user_id = ? AND task_id = ? AND operation = ?", userID, taskID, "video.create").First(&receipt).Error
+	err := r.db.Where("user_id = ? AND task_id = ? AND operation = ?", userID, taskID, operation).First(&receipt).Error
 	return &receipt, err
 }
 

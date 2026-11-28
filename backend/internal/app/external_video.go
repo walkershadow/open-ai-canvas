@@ -55,67 +55,26 @@ func (s *Service) CreateExternalVideo(ctx context.Context, p *ExternalAPIPrincip
 	if err != nil {
 		return nil, err
 	}
-	locked := false
-	defer func() {
-		if locked {
-			s.storageMu.Unlock()
-		}
-	}()
-	// Resource import has its own storage lock. Perform it only on first acceptance,
-	// inside the public prepare callback, never on an idempotent replay.
-	result, _, err := s.SubmitExternalTask(ctx, p, "video.create", idem, normalized.effective, "api", func() (*model.Task, *model.BillingOrder, int, error) {
+	result, err := s.submitExternalGeneration(ctx, p, "video.create", idem, normalized.effective, func() (CreateTaskRequest, error) {
 		if err := ctx.Err(); err != nil {
-			return nil, nil, 0, err
+			return CreateTaskRequest{}, err
 		}
 		if err := s.RequireStorageWritable(p.UserID); err != nil {
-			return nil, nil, 0, err
+			return CreateTaskRequest{}, err
 		}
 		access, err := s.userGroupAccess(p.UserID)
 		if err != nil {
-			return nil, nil, 0, err
+			return CreateTaskRequest{}, err
 		}
 		operation := stringValue(normalized.effective.Parameters["operation"])
 		if _, err = s.resolveSystemChannelModelSelection(access, normalized.input, "canvas_video", operation); err != nil {
-			return nil, nil, 0, err
+			return CreateTaskRequest{}, err
 		}
 		input, err := s.externalVideoTaskInput(p.UserID, normalized)
 		if err != nil {
-			return nil, nil, 0, err
+			return CreateTaskRequest{}, err
 		}
-		s.storageMu.Lock()
-		locked = true
-		prepared := &creationTaskPreparation{}
-		task, err := s.CreateTask(p.UserID, CreateTaskRequest{Type: "canvas_video", Operation: operation, Prompt: normalized.effective.Prompt, Model: normalized.spec.Model, Input: input, creationPrepare: prepared, callerHoldsStorageMu: true})
-		if err != nil {
-			return nil, nil, 0, err
-		}
-		var resolved map[string]any
-		if err = json.Unmarshal([]byte(task.InputJSON), &resolved); err != nil {
-			return nil, nil, 0, err
-		}
-		if err = s.protectTaskSecrets(resolved); err != nil {
-			return nil, nil, 0, err
-		}
-		encoded, err := json.Marshal(resolved)
-		if err != nil {
-			return nil, nil, 0, err
-		}
-		task.InputJSON = string(encoded)
-		if prepared.Order != nil {
-			task.BillingOrderID = prepared.Order.ID
-		}
-		policy, err := s.RuntimePolicy()
-		if err != nil {
-			return nil, nil, 0, err
-		}
-		usage, err := s.repo.UserStorageUsage(p.UserID)
-		if err != nil {
-			return nil, nil, 0, err
-		}
-		if err = validateTaskStorageQuotaWithPolicy(usage, int64(len(task.Prompt)+len(task.InputJSON)), policy.Resource); err != nil {
-			return nil, nil, 0, err
-		}
-		return task, prepared.Order, policy.Task.ActiveTaskLimit, nil
+		return CreateTaskRequest{Type: "canvas_video", Operation: operation, Prompt: normalized.effective.Prompt, Model: normalized.spec.Model, Input: input}, nil
 	})
 	if err != nil {
 		return nil, err
@@ -132,7 +91,7 @@ func (s *Service) ExternalVideo(ctx context.Context, p *ExternalAPIPrincipal, id
 }
 
 func (s *Service) externalVideo(userID, id string) (*ExternalVideo, error) {
-	receipt, err := s.repo.ExternalVideoRequestForTask(userID, id)
+	receipt, err := s.repo.ExternalRequestForTask(userID, id, "video.create")
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, NotFound("video not found")
 	}
