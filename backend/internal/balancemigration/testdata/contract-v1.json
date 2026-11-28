@@ -1,0 +1,71 @@
+{
+  "secret": "test-only-migration-secret-32-bytes",
+  "snapshot": {
+    "contract_version": "1",
+    "migration_id": "migration-vector-1",
+    "source_site": "old",
+    "source_user_id": "source",
+    "destination_site": "new",
+    "destination_user_id": "user",
+    "binding_id": "binding",
+    "currency": "USD",
+    "paid_quota": "500001",
+    "quota_to_microcredits": "200",
+    "target_microcredits": "100000200",
+    "authorization_version": 2,
+    "source_revision": "revision-1",
+    "source_receipt": "凭证<>&\n\u2028\u2029"
+  },
+  "canonical_snapshot": "{\"contract_version\":\"1\",\"migration_id\":\"migration-vector-1\",\"source_site\":\"old\",\"source_user_id\":\"source\",\"destination_site\":\"new\",\"destination_user_id\":\"user\",\"binding_id\":\"binding\",\"currency\":\"USD\",\"paid_quota\":\"500001\",\"quota_to_microcredits\":\"200\",\"target_microcredits\":\"100000200\",\"authorization_version\":2,\"source_revision\":\"revision-1\",\"source_receipt\":\"凭证\\u003c\\u003e\\u0026\\n\\u2028\\u2029\"}",
+  "snapshot_hash": "16c1f8eae7d449216d93053ea89198cafda5aa6cc52526cd53e8b339d891c994",
+  "signatures": [
+    {
+      "purpose": "request",
+      "method": "GET",
+      "path": "/internal/migrations/migration-vector-1",
+      "body": "",
+      "sender": "new",
+      "receiver": "old",
+      "signature": "2d82556f2841160d6797f8ccc04b6913793683ae43b70bb42cde3b269ba9196b",
+      "timestamp": "1800000000",
+      "nonce": "nonce-vector-1",
+      "key_id": "test-key"
+    },
+    {
+      "purpose": "response:404",
+      "method": "GET",
+      "path": "/internal/migrations/migration-vector-1",
+      "body": "",
+      "sender": "old",
+      "receiver": "new",
+      "signature": "68dc563ace502eb31b27c70fa8754dd9a446451495479c4a778ba85b5f7f60ea",
+      "timestamp": "1800000000",
+      "nonce": "nonce-vector-1",
+      "key_id": "test-key"
+    },
+    {
+      "purpose": "request",
+      "method": "POST",
+      "path": "/internal/migrations/migration-vector-1/reserve",
+      "body": "{\"contract_version\":\"1\",\"migration_id\":\"migration-vector-1\",\"source_site\":\"old\",\"source_user_id\":\"source\",\"destination_site\":\"new\",\"destination_user_id\":\"user\",\"binding_id\":\"binding\",\"currency\":\"USD\",\"paid_quota\":\"500001\",\"quota_to_microcredits\":\"200\",\"target_microcredits\":\"100000200\",\"authorization_version\":2,\"source_revision\":\"revision-1\",\"source_receipt\":\"凭证\\u003c\\u003e\\u0026\\n\\u2028\\u2029\"}",
+      "sender": "new",
+      "receiver": "old",
+      "signature": "b60334875ce706082ae65e5019392cb313aa3dba4c12627c66aa1743c80d5766",
+      "timestamp": "1800000000",
+      "nonce": "nonce-vector-1",
+      "key_id": "test-key"
+    },
+    {
+      "purpose": "response:200",
+      "method": "POST",
+      "path": "/internal/migrations/migration-vector-1/reserve",
+      "body": "{\"contract_version\":\"1\",\"migration_id\":\"migration-vector-1\",\"source_site\":\"old\",\"source_user_id\":\"source\",\"destination_site\":\"new\",\"destination_user_id\":\"user\",\"binding_id\":\"binding\",\"currency\":\"USD\",\"paid_quota\":\"500001\",\"quota_to_microcredits\":\"200\",\"target_microcredits\":\"100000200\",\"authorization_version\":2,\"source_revision\":\"revision-1\",\"source_receipt\":\"凭证\\u003c\\u003e\\u0026\\n\\u2028\\u2029\"}",
+      "sender": "old",
+      "receiver": "new",
+      "signature": "8551fdc9dbcc454cb7190089099941709e59e79914cf5f32a9f64f5cf5fba514",
+      "timestamp": "1800000000",
+      "nonce": "nonce-vector-1",
+      "key_id": "test-key"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
+	"math"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -11,6 +12,86 @@ import (
 	"yingce/backend/internal/balancemigration"
 	"yingce/backend/internal/model"
 )
+
+func TestBalanceMigrationRejectInvalidCreditWithoutEffects(t *testing.T) {
+	for _, scenario := range []string{"wallet-overflow", "currency", "binding", "version", "source", "amount", "hash"} {
+		t.Run(scenario, func(t *testing.T) {
+			r, db := migrationRepo(t)
+			snapshot := prepareMigration(t, r, "one", "user", "source")
+			account, err := r.CreditAccount("user")
+			if err != nil {
+				t.Fatal(err)
+			}
+			initial := int64(123)
+			if scenario == "wallet-overflow" {
+				initial = math.MaxInt64 - 100000000
+			}
+			if err := db.Model(account).Updates(map[string]any{"available_microcredits": initial, "reserved_microcredits": 1}).Error; err != nil {
+				t.Fatal(err)
+			}
+			switch scenario {
+			case "currency":
+				snapshot.Currency = "CNY"
+			case "binding":
+				snapshot.BindingID = "other"
+			case "version":
+				snapshot.AuthorizationVersion++
+			case "source":
+				snapshot.SourceSite = "other"
+			case "amount":
+				snapshot.TargetMicrocredits = "100000001"
+			}
+			_, hash, _, _ := balancemigration.Snapshot(snapshot)
+			if scenario == "hash" {
+				hash = "tampered"
+			}
+			if _, err := r.CreditBalanceMigration(snapshot, hash); err == nil {
+				t.Fatal("invalid credit accepted")
+			}
+			after, _ := r.CreditAccount("user")
+			row, _ := r.BalanceMigration("user", "one")
+			eligibility, _, _ := r.BalanceMigrationState("user")
+			var count int64
+			db.Model(&model.CreditLedgerEntry{}).Count(&count)
+			if after.AvailableMicrocredits != initial || after.ReservedMicrocredits != 1 || row.Status != "authorized" || eligibility.SuccessfulCount != 0 || count != 0 {
+				t.Fatal("failed credit changed accounting", after, row, eligibility, count)
+			}
+		})
+	}
+}
+
+func TestBalanceMigrationPostgresConcurrentCredit(t *testing.T) {
+	// Reuse the existing isolated-schema PostgreSQL fixture and its multi-connection pool.
+	db := newBillingTerminalDB(t, "postgres")
+	if err := db.AutoMigrate(&model.BalanceMigration{}, &model.BalanceMigrationEligibility{}); err != nil {
+		t.Fatal(err)
+	}
+	r := New(db)
+	snapshot := prepareMigration(t, r, "one", "user", "source")
+	_, hash, _, _ := balancemigration.Snapshot(snapshot)
+	var wg sync.WaitGroup
+	errs := make(chan error, 12)
+	for range 12 {
+		wg.Add(1)
+		go func() { defer wg.Done(); _, err := r.CreditBalanceMigration(snapshot, hash); errs <- err }()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	account, err := r.CreditAccount("user")
+	if err != nil || account.AvailableMicrocredits != 100000000 {
+		t.Fatal(account, err)
+	}
+	var count int64
+	db.Model(&model.CreditLedgerEntry{}).Where("type = ?", "balance_migration").Count(&count)
+	if count != 1 {
+		t.Fatal("duplicate ledger", count)
+	}
+}
 
 func migrationRepo(t *testing.T) (*Repository, *gorm.DB) {
 	t.Helper()
