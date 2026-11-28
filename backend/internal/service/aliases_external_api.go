@@ -12,3 +12,5 @@ type ExternalPrepareTask = app.ExternalPrepareTask
 type ExternalCreditBalance = app.ExternalCreditBalance
 type ExternalVideoRequest = app.ExternalVideoRequest
 type ExternalVideo = app.ExternalVideo
+type ExternalImageRequest = app.ExternalImageRequest
+type ExternalImages = app.ExternalImages

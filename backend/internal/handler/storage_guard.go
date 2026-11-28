@@ -23,7 +23,9 @@ var storageReadOnlyExemptPrefixes = []string{
 }
 
 var storageReadOnlyExemptRoutes = map[string]struct{}{
-	// Bearer video admission checks the key owner's storage state in app.
+	// Bearer generation admission checks the key owner's storage state in app.
+	"/v1/images/generations":          {},
+	"/openai/v1/images/generations":   {},
 	"/v1/videos":                      {},
 	"/openai/v1/videos":               {},
 	"/traffic/events":                  {},

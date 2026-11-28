@@ -135,8 +135,8 @@ func failExternal(c *gin.Context, err error) {
 		case 429:
 			kind, code = "rate_limit_error", "quota_exceeded"
 		}
-		if appErr.Reason == "video_not_ready" {
-			code = "video_not_ready"
+		if appErr.Reason == "video_not_ready" || appErr.Reason == "image_not_ready" {
+			code = string(appErr.Reason)
 		}
 	} else if appErr != nil && appErr.Status >= 500 && appErr.Status <= 599 {
 		status = appErr.Status

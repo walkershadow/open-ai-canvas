@@ -47,6 +47,78 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /v1/images/generations:
+    servers: [{ url: / }]
+    post:
+      tags: [integration]
+      summary: OpenAI 风格同步生图
+      description: Bearer tasks:write。先持久化任务及预留费用，最多等待 100 秒；超时或断线不取消任务、不退款。每账号每分钟 60 次，JSON 最多 1 MiB。仅交付已保存的自有资源；未知字段忽略，有效模型参数强校验。response_format 不参与 image.create 幂等指纹。
+      security: [{ externalBearer: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string, minLength: 1, maxLength: 128 }
+          description: 建议始终提供；同 Key 同有效生成参数重放，冲突 409；缺省每次新建。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model, prompt]
+              properties:
+                model: { type: string, description: 本站渠道模型公开 ID }
+                prompt: { type: string, minLength: 1 }
+                n: { type: integer, minimum: 1, maximum: 10, default: 1 }
+                size: { type: string, description: 取值以模型已启用的尺寸参数为准 }
+                quality: { type: string }
+                background: { type: string, enum: [auto, opaque, transparent] }
+                output_format: { type: string }
+                output_compression: { type: integer }
+                response_format: { type: string, enum: [url, b64_json], default: url }
+      responses:
+        "200":
+          description: OpenAI 图片响应，无业务信封。X-Task-ID 为持久任务 ID，X-Request-ID 为公共请求记录 ID；Cache-Control no-store。b64_json 总原始字节最多 32 MiB，超出可改用 url 重放。
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExternalImages" }
+        "400": { $ref: "#/components/responses/ExternalError" }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "409": { $ref: "#/components/responses/ExternalError" }
+        "429": { $ref: "#/components/responses/ExternalError" }
+        "502": { $ref: "#/components/responses/ExternalError" }
+        "504":
+          description: image_wait_timeout；error 带 request_id、task_id、recovery_url。按任务 ID 查询，或用相同幂等键和原生成参数重试，不能换键重新生成。
+  /v1/images/requests/{id}:
+    servers: [{ url: / }]
+    get:
+      tags: [integration]
+      summary: 图片结果恢复查询（平台扩展）
+      description: tasks:read；仅原 API Key。未就绪返回 409 image_not_ready；生成失败 502；成功返回与同步生图相同的资源响应。不调用上游、不新建任务或扣费。
+      security: [{ externalBearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: response_format, in: query, schema: { type: string, enum: [url, b64_json], default: url } }
+      responses:
+        "200":
+          description: 已保存的自有图片
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExternalImages" }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "404": { $ref: "#/components/responses/ExternalError" }
+        "409": { $ref: "#/components/responses/ExternalError" }
+        "502": { $ref: "#/components/responses/ExternalError" }
+  /api/v1/images/generations:
+    $ref: "#/paths/~1v1~1images~1generations"
+  /api/openai/v1/images/generations:
+    $ref: "#/paths/~1v1~1images~1generations"
+  /api/v1/images/requests/{id}:
+    $ref: "#/paths/~1v1~1images~1requests~1{id}"
+  /api/openai/v1/images/requests/{id}:
+    $ref: "#/paths/~1v1~1images~1requests~1{id}"
   /v1/videos:
     servers: [{ url: / }]
     post:
@@ -5471,6 +5543,18 @@ components:
       in: cookie
       name: open_ai_canvas_session
   schemas:
+    ExternalImages:
+      type: object
+      required: [created, data]
+      properties:
+        created: { type: integer, format: int64 }
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              url: { type: string, description: 平台自有资源临时签名地址 }
+              b64_json: { type: string, description: 从已保存的自有图片读取的 Base64，无 data URL 前缀 }
     ExternalVideoCreate:
       type: object
       required: [model, prompt]

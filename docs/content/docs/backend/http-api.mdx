@@ -69,9 +69,28 @@ description: 信封、错误码与 OpenAPI
 
 404 表示请求未找到或关联任务已不可用，**不证明供应商未执行**。恢复入口只读原任务并追加脱敏审计，不重新准备任务或冻结钱包。撤销/过期 Key 不能查询，先前已受理任务不因此取消。
 
-公共提交入口 `SubmitExternalTask` 提供有效输入摘要、首次提交、重放与冲突框架，暂不注册生成 HTTP 路由。摘要版本 1 使用服务端 `EffectiveInput`（model、prompt、parameters、有序 references）；对象键稳定排序，数组顺序保留。参考文件用 SHA-256 内容摘要，URL 保留原字符串；未知顶层字段不参与摘要。P2/P3 适配器必须先过滤未知参数、校验必要参数、统一类型和默认值，再构造 parameters；不得把原始请求 map、凭据或上游路由直接作为摘要输入。
+公共提交入口 `SubmitExternalTask` 提供有效输入摘要、首次提交、重放与冲突框架，由各生成协议路由复用。摘要版本 1 使用服务端 `EffectiveInput`（model、prompt、parameters、有序 references）；对象键稳定排序，数组顺序保留。参考文件用 SHA-256 内容摘要，URL 保留原字符串；未知顶层字段不参与摘要。P2/P3 适配器必须先过滤未知参数、校验必要参数、统一类型和默认值，再构造 parameters；不得把原始请求 map、凭据或上游路由直接作为摘要输入。
 
 同键同摘要优先读取原单，不再次准备或报价；异摘要/版本 409。无键允许独立请求但不保证恢复去重。并发首次提交仍由数据库唯一约束兜底，原子关联任务、原账单预留、ExternalRequest 和受理日志；任何部分失败全部回滚。后续适配器的准备回调必须复用现有模型准入、资源归属、存储配额和计费校验，不落任务、不调用供应商；现有 worker 执行原任务，共用钱包和账单。
+
+## 外部同步生图（P3.1）
+
+`POST /v1/images/generations` 使用平台 Bearer API Key 的 `tasks:write` 权限，接受 JSON；`/api/v1/images/generations` 与 `/api/openai/v1/images/generations` 为同合同别名，共享 `image.create` 幂等命名空间。不要提交 NewAPI 密钥。
+
+```json
+{"model":"本站渠道模型公开ID","prompt":"湖畔的清晨","n":1,"response_format":"url"}
+```
+
+- `model`、非空 `prompt` 必需；`n` 默认 1，必须为 1–10 的整数，且不超过该模型上限。以本站模型、分组权限和价格为准，不映射旧站模型。
+- 仅提取模型声明且启用的图片参数。标准 `size`、`quality`、`background`、`output_format`、`output_compression` 分别进入现有模型参数；`resolution` 为分辨率扩展。未启用/未知参数忽略；已支持参数的类型、取值和必填约束继续强校验，不能用“忽略多传字段”绕过这些校验。`background=auto/opaque` 均使用现有非透明配置。
+- `response_format` 为 `url`（默认）或 `b64_json`。它只决定交付，不传给供应商、不参与生成指纹；同键重试可以切换格式。响应为 `{created,data:[{url}]}` 或 `{created,data:[{b64_json}]}`，无业务信封；没有混用两种图片字段。
+- 先通过既有任务准入、报价和公共原子提交冻结额度，后等待原 worker。所有期望图片均为当前用户已保存的 ready 图片后才返回成功；URL 为本平台资源访问策略签发的临时地址，Base64 从自有存储读取，不直接透传供应商 URL/Base64。资源保存失败不会伪装成功。
+- 每账号每分钟最多 60 次提交，JSON 正文最多 1 MiB。同步预算从进入 handler 起为 100 秒，包含受理、等待和读取；上游任务自己的执行预算保持原系统配置。网关 `/v1/` 当前为 120 秒，部署链上 CDN/客户端需留出余量。Base64 合计原始文件上限 32 MiB，超出返回 400，可改 `url` 重放。
+- 已受理 POST 返回 `X-Task-ID`、`X-Request-ID`；超时 504 `image_wait_timeout` 的 `error` 另含 `task_id`、`request_id`、`recovery_url`。HTTP 超时/断线只停止等待，不取消任务、不退款、不重新调用上游；结算、失败退款和不确定订单仍由既有流程负责。
+
+建议始终发送 `Idempotency-Key`（1–128 位无空白可打印 ASCII）。超时后使用原 Key、原幂等键和相同生成参数重试；额外未知字段不影响指纹。没有幂等键的 POST 每次都是新任务，不可通过再次 POST 恢复。
+
+`GET /v1/images/requests/:id?response_format=url` 是平台恢复扩展（另有上述两个 `/api` 前缀别名），要求原 API Key 的 `tasks:read`。成功返回同样的图片响应，未完成/资源未保存/订单不确定时返回 409 `image_not_ready`，确认失败返回 502，不存在或不属于原 Key 返回 404；只查询持久任务和资源，不生成、不预留费用。需要完整任务状态时，可继续使用 `GET /api/external/requests/image.create` 携带原幂等键。图片编辑和文本接口尚未在本阶段实现。
 
 ## 团队空间
 
