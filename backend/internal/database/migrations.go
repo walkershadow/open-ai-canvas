@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-const CurrentSchemaVersion int64 = 113
+const CurrentSchemaVersion int64 = 114
 
 const baselineSchemaChecksum = "sha256:open-ai-canvas-schema-v1-20260830"
 const schemaMigrationAppliedAtIndexChecksum = "sha256:schema-migrations-applied-at-index-v2-20260830"
@@ -413,6 +413,7 @@ var schemaMigrations = []migration{
 		return nil
 	}},
 	{version: 113, name: "external_api_foundation", checksum: "sha256:external-api-foundation-v113", apply: migrateExternalAPIFoundation},
+	{version: 114, name: "billing_funding_version", checksum: "sha256:billing-funding-version-v114", apply: migrateBillingFundingVersion},
 }
 
 func migrateRedeemBatchLimitsAndCapabilityPools(tx *gorm.DB) error {

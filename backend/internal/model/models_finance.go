@@ -45,6 +45,8 @@ type CreditLedgerEntry struct {
 }
 
 type BillingOrder struct {
+	// Version 1 orders must settle from their immutable funding allocations.
+	FundingVersion       int                `json:"fundingVersion" gorm:"not null;default:0"`
 	ImagePricing         *ImagePricing      `json:"imagePricing,omitempty" gorm:"serializer:json;type:text"`
 	ImageUsage           *ImageBillingUsage `json:"imageUsage,omitempty" gorm:"serializer:json;type:text"`
 	ImageInputImages     int64              `json:"imageInputImages" gorm:"not null;default:0"`

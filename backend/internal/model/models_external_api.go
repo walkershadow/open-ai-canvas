@@ -32,7 +32,7 @@ type ExternalRequest struct {
 	CreatedAt            time.Time `json:"createdAt"`
 }
 
-// P1.1 adds storage only. No policy or grant is seeded or issued by migration.
+// No policy or grant is seeded or issued by migration.
 type DailyGrantPolicy struct {
 	ID                 string    `json:"id" gorm:"primaryKey;size:36"`
 	Version            int64     `json:"version" gorm:"not null;uniqueIndex"`
@@ -62,6 +62,12 @@ type CreditGrant struct {
 	ExpiredMicrocredits   int64     `json:"expiredMicrocredits" gorm:"not null;check:chk_grant_expired,expired_microcredits >= 0"`
 	CreatedAt             time.Time `json:"createdAt"`
 	UpdatedAt             time.Time `json:"updatedAt"`
+}
+
+// Empty scope denies consumption; when both lists are set they intersect.
+type CreditGrantScope struct {
+	Capabilities []string `json:"capabilities"`
+	ModelIDs     []string `json:"modelIds"`
 }
 
 type BillingFundingAllocation struct {

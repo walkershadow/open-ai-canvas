@@ -42,7 +42,16 @@ func reserveBillingOrder(tx *gorm.DB, order *model.BillingOrder) error {
 			return err
 		}
 	}
-	updatedAccount, alloc, err := reserveAccountForOrder(tx, order)
+	order.FundingVersion = 0
+	grantAmount, err := reserveGrantFunding(tx, order)
+	if err != nil {
+		return err
+	}
+	accountOrder := *order
+	accountOrder.AmountMicrocredits -= grantAmount
+	updatedAccount, alloc, err := reserveAccountForOrder(tx, &accountOrder)
+	order.ImageReservedMicrocredits = accountOrder.ImageReservedMicrocredits
+	order.VideoReservedMicrocredits = accountOrder.VideoReservedMicrocredits
 	if err != nil {
 		return err
 	}
@@ -397,6 +406,9 @@ func (r *Repository) settleBillingOrder(id string, providerRequestID string, aud
 				return err
 			}
 		}
+		if order.FundingVersion != 0 {
+			return settleFundedBillingOrder(tx, order, providerRequestID, audioDurationMs)
+		}
 		if order.BillingMode == imagebilling.Mode {
 			return settleImageBillingOrder(tx, order, providerRequestID)
 		}
@@ -646,6 +658,9 @@ func (r *Repository) RestoreRefundedBillingOrder(id string, providerRequestID st
 		if order.TeamID != "" {
 			return errors.New("团队订单已退款，恢复作品不能自动重新扣款，请人工核对")
 		}
+		if order.FundingVersion != 0 {
+			return errors.New("受限额度订单已退款，恢复作品不能自动改扣普通余额，请人工核对")
+		}
 		if order.BillingMode != "token" {
 			if err := validateBillingChargeLimit(order, order.AmountMicrocredits); err != nil {
 				return err
@@ -844,6 +859,17 @@ func refundBillingOrder(tx *gorm.DB, order model.BillingOrder, errorText string)
 	}
 	if order.Status == model.BillingStatusSettled {
 		return errors.New("settled billing order requires a manual refund")
+	}
+	if order.FundingVersion != 0 {
+		now := time.Now().UTC()
+		movement, err := settleGrantFunding(tx, order, 0)
+		if err != nil {
+			return err
+		}
+		if err := updateBillingOrderState(tx, order, map[string]any{"status": model.BillingStatusRefunded, "error": errorText, "refunded_amount_microcredits": order.AmountMicrocredits, "refunded_at": now, "updated_at": now}); err != nil {
+			return err
+		}
+		return writeFundingLedger(tx, order, movement, true, errorText)
 	}
 	account, released, err := refundReservedOrderPools(tx, order)
 	if err != nil {

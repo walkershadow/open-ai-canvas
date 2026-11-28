@@ -297,6 +297,11 @@ func (r *Repository) SwitchTaskLogicalRoute(taskID string, expectedRouteID strin
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&order, "id = ? AND task_id = ? AND status IN ?", billingOrderID, taskID, []model.BillingStatus{model.BillingStatusReserved, model.BillingStatusRunning}).Error; err != nil {
 			return err
 		}
+		// A reserved grant is bound to its model and funding snapshot. Existing
+		// route repricing only adjusts ordinary credits and cannot rewrite it.
+		if order.FundingVersion != 0 && (replacement != nil || channelModelID != order.ChannelModelID) {
+			return errors.New("受限额度订单不允许自动换模型或重定价，请退回原来源后重新提交")
+		}
 		now := time.Now()
 		updates := map[string]any{"channel_id": channelID, "channel_model_id": channelModelID, "updated_at": now}
 		updates["cost_configured"] = cost.CostPricing.Configured

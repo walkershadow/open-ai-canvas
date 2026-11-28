@@ -5,6 +5,18 @@ description: 影策后端核心持久化表与状态边界
 
 # 后端数据库
 
+## 受限额度来源结算（Schema 112）
+
+`billing_orders.funding_version` 为非空整数，默认 0；迁移不修改历史余额、预留、账单价格或签到配置，不创建每日策略和额度。0 表示沿用原普通/团队账户账务；只有实际预留了受限额度的订单写入 1，必须按 `billing_funding_allocations` 还原来源，缺失/不一致时拒绝结算，不回退普通余额。迁移可重复执行。
+
+受限额度仍使用 Schema 111 的 `credit_grants`。`scope_snapshot` 结构为 `{capabilities: string[], modelIds: string[]}`，modelIds 是新站 `ChannelModel.id`；二者都配置时取交集，都空或格式损坏时不参与消费。仅个人受管模型生成可用；团队余额、电商整单和非模型服务费不消费个人 grant。按最早到期顺序预留，剩余从原 CreditAccount 预留；所有更新与原账单同一事务。
+
+固定价、Token、图片实际用量、音视频实际时长复用现有快照与计价函数。结算先消耗原 grant 预留，再消耗普通预留；实际费用更高时额外部分仅走普通余额，保留原有 Token 补扣/授权上限规则，不挪用次日 grant。`BillingOrder` 金额表示总预留/消费/释放；普通积分流水的金额及余额增减仅表示普通账户部分，grant 变动由额度守恒计数及来源分配还原。来源分配的 settled/released 不超过原 reserved，普通补扣通过既有流水关联同一订单。
+
+到期使用 UTC 时间点，生效区间为 `[period_start, period_end)`；余额读取、预留和结算/退款按账号锁刷新过期可用额，无需开启发放任务。到期只将 available 移到 expired，reserved 保留。退款或差额释放回原 grant：尚未到期恢复 available，已到期增加 expired，绝不进入普通余额。守恒关系始终为 granted = available + reserved + consumed + expired。
+
+受限订单不允许沿用旧的普通余额逻辑自动换模型/重定价，也不允许已退款后因迟到结果自动改扣普通余额；前者原子拒绝并回滚切线，后者保留人工核对。需退回原来源再重新提交，不能跨过模型限制。无 grant 的历史订单与现有团队流程保持原行为。每日发放、后台策略启用与钱包 UI 仍分阶段实施。
+
 ## 外部请求审计与恢复（P1.3）
 
 保持 Schema 113，不新增任务、钱包、账单或审计表。`external_requests` 是不可变的持久关联；通过 user_id + api_key_id + operation + idempotency_key 查询，状态读取 `tasks`，不复制状态机。首期关联不自动过期；原任务被既有管理流程删除时恢复返回 404，不补建任务。
