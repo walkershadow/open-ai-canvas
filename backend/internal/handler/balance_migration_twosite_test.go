@@ -29,6 +29,10 @@ import (
 // Opt-in integration: real Workbench handler/Prisma, real Gin/service/GORM and
 // isolated PostgreSQL/Redis. The proxy changes delivery only, never business JSON.
 func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
+	runBalanceMigrationTwoSiteHTTP(t, false)
+}
+
+func runBalanceMigrationTwoSiteHTTP(t *testing.T, gateway bool) {
 	source := os.Getenv("CANVAS_TEST_MIGRATION_SOURCE_URL")
 	dsn := os.Getenv("CANVAS_TEST_POSTGRES_DSN")
 	redisURL := os.Getenv("CANVAS_TEST_REDIS_URL")
@@ -114,7 +118,7 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 	faults := map[string]string{}
 	counts := map[string]int{}
 	upstream := &http.Client{Timeout: 20 * time.Second}
-	proxy := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	relay := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		req, err := http.NewRequest(r.Method, source+r.URL.RequestURI(), r.Body)
 		if err != nil {
 			t.Error(err)
@@ -144,6 +148,14 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 			t.Errorf("fault must follow durable success: %s HTTP %d", r.URL.Path, res.StatusCode)
 		}
 		if fault == "timeout" {
+			if gateway {
+				// Nginx times out first, after the real source committed its mutation.
+				select {
+				case <-r.Context().Done():
+				case <-time.After(3 * time.Second):
+				}
+				return
+			}
 			// Wait for the real production 30-second source client deadline.
 			select {
 			case <-r.Context().Done():
@@ -168,7 +180,21 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 		}
 		w.WriteHeader(res.StatusCode)
 		_, _ = w.Write(body)
-	}))
+	})
+	var proxy *httptest.Server
+	if gateway {
+		proxy = migrationNginxProxy(t, relay, func(path string) bool {
+			mu.Lock()
+			defer mu.Unlock()
+			if faults[path] == "unavailable" {
+				delete(faults, path)
+				return true
+			}
+			return false
+		})
+	} else {
+		proxy = httptest.NewTLSServer(relay)
+	}
 	defer proxy.Close()
 	// Trust only the in-process TLS proxy without weakening production verification.
 	pool := x509.NewCertPool()
@@ -178,7 +204,11 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 	for key, value := range map[string]string{"ENABLED": "true", "SITE": "new", "SOURCE_SITE": "old", "SOURCE_URL": proxy.URL, "KEY_ID": "test", "KEYS": `{"test":"test-only-migration-secret-32-bytes"}`} {
 		t.Setenv("CANVAS_BALANCE_MIGRATION_"+key, value)
 	}
-	for _, scenario := range []string{"reserve-timeout", "commit-disconnect", "cancel-release-timeout"} {
+	scenarios := []string{"reserve-timeout", "commit-disconnect", "cancel-release-timeout"}
+	if gateway {
+		scenarios = append(scenarios, "gateway-unavailable", "refund-held", "key-rotation")
+	}
+	for _, scenario := range scenarios {
 		t.Run(scenario, func(t *testing.T) {
 			userID := fmt.Sprintf("p5_%d", time.Now().UnixNano())
 			sourceID := "source_" + userID
@@ -187,7 +217,20 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			control("POST", "/__test/seed", map[string]any{"source_user_id": sourceID, "paid_quota": "500001"}, nil)
+			initialQuota := "500001"
+			if scenario == "refund-held" {
+				initialQuota = "600001"
+			}
+			control("POST", "/__test/seed", map[string]any{"source_user_id": sourceID, "paid_quota": initialQuota}, nil)
+			var refundTask struct {
+				ID string `json:"task_id"`
+			}
+			if scenario == "refund-held" {
+				control("POST", "/__test/refund-seed", map[string]string{"source_user_id": sourceID, "charged_quota": "100000"}, &refundTask)
+				if refundTask.ID == "" {
+					t.Fatal("missing synthetic charged task")
+				}
+			}
 			if scenario == "commit-disconnect" {
 				control("POST", "/__test/inflight", map[string]any{"source_user_id": sourceID, "active": true}, nil)
 			}
@@ -250,11 +293,15 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 			case "cancel-release-timeout":
 				faults[path+"/reserve"] = "disconnect"
 				faults[path+"/release"] = "timeout"
+			case "gateway-unavailable":
+				faults[path+"/reserve"] = "unavailable"
+			case "key-rotation", "refund-held":
+				faults[path+"/reserve"] = "disconnect"
 			}
 			mu.Unlock()
 			begin := time.Now()
 			require("POST", "/api/wallet/migrations/"+id+"/authorize", map[string]string{"state": started.Data.State, "code": code.Code}, 502, nil)
-			if scenario == "reserve-timeout" && time.Since(begin) < 29*time.Second {
+			if !gateway && scenario == "reserve-timeout" && time.Since(begin) < 29*time.Second {
 				t.Fatal("did not exercise actual source timeout")
 			}
 			saved, err := repository.New(db).BalanceMigration(userID, id)
@@ -267,6 +314,44 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 			}
 			if saved.Status != wantIntermediate {
 				t.Fatal("wrong durable intermediate state", saved.Status)
+			}
+			if scenario == "refund-held" {
+				for range 2 {
+					var refunded struct {
+						Count     int    `json:"refund_entries"`
+						Available string `json:"available_paid_quota"`
+						Held      string `json:"held_quota"`
+					}
+					control("POST", "/__test/refund", map[string]string{"task_id": refundTask.ID}, &refunded)
+					if refunded.Count != 1 || refunded.Available != "100000" || refunded.Held != "500001" {
+						t.Fatal("refund must remain outside original hold exactly once", refunded)
+					}
+				}
+			}
+			if scenario == "key-rotation" {
+				const oldKey = "test-only-migration-secret-32-bytes"
+				const newKey = "test-only-next-migration-secret-32-bytes"
+				both := map[string]string{"test": oldKey, "test-next": newKey}
+				raw, _ := json.Marshal(both)
+				t.Setenv("CANVAS_BALANCE_MIGRATION_KEYS", string(raw))
+				// An early sender switch must fail closed and preserve the held transfer.
+				t.Setenv("CANVAS_BALANCE_MIGRATION_KEY_ID", "test-next")
+				require("POST", "/api/wallet/migrations/"+id+"/resume", map[string]any{}, 502, nil)
+				unchanged, e := repository.New(db).BalanceMigration(userID, id)
+				var credited int64
+				db.Model(&model.CreditLedgerEntry{}).Where("user_id = ? AND type = ?", userID, "balance_migration").Count(&credited)
+				if e != nil || unchanged.Status != "authorized" || credited != 0 {
+					t.Fatal("premature key switch changed accounting", e, credited)
+				}
+				control("POST", "/__test/keys", map[string]any{"keys": both}, nil)
+				require("POST", "/api/wallet/migrations/"+id+"/resume", map[string]any{}, 200, nil)
+				t.Setenv("CANVAS_BALANCE_MIGRATION_KEY_ID", "test")
+				require("POST", "/api/wallet/migrations/"+id+"/resume", map[string]any{}, 200, nil)
+				control("POST", "/__test/keys", map[string]any{"keys": map[string]string{"test-next": newKey}}, nil)
+				require("POST", "/api/wallet/migrations/"+id+"/resume", map[string]any{}, 502, nil)
+				t.Setenv("CANVAS_BALANCE_MIGRATION_KEY_ID", "test-next")
+				t.Log("rotation: early new key rejected; overlap accepts both; retired old key rejected; original ID recovered with new key")
+				defer control("POST", "/__test/keys", map[string]any{"keys": map[string]string{"test": oldKey}}, nil)
 			}
 			if scenario == "reserve-timeout" {
 				control("POST", "/__test/adjust", map[string]string{"source_user_id": sourceID, "total_delta": "1000"}, nil)
@@ -286,7 +371,7 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 				}
 				begin = time.Now()
 				require("POST", "/api/wallet/migrations/"+id+"/cancel", map[string]any{}, 502, nil)
-				if time.Since(begin) < 29*time.Second {
+				if !gateway && time.Since(begin) < 29*time.Second {
 					t.Fatal("release did not exercise timeout")
 				}
 				saved, _ = repository.New(db).BalanceMigration(userID, id)
@@ -362,6 +447,9 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 			if scenario == "reserve-timeout" {
 				wantAvailable, wantUpstream = "1000", "1900"
 			}
+			if scenario == "refund-held" {
+				wantAvailable, wantUpstream = "100000", "100900"
+			}
 			if wantEntries == 0 {
 				wantAvailable, wantTransferred, wantRelease = "500001", "0", 1
 				wantUpstream = "500901"
@@ -379,7 +467,13 @@ func TestBalanceMigrationTwoSiteHTTP(t *testing.T) {
 			reserveCalls := counts[path+"/reserve"]
 			pendingFaults := len(faults)
 			mu.Unlock()
-			if reserveCalls != 1 || pendingFaults != 0 {
+			// When the gateway failed before reserve, several recovery requests may
+			// observe signed 404 and race to reserve. The source hold must still be unique.
+			validReserveCalls := reserveCalls == 1
+			if scenario == "gateway-unavailable" {
+				validReserveCalls = reserveCalls >= 1 && reserveCalls <= 6
+			}
+			if !validReserveCalls || pendingFaults != 0 {
 				t.Fatal("unexpected reserve retry or untested fault", reserveCalls, pendingFaults)
 			}
 			t.Logf("%s: destination=%s source=%s ledger=%d microcredits=%d sourceHold=0 upstream=%s sync=succeeded", scenario, saved.Status, inspection.Status, entries, account.AvailableMicrocredits, inspection.Upstream)
