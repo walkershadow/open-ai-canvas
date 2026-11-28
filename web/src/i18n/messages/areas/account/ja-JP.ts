@@ -261,6 +261,7 @@ export const jaJP: DeepStringRecord<typeof zhCN> = {
             arkAssetGroup: "Ark 素材グループ",
             paymentSource: "チャージ経路：{{channel}}",
             adminAdjustment: "管理者による調整",
+            balanceMigration: "旧サイトからの残高移行",
             signupBonus: "登録報酬",
             teamTransfer: "チームとのクレジット振替",
             checkinBonus: "チェックイン報酬",

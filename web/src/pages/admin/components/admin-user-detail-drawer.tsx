@@ -7,6 +7,7 @@ import { formatCredits } from "@/constant/credits";
 import { IconButton } from "@/pages/admin/ui/controls";
 import { AdminDataTable, AdminEmpty, AdminStatusBadge, AdminTableEmpty, PaginationBar, type AdminStatusTone } from "./admin-ui";
 import { AdminUserStoragePanel } from "./admin-user-storage-panel";
+import { AdminBalanceMigrationPanel } from "./admin-balance-migration-panel";
 import { clearAdminUserAgentHistory, getAdminUserDetail, listAdminUserAuditEvents, listAdminUserLedger, listAdminUserTasks, type AdminAuditEvent, type AdminUserDetail, type AdminUserTask } from "@/services/api/auth";
 import type { CreditLedgerEntry } from "@/services/api/wallet";
 
@@ -190,6 +191,7 @@ export function AdminUserDetailDrawer({ userId, onClose, previousUserId, nextUse
                             label: "存储空间",
                             children: <AdminUserStoragePanel userId={detail.user.id} />,
                         },
+                        { key: "balance-migration", label: "余额迁移授权", children: <AdminBalanceMigrationPanel key={detail.user.id} userId={detail.user.id} /> },
                         {
                             key: "ledger",
                             label: `积分流水 ${detail.counts.ledgerEntries}`,

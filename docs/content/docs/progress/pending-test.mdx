@@ -5,6 +5,15 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 # 待测试
 
+## P5 双站余额迁移：新站侧
+
+- Schema 113 新增迁移及授权/身份绑定表，原 CreditAccount/收入流水入账；用户主动发起、授权码交换、恢复/取消与管理员再次授权已接入真实钱包/用户详情。新发起默认关闭，恢复允许继续；不改 Workbench、不启用每日赠送、不做付费测试。
+- 专项使用临时 SQLite、合成源站 TLS 和模拟签名凭证，覆盖 quota 最小精度/溢出、并发重复入账、流水失败回滚、取消竞争、版本授权、源身份唯一、未知 commit 后恢复、篡改响应、state、HTTP 权限及 Schema 升级不改旧钱包。不是旧站真实实现或生产演练。
+- 海外版会话只读确认 `6d474521` 尚无迁移授权/待转出/提交/释放接口及数据结构；新站适配合同已记录在迁移专题，须由海外版会话配合实施和交叉核对。
+- 本地专项 `go test -p 1 ./internal/balancemigration ./internal/repository ./internal/database ./internal/app ./internal/handler -run '^TestBalanceMigration' -count=1 -timeout=240s` 全部通过；前端 `bun test test/balance-migrations.test.ts` 两项通过，包含真实钱包/管理员组件的模拟交互。`bun run typecheck`、`bun run lint`、OpenAPI/Compose YAML 解析及 diff 检查通过。未运行全量测试或推送。
+- [ ] 真实 PostgreSQL/Redis 多进程、旧站与新站签名/快照共同向量、旧站在途任务/退款/充值与 hold 竞争、同步 deferred/失败恢复。
+- [ ] 真实浏览器钱包/管理员流程、旧站登录与一次性码、配置轮换、HTTP 超时/客户端断线，以及上线前恢复负责人、周期和历史服务期限。未运行浏览器或部署验收；定时对账调度尚未实现。
+
 ## 海外外部 API：P4.2 模型、素材和充值 MCP
 
 - 已实现 list_models、import_asset、list_payment_options、create_payment_order、get_payment_order；总计十二个工具。逐次验证 models:read/assets:write/payments:read/payments:write；生成任务仍限原 Key，订单沿用当前用户归属。
@@ -111,7 +120,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - 前端本地验证：真实 React/Ant Design 组件的 Happy DOM 用例覆盖创建后仅一次展示、无明文查询/变更缓存、默认权限、账号切换期间的延迟响应、撤销确认及失败重试、列表错误重试；`bun run typecheck` 通过。该验证使用模拟 HTTP，不替代真实浏览器与 HTTPS 验收。文案提供中文和英文，其余语言暂用英文。
 - 鉴权增补验证通过：HTTP 归属隔离（管理员也不能列出/撤销其他用户 Key）、混合 Cookie/Bearer 时保持 Key 所有人身份、到期及账号禁用逐次生效、无效凭据不回显和最近使用时间更新；并回归原有权限不足、撤销及 Cookie/Bearer 分离。命令：`go test ./internal/handler ./internal/externalapi -run 'TestExternalAPIKeyHTTPAuthBoundaries|TestKeyLifecycleAndAuthorization' -count=1 -timeout=120s`，使用本地隔离 SQLite，无外部付费请求。
 - [ ] 真实 HTTPS 页面验收：复制/手动复制、明暗主题、窄屏、键盘焦点、到期及撤销状态、登出和跨标签账号切换；外部余额/恢复/媒体 API 后续分阶段验收。
-- P1.4 来源消费/退款及余额查询已接入，日额度保持未发放/未启用；P5 双站迁移未实施，未修改 Workbench。
+- P1.4 来源消费/退款及余额查询已接入，日额度保持未发放/未启用；P5 新站侧已实现，双站联调仍待源站适配，未修改 Workbench。
 
 ## 画布视频抽帧读取
 

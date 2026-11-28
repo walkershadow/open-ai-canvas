@@ -255,6 +255,7 @@ export const enUS: DeepStringRecord<typeof zhCN> = {
             paymentTopup: "Online top-up",
             paymentSource: "Top-up channel: {{channel}}",
             adminAdjustment: "Admin adjustment",
+            balanceMigration: "Legacy balance migration",
             signupBonus: "Sign-up reward",
             teamTransfer: "Team credit transfer",
             checkinBonus: "Check-in reward",

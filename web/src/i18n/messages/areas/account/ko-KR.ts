@@ -259,6 +259,7 @@ export const koKR: DeepStringRecord<typeof zhCN> = {
             arkAssetGroup: "Ark 소재 그룹",
             paymentSource: "충전 채널: {{channel}}",
             adminAdjustment: "관리자 조정",
+            balanceMigration: "기존 잔액 이전",
             signupBonus: "가입 보상",
             teamTransfer: "팀 크레딧 이체",
             checkinBonus: "출석 보상",

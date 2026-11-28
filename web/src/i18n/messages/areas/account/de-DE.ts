@@ -261,6 +261,7 @@ export const deDE: DeepStringRecord<typeof zhCN> = {
             arkAssetGroup: "Ark-Asset-Gruppe",
             paymentSource: "Aufladekanal: {{channel}}",
             adminAdjustment: "Admin-Anpassung",
+            balanceMigration: "Übertragung des bisherigen Guthabens",
             signupBonus: "Registrierungsbonus",
             teamTransfer: "Team-Guthabentransfer",
             checkinBonus: "Anmeldebonus",

@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { WalletTopupPanel, type TopupCategory } from "@/components/layout/workspace-wallet-topup";
 import { WalletHistoryRow } from "@/components/layout/workspace-wallet-history-row";
 import { WalletCreditBreakdown } from "@/components/layout/wallet-credit-breakdown";
+import { BalanceMigrationPanel } from "@/components/layout/balance-migration-panel";
 import { formatMicrocreditsExact } from "@/lib/credit-balance";
 import { usePaymentOrderFlow } from "@/components/payment/use-payment-order-flow";
 import { PaymentOrdersPanel, paymentOrdersQueryKey } from "@/components/payment/payment-orders-panel";
@@ -306,6 +307,7 @@ export function WorkspaceWalletModal({
                     </header>
 
                     {creditsEnabled && wallet ? <WalletCreditBreakdown balance={wallet.balance} /> : null}
+                    {open && creditsEnabled ? <BalanceMigrationPanel onChanged={() => reloadWallet()} /> : null}
                     {creditsEnabled && walletError && activeTab !== "income" && activeTab !== "history" ? (
                         <p role="alert" className="px-6 pb-3">
                             {walletError}

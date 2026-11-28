@@ -249,6 +249,7 @@ export const zhCN = {
             paymentTopup: "在线充值",
             paymentSource: "充值渠道：{{channel}}",
             adminAdjustment: "后台调整",
+            balanceMigration: "旧站余额迁入",
             signupBonus: "注册奖励",
             teamTransfer: "团队积分划转",
             checkinBonus: "签到奖励",
