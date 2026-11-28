@@ -11,6 +11,8 @@ description: 从产品功能快速定位主要代码入口
 
 `handler/balance_migration_process_test.go` 启动两个独立 OS 进程并在持久化边界 SIGKILL，验证重启后的跨实例恢复；可暂留隔离环境供 `web/scripts/p5-migration-browser.mjs` 通过真实 Chrome 验收登录、旧站授权码页面、钱包与管理员再次迁移。装置不注册生产测试接口，不调用真实支付或渠道。
 
+`handler/balance_migration_gateway_test.go` 显式选择本机 Nginx 镜像，复用双站 HTTP 装置验证真实 502/504 后恢复、双 key 重叠与退役、冻结金额后真实任务退款留旧；Nginx 随机容器及端口在结束后清理。退款竞争的源站 `refreshTasks/refundQuota` 专项由海外版会话维护，生产配置不改。
+
 `handler/balance_migration.go` 挂接原 Finance 路由，区分用户发起/恢复与管理员授权；`app/balance_migration.go` 负责双端身份交换、签名 HTTPS 源站适配和恢复编排。`balancemigration/contract.go` 负责整数 USD 换算、快照摘要及签名，`repository/balance_migration.go` 负责原钱包/流水事务、身份唯一、授权版本与取消墓碑，`model/balance_migration.go` 是 Schema 113 数据结构。
 
 钱包真实入口 `BalanceMigrationPanel`、用户详情 `AdminBalanceMigrationPanel`，调用 `services/api/balance-migrations.ts`，金额显示在纯函数 `lib/balance-migration.ts`。临时 SQLite、TLS 模拟及事务/HTTP 专项在对应 `balance_migration*_test.go`；`app/balance_migration_recovery_test.go` 覆盖丢回复、安全响应及取消后同步恢复，`TestBalanceMigrationPostgresConcurrentCredit` 使用隔离 schema 验证并发幂等。跨语言共享向量位于 `balancemigration/testdata/contract-v1.json`。Workbench 源码由海外版会话维护，本会话不修改；新站恢复由用户操作触发，定时对账调度待后续实施。

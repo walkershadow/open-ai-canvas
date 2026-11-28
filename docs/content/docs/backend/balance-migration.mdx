@@ -179,8 +179,52 @@ go test ./internal/handler -run '^TestBalanceMigrationMultiProcessRecovery$' -co
 
 浏览器脚本全流程通过，已核对真实钱包及管理员页面截图：两次迁移均 completed、同步 succeeded，合计 200000200 微积分且恰好两条迁移收入；管理员再授权原因写入唯一审计，第三次发起禁用。最终日志位于本地忽略目录 `.local/cache/p5-process-browser-final.log`、`.local/cache/p5-browser-final.log`，结构化结果为 `.local/cache/p5-browser/result.json`。新站测试进程、随机 schema、Vite、临时 Chrome profile 和 Redis 已清理。海外版最终记录提交 `946716d`，确认源站 Next/harness、临时副本和专属 PostgreSQL 容器及卷已清理。未修改生产业务代码，未推送或部署。
 
+## 隔离网关、密钥轮换与退款竞争
+
+`handler/balance_migration_gateway_test.go` 的 `TestBalanceMigrationGatewayAndRotation` 复用双站 HTTP/数据库装置，增加真实 Nginx 容器。调用链为新站真实签名客户端 → 临时受信任 TLS 入口 → Nginx → 故障屏障 → 旧站真实处理器。Nginx 自行产生连接失败 502、上游断连接 502 和读取超时 504；屏障不伪造业务结果或签名。网关错误未签名，新站拒绝将其当作迁移成功，返回可恢复错误。
+
+显式设置上一节的源站、隔离 PostgreSQL/Redis 变量，再设置 `CANVAS_TEST_MIGRATION_NGINX_IMAGE` 为本机已存在且含 Nginx 的镜像，单独运行：
+
+```bash
+cd backend
+go test ./internal/handler -run '^TestBalanceMigrationGatewayAndRotation$' -count=1 -v -timeout=240s
+```
+
+镜像入口强制为 `nginx`，不运行镜像内应用或启动脚本，不挂载生产配置。容器随机命名，仅发布随机本机端口，退出自动删除；随机数据库 schema、TLS 服务也清理。本轮使用缓存镜像内 Nginx 1.30.6；测试网关 `proxy_read_timeout=1s`、`proxy_next_upstream off`，不修改仓库部署配置或生产客户端 30 秒超时。这证明隔离 Nginx 故障语义，不代表已验收生产 CDN、域名、证书、完整 Compose 或实际滚动部署。各双站套件分别运行，避免同一 Go 进程重复安装测试 CA。
+
+六个场景全部通过：测试 10.63 秒、包 12.435 秒，实际 Nginx 返回 5 次 502 和 2 次 504。成功迁移各一笔 100000200 微积分收入；取消释放零入账。源站最终 hold 为零、同步 succeeded，赠送 900 quota 留旧。网关在 reserve 前失败时，并发恢复可能都查到签名 404，再多次请求同单 reserve；允许这一请求竞争，但 hold、快照与账单必须唯一。最终日志为本地忽略目录 `.local/cache/p5-gateway-rotation-final.log`。
+
+共享装置改动后，原 `TestBalanceMigrationTwoSiteHTTP` 另起进程回归通过（67.62 秒、包 69.379 秒），保留两次真实 30 秒生产客户端超时，日志 `.local/cache/p5-twosite-regression.log`。新站测试提交 `f1099c94`；源站测试提交 `3f5bb5c`、对应验收记录 `c013019`。gofmt 和 diff 检查通过；本轮无生产业务改动，不跑全量构建、不推送部署。初轮仅测试 Nginx DNS 配置错误，以及连接失败前并发 reserve 请求计数断言过严，分别修正测试配置/断言后通过，未更改资金逻辑。
+
+双方清理完成：新站随机 schema、TLS/HTTP 服务、Nginx 容器及专属 Redis 已删除；海外版确认源站 harness 停止、专属 PostgreSQL 容器与匿名卷删除，最终清理记录提交 `1f8da96`。未触碰其他项目服务或线上配置。
+
+### 密钥轮换合同与证据
+
+源站每次读取接收 key 集合，响应使用当前请求的 key ID 对应密钥签名；新站使用当前发送 key 签请求并验响应，迁移 ID/快照不因 key 改变。测试只通过源站 harness 控制接口替换合成 key 集合，新站只调整测试进程环境：
+
+1. 旧 key 发起并冻结金额，丢回复后保持原单未入账。
+2. 提前切到源站未接受的新 key，必须失败，状态与零收入保持不变。
+3. 源站接受双 key 后，新 key 恢复原单并完成；重叠期旧 key 仍可恢复同单。
+4. 源站移除旧 key 后，旧 key 被拒绝；新 key 继续恢复，最终恰好一条收入流水。结束恢复测试默认 key 集合。
+
+部署顺序仍为「源站先接受双 key → 新站切发送 key → 等待配置传播及旧请求完成 → 源站退旧 key → 清理新站旧配置」。失败时恢复同一 ID，不新建补款单；提前退旧可造成暂时不可恢复，但不能放宽验签。实际密钥生成、分发、滚动更新和轮换窗口属于上线配置待办。
+
+### 真实任务退款与 hold
+
+Workbench 专项提交 `3f5bb5c`，使用真实 `tasks.refreshTasks → refundQuota` 事务：仅 `newapi.getVideo` 返回合成失败结果，禁止生成和媒体上传。这里的退款是已预扣视频任务失败后的退款；生产路径是轮询消费失败结果，不是支付退款或另造 webhook。合成任务的建立用于设置预扣基线，退款本身不通过 `adjust` 直接改余额。
+
+源站五场景为退款先于 reserve、与 reserve 并发、hold 已建立、与 commit 并发、与 release 并发。每组 6 路重复退款，断言退款流水仅一条、used 归零、赠送留旧、hold/release 唯一、快照冻结且上游同步正确。reserve 与退款竞争时，合法快照由事务先后决定；退款在快照后发生则留旧，不追加入已冻结金额。
+
+新站另补端到端 `refund-held`：初始 600001 quota、合成预扣 100000、冻结 500001 后丢回复，再调用真实退款路径两次并恢复原单。最终新站只入账 100000200 微积分一次，旧站保留退款 100000 和赠送 900，上游替身为 100900；重复退款仅一条退款流水。
+
 ## 待配置与上线阻塞
 
 `.env.example` 与 Compose 已透传：CANVAS_BALANCE_MIGRATION_ENABLED（默认 false）、SITE（目标站 ID）、SOURCE_SITE、SOURCE_URL（HTTPS 根地址）、KEY_ID、KEYS（key_id→至少 32 字节独立随机密钥的 JSON）。使用同前缀 `CANVAS_BALANCE_MIGRATION_`；不复用用户 Key/new-api Key。切换 KEY_ID 前源站先接受新旧密钥；保留旧站点 ID，不能靠改配置将活动记录指向另一站。
 
-剩余阻塞：独立密钥及域名/回跳白名单、部署网关故障和密钥轮换验收、真实 OAuth 提供方登录、真实退款回调与 hold 竞争，以及恢复/人工对账负责人和处理周期。隔离多实例并发、进程崩溃/重启、真实浏览器授权/恢复及管理员再次迁移已通过，不再列为阻塞；测试登录桥不代表 OAuth 提供方验收。尚未实现定时对账调度。旧站维护期、历史访问期限另行配置。当前不自动启用配置，不修改每日赠送。
+已完成的隔离网关故障、密钥轮换、任务退款竞争、多实例重启及浏览器迁移验收不再列为阻塞。仍有以下独立上线待办：
+
+- 真实 OAuth：分别验证两站真实提供方登录、回调域名与 HTTPS Cookie、拒绝/过期/取消授权及目标账号确认；测试 Auth.js 登录桥不替代此项。
+- 上线配置：独立随机服务密钥、站点 ID、源站 HTTPS 根地址、授权/回跳白名单、密钥分发与重叠轮换窗口；核对实际 CDN/Nginx 超时和重试策略、证书、网络准入及滚动更新。隔离短超时配置不直接用于生产。
+- 运维：明确同单恢复/人工对账负责人和处理周期、旧站维护期及历史访问期限；定时对账调度尚未实现。
+
+线上迁移入口继续保持关闭。测试通过不自动开启配置，不启用每日赠送，不做真实付费请求。
