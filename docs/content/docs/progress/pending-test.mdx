@@ -14,6 +14,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - [ ] PostgreSQL 实际环境升级、唯一键并发与回滚验证；需要隔离的 `CANVAS_TEST_POSTGRES_DSN`。
 - Key 管理前端已接入个人设置，支持名称、权限、有效期、列表、一次性明文复制和确认撤销；创建默认只读权限及 30 天有效期，时间显示 UTC。完整密钥不进入 React Query 缓存和浏览器持久存储，切换账号隔离延迟响应。
 - 前端本地验证：真实 React/Ant Design 组件的 Happy DOM 用例覆盖创建后仅一次展示、无明文查询/变更缓存、默认权限、账号切换期间的延迟响应、撤销确认及失败重试、列表错误重试；`bun run typecheck` 通过。该验证使用模拟 HTTP，不替代真实浏览器与 HTTPS 验收。文案提供中文和英文，其余语言暂用英文。
+- 鉴权增补验证通过：HTTP 归属隔离（管理员也不能列出/撤销其他用户 Key）、混合 Cookie/Bearer 时保持 Key 所有人身份、到期及账号禁用逐次生效、无效凭据不回显和最近使用时间更新；并回归原有权限不足、撤销及 Cookie/Bearer 分离。命令：`go test ./internal/handler ./internal/externalapi -run 'TestExternalAPIKeyHTTPAuthBoundaries|TestKeyLifecycleAndAuthorization' -count=1 -timeout=120s`，使用本地隔离 SQLite，无外部付费请求。
 - [ ] 真实 HTTPS 页面验收：复制/手动复制、明暗主题、窄屏、键盘焦点、到期及撤销状态、登出和跨标签账号切换；外部余额/恢复/媒体 API 后续分阶段验收。
 - [ ] P1.4 受限额度消费和退款尚未接入，日额度保持未启用；P5 双站迁移未实施，未修改 Workbench。
 

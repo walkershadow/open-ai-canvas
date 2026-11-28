@@ -66,6 +66,12 @@ func TestExternalAPIKeyHTTPAuthBoundaries(t *testing.T) {
 		return rec
 	}
 	cookie := "external-session.fixture"
+	if err := db.Create(&model.User{ID: "other-user", Username: "other-user", Status: model.UserStatusActive, Role: model.UserRoleAdmin}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Create(&model.AuthSession{ID: "other-session", UserID: "other-user", TokenHash: auth.HashToken("other"), ExpiresAt: time.Now().Add(time.Hour)}).Error; err != nil {
+		t.Fatal(err)
+	}
 	if rec := request("POST", "/api/external-api-keys", `{"name":"test","scopes":["tasks:read"]}`, "", ""); rec.Code != 401 {
 		t.Fatalf("anonymous create %d", rec.Code)
 	}
@@ -98,6 +104,52 @@ func TestExternalAPIKeyHTTPAuthBoundaries(t *testing.T) {
 	if rec := request("GET", "/write", "", "", secret); rec.Code != 403 || !strings.Contains(rec.Body.String(), "insufficient_scope") {
 		t.Fatal("scope bypass")
 	}
+	t.Run("owner isolation including administrators", func(t *testing.T) {
+		other := "other-session.other"
+		rec := request("GET", "/api/external-api-keys", "", other, "")
+		if rec.Code != 200 || strings.Contains(rec.Body.String(), id) {
+			t.Fatal("cross-user list")
+		}
+		if rec := request("DELETE", "/api/external-api-keys/"+id, "", other, ""); rec.Code != 404 {
+			t.Fatalf("cross-user revoke: %d", rec.Code)
+		}
+		rec = request("GET", "/protected", "", other, secret)
+		if rec.Code != 200 || !strings.Contains(rec.Body.String(), "external-user") {
+			t.Fatal("cookie changed bearer principal")
+		}
+	})
+	t.Run("expiry and disabled owner are enforced on every request", func(t *testing.T) {
+		if err := db.Model(&model.ExternalAPIKey{}).Where("id = ?", id).Update("expires_at", time.Now().Add(-time.Minute)).Error; err != nil {
+			t.Fatal(err)
+		}
+		if rec := request("GET", "/protected", "", cookie, secret); rec.Code != 401 || rec.Header().Get("WWW-Authenticate") != "Bearer" {
+			t.Fatal("expired key accepted")
+		}
+		if err := db.Model(&model.ExternalAPIKey{}).Where("id = ?", id).Update("expires_at", nil).Error; err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Model(&model.User{}).Where("id = ?", "external-user").Update("status", model.UserStatusDisabled).Error; err != nil {
+			t.Fatal(err)
+		}
+		if rec := request("GET", "/protected", "", "", secret); rec.Code != 401 {
+			t.Fatal("disabled user accepted")
+		}
+		if err := db.Model(&model.User{}).Where("id = ?", "external-user").Update("status", model.UserStatusActive).Error; err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("last use and malformed credentials", func(t *testing.T) {
+		var key model.ExternalAPIKey
+		if err := db.First(&key, "id = ?", id).Error; err != nil || key.LastUsedAt == nil {
+			t.Fatalf("last use not recorded: %v", err)
+		}
+		for _, token := range []string{"not-a-real-token", secret + " extra", "yc_" + strings.Repeat("z", 64)} {
+			rec := request("GET", "/protected", "", cookie, token)
+			if rec.Code != 401 || strings.Contains(rec.Body.String(), token) {
+				t.Fatal("invalid credential accepted or reflected")
+			}
+		}
+	})
 	if rec := request("DELETE", "/api/external-api-keys/"+id, "", cookie, ""); rec.Code != 200 {
 		t.Fatalf("revoke: %s", rec.Body.String())
 	}
