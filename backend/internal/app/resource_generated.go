@@ -188,12 +188,16 @@ type remoteResourcePayload struct {
 }
 
 func downloadRemoteResource(rawURL string, maxBytes int64) (remoteResourcePayload, error) {
+	return downloadRemoteResourceContext(context.Background(), rawURL, maxBytes)
+}
+
+func downloadRemoteResourceContext(ctx context.Context, rawURL string, maxBytes int64) (remoteResourcePayload, error) {
 	parsed, err := validateRemoteResourceURL(rawURL)
 	if err != nil {
 		return remoteResourcePayload{}, err
 	}
 	client := OutboundHTTPClient(3 * time.Minute)
-	req, err := http.NewRequest(http.MethodGet, parsed.String(), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
 	if err != nil {
 		return remoteResourcePayload{}, err
 	}

@@ -115,7 +115,7 @@ curl "$API_BASE/v1/images/edits" \
 
 ## 外部 Chat Completions（P3.3）
 
-`POST /v1/chat/completions` 使用平台 API Key 的 `tasks:write` 权限。`/api/v1/chat/completions` 与 `/api/openai/v1/chat/completions` 为同合同别名。当前接入配置为 `chat-completion` 协议的文本渠道模型；`model` 是本站公开模型 ID，不接收供应商密钥，不执行客户端工具，不自动把强制工具选择降级为 auto 后再次调用。
+`POST /v1/chat/completions` 使用平台 API Key 的 `tasks:write` 权限。`/api/v1/chat/completions` 与 `/api/openai/v1/chat/completions` 为同合同别名。支持 `chat-completion`、`openai-response`、`claude-api`、`gemini-generate-content` 文本渠道模型；`model` 是本站公开模型 ID，不接收供应商密钥，不执行客户端工具，不自动把强制工具选择降级为 auto 后再次调用。
 
 ```json
 {"model":"本站文本模型ID","messages":[{"role":"user","content":"用一句话介绍这项服务"}],"max_completion_tokens":512,"stream":true,"stream_options":{"include_usage":true}}
@@ -124,7 +124,10 @@ curl "$API_BASE/v1/images/edits" \
 - 必需 `model`、`messages`，最多 256 条消息。支持 system/developer/user/assistant/tool 角色、文本字符串或纯 text 内容块数组、assistant function tool_calls 和对应 tool_call_id 结果；工具结果必须紧随原调用且完整。助手工具调用时 content 可为 null，reasoning_content 可随助手历史回传。消息中的画布工具提及标记作为普通文本，不解析或执行平台工具。
 - 支持现代 `tools`（最多 128 个 function 工具）、`tool_choice`、`parallel_tool_calls`；工具名称/类型/参数结构强校验，指定名称必须已声明。工具调用交给客户端处理，再把 assistant 调用和 tool 结果放入下一次请求；每轮请求都是独立计费任务。
 - 支持 temperature、top_p、presence_penalty、frequency_penalty、seed 和 stop。seed 限于 ±9007199254740991 的精确整数范围，避免现有任务 JSON 数值通道改变其含义。仅支持 n=1；`max_tokens` 与 `max_completion_tokens` 归一为同一输出上限，同时传入须相同。默认取 4096 与模型上限的较小值，显式上限不得超过模型上限或 131072；沿用既有 token 预估检查上下文容量及账单预留。
-- `response_format` 支持 text、json_object、json_schema，JSON Schema/strict 保留并转发；实际工具和结构化输出能力以所选模型为准，上游不支持时返回失败，不额外生成修复请求。多模态图片/视频/音频、旧 functions/function_call、modalities/audio/prediction、reasoning_effort，以及非 Chat Completions 渠道协议尚未适配，明确返回 400，不能当作未知字段丢弃而改变请求含义。其他未知扩展字段忽略。
+- `response_format` 支持 text、json_object、json_schema；按协议转换为 Responses text.format、Claude output_config.format、Gemini generationConfig。实际工具和结构化输出能力以所选模型为准，上游拒绝时不额外生成修复请求。音频输入/输出、旧 functions/function_call、modalities/audio/prediction 不在本期合同内，明确返回 400。其他未知扩展字段忽略。
+- user 消息支持 `image_url: {url, detail?}` 内容块；url 可为本人 `resource:ID`、公网 HTTP(S) 地址或图片 Base64 data URL。`video_url: {url}` 是平台扩展，仅对声明视频能力的 Chat Completions/Gemini 模型开放。图片/视频数量取模型上限与 16/4 的较小值，字节限制取模型及上传策略；JSON 总大小仍为 1 MiB，大文件应先上传资源。下载沿用 SSRF 防护且受请求 context 约束；任务只保存资源占位和引用，执行时校验后读取，不持久化原始签名 URL 或内嵌图片。重放不重复下载/上传，纯文本及工具参数中的 URL 不会触发下载。上下文估算不把 Base64 当文本 token；最终依实际 usage 结算。
+- `reasoning_effort` 支持 none/minimal/low/medium/high/xhigh，映射到既有模型思考配置的 off/minimal/low/medium/high/max；必须明确支持该档位，不做就近降档。省略时保留上游默认行为。Claude 的 `reasoning_blocks`（thinking/signature 或 redacted_thinking/data）及 Gemini 工具的 `thoughtSignature` 作为不透明续轮数据返回，客户端应原样回传。
+- 各协议不能无损表达的已知参数在扣费前拒绝：Responses 不接受 stop/seed/presence_penalty/frequency_penalty；Claude 不接受 temperature/top_p/seed/两种 penalty；Gemini 不接受 strict=true 的工具及 parallel_tool_calls=false；Claude/Gemini 不接受非 auto 的 image detail。转换复用现有协议与鉴权，不做供应商自动重试或内部工具执行。
 - 非流式返回标准 `chat.completion`，单个 choice 包含 message、finish_reason、tool_calls，以及上游实际提供的 usage。响应 ID 为 `chatcmpl-` 加持久任务 ID，model 为本站公开 ID；不暴露上游内部模型名或请求 ID。没有实际 usage 时省略，不虚构零用量；账单继续使用既有实际用量、预留与待核对机制。
 - 流式返回 `text/event-stream` 的 `data: {...}`：先发送 assistant role，随后发送已持久化正文增量；完整结果确认后发送 tool_calls（带 index）、reasoning_content/refusal 和结束原因。`include_usage=true` 且上游提供实际用量时，追加 choices 为空的 usage chunk，再发送 `[DONE]`。工具参数和推理不是逐 token 回放；不支持多候选或 SSE 游标续传，重放是完整的一次新交付。
 - `Idempotency-Key` 建议始终提供。`text.create` 指纹包含归一后的消息、工具和生成参数；未知字段、stream、include_usage 不参与。同键可在 JSON/SSE 间切换交付；更换有效生成输入返回 409。复用现有任务、账单、钱包和正文回放，不增加聊天账本。
@@ -133,7 +136,7 @@ curl "$API_BASE/v1/images/edits" \
 
 `GET /v1/chat/requests/:id`（含上述两个 `/api` 前缀别名）要求原 Key 的 `tasks:read`。完成返回已保存的完整 Chat Completion；未完成返回 409 `chat_not_ready`，确认失败 502，无归属返回 404；查询不生成、不扣费。也可用原幂等键查询 `GET /api/external/requests/text.create`，或向原 POST 重放相同输入。客户端必须把恢复与另起一轮对话区分开。
 
-Nginx 仅为这三条 Chat Completions 路径关闭缓冲、缓存与 gzip；读取空闲超时 120 秒，配合 SSE 心跳，不改变其他 `/v1` 媒体接口或全局 `/api` 策略。实际 CDN、HTTPS 客户端和网关仍需部署验收。
+Chat Completions 上游继续发布持久正文增量；Responses/Claude/Gemini 当前通过一次非流式上游调用取得完整结果，再转换为 JSON 或 SSE。后者不是上游逐 token 推流，也受首正文 100 秒等待限制。Nginx 仅为这三条公开路径关闭缓冲、缓存与 gzip；读取空闲超时 120 秒，配合 SSE 心跳，不改变其他 `/v1` 媒体接口或全局 `/api` 策略。实际 CDN、HTTPS 客户端和网关仍需部署验收。
 
 ## 团队空间
 

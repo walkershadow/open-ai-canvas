@@ -14,7 +14,9 @@ description: 从产品功能快速定位主要代码入口
 
 ## 外部文本核心接口
 
-外部文本入口为 `handler/external_chat.go`；`app/external_chat_input.go` 过滤并校验 OpenAI 消息/工具/生成参数，`app/external_chat.go` 复用公共提交与持久结果归属查询。`provider_external_chat.go` 复用原 HTTP 鉴权、出站限制、usage 日志和流解析，只执行一次配置的 Chat Completions 调用，不进入内部 Agent 工具循环。`task_creation.go` 的内部准入标记阻止普通任务 API 注入外部请求体；`provider.go` 在既有文本 worker 中分派。SSE 正文来自既有任务草稿，工具/结束原因/usage 来自最终保存结果；Nginx 只对公开 chat 路径关闭缓冲。
+外部文本入口为 `handler/external_chat.go`；`app/external_chat_input.go` 过滤并校验 OpenAI 消息/工具/生成参数，`app/external_chat.go` 复用公共提交与持久结果归属查询。`provider_external_chat.go` 复用原 HTTP 鉴权、出站限制、usage 日志和流解析，不进入内部 Agent 工具循环。`task_creation.go` 的内部准入标记阻止普通任务 API 注入外部请求体；`provider.go` 在既有文本 worker 中分派。SSE 运行正文来自 `task_text_deltas`，失败可回退草稿，完成后由最终结果补全；工具/结束原因/usage 来自最终保存结果。Nginx 只对公开 chat 路径关闭缓冲。
+
+P3.4 的 `external_chat_protocol.go` 复用 canonical 会话转换、协议插件请求构造及思考配置，补齐 Responses/Claude/Gemini 的请求差异和完成对象转换；不调用内部 Agent 执行/重试入口。`external_chat_media.go` 只访问媒体字段并在准入时落入原资源系统，原媒体执行器读取后替换占位；原始地址/内嵌像素不进入持久任务。`external_chat_worker_test.go` 直接走队列领取、租约、执行、资源结果保存和终态账务，不用伪造任务成功状态代替 worker 验证。
 
 ## 钱包分项和受限策略
 

@@ -2,7 +2,6 @@ package app
 
 import (
 	"encoding/json"
-	"fmt"
 	"regexp"
 	"strings"
 	"unicode/utf8"
@@ -21,6 +20,7 @@ func normalizeExternalChat(fields map[string]json.RawMessage, profile *TextCapab
 	normalized := make([]any, 0, len(messages))
 	var prompt strings.Builder
 	pending := map[string]bool{}
+	imageCount, videoCount := 0, 0
 	for _, message := range messages {
 		role, _ := message["role"].(string)
 		switch role {
@@ -35,25 +35,61 @@ func normalizeExternalChat(fields map[string]json.RawMessage, profile *TextCapab
 		content := message["content"]
 		if parts, ok := content.([]any); ok {
 			var text strings.Builder
+			cleanParts := []any{}
+			hasMedia := false
 			for _, part := range parts {
 				item, ok := part.(map[string]any)
-				if !ok || item["type"] != "text" {
-					return bad("multimodal content is not supported by this endpoint yet")
+				if !ok {
+					return bad("invalid content part")
+				}
+				if item["type"] == "image_url" || item["type"] == "video_url" {
+					if role != "user" {
+						return bad("media requires user role")
+					}
+					kind := item["type"].(string)
+					media, ok := item[kind].(map[string]any)
+					url, valid := media["url"].(string)
+					if !ok || !valid || strings.TrimSpace(url) == "" {
+						return bad("media URL is required")
+					}
+					clean := map[string]any{"url": url}
+					if kind == "image_url" {
+						imageCount++
+						if detail, exists := media["detail"]; exists {
+							if detail != "auto" && detail != "low" && detail != "high" {
+								return bad("invalid image detail")
+							}
+							clean["detail"] = detail
+						}
+					} else {
+						videoCount++
+					}
+					cleanParts = append(cleanParts, map[string]any{"type": kind, kind: clean})
+					hasMedia = true
+					continue
+				}
+				if item["type"] != "text" {
+					return bad("unsupported content part")
 				}
 				value, ok := item["text"].(string)
 				if !ok {
 					return bad("invalid text content part")
 				}
 				text.WriteString(value)
+				cleanParts = append(cleanParts, map[string]any{"type": "text", "text": value})
 			}
 			content = text.String()
+			if hasMedia {
+				content = cleanParts
+				prompt.WriteString(text.String())
+			}
 		}
 		if content != nil {
 			value, ok := content.(string)
-			if !ok {
+			if _, parts := content.([]any); !ok && !parts {
 				return bad("content must be text")
 			}
-			clean["content"] = value
+			clean["content"] = content
 			prompt.WriteString(value)
 			prompt.WriteByte('\n')
 		} else if role != "assistant" {
@@ -69,6 +105,35 @@ func normalizeExternalChat(fields map[string]json.RawMessage, profile *TextCapab
 			clean["name"] = str
 		}
 		if role == "assistant" {
+			if raw, ok := message["reasoning_blocks"]; ok {
+				blocks, ok := raw.([]any)
+				if !ok || len(blocks) > 128 {
+					return bad("invalid reasoning_blocks")
+				}
+				cleanBlocks := []any{}
+				for _, raw := range blocks {
+					block, ok := raw.(map[string]any)
+					if !ok {
+						return bad("invalid reasoning block")
+					}
+					next := map[string]any{"type": block["type"]}
+					keys := []string{"thinking", "signature"}
+					if block["type"] == "redacted_thinking" {
+						keys = []string{"data"}
+					} else if block["type"] != "thinking" {
+						return bad("invalid reasoning block type")
+					}
+					for _, key := range keys {
+						value, ok := block[key].(string)
+						if !ok {
+							return bad("invalid reasoning block field")
+						}
+						next[key] = value
+					}
+					cleanBlocks = append(cleanBlocks, next)
+				}
+				clean["reasoning_blocks"] = cleanBlocks
+			}
 			if reasoning, ok := message["reasoning_content"]; ok {
 				value, ok := reasoning.(string)
 				if !ok {
@@ -109,6 +174,9 @@ func normalizeExternalChat(fields map[string]json.RawMessage, profile *TextCapab
 	}
 	if len(pending) > 0 {
 		return bad("tool call results are required before continuing the conversation")
+	}
+	if imageCount > min(16, profile.References.MaxImages) || videoCount > min(4, profile.References.MaxVideos) {
+		return bad("media count exceeds model capability")
 	}
 	if profile.References.PromptMaxChars > 0 && utf8.RuneCountInString(prompt.String()) > profile.References.PromptMaxChars {
 		return bad("messages exceed model prompt limit")
@@ -311,9 +379,21 @@ func normalizeExternalChat(fields map[string]json.RawMessage, profile *TextCapab
 		}
 		body["response_format"] = clean
 	}
-	for _, name := range []string{"functions", "function_call", "modalities", "audio", "prediction", "reasoning_effort"} {
+	if raw, ok := fields["reasoning_effort"]; ok && string(raw) != "null" {
+		var effort string
+		if json.Unmarshal(raw, &effort) != nil {
+			return bad("invalid reasoning_effort")
+		}
+		switch effort {
+		case "none", "minimal", "low", "medium", "high", "xhigh":
+		default:
+			return bad("invalid reasoning_effort")
+		}
+		body["reasoning_effort"] = effort
+	}
+	for _, name := range []string{"functions", "function_call", "modalities", "audio", "prediction"} {
 		if raw, ok := fields[name]; ok && string(raw) != "null" {
-			return bad(fmt.Sprintf("%s is not supported by this endpoint yet", name))
+			return bad(name + " is not supported by this endpoint")
 		}
 	}
 	stream, includeUsage := false, false
@@ -341,6 +421,10 @@ func normalizeExternalChat(fields map[string]json.RawMessage, profile *TextCapab
 	// flags do not cause another generation when a client changes delivery mode.
 	preview := strings.TrimSpace(prompt.String())
 	encoded, _ := json.Marshal(body)
+	var estimate map[string]any
+	_ = json.Unmarshal(encoded, &estimate)
+	_ = externalChatMedia(estimate, func(_ string, media map[string]any) error { media["url"] = "media-reference"; return nil })
+	encoded, _ = json.Marshal(estimate)
 	if profile.ContextWindowTokens > 0 && estimatedTokens(encoded)+int64(limit) > int64(profile.ContextWindowTokens) {
 		return bad("conversation and output limit exceed model context window")
 	}

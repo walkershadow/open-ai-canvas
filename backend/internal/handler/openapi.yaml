@@ -52,7 +52,7 @@ paths:
     post:
       tags: [integration]
       summary: OpenAI Chat Completions 文本与工具调用
-      description: tasks:write；model 为本站配置为 Chat Completions 协议的文本渠道模型 ID。先持久化任务及预留，再以 JSON 或 SSE 交付。仅 n=1，支持文本 messages、function tools、tool_choice、采样和 JSON 结构化输出参数；不执行客户端工具。未知扩展字段忽略，多模态与尚未适配的语义字段明确拒绝。1 MiB JSON，每账号每分钟 60 次；同步/受理预算 100 秒，流交付总预算 8 分钟，正文首包 100 秒、正文空闲 120 秒，15 秒心跳；断线不取消任务或退款。
+      description: tasks:write；model 为本站 Chat Completions/Responses/Claude/Gemini 文本模型 ID。先持久化任务及预留，再以 JSON 或 SSE 交付。仅 n=1，支持文本及图片 messages、模型声明的视频扩展、function tools、thinking 和 JSON 输出；不执行客户端工具或自动重试。未知扩展字段忽略，模型或协议不能表达的已知语义明确拒绝。1 MiB JSON，每账号每分钟 60 次；同步/受理预算 100 秒，流交付总预算 8 分钟，正文首包 100 秒、空闲 120 秒，15 秒心跳；断线不取消任务或退款。后三种上游以非流式调用取得完整结果后交付。
       security: [{ externalBearer: [] }]
       parameters:
         - name: Idempotency-Key
@@ -77,11 +77,24 @@ paths:
                     required: [role]
                     properties:
                       role: { type: string, enum: [system, developer, user, assistant, tool] }
-                      content: { type: string, nullable: true, description: 也支持纯 text 内容块数组；多模态内容尚未开放 }
+                      content:
+                        nullable: true
+                        oneOf:
+                          - { type: string }
+                          - type: array
+                            items:
+                              type: object
+                              properties:
+                                type: { type: string, enum: [text, image_url, video_url] }
+                                text: { type: string }
+                                image_url: { type: object, properties: { url: { type: string }, detail: { type: string, enum: [auto, low, high] } } }
+                                video_url: { type: object, properties: { url: { type: string } } }
+                        description: user 支持媒体块；图片使用本人 resource:ID、公网 URL 或图片 data URL。video_url 仅对声明视频能力的 Chat/Gemini 开放。
                       name: { type: string }
                       tool_call_id: { type: string }
                       tool_calls: { type: array, items: { type: object } }
                       reasoning_content: { type: string }
+                      reasoning_blocks: { type: array, items: { type: object }, description: Claude 返回的带签名思考块，续轮原样回传 }
                 stream: { type: boolean, default: false }
                 stream_options:
                   type: object
@@ -100,6 +113,7 @@ paths:
                 tool_choice: { description: auto/none/required 或指定 function 对象 }
                 stop: { description: 字符串或至多四个字符串 }
                 response_format: { type: object, description: text/json_object/json_schema；实际支持范围以模型为准 }
+                reasoning_effort: { type: string, enum: [none, minimal, low, medium, high, xhigh], description: 必须在模型思考配置中声明相应档位，不自动降档 }
       responses:
         "200":
           description: X-Request-ID/X-Task-ID 关联持久任务；JSON 为 chat.completion，SSE 为 chat.completion.chunk。正文增量实时交付，工具调用与 reasoning/refusal 在结果确认后交付，结束原因后按需发送实际 usage，再发送 [DONE]；流内错误不伪造成功结束。
@@ -5710,6 +5724,7 @@ components:
                   content: { type: string, nullable: true }
                   tool_calls: { type: array, items: { type: object } }
                   reasoning_content: { type: string }
+                  reasoning_blocks: { type: array, items: { type: object } }
                   refusal: { type: string, nullable: true }
               finish_reason: { type: string, enum: [stop, length, tool_calls, content_filter] }
         usage:

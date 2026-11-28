@@ -176,7 +176,11 @@ func externalChatStream(c *gin.Context, svc *service.Service, ctx context.Contex
 			if len(message.ToolCalls) > 0 {
 				calls := []any{}
 				for i, call := range message.ToolCalls {
-					calls = append(calls, gin.H{"index": i, "id": call.ID, "type": call.Type, "function": call.Function})
+					item := gin.H{"index": i, "id": call.ID, "type": call.Type, "function": call.Function}
+					if call.ThoughtSignature != "" {
+						item["thoughtSignature"] = call.ThoughtSignature
+					}
+					calls = append(calls, item)
 				}
 				delta["tool_calls"] = calls
 			}
@@ -185,6 +189,9 @@ func externalChatStream(c *gin.Context, svc *service.Service, ctx context.Contex
 			}
 			if message.Refusal != nil {
 				delta["refusal"] = *message.Refusal
+			}
+			if len(message.ReasoningBlocks) > 0 {
+				delta["reasoning_blocks"] = message.ReasoningBlocks
 			}
 			if len(delta) > 0 && !chunk(delta, nil) {
 				return

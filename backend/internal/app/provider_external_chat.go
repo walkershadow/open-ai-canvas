@@ -6,73 +6,90 @@ import (
 	"errors"
 	"sort"
 	"strings"
-
-	"yingce/backend/internal/model"
 )
 
 // External conversations use the configured Chat Completions transport once,
 // without the internal Agent loop's tool-choice fallback or tool execution.
 func runExternalChatTask(ctx context.Context, input canvasGenerationInput) (map[string]any, error) {
-	if input.Config.InterfaceType != string(model.ChannelInterfaceChatCompletion) {
+	body, err := hydrateExternalChatMedia(input)
+	if err != nil {
+		return nil, err
+	}
+	wire := externalChatWire(input.Config.InterfaceType)
+	if wire == "" {
 		return nil, errors.New("external chat protocol changed")
 	}
-	body := cloneStringAnyMap(input.ExternalChat)
 	body["model"] = input.Config.Model
 	var result ExternalChatCompletion
-	if input.StreamText {
-		body["stream"] = true
-		if err := ensureChatCompletionStreamUsage(body); err != nil {
-			return nil, err
-		}
-		parser := newStreamingAgentParser("chat-completion", input.OnTextDelta)
-		raw, mime, err := postStreamingBinary(ctx, input.Config, "/chat/completions", body, parser.consume)
+	if wire != "chat-completion" {
+		result, err = runExternalChatProtocol(ctx, input, body)
 		if err != nil {
 			return nil, err
 		}
-		if strings.Contains(strings.ToLower(mime), "event-stream") {
-			parser.flush()
-			if parser.err != nil {
-				return nil, parser.err
-			}
-			if !parser.terminal || parser.finishReason == "" {
-				return nil, errors.New("chat stream ended without a completion reason")
-			}
-			if parser.chatMultipleChoices {
-				return nil, errors.New("chat stream returned multiple choices")
-			}
-			text := parser.text.String()
-			message := ExternalChatMessage{Role: "assistant", Content: &text, ReasoningContent: parser.reasoning.String()}
-			if parser.refusal.Len() > 0 {
-				refusal := parser.refusal.String()
-				message.Refusal = &refusal
-			}
-			indices := make([]int, 0, len(parser.toolCalls))
-			for i := range parser.toolCalls {
-				indices = append(indices, i)
-			}
-			sort.Ints(indices)
-			for _, i := range indices {
-				call := parser.toolCalls[i]
-				item := ExternalChatToolCall{ID: call.id, Type: "function"}
-				item.Function.Name = call.name
-				item.Function.Arguments = call.arguments
-				message.ToolCalls = append(message.ToolCalls, item)
-			}
-			if text == "" {
-				message.Content = nil
-			}
-			result.Choices = []ExternalChatChoice{{Index: 0, Message: message, FinishReason: parser.finishReason}}
-			result.Usage = parser.usage
-		} else if err = decodeExternalChatResponse(raw, &result); err != nil {
-			return nil, err
-		}
 	} else {
-		var raw json.RawMessage
-		if err := postJSON(ctx, input.Config, "/chat/completions", body, &raw); err != nil {
-			return nil, err
+		if _, explicit := body["reasoning_effort"]; explicit {
+			thinking, err := externalChatThinking(body, input.Config.CapabilityConfig, wire)
+			if err != nil {
+				return nil, err
+			}
+			delete(body, "reasoning_effort")
+			applyTextThinking(body, thinking, wire)
 		}
-		if err := decodeExternalChatResponse(raw, &result); err != nil {
-			return nil, err
+		if input.StreamText {
+			body["stream"] = true
+			if err := ensureChatCompletionStreamUsage(body); err != nil {
+				return nil, err
+			}
+			parser := newStreamingAgentParser("chat-completion", input.OnTextDelta)
+			raw, mime, err := postStreamingBinary(ctx, input.Config, "/chat/completions", body, parser.consume)
+			if err != nil {
+				return nil, err
+			}
+			if strings.Contains(strings.ToLower(mime), "event-stream") {
+				parser.flush()
+				if parser.err != nil {
+					return nil, parser.err
+				}
+				if !parser.terminal || parser.finishReason == "" {
+					return nil, errors.New("chat stream ended without a completion reason")
+				}
+				if parser.chatMultipleChoices {
+					return nil, errors.New("chat stream returned multiple choices")
+				}
+				text := parser.text.String()
+				message := ExternalChatMessage{Role: "assistant", Content: &text, ReasoningContent: parser.reasoning.String()}
+				if parser.refusal.Len() > 0 {
+					refusal := parser.refusal.String()
+					message.Refusal = &refusal
+				}
+				indices := make([]int, 0, len(parser.toolCalls))
+				for i := range parser.toolCalls {
+					indices = append(indices, i)
+				}
+				sort.Ints(indices)
+				for _, i := range indices {
+					call := parser.toolCalls[i]
+					item := ExternalChatToolCall{ID: call.id, Type: "function"}
+					item.Function.Name = call.name
+					item.Function.Arguments = call.arguments
+					message.ToolCalls = append(message.ToolCalls, item)
+				}
+				if text == "" {
+					message.Content = nil
+				}
+				result.Choices = []ExternalChatChoice{{Index: 0, Message: message, FinishReason: parser.finishReason}}
+				result.Usage = parser.usage
+			} else if err = decodeExternalChatResponse(raw, &result); err != nil {
+				return nil, err
+			}
+		} else {
+			var raw json.RawMessage
+			if err := postJSON(ctx, input.Config, "/chat/completions", body, &raw); err != nil {
+				return nil, err
+			}
+			if err := decodeExternalChatResponse(raw, &result); err != nil {
+				return nil, err
+			}
 		}
 	}
 	if len(result.Choices) != 1 || result.Choices[0].Index != 0 {

@@ -166,7 +166,7 @@ func TestExternalChatMessageAndToolValidation(t *testing.T) {
 	for _, body := range []string{
 		`{"messages":[{"role":"user","content":"x"}],"seed":9007199254740992}`,
 		`{}`, `{"messages":[]}`, `{"messages":[{"role":"tool","content":"x","tool_call_id":"missing"}]}`,
-		`{"messages":[{"role":"user","content":[{"type":"image_url","image_url":{"url":"https://example.invalid/x.png"}}]}]}`,
+		`{"messages":[{"role":"user","content":[{"type":"input_audio","input_audio":{"data":"bad","format":"wav"}}]}]}`,
 		`{"messages":[{"role":"user","content":"x"}],"n":2}`, `{"messages":[{"role":"user","content":"x"}],"max_tokens":2,"max_completion_tokens":3}`,
 		`{"messages":[{"role":"user","content":"x"}],"temperature":null}`, `{"messages":[{"role":"user","content":"x"}],"tool_choice":"required"}`,
 		`{"messages":[{"role":"user","content":"x"}],"stream":"true"}`, `{"messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"bad.name"}}]}`,

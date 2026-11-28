@@ -18,11 +18,13 @@ type ExternalChatMessage struct {
 	ToolCalls        []ExternalChatToolCall `json:"tool_calls,omitempty"`
 	ReasoningContent string                 `json:"reasoning_content,omitempty"`
 	Refusal          *string                `json:"refusal,omitempty"`
+	ReasoningBlocks  []map[string]any       `json:"reasoning_blocks,omitempty"`
 }
 type ExternalChatToolCall struct {
-	ID       string `json:"id"`
-	Type     string `json:"type"`
-	Function struct {
+	ID               string `json:"id"`
+	Type             string `json:"type"`
+	ThoughtSignature string `json:"thoughtSignature,omitempty"`
+	Function         struct {
 		Name      string `json:"name"`
 		Arguments string `json:"arguments"`
 	} `json:"function"`
@@ -66,8 +68,8 @@ func (s *Service) CreateExternalChat(ctx context.Context, p *ExternalAPIPrincipa
 	if err != nil {
 		return nil, false, false, err
 	}
-	if cm.Capability != "text" || cm.Protocol != model.ChannelInterfaceChatCompletion {
-		return nil, false, false, BadAuthRequest("this endpoint requires a Chat Completions text model")
+	if cm.Capability != "text" || externalChatWire(string(cm.Protocol)) == "" {
+		return nil, false, false, BadAuthRequest("this endpoint requires a supported text model protocol")
 	}
 	profile, err := normalizedChannelModelCapability(cm, s.protocolRegistry())
 	if err != nil {
@@ -80,11 +82,17 @@ func (s *Service) CreateExternalChat(ctx context.Context, p *ExternalAPIPrincipa
 	if err != nil {
 		return nil, false, false, err
 	}
+	if err = validateExternalChatWire(body, string(cm.Protocol), profile); err != nil {
+		return nil, false, false, err
+	}
 	limit := body["max_completion_tokens"]
 	upstreamStream := profile.Text.Streaming == nil || *profile.Text.Streaming
 	input := map[string]any{"mode": "text", "prompt": prompt, "config": map[string]any{"channelId": cm.ChannelID, "model": cm.ModelKey}, "externalChat": body, "externalChatModel": modelID, "maxOutputTokens": limit, "textOptions": map[string]any{"stream": upstreamStream, "maxOutputTokens": limit}}
 	receipt, err := s.submitExternalGeneration(ctx, p, "text.create", idem, ExternalEffectiveInput{Model: modelID, Parameters: body}, func() (CreateTaskRequest, error) {
 		if err := s.RequireStorageWritable(p.UserID); err != nil {
+			return CreateTaskRequest{}, err
+		}
+		if err := s.importExternalChatMedia(ctx, p.UserID, input, body, profile.Text); err != nil {
 			return CreateTaskRequest{}, err
 		}
 		return CreateTaskRequest{Type: "canvas_text", Operation: "text_generate", Prompt: prompt, Model: modelID, Input: input, externalChatPrepared: true}, nil
@@ -128,6 +136,26 @@ func (s *Service) ReadExternalChat(ctx context.Context, p *ExternalAPIPrincipal,
 		return nil, err
 	}
 	state := &ExternalChatState{ID: "chatcmpl-" + id, Model: input.Model, Created: task.CreatedAt.Unix(), Text: task.TextDraft}
+	if task.Status == model.TaskStatusRunning || task.Status == model.TaskStatusQueued {
+		var text strings.Builder
+		after := int64(0)
+		for {
+			deltas, e := s.repo.WithContext(ctx).TaskTextDeltas(p.UserID, id, after, 1000)
+			if e != nil {
+				return nil, e
+			}
+			for _, delta := range deltas {
+				text.WriteString(delta.Content)
+				after = delta.Sequence
+			}
+			if len(deltas) < 1000 {
+				break
+			}
+		}
+		if text.Len() > 0 {
+			state.Text = text.String()
+		}
+	}
 	if task.Status == model.TaskStatusSucceeded {
 		var result struct {
 			Chat *ExternalChatCompletion `json:"externalChatCompletion"`
