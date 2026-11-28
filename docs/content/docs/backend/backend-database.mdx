@@ -5,6 +5,14 @@ description: 影策后端核心持久化表与状态边界
 
 # 后端数据库
 
+## 双站余额迁移（Schema 113）
+
+新增 `balance_migrations` 和 `balance_migration_eligibilities`，不改历史余额或生成账单，不发放每日额度。迁移记录以 ID 为主键，保存来源/目标身份、授权版本、不可变快照摘要、USD quota 字符串、目标微积分、原流水 ID、资金状态与独立上游同步状态；授权 state 只存哈希，短期源站票据加密保存且不通过 JSON 输出，入账/取消清除。
+
+授权记录按目标 user_id 唯一，source_identity 为可空唯一的旧站+旧用户摘要，身份交换后固定一对一绑定；记录活动迁移、已消费授权版本、成功次数和乐观编辑版本。并发先锁授权记录、再锁原个人 CreditAccount；入账、CreditLedgerEntry（type=balance_migration、唯一来源 ReferenceKey）、快照和授权消耗同事务，取消与入账互斥。再次授权有 AdminAuditEvent，同一用户没有两笔活动迁移。钱包“收入”包含迁移流水，PaymentOrder/BillingOrder 不用于伪造迁移充值或消费。
+
+升级仅建表，不执行迁移业务；回退应用可保留新表，但已产生迁移流水后必须保留记录、取消墓碑和绑定，不可通过回滚整库重放资金。协议、配置及源站缺口见 [双站 USD 余额迁移](./balance-migration)。
+
 ## 受限额度配置管理（P1.5，无 Schema 变更）
 
 复用 `daily_grant_policies`，不新增设置表或钱包。管理员每次保存追加 version=当前版本+1 的不可变记录，唯一版本阻止并发覆盖；`admin_audit_events` 与策略同事务。服务端产生 ID、created_at 和下个 UTC 零点 effective_from，忽略客户端这些字段；未配置时只返回关闭默认值，不初始化记录。当前拒绝 enabled=true，不写 `credit_grants`，不修改已有 scope_snapshot 或累计签到策略。

@@ -1,0 +1,75 @@
+---
+title: 双站 USD 余额迁移
+description: 新站用户发起、签名站间适配、原子入账和再次迁移授权
+---
+
+# 双站 USD 余额迁移（P5 新站侧）
+
+本页描述已实现的新站合同，**不是已上线的双站迁移**。海外版会话只读核对 `6d474521` 后确认源站尚无 authorize/exchange/reserve/status/commit/release、hold 或累计转出结构。新站默认关闭入口，旧站实现、协议交叉验收、密钥和白名单齐全前不得开启。不改 Workbench，不启用每日赠送，不做付费测试。
+
+## 用户和管理员入口
+
+钱包中用户主动发起迁移；入口关闭且没有历史迁移时隐藏面板。首次成功后不能再发起，管理员在用户详情的“余额迁移授权”中填写原因、开放一次，再成功时消耗该授权。授权修改有版本冲突检查和管理员审计；活动迁移不能并行。UI 要求先处理活动迁移再调整授权，后端仍按授权版本保护管理员较新的许可。
+
+用户到预配置旧站登录、核对目标账号和迁移剩余额度，取得一次性授权码，再在新站输入。state 只在组件内存及旧站授权请求中使用，新站仅存哈希，15 分钟过期；不按邮箱绑定，不接受浏览器提供金额。页面刷新丢失 state 时，可取消尚未授权的记录后重新发起。旧站授权码不写库，交换所得短期票据加密保存，入账或取消后清除。
+
+源站确认迁移的应是当前付费池剩余额度，含管理员调整。赠送积分/次数、每日权益、待激活奖励均留旧。在途任务已预扣，不阻塞迁移；后来退款、充值和调整仍在旧站。
+
+## HTTP 合同
+
+均使用原登录 Cookie 和业务 JSON 信封，不使用 API Key；用户归属、管理员权限在应用服务校验。
+
+| 方法/路径（前缀 `/api`） | 输入/结果 |
+| --- | --- |
+| GET `/wallet/migrations` | enabled、eligibility、最近 20 笔 migrations；敏感字段不返回 |
+| POST `/wallet/migrations` | 无金额参数；返回 migration、state、authorizationUrl；每用户 10 次/小时 |
+| POST `/wallet/migrations/:id/authorize` | state、code；后端交换身份、reserve、入账和 commit |
+| POST `/wallet/migrations/:id/resume` | 恢复同一笔；不得新建原单替代超时恢复 |
+| POST `/wallet/migrations/:id/cancel` | credit/cancel 事务互斥；先持久取消墓碑，再通知旧站 release |
+| GET `/admin/users/:id/balance-migrations` | 管理员查询用户迁移及授权 |
+| PATCH `/admin/users/:id/balance-migrations` | version、allowed、reason；不得省略布尔值，旧版本返回 409 |
+
+authorize/resume/cancel 每用户 20 次/分钟；HTTP 处理上限 100 秒，每次源站调用 30 秒，前端等待 110 秒。失败后刷新记录，不能把网络错误当作已退款。关闭新发起开关不阻断已有迁移恢复；恢复仍需保留正确的站点配置、原 `.settings-key` 和站间服务凭据。
+
+## 金额与事务
+
+仅 USD→USD：500000 旧 quota = 10 旧 points = 1 USD = 100 新 points = 100000000 微积分。目标微积分严格为 `paid_quota × 200`，不先取整到美分，不使用充值折扣、模型倍率或支付汇率。quota 必须为正数规范十进制字符串，拒绝前导零、符号、小数、负值、零和 int64 溢出；钱包可用额+冻结额+迁入额也检查溢出。
+
+Schema 113 新增迁移记录和授权/绑定记录，复用原 CreditAccount 和 CreditLedgerEntry，流水类型为 `balance_migration`；迁移不是生成订单，不伪造 BillingOrder 或 PaymentOrder。个人钱包“收入”包含该流水。
+
+身份交换后锁定一对一绑定：目标用户唯一，`SHA-256(source_site + NUL + source_user_id)` 唯一；取消后也不自动改绑。入账在一个数据库事务中完成快照核对、唯一来源流水、余额增量、状态及授权消耗。当前用户同一时刻只允许一个活动 ID；同 ID 同快照重放返回原记录，异快照拒绝。没有第二套钱包或每日额度。
+
+状态：awaiting_authorization → authorized → destination_credited → completed。入账前取消进入 cancelled，源站肯定释放后进入 released；尚未交换身份的取消可直接 released。已入账不可取消，必须继续 commit。零余额不入账、不消耗成功次数，可取消原单后重试；未知 reserve 结果仍保留原单。源站返回 committed 而目标尚未入账属于状态矛盾，不自动补款。
+
+失败不改写已知资金状态：destination_credited 表示新站确实入账、源站确认待恢复；cancelled 表示禁止再入账、源站释放尚待确认。completed 只表示资金转移完成，独立 syncStatus 为 pending/deferred/succeeded/failed；同步未成功不展示成已同步，不回滚新站金额。当前提供用户恢复入口，后台定时对账调度尚待接入，不会自动发起新的用户迁移。
+
+## 源站适配合同（旧站待实现）
+
+新站作为协调器主动调用以下源站端点，不开放可由浏览器直接提交快照的 credit 接口。P0 的目标 credit/cancel 在新站应用/仓储事务内实现；取消及入账证明通过下述服务身份签名请求传给源站。
+
+- 旧站 `/migrations/authorize` 是登录确认页，接收 migration_id、destination_site、destination_user_id、state。仅固定服务器白名单站点可授权；原始查询参数不是可信目标证明，必须在后端 exchange 时与服务身份绑定核对。此阶段不 reserve。旧站自行实施登录/CSRF/一次性授权码及固定回跳规则；当前新站提供授权码输入方式，不把授权码或票据放入回跳 URL。
+- POST `/internal/migrations/exchange`：接收 migration_id、destination_site、destination_user_id、state、code、authorization_version；返回 source_user_id、binding_id、ticket。旧站须将授权绑定、单次消费和迁移 ID 持久化；同一已交换授权的网络重试返回原绑定，不能因响应丢失另发新绑定，也不能将已消费 code 用于另一个迁移。
+- exchange 重放必须核对原服务身份、目标用户、state、authorization_version、code 摘要及授权绑定，不能仅凭 ID 返回票据。已成功交换的同一授权可在 code 后来过期后恢复原绑定。首次未交换的过期 code 拒绝。原绑定已持久化、服务身份和全部绑定字段匹配时，reserve 的同单恢复不能仅因原 ticket 到期永久卡住；源站可按原 ticket 摘要验证该绑定的恢复身份，不允许过期票据授权新 ID/新账号。新站只恢复当前用户原单，源站取消墓碑仍优先拒绝。
+- GET `/internal/migrations/:id`：已 reserved 返回 status、snapshot、snapshot_hash；未 reserve 返回**已签名的 404**。只有已验证该响应，协调器才尝试 reserve。
+- committed、released 必须返回已签名 HTTP 200 及持久状态，存在快照时带原 snapshot/hash；不能将 released 隐藏为 404。404 只表示不存在资金预留记录。授权页余额只是预览，实际转出额以 reserve 的事务快照为准。
+- POST `/:id/reserve`：接收 migration_id、目标站/用户、binding_id、authorization_version、ticket；旧站原子锁定当前余额并固定快照。重试必须原快照，不能重新取后来的余额。返回 reserved、snapshot、snapshot_hash。
+- POST `/:id/commit` 或 `/:id/release`：接收 migration_id、destination_user_id、status、snapshot_hash、ledger_id。服务签名证明目标持久结果，旧站必须校验身份/快照及允许的目标状态；commit 仅接受 destination_credited/completed，release 仅接受 cancelled。不能凭超时或未签名 404 释放。返回 committed/released、snapshot_hash（commit 必须匹配）和 sync_status。未曾 reserve 的合法取消也应返回肯定的 released。
+- 源站 release 必须写入持久 released 墓碑并与 reserve 原子互斥，包括未曾 reserve 的取消，防止延迟 reserve 再锁钱；committed 不得 release。取消墓碑标识即 migration_id + destination_user_id + status=cancelled；新站未入账时 snapshot_hash、ledger_id 传空字符串，不是 null/省略，不要求提供不存在的入账流水。源站如已有 hold，以自身原快照释放，不能从空字段推导金额。commit 是 hold 转为累计已转出，不能再扣一次可用额；release 只恢复 hold。
+
+所有成功源站响应为 HTTP 200 的直接 JSON，无业务信封；错误、404 也要签名。源站响应最大 64 KiB。旧站不能返回上游 new-api 余额来替代本地 paid quota。源站 hold/commit/release 和原同步队列仍由海外版会话实施，当前适配仅经本地 TLS 模拟验收。
+
+### 签名和快照
+
+独立服务密钥，HTTPS，禁止重定向，沿用出站 SSRF 检查。请求头为 X-Migration-Key-ID / Timestamp / Nonce / Sender / Receiver / Signature。Timestamp 是 Unix 秒，Nonce 为每次请求新生成的随机 ID。源站须校验 ±300 秒窗口、接收方、key_id 和持久 nonce 防重放；业务重试换 nonce、保留 migration_id。
+
+HMAC-SHA256 输入为以下十段按换行连接（无末尾换行）：`1`、purpose、method、path、timestamp、nonce、key_id、sender、receiver、原始 body 的 SHA-256 小写十六进制。GET body 为空。请求 purpose=request；响应 purpose=`response:<HTTP状态码>`，method/path/timestamp/nonce/key_id 沿用原请求、sender/receiver 对调，body 为响应原始字节。响应 X-Migration-Signature 必须常量时间匹配，不能把请求签名反射成响应证明。客户端只接受当前请求对应签名，无需新建入站 nonce 表。
+
+站间路径采用本文固定路径和新站生成的 ASCII 迁移 ID，不带查询串、百分号编码或尾斜杠；接收方拒绝其他等价路径形式，签名不进行路径归一。source_revision 是固定快照对应的持久版本标识，不是随部署变化的 Git revision。共同向量必须覆盖 `<>&`、Unicode、换行及响应目的分离。
+
+snapshot 为下列固定顺序的结构，Go `encoding/json.Marshal` 的无空白 UTF-8 序列化（包括其 HTML/Unicode 转义）取 SHA-256 得到 snapshot_hash：contract_version、migration_id、source_site、source_user_id、destination_site、destination_user_id、binding_id、currency、paid_quota、quota_to_microcredits、target_microcredits、authorization_version、source_revision、source_receipt。金额、比例是字符串，authorization_version 是整数；contract_version=`1`、currency=`USD`、quota_to_microcredits=`200`。source_revision 和 source_receipt 是持久来源凭证标识，不能随重试变更。旧站须用共同测试向量核对序列化后再启用。
+
+## 待配置与上线阻塞
+
+`.env.example` 与 Compose 已透传：CANVAS_BALANCE_MIGRATION_ENABLED（默认 false）、SITE（目标站 ID）、SOURCE_SITE、SOURCE_URL（HTTPS 根地址）、KEY_ID、KEYS（key_id→至少 32 字节独立随机密钥的 JSON）。使用同前缀 `CANVAS_BALANCE_MIGRATION_`；不复用用户 Key/new-api Key。切换 KEY_ID 前源站先接受新旧密钥；保留旧站点 ID，不能靠改配置将活动记录指向另一站。
+
+剩余阻塞：源站授权/余额 hold/commit/release 实现，协议和共同签名向量验收，独立密钥及域名/回跳白名单，PostgreSQL/Redis 多进程及网络故障演练，恢复/人工对账负责人和处理周期。旧站维护期、历史访问期限另行配置。当前不自动启用配置，不修改每日赠送。

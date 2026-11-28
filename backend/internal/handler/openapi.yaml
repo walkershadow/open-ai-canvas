@@ -47,6 +47,70 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /wallet/migrations:
+    get:
+      tags: [auth]
+      summary: 当前用户的余额迁移资格和最近记录
+      responses:
+        "200": { description: 业务信封，data 含 enabled、eligibility 和 migrations；金额为精确字符串 }
+        "401": { description: 未登录 }
+    post:
+      tags: [auth]
+      summary: 用户自主发起 USD 余额迁移（默认关闭）
+      description: 不接受浏览器金额。返回 migration、state 和预配置旧站 authorizationUrl；state 只存哈希，15 分钟有效。默认仅成功一次，活动迁移不可并行。
+      responses:
+        "200": { description: 业务信封中的迁移授权准备信息 }
+        "403": { description: 入口未开放 }
+        "409": { description: 活动迁移存在或没有新的迁移资格 }
+  /wallet/migrations/{id}/{action}:
+    post:
+      tags: [auth]
+      summary: 用户授权、恢复或取消原迁移
+      description: authorize 需要 state/code，其他操作忽略正文；归属仅当前用户。源站凭证通过独立签名验证，取消与入账互斥。网络错误不代表资金回退，刷新原记录后恢复。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: action, in: path, required: true, schema: { type: string, enum: [authorize, resume, cancel] } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                state: { type: string }
+                code: { type: string, maxLength: 4096 }
+      responses:
+        "200": { description: 当前持久迁移记录；targetMicrocredits 为字符串 }
+        "400": { description: 授权码或 state 无效 }
+        "404": { description: 记录不存在或不属于当前用户 }
+        "409": { description: 状态冲突；已入账禁止取消 }
+        "502": { description: 源站结果待恢复；已持久资金状态不回退 }
+  /admin/users/{id}/balance-migrations:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [admin]
+      summary: 管理员读取用户迁移资格和记录
+      responses:
+        "200": { description: 用户迁移状态 }
+        "403": { description: 需要管理员权限 }
+    patch:
+      tags: [admin]
+      summary: 管理员开放或关闭一次迁移授权
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, allowed, reason]
+              properties:
+                version: { type: integer, format: int64 }
+                allowed: { type: boolean }
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        "200": { description: 授权和审计已持久化，不触发迁移 }
+        "403": { description: 需要管理员权限 }
+        "409": { description: 版本或活动迁移冲突 }
   /mcp:
     servers: [{ url: / }]
     post:

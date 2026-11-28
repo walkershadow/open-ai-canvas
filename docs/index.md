@@ -13,7 +13,7 @@
 
 ## 设计沉淀
 
-- [海外开放 API 与余额迁移首期实施方案](content/docs/backend/external-api-migration-phase-one.mdx)：视频兼容、OpenAI 图片/文本、外部 MCP、用户自主迁移、10→100 折算、每日受限额度及 UTC；P0 已冻结，公共基础和视频/图片/文本核心及 P4.1/P4.2 MCP 已实现，部署验收见待测试；双站迁移尚未实现，每日赠送未启用。
+- [海外开放 API 与余额迁移首期实施方案](content/docs/backend/external-api-migration-phase-one.mdx)：P0 已冻结，公共基础、视频/图片/文本核心、P4 MCP 和 P5 新站迁移侧已实现；[双站 USD 余额迁移](content/docs/backend/balance-migration.mdx)说明默认关闭、源站未实现及上线阻塞。每日赠送未启用。
 - [海外 API 兼容基线与 P0 配置核对](content/docs/backend/external-api-p0-baseline.mdx)：核心视频协议、含管理员调整的剩余额度迁移、待转出与旧站同步、历史审计证据（P0 已冻结；P1 具体实现状态见待测试）。
 
 - [短剧拆镜与段间连续性调研](design/short-drama-shot-continuity-research.md)：对照制作台、同类产品和公开 Skill，区分同镜续拍、同场换镜与换场，附真实样片回查方法（调研建议，未实施）。

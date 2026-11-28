@@ -5,6 +5,10 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 双站余额迁移（P5 新站侧）
+
+已接入 Cookie 登录的 `/api/wallet/migrations` 查询/发起、`/:id/authorize|resume|cancel`，以及管理员 `/api/admin/users/:id/balance-migrations` GET/PATCH。浏览器不提交可信余额，后端通过签名源站凭证按 USD quota×200 入账。新发起默认关闭，恢复不因关闭新发起而停用；旧站接口尚未实现，不能作为已上线双站能力。完整入参、状态、服务签名和待配置项见 [双站 USD 余额迁移](./balance-migration)。
+
 ## 外部视频创建、查询与下载（P2 核心）
 
 使用本站平台 API Key：提交要求 `tasks:write`，查询/下载要求 `tasks:read`。不接受 Cookie 代替 Key，不转发平台 Key 给 new-api。以下是从站点根路径开始的完整地址，不再额外拼 `/api`：
