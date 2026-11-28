@@ -81,7 +81,9 @@ func OperationScope(operation string, write bool) (string, error) {
 	}
 }
 
-func (s *Service) requirePrincipal(p *Principal, scope string) error {
+// RequireScope revalidates key ownership and permission before resource access
+// or import, including calls from adapters outside HTTP middleware.
+func (s *Service) RequireScope(p *Principal, scope string) error {
 	if p == nil || p.UserID == "" || p.APIKeyID == "" {
 		return kernel.Unauthorized("invalid API key")
 	}
@@ -138,7 +140,7 @@ func (s *Service) Submit(p *Principal, operation string, idem *string, input Eff
 	if err != nil {
 		return nil, false, err
 	}
-	if err := s.requirePrincipal(p, scope); err != nil {
+	if err := s.RequireScope(p, scope); err != nil {
 		return nil, false, err
 	}
 	if err := ValidateIdempotencyKey(idem, false); err != nil {
@@ -208,7 +210,7 @@ func (s *Service) Recover(p *Principal, operation, idem string) (*RequestStatus,
 	if err != nil {
 		return nil, err
 	}
-	if err := s.requirePrincipal(p, scope); err != nil {
+	if err := s.RequireScope(p, scope); err != nil {
 		return nil, err
 	}
 	if err := ValidateIdempotencyKey(&idem, true); err != nil {

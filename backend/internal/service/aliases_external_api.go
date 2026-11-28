@@ -10,3 +10,5 @@ type ExternalEffectiveInput = app.ExternalEffectiveInput
 type ExternalInputReference = app.ExternalInputReference
 type ExternalPrepareTask = app.ExternalPrepareTask
 type ExternalCreditBalance = app.ExternalCreditBalance
+type ExternalVideoRequest = app.ExternalVideoRequest
+type ExternalVideo = app.ExternalVideo

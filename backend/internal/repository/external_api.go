@@ -143,6 +143,12 @@ func (r *Repository) ExternalRequestForKey(userID, keyID, operation, idem string
 	return &receipt, err
 }
 
+func (r *Repository) ExternalVideoRequestForTask(userID, taskID string) (*model.ExternalRequest, error) {
+	var receipt model.ExternalRequest
+	err := r.db.Where("user_id = ? AND task_id = ? AND operation = ?", userID, taskID, "video.create").First(&receipt).Error
+	return &receipt, err
+}
+
 // AppendExternalRequestAudit reuses task logs with a fixed payload allowlist.
 // Never include request bodies, raw errors, credentials or idempotency keys.
 func (r *Repository) AppendExternalRequestAudit(receipt *model.ExternalRequest, event, code string) error {
