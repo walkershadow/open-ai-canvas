@@ -7,6 +7,8 @@
     "canvas-agent-appearance",
     "agent-mcp",
     "http-api",
+    "external-api-migration-phase-one",
+    "external-api-p0-baseline",
     "wechat-login",
     "code-map",
     "backend-database",
