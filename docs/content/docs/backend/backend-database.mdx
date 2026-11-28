@@ -5,6 +5,22 @@ description: 影策后端核心持久化表与状态边界
 
 # 后端数据库
 
+## 外部 API 基础（Schema 113）
+
+版本 113 `external_api_foundation` 仅新增下列表，不改写已有任务、钱包、账单或签到配置，不创建策略/赠送记录。当前没有日赠送发放或到期扣费逻辑。
+
+| 表 | 数据与约束 |
+| --- | --- |
+| `external_api_keys` | 用户归属、名称、唯一 SHA-256 key_hash、展示前缀、scopes、到期/撤销/最近使用时间；完整密钥不入库，哈希不出现在 JSON |
+| `external_requests` | user/api_key、operation、可空 idempotency_key、归一版本与摘要；Key+操作+非空键唯一，无键请求不去重。task_id 唯一，billing_order_id 可空且唯一；不复制任务结果/状态，也不保存提示词、原请求或密钥 |
+| `daily_grant_policies` | 版本唯一、UTC 固定、enabled 默认 false、非负额度、能力/模型名单、生效时间；目前仅存储结构 |
+| `credit_grants` | 用户+福利类型+业务日唯一；政策/范围快照、UTC 周期、可用/冻结/已用/失效金额。金额非负且分项和等于发放量，周期结束晚于开始 |
+| `billing_funding_allocations` | 账单+来源类型+来源 ID 唯一；来源为 account/grant，预留、结算、释放非负且结算+释放不超过预留；仅建表，尚未接入结算 |
+
+`CreateExternalTask` 在同一外层事务中先竞争外部请求唯一键，再调用现有任务创建/积分预留事务；失败回滚请求、任务、账单与流水。同键相同摘要/归一版本返回原关联，不再次预留；异摘要冲突。该持久层入口尚未开放生成 HTTP API，未来调用方须先完成权限和服务端参数归一。撤销 Key 保留请求关联，不删除历史任务。
+
+升级使用现有迁移命令；新表落库不表示 P1 日额度结算或 P5 双站迁移已实现。
+
 ## 兑换码单账号限兑与能力池（Schema 111）
 
 版本 111 `redeem_batch_limits_and_capability_pools` 为 `redeem_batches` 增加非空布尔列 `one_per_user`（默认 `false`）和 `allowed_capability`（默认 `''` 无限制，可选 `'image'` / `'video'`），为 `redeem_codes` 增加复合索引 `idx_redeem_codes_batch_status_user`（`batch_id`、`status`、`redeemed_by`）。开启单账号限兑后同一用户在同一批次下仅能成功核销 1 个兑换码；历史批次默认保持不限次数。
