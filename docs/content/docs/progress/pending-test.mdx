@@ -5,6 +5,16 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 # 待测试
 
+## 海外外部 API：P4.2 模型、素材和充值 MCP
+
+- 已实现 list_models、import_asset、list_payment_options、create_payment_order、get_payment_order；总计十二个工具。逐次验证 models:read/assets:write/payments:read/payments:write；生成任务仍限原 Key，订单沿用当前用户归属。
+- 模型沿用分组目录和价格；素材 URL 导入最大 16 MiB、小文件 Base64 最大 512 KiB，复用出站限制、内容探测、存储配额和内容去重。资源引用可用于视频和文本多模态，图片编辑仍走 REST multipart。
+- 充值使用原商品/渠道、PaymentOrder、收银台和账本；Key+幂等键摘要进入原订单字段，查询只读本地状态。并发唯一键命中后的共享订单路径也验证商品/渠道/方式冲突。无新增 Schema，不改 Workbench、不启用每日赠送、不做付费测试。
+- 专项使用临时 SQLite、合成 PNG 和内存支付替身；覆盖目录过滤、缺失 scope、素材重复导入/非法 URL/非法内容、订单重放/冲突、收银台交付、跨用户隔离、Key 到期。模拟支付证据用于核验原入账逻辑，不代表真实签名回调或支付渠道验收。
+- `go test -p 1 ./internal/app ./internal/handler ./cmd/server -run '^TestExternalMCP' -count=1 -timeout=240s` 通过（18.384 / 12.294 / 3.563 秒），覆盖 URL/Base64 同内容去重、多余参数忽略、待支付余额不变及两次模拟成功通知只加一次余额。原 repository 支付入账/恢复候选专项通过（12.375 秒）。首轮测试替身遗漏插件 enabled 状态，修正测试配置后通过，未放宽生产权限。OpenAPI YAML、gofmt 和 diff 检查通过；未运行全量测试或推送。
+- [ ] 真实外部客户端的十二工具发现/调用、真实对象存储和媒体元数据、HTTPS 代理及生产限流。
+- [ ] 支付测试环境签名回调、订单创建响应丢失/收银台到期恢复，以及 PostgreSQL/Redis 多进程并发；本机替身不能替代这些验收。
+
 ## 海外外部 API：P4.1 外部 Agent MCP
 
 - 已接入 `/mcp` 无会话 Streamable HTTP JSON 与七个工具：视频/图片/文本异步受理、任务状态、结果、幂等恢复和余额。复用现有 Key、任务、钱包、账单与公共幂等；跨 REST/MCP 重放保留首次来源，不新增表或迁移。
@@ -12,7 +22,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - `go test -p 1 ./internal/app ./internal/handler ./cmd/server -run '^TestExternalMCP' -count=1 -timeout=240s` 的应用、SDK handler 和 server 跨域专项通过（21.003 / 19.699 / 4.796 秒）；`go test ./internal/externalapi -count=1 -timeout=120s` 全包通过（9.597 秒）。扩大回归的 handler/repository/server 通过，但 app 在既有图片测试建表时达到 360 秒总时限，不能记作全量通过。OpenAPI MCP YAML/security、gofmt 和 diff 检查通过。
 - [ ] 真实外部 Agent 客户端、HTTPS/Nginx/CDN、浏览器跨域、超时后恢复和生产限流验收。本机 SDK 测试不能替代各客户端的配置与交互验收。
 - [ ] PostgreSQL/Redis 多进程并发；图片/视频完整 worker 与自有对象存储交付的部署验收。
-- 后续工具：模型目录、素材上传、充值商品/订单。当前不改 Workbench、不启用每日赠送、不做付费测试。
+- 后续工具已由 P4.2 接入模型目录、素材导入和充值商品/订单；P4.1 本身未改 Workbench、未启用每日赠送、未做付费测试。
 
 ## 海外外部 API：P3.3/P3.4 文本接口
 

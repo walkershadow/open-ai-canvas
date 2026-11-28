@@ -247,6 +247,9 @@ func (s *Service) CreatePaymentOrder(ctx context.Context, actor *model.User, req
 		return nil, err
 	}
 	if !created {
+		if order.ProductID != productID || order.ProviderID != providerID || (requestedMethod != "" && order.PaymentMethod != requestedMethod) {
+			return nil, NewAppError(http.StatusConflict, "支付幂等标识已用于不同的商品或支付渠道")
+		}
 		view := paymentOrderView(*order)
 		return &view, nil
 	}

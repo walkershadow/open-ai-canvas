@@ -7,6 +7,8 @@ description: 从产品功能快速定位主要代码入口
 
 ## 外部 Agent MCP 服务端
 
+`app/external_mcp_commerce.go` 适配用户分组模型目录、URL/Base64 素材导入和支付选项/订单。资源复用 UploadResourceFile 和内容摘要上传标识；充值复用 CreatePaymentOrder、PaymentOrder 和 PaymentCheckout，原订单幂等字段隔离 Key，不建立额外订单/钱包。`payment.go` 在并发唯一键命中后的重放分支也检查商品/渠道/方式冲突。`external_mcp_commerce_test.go` 使用合成图片与支付替身验证，不发起真实支付。
+
 `handler/external_mcp.go` 使用官方 Go MCP SDK 提供无会话 Streamable HTTP、工具 schema、逐请求 Bearer/Origin/限流及脱敏错误；`cmd/server/main.go` 注册 `/mcp`，Nginx 精确代理。`app/external_mcp.go` 复用外部视频/图片/文本、恢复和余额服务，统一查询原 Key 归属；`app/external_generation.go` 仅用内部 context 标记 mcp 来源。`externalapi.Authenticate` 用于协议发现，业务工具仍经 RequireScope。对应 app/handler 专项验证跨入口幂等与真实 SDK 生命周期，不建立第二套任务、钱包或账本。
 
 ## 外部视频核心接口

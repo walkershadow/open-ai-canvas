@@ -29,6 +29,8 @@ P1.3 保持 Schema 113，不新增任务、钱包、账单或审计表。`extern
 
 P4 MCP 不新增 Schema，沿用现有 external_requests/source=mcp 与原审计记录；跨 REST/MCP 重放保留首次来源，source 不加入幂等唯一键或请求指纹。查询状态仍来自 tasks，金额仍来自原钱包/账单。
 
+P4.2 同样不新增表/列：素材使用现有 resources 上传标识，以内容 SHA-256 构造用户内去重；支付使用 payment_orders 的用户+幂等字段，以 `mcp-` 加 Key ID/外部幂等键的 SHA-256 摘要隔离，不保存 Key 明文。素材与支付不伪造生成任务或 external_requests，沿用各自持久记录、配额和支付入账唯一约束。
+
 复用 `task_logs`：`message` 为 `external_request.accepted/replayed/recovered/conflict`，`request_id` 为 ExternalRequest.id，user_id/task_id 使用已有索引。payload 白名单为 request_id、api_key_id、operation、task_id、billing_order_id、source、status、error_code；不保存幂等键、有效输入摘要、提示词、完整 Key、请求正文、原始错误和结果 URL。source 表示原始受理来源；任务后续进度和结算仍通过 task_id 关联既有日志/账单。
 
 P3.3 不新增表/列或 Schema 迁移。`text.create` 关联既有 `canvas_text` 任务：`tasks.input_json.externalChat` 只保存过滤后的消息、工具和有效生成参数，`externalChatModel` 为本站公开模型 ID；stream/include_usage 属于交付选项，不进入生成指纹。worker 结果写入 `tasks.result_json.externalChatCompletion`（message/tool_calls/finish_reason/实际 usage），并保留原 `text` 投影供历史记录读取。正文增量沿用 `task_text_deltas`/`tasks.text_draft` 及原保留策略，不新增流事件表；工具参数只在结果完成后对外交付，不假称可按 token 续传。上游请求 ID/内部模型名不进入公开完成对象，渠道凭据仍走原加密任务配置；工具调用 ID 则按协议保留供客户端关联结果。

@@ -17,7 +17,7 @@ import (
 
 func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "yingce-external", Version: "1"}, nil)
-	for _, name := range []string{"generate_video", "generate_image", "generate_text", "get_task", "get_result", "recover_request", "get_balance"} {
+	for _, name := range []string{"generate_video", "generate_image", "generate_text", "get_task", "get_result", "recover_request", "get_balance", "list_models", "import_asset", "list_payment_options", "create_payment_order", "get_payment_order"} {
 		write := strings.HasPrefix(name, "generate_")
 		properties := map[string]any{}
 		required := []string{}
@@ -48,8 +48,28 @@ func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
 				description = "需要 tasks:read。用原幂等键找回受理记录；用于客户端未收到任务 ID 的恢复，不重复生成。"
 			case "get_balance":
 				description = "需要 balance:read。查询当前普通余额、受限额度及冻结额；不领取赠送、不充值。"
+			case "list_models":
+				properties["capability"] = map[string]any{"type": "string", "enum": []string{"video", "image", "text"}}
+				description = "需要 models:read。查询当前用户可见模型、能力和价格；使用 id 提交生成。目录不保证每个模型适用每个公开协议，生成时仍校验能力。"
+			case "import_asset":
+				properties["url"] = map[string]any{"type": "string", "description": "可公开访问的媒体 URL，最多 16 MiB，服从出站安全限制"}
+				properties["base64"] = map[string]any{"type": "string", "description": "纯 Base64，解码后最多 512 KiB；与 url 二选一"}
+				description = "需要 assets:write。导入图片、视频或音频，按内容去重，消耗现有存储配额；返回 resource_id 和 resource: 引用。不读取本机路径。"
+			case "list_payment_options":
+				description = "需要 payments:read。列出现有商品、币种、金额及可用支付渠道/方式；金额单位沿用商品合同。"
+			case "create_payment_order":
+				for _, field := range []string{"product_id", "provider_id", "method", "idempotency_key"} {
+					properties[field] = map[string]any{"type": "string"}
+				}
+				required = []string{"product_id", "provider_id", "idempotency_key"}
+				description = "需要 payments:write。用户确认商品后创建待支付订单，返回收银台链接或二维码，用户自行支付；不自动扣卡或增加余额。同 Key 同幂等键重试复用订单，参数变化报冲突。"
+			case "get_payment_order":
+				properties["order_id"] = map[string]any{"type": "string", "minLength": 1}
+				required = []string{"order_id"}
+				description = "需要 payments:read。读取当前用户自己的订单和已确认支付/入账状态；不主动调用支付渠道，不因查单入账。"
 			}
 		}
+		write = write || name == "import_asset" || name == "create_payment_order"
 		server.AddTool(&mcp.Tool{Name: name, Description: description, InputSchema: map[string]any{"type": "object", "properties": properties, "required": required, "additionalProperties": true}, Annotations: &mcp.ToolAnnotations{ReadOnlyHint: !write, IdempotentHint: true}}, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			if req.Extra == nil {
 				return externalMCPResult(nil, kernel.Unauthorized("API Key required")), nil

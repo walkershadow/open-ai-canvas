@@ -56,6 +56,9 @@ func (s *Service) externalMCPTask(ctx context.Context, p *ExternalAPIPrincipal, 
 
 // MCP is a transport adapter over public services, not a second task or billing engine.
 func (s *Service) CallExternalMCP(ctx context.Context, p *ExternalAPIPrincipal, name string, raw json.RawMessage) (any, error) {
+	if externalMCPCommerceScope(name) != "" {
+		return s.callExternalMCPCommerce(ctx, p, name, raw)
+	}
 	var args struct {
 		Request        map[string]json.RawMessage `json:"request"`
 		IdempotencyKey string                     `json:"idempotency_key"`

@@ -105,7 +105,7 @@ OpenAI 兼容接口使用对应响应、错误结构及真实 HTTP 状态，不�
 
 ## 四、MCP 工具和授权
 
-拟议工具名：`list_models`、`upload_asset`、`quote_generation`、`generate_image`、`generate_video`、`get_task`、`cancel_task`、`get_result`、`get_balance`、`list_recharge_products`、`create_recharge_order`、`get_recharge_order`。大文件上传可返回受限上传流程，不把无限量 base64 塞入工具参数。工具最终名称在 schema 定稿时冻结。
+已冻结并实现的十二个工具：`list_models`、`import_asset`、`generate_image`、`generate_video`、`generate_text`、`get_task`、`get_result`、`recover_request`、`get_balance`、`list_payment_options`、`create_payment_order`、`get_payment_order`。素材支持受限 URL 导入或小文件 Base64；独立报价、取消、大文件分片工具另行推进，不属于本轮实现。
 
 复用 API Key 用户身份、scopes、幂等和同一计费服务。生成前返回可理解的费用条件，按用户设置/本次授权执行消费约束；不能把 MCP 客户端本地确认当作服务端权限。密钥不传给 new-api，仍使用服务端渠道密钥。
 
@@ -261,7 +261,7 @@ P3.3 已接入 `/v1/chat/completions` 和同 Key 的 `/v1/chat/requests/:id` 恢
 
 P4.1 已接入根路径 `/mcp` 的无会话 Streamable HTTP JSON 服务端，复用官方 Go SDK、API Key scopes、任务、钱包、账单及公共幂等。七个工具覆盖视频/图片/文本异步受理、任务状态/结果、幂等恢复及余额；MCP 与 REST 共用请求命名空间，查询限定原 Key。协议及限额见 [HTTP API](./http-api)，本地专项与真实部署边界见待测试。
 
-后续再接模型目录、素材和充值商品/创建订单/查单工具，并完成真实目标客户端与海外支付测试环境验收；不因本轮生成工具上线而开放充值或启用每日赠送。
+P4.2 补齐模型目录、受限素材导入和充值选项/创建订单/查单，复用现有用户分组目录、资源存储与 PaymentOrder。素材按内容去重；订单幂等键按 Key 隔离，返回原支付收银台，查单只读本地状态。没有新增数据库表或支付通道，也不启用每日赠送。真实目标客户端、对象存储和海外支付测试环境验收继续保留，当前仅使用本地模拟。
 
 ### P5：双站自主迁移
 

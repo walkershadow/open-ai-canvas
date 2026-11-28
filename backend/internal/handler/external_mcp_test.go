@@ -70,7 +70,7 @@ func TestExternalMCPStreamableSDKAndHTTPBoundaries(t *testing.T) {
 	}
 	defer session.Close()
 	list, err := session.ListTools(ctx, nil)
-	if err != nil || len(list.Tools) != 7 {
+	if err != nil || len(list.Tools) != 12 {
 		t.Fatalf("tools %+v %v", list, err)
 	}
 	call := func(name string, args any) *mcp.CallToolResult {

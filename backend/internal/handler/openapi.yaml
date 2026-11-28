@@ -54,7 +54,9 @@ paths:
       summary: 外部 Agent Streamable HTTP MCP
       description: |
         无会话 JSON 传输，每次请求使用平台 Bearer Key。支持 initialize、ping、通知、tools/list 和 tools/call。
-        七个工具为 generate_video、generate_image、generate_text、get_task、get_result、recover_request、get_balance。
+        十二个工具为 generate_video、generate_image、generate_text、get_task、get_result、recover_request、get_balance、list_models、import_asset、list_payment_options、create_payment_order、get_payment_order。
+        模型使用 models:read，素材使用 assets:write，支付读写分别使用 payments:read/payments:write。
+        素材支持受限 URL/Base64 并按内容去重；充值仅创建原支付订单，用户自行支付，查单只读已确认状态。
         生成需要 tasks:write、idempotency_key 和 request，异步返回任务回执；查询需要 tasks:read，余额需要 balance:read。
         与 REST 共用幂等，查询限原 Key。未知工具参数忽略，已知参数仍强校验。
         工具业务错误返回 isError 与结构化 error；认证失败使用 HTTP 状态。GET/DELETE 不支持（405）。
