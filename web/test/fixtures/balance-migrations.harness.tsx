@@ -129,3 +129,15 @@ test("admin must provide a reason and uses the loaded authorization version", as
     expect(patch.mock.calls[0]?.[0]).toBe("/admin/users/user/balance-migrations");
     expect(patch.mock.calls[0]?.[1]).toEqual({ version: 7, allowed: true, reason: "Approved after legacy refund" });
 });
+
+test("released migration can refresh deferred source sync while admissions remain closed", async () => {
+    get.mockResolvedValue({ enabled: false, eligibility: { ...eligibility, activeMigrationId: "" }, migrations: [{ id: "migration", status: "released", syncStatus: "deferred" }] });
+    await render();
+    const resume = Array.from(host.querySelectorAll("button")).find((b) => b.textContent?.includes("resume this transfer"))!;
+    expect(resume).toBeDefined();
+    get.mockResolvedValue({ enabled: false, eligibility: { ...eligibility, activeMigrationId: "" }, migrations: [{ id: "migration", status: "released", syncStatus: "succeeded" }] });
+    await act(async () => resume.click());
+    await settle();
+    expect(post.mock.calls[0]?.[0]).toBe("/wallet/migrations/migration/resume");
+    expect(Array.from(host.querySelectorAll("button")).some((b) => b.textContent?.includes("resume this transfer"))).toBe(false);
+});

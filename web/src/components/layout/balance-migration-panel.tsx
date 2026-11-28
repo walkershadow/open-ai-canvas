@@ -96,7 +96,7 @@ export function BalanceMigrationPanel({ onChanged }: { onChanged: () => Promise<
                             {zh ? "旧站上游同步" : "Source upstream sync"}: {m.syncStatus}
                         </p>
                     ) : null}
-                    {m.status !== "awaiting_authorization" && m.status !== "released" ? (
+                    {m.status !== "awaiting_authorization" && (m.status !== "released" || (!!m.syncStatus && m.syncStatus !== "succeeded")) ? (
                         <Button size="small" disabled={busy} onClick={() => void run(() => actOnBalanceMigration(m.id, "resume"))}>
                             {zh ? "刷新 / 恢复原迁移" : "Refresh / resume this transfer"}
                         </Button>

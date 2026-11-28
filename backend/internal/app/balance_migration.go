@@ -203,7 +203,7 @@ func (s *Service) ResumeBalanceMigration(ctx context.Context, actor *model.User,
 	if err != nil {
 		return nil, migrationError(err)
 	}
-	if row.Status == "awaiting_authorization" || row.Status == "released" {
+	if row.Status == "awaiting_authorization" || (row.Status == "released" && (row.SourceUserID == "" || row.SyncStatus == "succeeded")) {
 		return row, nil
 	}
 	c, err := balanceMigrationConfig()
@@ -237,11 +237,13 @@ func (s *Service) ResumeBalanceMigration(ctx context.Context, actor *model.User,
 			return nil, migrationError(err)
 		}
 	}
-	operation, final := "commit", "completed"
-	if row.Status == "cancelled" {
+	operation, final, proofStatus := "commit", "completed", row.Status
+	if row.Status == "cancelled" || row.Status == "released" {
 		operation, final = "release", "released"
+		// Replaying release still proves the original durable cancellation.
+		proofStatus = "cancelled"
 	}
-	response, err := s.migrationSourceCall(ctx, c, "POST", path+"/"+operation, map[string]any{"migration_id": id, "destination_user_id": actor.ID, "status": row.Status, "snapshot_hash": row.SnapshotHash, "ledger_id": row.LedgerID})
+	response, err := s.migrationSourceCall(ctx, c, "POST", path+"/"+operation, map[string]any{"migration_id": id, "destination_user_id": actor.ID, "status": proofStatus, "snapshot_hash": row.SnapshotHash, "ledger_id": row.LedgerID})
 	if err != nil {
 		return nil, NewAppError(502, "新站结果已保存，旧站确认待恢复；不要创建新迁移")
 	}
