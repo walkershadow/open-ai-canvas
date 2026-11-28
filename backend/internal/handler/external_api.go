@@ -113,6 +113,10 @@ func RequireExternalAPI(svc *service.Service, scope string) gin.HandlerFunc {
 
 func failExternal(c *gin.Context, err error) {
 	status, kind, code, message := 500, "server_error", "internal_error", "Internal server error"
+	var modelErr *service.ModelError
+	if errors.As(err, &modelErr) && modelErr.AppError != nil {
+		err = modelErr.AppError
+	}
 	var appErr *kernel.AppError
 	if errors.As(err, &appErr) && appErr.Status < 500 {
 		status, message = appErr.Status, appErr.Message
@@ -130,6 +134,19 @@ func failExternal(c *gin.Context, err error) {
 			kind, code = "invalid_request_error", "idempotency_conflict"
 		case 429:
 			kind, code = "rate_limit_error", "quota_exceeded"
+		}
+		if appErr.Reason == "video_not_ready" {
+			code = "video_not_ready"
+		}
+	} else if appErr != nil && appErr.Status >= 500 && appErr.Status <= 599 {
+		status = appErr.Status
+		switch status {
+		case 502:
+			code = "upstream_error"
+		case 503:
+			code = "service_unavailable"
+		case 504:
+			code = "timeout"
 		}
 	}
 	c.AbortWithStatusJSON(status, gin.H{"error": gin.H{"message": message, "type": kind, "code": code, "param": nil}})

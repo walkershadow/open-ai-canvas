@@ -5,6 +5,12 @@ description: 从产品功能快速定位主要代码入口
 
 # 代码功能地图
 
+## 外部视频核心接口
+
+- `handler/external_video.go`：标准 `/v1/videos` 和两个旧核心前缀的请求解析、薄 DTO 转换、Bearer 权限及内容交付。`cmd/server/main.go` 挂根路径，`handler/api.go` 挂 `/api` 别名，Nginx/Vite 代理标准前缀。
+- `app/external_video_input.go`：仅提取支持字段，按本站模型归一规格/参考，复用资源导入与能力校验。`app/external_video.go`：复用 `CreateTask.creationPrepare` 和 `SubmitExternalTask`，不另建计费流程。
+- `repository.ExternalVideoRequestForTask` 限当前账号的 video.create 记录；查询只取自有 ready 视频，下载复用 `PrepareResourceDelivery`。新代码不改 Schema。
+
 ## 钱包分项和受限策略
 
 - 钱包：`app/finance.go` → `repository/credit_balance.go`；前端 `workspace-wallet-modal.tsx`、`wallet-credit-breakdown.tsx`，精确金额转换在 `lib/credit-balance.ts`。

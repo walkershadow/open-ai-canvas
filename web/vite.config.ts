@@ -25,6 +25,11 @@ export default defineConfig({
     },
     server: {
         proxy: {
+            "/v1": {
+                target: apiProxyTarget,
+                changeOrigin: true,
+                xfwd: true,
+            },
             "/api": {
                 target: apiProxyTarget,
                 changeOrigin: true,

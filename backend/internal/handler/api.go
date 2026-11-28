@@ -16,6 +16,8 @@ func RegisterCanvasAPI(api *gin.RouterGroup, svc *service.Service) {
 	RegisterAuthRoutes(api, svc)
 	RegisterExternalAPIKeyRoutes(api, svc)
 	RegisterExternalRequestRoutes(api, svc)
+	RegisterExternalVideoRoutes(api.Group("/v1"), svc, true)
+	RegisterExternalVideoRoutes(api.Group("/openai/v1"), svc, false)
 	RegisterAppearanceRoutes(api, svc)
 	RegisterFeatureAvailabilityRoutes(api, svc)
 	RegisterAgentRoutes(api, svc)

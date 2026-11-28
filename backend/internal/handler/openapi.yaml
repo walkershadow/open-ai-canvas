@@ -47,6 +47,105 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /v1/videos:
+    servers: [{ url: / }]
+    post:
+      tags: [integration]
+      summary: 创建外部视频任务（Sora/OpenAI Videos 风格）
+      description: 平台 Bearer tasks:write；model 使用本站渠道模型公开 ID。仅受理并预留费用，不同步等待生成。未知字段/未知文件字段忽略；必需字段及有效模型能力强校验。每账号每分钟最多 60 次，正文最多 32 MiB。复用 video.create 公共幂等，所有兼容路径共享同一命名空间。
+      security: [{ externalBearer: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string, minLength: 1, maxLength: 128 }
+          description: 可选；可打印 ASCII，不含空格。同 Key 同有效输入重放，冲突 409；缺省每次新建。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExternalVideoCreate" }
+          multipart/form-data:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/ExternalVideoCreate" }
+              description: 标量为文本；images/videos/audios 为 JSON 数组文本；input_reference 可为图片文件或 URL。其他文件字段忽略。
+      responses:
+        "200":
+          description: 已持久化任务或原任务重放，无业务信封；Cache-Control 为 no-store，X-Request-ID 为请求记录 ID
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExternalVideo" }
+        "400": { $ref: "#/components/responses/ExternalError" }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "409": { $ref: "#/components/responses/ExternalError" }
+        "429": { $ref: "#/components/responses/ExternalError" }
+        "500": { $ref: "#/components/responses/ExternalError" }
+  /v1/videos/{id}:
+    servers: [{ url: / }]
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [integration]
+      summary: 查询当前账号的外部视频任务
+      description: tasks:read；同账号其他 Key 可查询，不接受旧站或普通内部任务 ID。失败任务仍为 200，含 failed/error。仅自有 ready 视频资源可公开为 completed；上游 URL 不透传。
+      security: [{ externalBearer: [] }]
+      responses:
+        "200":
+          description: 无业务信封的视频对象
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExternalVideo" }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "404": { $ref: "#/components/responses/ExternalError" }
+  /v1/videos/{id}/content:
+    servers: [{ url: / }]
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [integration]
+      summary: 下载已保存的视频结果
+      security: [{ externalBearer: [] }]
+      responses:
+        "200": { description: 自有视频文件，复用资源交付与存储配置 }
+        "206": { description: 存储层支持的 Range 内容 }
+        "307": { description: 自有对象存储签名地址；不返回模型供应商地址 }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "404": { $ref: "#/components/responses/ExternalError" }
+        "409": { description: video_not_ready，尚无可交付视频 }
+  /api/v1/videos:
+    servers: [{ url: / }]
+    post:
+      tags: [integration]
+      summary: 旧视频核心提交适配
+      description: 请求、鉴权、幂等与 /v1/videos 相同；仅 seconds 为数字，完成时增加 video_url。不提供旧金额/额度字段。
+      security: [{ externalBearer: [] }]
+      requestBody: { $ref: "#/paths/~1v1~1videos/post/requestBody" }
+      responses:
+        "200": { description: 核心视频对象，seconds 为数字 }
+        default: { $ref: "#/components/responses/ExternalError" }
+  /api/v1/videos/{id}:
+    servers: [{ url: / }]
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [integration]
+      summary: 旧视频核心查询适配
+      description: 同 /v1/videos/{id}，seconds 为数字，完成时增加 video_url。
+      security: [{ externalBearer: [] }]
+      responses:
+        "200": { description: 核心视频对象 }
+        default: { $ref: "#/components/responses/ExternalError" }
+  /api/openai/v1/videos:
+    $ref: "#/paths/~1v1~1videos"
+  /api/openai/v1/videos/{id}:
+    $ref: "#/paths/~1v1~1videos~1{id}"
+  /api/openai/v1/videos/{id}/content:
+    $ref: "#/paths/~1v1~1videos~1{id}~1content"
+  /api/v1/videos/{id}/content:
+    $ref: "#/paths/~1v1~1videos~1{id}~1content"
   /wallet:
     get:
       tags: [integration]
@@ -5372,6 +5471,44 @@ components:
       in: cookie
       name: open_ai_canvas_session
   schemas:
+    ExternalVideoCreate:
+      type: object
+      required: [model, prompt]
+      properties:
+        model: { type: string, description: 本站渠道模型的公开 ID；不映射旧模型名 }
+        prompt: { type: string, minLength: 1 }
+        seconds: { oneOf: [{ type: string }, { type: integer, minimum: 1 }], description: 优先于 duration；缺省使用模型默认值，存在但非法不回退 }
+        duration: { oneOf: [{ type: string }, { type: integer, minimum: 1 }] }
+        size: { type: string, description: 优先于 ratio/aspect_ratio 和 resolution；必须匹配本站模型声明的规格 }
+        ratio: { type: string }
+        aspect_ratio: { type: string }
+        resolution: { type: string }
+        input_reference: { type: string, description: 图片 URL 或 resource:当前用户资源ID；multipart 可上传图片文件 }
+        images: { type: array, items: { type: string } }
+        videos: { type: array, items: { type: string } }
+        audios: { type: array, items: { type: string } }
+        generate_audio: { type: boolean }
+        watermark: { type: boolean }
+    ExternalVideo:
+      type: object
+      required: [id, object, model, status, created_at, seconds, size]
+      properties:
+        id: { type: string }
+        object: { type: string, enum: [video] }
+        model: { type: string }
+        status: { type: string, enum: [queued, in_progress, completed, failed] }
+        created_at: { type: integer, format: int64 }
+        seconds: { type: string }
+        size: { type: string }
+        completed_at: { type: integer, format: int64 }
+        content_url: { type: string, description: 完成时返回绝对平台下载地址，需 Bearer tasks:read }
+        submission_status: { type: string, enum: [uncertain], description: 提交结果不明，不可据此重新创建 }
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+
     EcommerceAgentRequest:
       type: object
       properties:

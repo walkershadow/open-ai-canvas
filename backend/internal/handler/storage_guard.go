@@ -23,6 +23,9 @@ var storageReadOnlyExemptPrefixes = []string{
 }
 
 var storageReadOnlyExemptRoutes = map[string]struct{}{
+	// Bearer video admission checks the key owner's storage state in app.
+	"/v1/videos":                      {},
+	"/openai/v1/videos":               {},
 	"/traffic/events":                  {},
 	"/assets/batch-delete":             {},
 	"/assets/batch":                    {},

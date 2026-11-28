@@ -5,6 +5,28 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 外部视频创建、查询与下载（P2 核心）
+
+使用本站平台 API Key：提交要求 `tasks:write`，查询/下载要求 `tasks:read`。不接受 Cookie 代替 Key，不转发平台 Key 给 new-api。以下是从站点根路径开始的完整地址，不再额外拼 `/api`：
+
+| 路径 | 行为 |
+| --- | --- |
+| POST `/v1/videos` | JSON 或 multipart，异步受理并返回 HTTP 200 视频对象，无业务信封 |
+| GET `/v1/videos/:id` | 当前账号外部视频的实时状态；同账号其他有权限 Key 可读，其他账号/不存在/内部普通任务均 404 |
+| GET `/v1/videos/:id/content` | 完成视频的鉴权交付，复用资源文件流或自有对象存储签名重定向；未就绪返回 409 `video_not_ready` |
+| POST/GET `/api/v1/videos[/:id]` | 旧原生核心适配：seconds 为数字，完成时额外提供 video_url |
+| POST/GET `/api/openai/v1/videos[/:id]` | 同标准视频 DTO；两条兼容路径均提供对应 content 地址，但统一 content_url 指向标准路径 |
+
+必需 `model`、非空 `prompt`。model 为本站渠道模型目录的公开 ID（不是自行指定渠道或上游 modelKey），仍按现有用户分组、模型启停、能力、SKU 价格及存储准入校验，不做旧站模型映射。`seconds`（整数或整数字符串）优先于 `duration`，`size` 优先于 `ratio/aspect_ratio` 和 `resolution`；缺省采用本站模型能力配置。支持声明的像素规格及比例/分辨率组合，不给所有模型硬编码 Sora 档位；Sora 渠道须配置上游实际接受的像素规格。标准字段存在但非法不退回别名。
+
+`input_reference` 接受图片 URL、`resource:当前用户资源ID` 或 multipart 图片文件；`images/videos/audios` 是 URL/资源引用数组扩展，multipart 使用 JSON 数组文本。多参考按模型的 reference_to_video 能力校验；本阶段不实现首尾帧 role 对象协议。参考素材先走既有资源导入、类型/大小/归属及出站校验，再预留任务费用；导入成功但后续准入失败的素材仍属于用户资源，不自动删除。`generate_audio`、`watermark` 仅在模型声明支持时读取。没有对应能力的可选媒体/选项忽略；其他未知 JSON 字段和未知文件字段忽略，不转发、不计入指纹。
+
+所有 POST 路径共享 `video.create` 幂等命名空间；可选 `Idempotency-Key` 是 1–128 位无空格可打印 ASCII，同 Key 同归一参数重放，不重复创建或预留；不同有效输入返回 409。未携带键则每次新建。有效输入含默认规格、生成模式、音频/水印开关及有序且分类型的参考，文件按内容 SHA-256；模型默认值发生变化时同一缺省请求可能产生冲突，应恢复查询原请求，不自动改键重发。POST 仅需写权限，返回自己刚受理/重放的结果；单独 GET 必须有读取权限。
+
+响应字段为 id/object=video/model/status/created_at/seconds/size；标准 seconds 为字符串，时间为 Unix 秒。queued/in_progress/completed/failed 四种状态；不伪造供应商进度。提交不明的账单保持 in_progress 并给出 submission_status=uncertain；失败 GET 仍为 HTTP 200，携带脱敏 error。只有任务成功且已存在当前用户 ready 视频资源才给出 completed、completed_at 和绝对 content_url，原供应商 URL 不透传。尚无落库产物时显示 in_progress，查询不会再次生成或扣款。账号归属由 Key 决定，user_id 等多余参数不改变身份。
+
+正文上限 32 MiB，提交按账号每分钟 60 次；429 带 Retry-After。Nginx 标准 `/v1/` 代理读取超时 120 秒，后台生成继续采用原异步 worker 超时。超时/断线不能当成未受理：用原幂等键重试，或 `GET /api/external/requests/video.create` 携带原键恢复。结果访问复用现有存储有效期，不复刻旧站超时、额度计数或账单金额字段。当前未开放视频列表、外部模型目录、取消/删除；这些不属于本次核心提交/查询交付。
+
 ## 钱包分项与受限额度配置（P1.5）
 
 `GET /api/wallet` 继续使用登录 Cookie、积分功能开关和业务信封，新增 `data.balance`，字段与下述外部余额查询相同。金额字符串保留 int64 精度；原 account 和流水合同保留。钱包明确区分普通可用/冻结与受限可用/冻结，逐笔展示用途、已消耗、过期额和 UTC 起止时间；两者不合并成通用余额。读取不会领取或发放额度。
@@ -29,7 +51,7 @@ description: 信封、错误码与 OpenAPI
 
 设置页的「API Key」入口（`/settings?section=api-keys`）提供列表、创建和二次确认撤销，展示权限、前缀、有效期、最近使用及撤销状态，时间统一显示 UTC。默认仅选择模型/任务/余额读取权限，有效期默认 30 天，可选择 7 天、90 天或永不过期。完整 Key 只放在当前组件内存，关闭展示、离开页面或切换账号即清除，不放入 React Query 缓存或浏览器持久存储；创建中的旧账号响应不会显示到新账号。
 
-当前开放 Key 管理、恢复查询及余额查询路由，尚未挂载媒体生成或 MCP 外部端点。权限可以签发，不意味着对应业务接口已经上线；后续 P1/P2–P4 逐项接入。
+当前开放 Key 管理、恢复查询、余额查询和视频核心路由；图片、文本和 MCP 外部端点尚未挂载。权限可以签发，不意味着对应业务接口已经上线；后续按 P2–P4 逐项接入。
 
 ### 外部余额查询（P1.4）
 
