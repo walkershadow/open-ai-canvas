@@ -218,7 +218,7 @@ P1 只建设新站的公共授权、请求记录与账本基础，供 P2 视频�
 | 前端设置 | `web/src/pages/settings/`、`web/src/pages/admin/components/credit-operations-panel.tsx`、`web/src/services/api/` | Key 创建/列表/撤销、权限/到期显示、完整 Key 仅创建后展示一次；日额度后台策略与钱包分项展示，API 调用使用现有 http |
 | 文档与测试 | `backend/internal/handler/openapi.yaml`、HTTP/数据库专题及专项测试 | 同步实际路由、结构、错误和升级说明；用隔离库和假任务验证，不调用收费模型 |
 
-Key 管理推荐路径为登录态 `/api/external-api-keys`（GET/POST）和 `DELETE /api/external-api-keys/:id`；只允许当前用户管理自己的 Key。用户设置页不持久化完整 Key。外部查询路径沿用 P0 的 `/api/external/balance` 和 `/api/external/requests/:operation`，各自要求余额读权限或对应操作的读取权限。
+Key 管理已接入登录态 `/api/external-api-keys`（GET/POST）和 `DELETE /api/external-api-keys/:id`；只允许当前用户管理自己的 Key。用户设置页已实现创建、列表和确认撤销，不持久化完整 Key，默认只读 scopes 与 30 天有效期；完整密钥关闭即清除，账号切换隔离未返回的请求。外部查询路径沿用 P0 的 `/api/external/balance` 和 `/api/external/requests/:operation`，各自要求余额读权限或对应操作的读取权限。
 
 P1 的幂等只提供共享执行框架与新站规则：apiKeyId+operation+key 唯一、有效输入摘要、版本、请求与任务/预留原子关联、处理中恢复。各媒体的完整参数归一与成功响应适配在 P2/P3 实现；不能为方便先复制旧 Workbench 指纹。HTTP 与未来 MCP 调用同一应用服务，不能各自扣款。
 
@@ -235,7 +235,7 @@ P1 的幂等只提供共享执行框架与新站规则：apiKeyId+operation+key 
 
 顺序按依赖推进，不先开放生成入口再补账本。API Key 和查询基础可先完成；日额度金额/名单后置不阻止实现和模拟验证，但阻止启用新福利。现有普通签到策略保持原配置，受限模式将来启用时替换对应每日领取行为，不能同日同时发普通签到与新 grant；历史普通余额不清零。
 
-P1 不承担视频旧路径适配、图片同步等待、Chat Completions、MCP 服务端、充值商品变更或双站余额迁移；这些分别进入 P2–P5。也不提供改时区功能、跨站模型映射或旧额度计数。用户分组/充值商品的 100 points 比例在上线配置阶段核验，不顺手覆盖既有值。当前获准先实现 P1.1 和后端 Key/鉴权基础，不改 Workbench、不启用每日赠送、不做付费测试。
+P1 不承担视频旧路径适配、图片同步等待、Chat Completions、MCP 服务端、充值商品变更或双站余额迁移；这些分别进入 P2–P5。也不提供改时区功能、跨站模型映射或旧额度计数。用户分组/充值商品的 100 points 比例在上线配置阶段核验，不顺手覆盖既有值。当前已推进 P1.1、Key/鉴权基础及设置页 Key 管理，不改 Workbench、不启用每日赠送、不做付费测试。
 
 ### P2：视频兼容 API
 

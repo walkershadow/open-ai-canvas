@@ -5,7 +5,7 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
-## 平台 API Key 管理（P1 后端基础）
+## 平台 API Key 管理
 
 以下路径包含 `/api` 前缀，均使用现有登录 Cookie 和业务信封；外部 Bearer Key 不能管理密钥或访问后台。
 
@@ -19,7 +19,9 @@ description: 信封、错误码与 OpenAPI
 
 外部路由独立使用 `RequireExternalAPI`：只读 Authorization Bearer，逐次核验有效期、撤销、用户状态和所需 scope；不接受 Cookie 替代，不转发平台 Key 给上游。鉴权失败按外部 `{error:{message,type,code,param}}` 返回：401 `invalid_api_key`、403 `insufficient_scope`，数据库异常统一 500，不泄露底层信息。
 
-当前只开放 Key 管理路由并完成可复用鉴权组件，尚未挂载媒体生成、余额或恢复查询外部端点，也没有 Key 管理前端。权限可以签发，不意味着对应业务接口已经上线；后续 P1/P2–P4 逐项接入。
+设置页的「API Key」入口（`/settings?section=api-keys`）提供列表、创建和二次确认撤销，展示权限、前缀、有效期、最近使用及撤销状态，时间统一显示 UTC。默认仅选择模型/任务/余额读取权限，有效期默认 30 天，可选择 7 天、90 天或永不过期。完整 Key 只放在当前组件内存，关闭展示、离开页面或切换账号即清除，不放入 React Query 缓存或浏览器持久存储；创建中的旧账号响应不会显示到新账号。
+
+当前只开放 Key 管理路由并完成可复用鉴权组件，尚未挂载媒体生成、余额或恢复查询外部端点。权限可以签发，不意味着对应业务接口已经上线；后续 P1/P2–P4 逐项接入。
 
 ## 团队空间
 

@@ -1,0 +1,206 @@
+import { useEffect, useRef, useState } from "react";
+import { Alert, App, Button, Checkbox, Form, Input, Select, Tag } from "antd";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { AppModal } from "@/components/ui/product/app-modal";
+import { subscribeUserSessionInvalidation } from "@/lib/user-scope";
+import { useUserStore } from "@/stores/use-user-store";
+import { createExternalAPIKey, externalAPIKeyScopes, listExternalAPIKeys, revokeExternalAPIKey, type ExternalAPIKey, type ExternalAPIKeyScope } from "@/services/api/external-api-keys";
+
+export function ExternalAPIKeysPane() {
+    const userId = useUserStore((state) => state.user?.id);
+    return userId ? <KeyManager key={userId} userId={userId} /> : null;
+}
+
+function KeyManager({ userId }: { userId: string }) {
+    const { t } = useTranslation();
+    const { message } = App.useApp();
+    const client = useQueryClient();
+    const queryKey = ["external-api-keys", userId];
+    const query = useQuery({ queryKey, queryFn: ({ signal }) => listExternalAPIKeys(signal), retry: false });
+    const [creating, setCreating] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [secret, setSecret] = useState<string | null>(null);
+    const [revoke, setRevoke] = useState<ExternalAPIKey | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [form] = Form.useForm<{ name: string; scopes: ExternalAPIKeyScope[]; days: number }>();
+    const active = useRef(true);
+    useEffect(() => {
+        active.current = true;
+        const unsubscribe = subscribeUserSessionInvalidation(() => {
+            active.current = false;
+            setSecret(null);
+            setCreating(false);
+            setRevoke(null);
+        });
+        return () => {
+            active.current = false;
+            unsubscribe();
+        };
+    }, []);
+    const isCurrent = () => active.current && useUserStore.getState().user?.id === userId;
+    const refresh = () => void client.invalidateQueries({ queryKey });
+    const date = (value: string | null) => (value ? new Date(value).toISOString().replace("T", " ").slice(0, 19) + " UTC" : "—");
+
+    async function create(values: { name: string; scopes: ExternalAPIKeyScope[]; days: number }) {
+        if (busy || !isCurrent()) return;
+        setBusy(true);
+        setError(null);
+        try {
+            // Keep the one-time secret out of React Query mutation caches and persistence.
+            const result = await createExternalAPIKey({ name: values.name.trim(), scopes: values.scopes, expiresAt: values.days ? new Date(Date.now() + values.days * 86400000).toISOString() : null });
+            if (!isCurrent()) return;
+            setSecret(result.secret);
+            setCreating(false);
+            form.resetFields();
+            refresh();
+        } catch (cause) {
+            if (isCurrent()) setError(cause instanceof Error ? cause.message : t("externalKeys.failed"));
+        } finally {
+            if (isCurrent()) setBusy(false);
+        }
+    }
+    async function confirmRevoke() {
+        if (!revoke || busy || !isCurrent()) return;
+        setBusy(true);
+        setError(null);
+        try {
+            await revokeExternalAPIKey(revoke.id);
+            if (!isCurrent()) return;
+            setRevoke(null);
+            refresh();
+        } catch (cause) {
+            if (isCurrent()) setError(cause instanceof Error ? cause.message : t("externalKeys.failed"));
+        } finally {
+            if (isCurrent()) setBusy(false);
+        }
+    }
+    return (
+        <div className="space-y-4">
+            <div className="settings-pane-header">
+                <div>
+                    <h2>{t("externalKeys.title")}</h2>
+                    <p>{t("externalKeys.description")}</p>
+                </div>
+                <Button
+                    type="primary"
+                    onClick={() => {
+                        setError(null);
+                        setCreating(true);
+                    }}
+                >
+                    {t("externalKeys.create")}
+                </Button>
+            </div>
+            <Alert type="info" title={t("externalKeys.availability")} />
+            <Button onClick={refresh} loading={query.isFetching}>
+                {t("common.refresh")}
+            </Button>
+            {query.isError ? (
+                <Alert type="error" title={t("externalKeys.loadFailed")} action={<Button onClick={refresh}>{t("common.retry")}</Button>} />
+            ) : query.isPending ? (
+                <p role="status">{t("externalKeys.loading")}</p>
+            ) : !query.data?.length ? (
+                <p>{t("externalKeys.empty")}</p>
+            ) : (
+                <div className="space-y-3">
+                    {query.data.map((key) => {
+                        const status = key.revokedAt ? "revoked" : key.expiresAt && Date.parse(key.expiresAt) <= Date.now() ? "expired" : "active";
+                        return (
+                            <section key={key.id} className="settings-section space-y-2" aria-label={key.name}>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <h3 className="font-medium break-all">{key.name}</h3>
+                                    <Tag>{t(`externalKeys.${status}`)}</Tag>
+                                    <code>{key.prefix}…</code>
+                                    <Button
+                                        danger
+                                        disabled={!!key.revokedAt}
+                                        onClick={() => {
+                                            setError(null);
+                                            setRevoke(key);
+                                        }}
+                                    >
+                                        {t("externalKeys.revoke")}
+                                    </Button>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {key.scopes.map((scope) => (
+                                        <Tag key={scope}>{t(`externalKeys.scopes.${scope}`)}</Tag>
+                                    ))}
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                    {t("externalKeys.createdAt")}: {date(key.createdAt)} · {t("externalKeys.expiresAt")}: {key.expiresAt ? date(key.expiresAt) : t("externalKeys.never")} · {t("externalKeys.lastUsedAt")}: {date(key.lastUsedAt)}
+                                </p>
+                            </section>
+                        );
+                    })}
+                </div>
+            )}
+            <AppModal
+                open={creating}
+                title={t("externalKeys.create")}
+                onCancel={() => {
+                    if (!busy) {
+                        setCreating(false);
+                        form.resetFields();
+                    }
+                }}
+                footer={null}
+                closable={!busy}
+                mask={{ closable: !busy }}
+                keyboard={!busy}
+            >
+                <Form form={form} layout="vertical" initialValues={{ name: "", scopes: ["models:read", "tasks:read", "balance:read"], days: 30 }} onFinish={create}>
+                    <Form.Item name="name" label={t("externalKeys.name")} rules={[{ required: true, whitespace: true, message: t("externalKeys.nameRequired") }]}>
+                        <Input maxLength={80} autoComplete="off" />
+                    </Form.Item>
+                    <Form.Item name="scopes" label={t("externalKeys.permissions")} rules={[{ required: true, type: "array", min: 1, message: t("externalKeys.scopesRequired") }]}>
+                        <Checkbox.Group options={externalAPIKeyScopes.map((scope) => ({ value: scope, label: t(`externalKeys.scopes.${scope}`) }))} />
+                    </Form.Item>
+                    <Form.Item name="days" label={t("externalKeys.expiresAt")}>
+                        <Select options={[7, 30, 90, 0].map((days) => ({ value: days, label: days ? t("externalKeys.days", { count: days }) : t("externalKeys.never") }))} />
+                    </Form.Item>
+                    {error && <Alert type="error" title={error} className="mb-3" />}
+                    <Button type="primary" htmlType="submit" loading={busy}>
+                        {t("externalKeys.create")}
+                    </Button>
+                </Form>
+            </AppModal>
+            <AppModal open={secret !== null} title={t("externalKeys.created")} onCancel={() => setSecret(null)} footer={<Button onClick={() => setSecret(null)}>{t("common.close")}</Button>}>
+                <p className="mb-3">{t("externalKeys.once")}</p>
+                <Input.TextArea aria-label={t("externalKeys.secret")} value={secret || ""} readOnly autoComplete="off" rows={3} />
+                <Button
+                    className="mt-3"
+                    onClick={async () => {
+                        try {
+                            if (secret) await navigator.clipboard.writeText(secret);
+                            if (isCurrent()) message.success(t("externalKeys.copied"));
+                        } catch {
+                            if (isCurrent()) message.error(t("externalKeys.copyFailed"));
+                        }
+                    }}
+                >
+                    {t("externalKeys.copy")}
+                </Button>
+            </AppModal>
+            <AppModal
+                open={!!revoke}
+                title={t("externalKeys.revoke")}
+                onCancel={() => {
+                    if (!busy) setRevoke(null);
+                }}
+                onOk={() => void confirmRevoke()}
+                confirmLoading={busy}
+                okText={t("externalKeys.revoke")}
+                okButtonProps={{ danger: true }}
+                cancelButtonProps={{ disabled: busy }}
+                closable={!busy}
+                mask={{ closable: !busy }}
+                keyboard={!busy}
+            >
+                <p>{t("externalKeys.revokeWarning", { name: revoke?.name })}</p>
+                {error && <Alert type="error" title={error} />}
+            </AppModal>
+        </div>
+    );
+}

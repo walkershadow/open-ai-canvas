@@ -23,10 +23,11 @@ import { ProfilePane } from "./profile-pane";
 import { FeedbackInboxPane } from "./feedback-inbox-pane";
 import { ArkAssetsPane } from "./ark-assets-pane";
 import { PreferencesPane } from "./preferences-pane";
+import { ExternalAPIKeysPane } from "./external-api-keys-pane";
 import { arkPortraitOverviewQueryKey, getArkPortraitOverview } from "@/services/api/ark-portraits";
 import "./settings-page.css";
 
-type ConfigSectionKey = "profile" | "channels" | "models" | "runninghub" | "preferences" | "prompts" | "agent-memory" | "storage" | "ark-assets" | "diagnostics" | "feedbacks";
+type ConfigSectionKey = "profile" | "api-keys" | "channels" | "models" | "runninghub" | "preferences" | "prompts" | "agent-memory" | "storage" | "ark-assets" | "diagnostics" | "feedbacks";
 type ConfigSectionGroup = "general" | "creation" | "integrations" | "support";
 
 const configSectionGroups: ConfigSectionGroup[] = ["general", "creation", "integrations", "support"];
@@ -37,6 +38,7 @@ const configSectionGroups: ConfigSectionGroup[] = ["general", "creation", "integ
  */
 const configSections: Array<{ key: ConfigSectionKey; group: ConfigSectionGroup; icon: ReactNode }> = [
     { key: "profile", group: "general", icon: <UserRound className="size-4" /> },
+    { key: "api-keys", group: "integrations", icon: <ShieldCheck className="size-4" /> },
     { key: "preferences", group: "general", icon: <SlidersHorizontal className="size-4" /> },
     { key: "models", group: "creation", icon: <Boxes className="size-4" /> },
     { key: "prompts", group: "creation", icon: <MessageSquareText className="size-4" /> },
@@ -132,6 +134,11 @@ export default function SettingsPage() {
     };
 
     const panes: Record<ConfigSectionKey, ReactNode> = {
+        "api-keys": (
+            <SettingsPane>
+                <ExternalAPIKeysPane />
+            </SettingsPane>
+        ),
         profile: (
             <SettingsPane>
                 <ProfilePane key={userId} />
@@ -246,8 +253,10 @@ export default function SettingsPage() {
                                             >
                                                 <span className={`shrink-0 md:mt-0.5 ${selected ? "text-[var(--workspace-accent)]" : ""}`}>{item.icon}</span>
                                                 <span className="min-w-0">
-                                                    <span className="block whitespace-nowrap text-sm font-medium">{t(`settings.sections.${item.key}.label`)}</span>
-                                                    <span className="mt-1 hidden text-[var(--fs-label)] leading-4 text-current opacity-65 md:block">{t(`settings.sections.${item.key}.description`)}</span>
+                                                    <span className="block whitespace-nowrap text-sm font-medium">{t(item.key === "api-keys" ? "externalKeys.title" : `settings.sections.${item.key}.label`)}</span>
+                                                    <span className="mt-1 hidden text-[var(--fs-label)] leading-4 text-current opacity-65 md:block">
+                                                        {t(item.key === "api-keys" ? "externalKeys.description" : `settings.sections.${item.key}.description`)}
+                                                    </span>
                                                 </span>
                                             </button>
                                         );
