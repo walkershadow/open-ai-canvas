@@ -8,6 +8,7 @@ import (
 	"yingce/backend/internal/assets"
 	"yingce/backend/internal/externalapi"
 	"yingce/backend/internal/model"
+	"yingce/backend/internal/repository"
 )
 
 type CreateExternalAPIKeyRequest = externalapi.CreateKeyRequest
@@ -17,6 +18,11 @@ type ExternalRequestStatus = externalapi.RequestStatus
 type ExternalEffectiveInput = externalapi.EffectiveInput
 type ExternalInputReference = externalapi.InputReference
 type ExternalPrepareTask = externalapi.PrepareTask
+type ExternalCreditBalance = repository.CreditBalance
+
+func (s *Service) ExternalBalance(ctx context.Context, p *ExternalAPIPrincipal) (*ExternalCreditBalance, error) {
+	return externalapi.New(s.repo.WithContext(ctx)).Balance(p)
+}
 
 func (s *Service) SubmitExternalTask(ctx context.Context, p *ExternalAPIPrincipal, operation string, idem *string, input ExternalEffectiveInput, source string, prepare ExternalPrepareTask) (*ExternalRequestStatus, bool, error) {
 	result, created, err := externalapi.New(s.repo.WithContext(ctx)).Submit(p, operation, idem, input, source, prepare)

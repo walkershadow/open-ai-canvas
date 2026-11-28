@@ -5,6 +5,16 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 # 待测试
 
+## 海外外部 API：P1.4 余额与受限额度账务
+
+- Schema 112 增加账单 funding_version（历史为 0），不新增钱包/账单，不发放 grant、不启用每日策略。新来源分配仅用于实际消费受限额度的个人受管模型订单；团队和非模型服务费保持原流程。
+- 已接入原预留/结算/退款入口：先匹配用途的 grant，再普通余额；固定价、Token、图片用量、按秒计费复用既有计算函数。UTC 到期将可用额移至 expired，冻结额保留；成功消费原冻结额，退款/差额回原来源，过期 grant 退款绝不变成永久余额。
+- 已开放 `/api/external/balance`，要求 balance:read，输出精确十进制微积分字符串（1 积分 = 1000000 微积分）、普通/受限可用及冻结、每笔用途和 UTC 到期时间。查询不触发发放，不能用 user_id 或 Cookie 替代 Key 所有人。
+- 本地验证：Repository 全量、externalapi 全量、数据库全量和 HTTP/路由专项通过；新增测试覆盖 8 并发预留、结算/退款竞争、重复终态、来源守恒、模型限制、额度不足/状态冲突回滚、UTC 边界及带偏移时间、跨日消费与退款、部分差额到期失效、Token 补扣、图片/时长计价、精确大整数、Key 权限与隔离、迁移重复及旧余额不变。数据库连接参数用本机模拟 PostgreSQL 服务验证，不是真实 PostgreSQL 账务验收。
+- [ ] PostgreSQL 真实隔离库的 grant 并发预留/退款测试：`TestFundingPostgresConcurrentReservation`，需 `CANVAS_TEST_POSTGRES_DSN`；未配置时跳过。生产升级、真实 HTTPS 和钱包/后台 UI 留作后续验收。
+- 当前保护边界：受限订单不自动换模型/重定价，也不在已退款后因迟到结果自动改扣普通余额；原事务拒绝，不部分更新任务或余额。自动切线来源重分配及迟到结果的再次授权处理需后续专项设计。
+- 每日策略/领取/发放未接入，金额和名单仍待配置；未改 Workbench，未启用每日赠送，未做付费测试。
+
 ## 海外外部 API：P1.3 公共幂等、恢复与审计
 
 - 已实现：服务端有效输入的版本化摘要、同 Key/operation/幂等键重放与 409 冲突；已有终态重放不再准备/报价。HTTP/MCP 公共入口暂不挂载生成接口，各媒体完整参数归一与准入准备留在 P2/P3。
@@ -26,7 +36,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - 前端本地验证：真实 React/Ant Design 组件的 Happy DOM 用例覆盖创建后仅一次展示、无明文查询/变更缓存、默认权限、账号切换期间的延迟响应、撤销确认及失败重试、列表错误重试；`bun run typecheck` 通过。该验证使用模拟 HTTP，不替代真实浏览器与 HTTPS 验收。文案提供中文和英文，其余语言暂用英文。
 - 鉴权增补验证通过：HTTP 归属隔离（管理员也不能列出/撤销其他用户 Key）、混合 Cookie/Bearer 时保持 Key 所有人身份、到期及账号禁用逐次生效、无效凭据不回显和最近使用时间更新；并回归原有权限不足、撤销及 Cookie/Bearer 分离。命令：`go test ./internal/handler ./internal/externalapi -run 'TestExternalAPIKeyHTTPAuthBoundaries|TestKeyLifecycleAndAuthorization' -count=1 -timeout=120s`，使用本地隔离 SQLite，无外部付费请求。
 - [ ] 真实 HTTPS 页面验收：复制/手动复制、明暗主题、窄屏、键盘焦点、到期及撤销状态、登出和跨标签账号切换；外部余额/恢复/媒体 API 后续分阶段验收。
-- [ ] P1.4 受限额度消费和退款尚未接入，日额度保持未启用；P5 双站迁移未实施，未修改 Workbench。
+- P1.4 来源消费/退款及余额查询已接入，日额度保持未发放/未启用；P5 双站迁移未实施，未修改 Workbench。
 
 ## 画布视频抽帧读取
 

@@ -12,6 +12,15 @@ import (
 )
 
 func RegisterExternalRequestRoutes(r *gin.RouterGroup, svc *service.Service) {
+	r.GET("/external/balance", RequireExternalAPI(svc, "balance:read"), func(c *gin.Context) {
+		principal, _ := ExternalPrincipal(c)
+		result, err := svc.ExternalBalance(c.Request.Context(), principal)
+		if err != nil {
+			failExternal(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, result)
+	})
 	r.GET("/external/requests/:operation", RequireExternalAPI(svc, "tasks:read"), func(c *gin.Context) {
 		principal, _ := ExternalPrincipal(c)
 		values := c.Request.Header.Values("Idempotency-Key")

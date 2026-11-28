@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -174,6 +175,38 @@ func TestExternalAPIKeyHTTPAuthBoundaries(t *testing.T) {
 		rec = request("GET", "/protected", "", other, secret)
 		if rec.Code != 200 || !strings.Contains(rec.Body.String(), "external-user") {
 			t.Fatal("cookie changed bearer principal")
+		}
+	})
+	t.Run("external balance uses dedicated scope and exact strings", func(t *testing.T) {
+		if rec := request("GET", "/api/external/balance", "", cookie, ""); rec.Code != 401 {
+			t.Fatal("cookie authorized balance")
+		}
+		if rec := request("GET", "/api/external/balance", "", "", secret); rec.Code != 403 {
+			t.Fatal("task scope authorized balance")
+		}
+		created, err := svc.CreateExternalAPIKey(context.Background(), "external-user", service.CreateExternalAPIKeyRequest{Name: "balance", Scopes: []string{"balance:read"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Create(&model.CreditAccount{UserID: "external-user", AvailableMicrocredits: 9007199254740993}).Error; err != nil {
+			t.Fatal(err)
+		}
+		rec := request("GET", "/api/external/balance?user_id=other-user", "", "", created.Secret)
+		if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"available":"9007199254740993"`) || !strings.Contains(rec.Body.String(), `"microcredits_per_point":"1000000"`) || !strings.Contains(rec.Body.String(), `"grants":[]`) || rec.Header().Get("Cache-Control") != "no-store" || rec.Header().Get("X-Request-ID") == "" {
+			t.Fatalf("balance response %d %s", rec.Code, rec.Body.String())
+		}
+		var n int64
+		if err := db.Model(&model.CreditGrant{}).Count(&n).Error; err != nil || n != 0 {
+			t.Fatal("balance query issued gifts")
+		}
+		if err := db.Model(&model.DailyGrantPolicy{}).Count(&n).Error; err != nil || n != 0 {
+			t.Fatal("balance query enabled daily policy")
+		}
+		if err := svc.RevokeExternalAPIKey(context.Background(), "external-user", created.Key.ID); err != nil {
+			t.Fatal(err)
+		}
+		if rec := request("GET", "/api/external/balance", "", "", created.Secret); rec.Code != 401 {
+			t.Fatal("revoked key authorized balance")
 		}
 	})
 	t.Run("expiry and disabled owner are enforced on every request", func(t *testing.T) {

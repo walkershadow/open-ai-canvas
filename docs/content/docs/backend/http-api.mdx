@@ -21,7 +21,15 @@ description: 信封、错误码与 OpenAPI
 
 设置页的「API Key」入口（`/settings?section=api-keys`）提供列表、创建和二次确认撤销，展示权限、前缀、有效期、最近使用及撤销状态，时间统一显示 UTC。默认仅选择模型/任务/余额读取权限，有效期默认 30 天，可选择 7 天、90 天或永不过期。完整 Key 只放在当前组件内存，关闭展示、离开页面或切换账号即清除，不放入 React Query 缓存或浏览器持久存储；创建中的旧账号响应不会显示到新账号。
 
-当前开放 Key 管理及下述恢复查询路由，尚未挂载媒体生成、余额或 MCP 外部端点。权限可以签发，不意味着对应业务接口已经上线；后续 P1/P2–P4 逐项接入。
+当前开放 Key 管理、恢复查询及余额查询路由，尚未挂载媒体生成或 MCP 外部端点。权限可以签发，不意味着对应业务接口已经上线；后续 P1/P2–P4 逐项接入。
+
+### 外部余额查询（P1.4）
+
+`GET /api/external/balance` 要求平台 Bearer Key 具有 `balance:read`。身份仅来自 Key，忽略额外 user_id 参数，Cookie 不能替代；返回无业务信封的 `{unit,microcredits_per_point,timezone,as_of,ordinary,restricted,grants}`。所有响应 no-store 并携带 X-Request-ID，错误沿用外部 error 对象。
+
+`unit=microcredits`、`microcredits_per_point="1000000"`、`timezone=UTC`。ordinary/restricted 各含 available、reserved；金额全为精确十进制字符串，不返回浮点积分或旧站 quota。grants 按到期时间列出 id、kind、business_day、starts_at、expires_at、scope、available、reserved、consumed、expired；尚未生效的额度不计入可用额。受限可用汇总不是所有模型通用余额，调用方须检查每笔用途。
+
+读取会按 UTC 刷新已到期的可用额度，但不发放赠送、不创建/启用每日策略、不改变已有签到。普通余额保持原值，冻结 grant 不因跨日清零；退回过期 grant 只计入 expired。具体来源结算与例外边界见[数据库合同](./backend-database#受限额度来源结算schema-112)。
 
 ### 公共幂等与恢复查询（P1.3）
 

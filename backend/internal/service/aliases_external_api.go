@@ -9,3 +9,4 @@ type ExternalRequestStatus = app.ExternalRequestStatus
 type ExternalEffectiveInput = app.ExternalEffectiveInput
 type ExternalInputReference = app.ExternalInputReference
 type ExternalPrepareTask = app.ExternalPrepareTask
+type ExternalCreditBalance = app.ExternalCreditBalance

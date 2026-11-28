@@ -47,6 +47,53 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /external/balance:
+    get:
+      tags: [integration]
+      summary: 查询当前 API Key 所有人的普通余额与受限额度
+      description: 要求 balance:read，不接受 Cookie 或客户端 user_id 指定身份。全部金额为精确十进制微积分字符串，1 积分等于 1000000 微积分；UTC 到期不影响冻结额，查询不发放任何赠送。受限汇总不代表适用于所有模型，须检查每笔 scope。
+      security: [{ externalBearer: [] }]
+      responses:
+        "200":
+          description: 当前余额（无业务信封）
+          headers:
+            X-Request-ID: { schema: { type: string } }
+            Cache-Control: { schema: { type: string, enum: [no-store] } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [unit, microcredits_per_point, timezone, as_of, ordinary, restricted, grants]
+                properties:
+                  unit: { type: string, enum: [microcredits] }
+                  microcredits_per_point: { type: string, enum: ["1000000"] }
+                  timezone: { type: string, enum: [UTC] }
+                  as_of: { type: string, format: date-time }
+                  ordinary: { $ref: "#/components/schemas/ExternalBalanceAmounts" }
+                  restricted: { $ref: "#/components/schemas/ExternalBalanceAmounts" }
+                  grants:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, kind, business_day, starts_at, expires_at, scope, available, reserved, consumed, expired]
+                      properties:
+                        id: { type: string }
+                        kind: { type: string }
+                        business_day: { type: string, format: date }
+                        starts_at: { type: string, format: date-time }
+                        expires_at: { type: string, format: date-time }
+                        scope:
+                          type: object
+                          properties:
+                            capabilities: { type: array, items: { type: string } }
+                            modelIds: { type: array, items: { type: string }, description: 新站渠道模型记录 ID；与 capabilities 同时配置时取交集 }
+                        available: { type: string, pattern: '^[0-9]+$' }
+                        reserved: { type: string, pattern: '^[0-9]+$' }
+                        consumed: { type: string, pattern: '^[0-9]+$' }
+                        expired: { type: string, pattern: '^[0-9]+$' }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "500": { $ref: "#/components/responses/ExternalError" }
   /external/requests/{operation}:
     get:
       tags: [integration]
@@ -5297,6 +5344,12 @@ components:
             themeColors: { type: string }
         projectId: { type: string }
         idempotencyKey: { type: string }
+    ExternalBalanceAmounts:
+      type: object
+      required: [available, reserved]
+      properties:
+        available: { type: string, pattern: '^-?[0-9]+$' }
+        reserved: { type: string, pattern: '^[0-9]+$' }
     ExternalAPIKey:
       type: object
       properties:
