@@ -11,6 +11,8 @@ import (
 const SessionCookieName = auth.SessionCookieName
 
 type (
+	GoogleSettingRequest        = auth.GoogleSettingRequest
+	PublicGoogleSetting         = auth.PublicGoogleSetting
 	EmailCodeCooldownError      = auth.EmailCodeCooldownError
 	RegisterRequest             = auth.RegisterRequest
 	LoginRequest                = auth.LoginRequest
@@ -50,6 +52,14 @@ type (
 	TapNowImportMetadata        = auth.TapNowImportMetadata
 	TapNowImportWarning         = auth.TapNowImportWarning
 )
+
+func (s *Service) AdminGoogleSetting(actor *model.User) (*PublicGoogleSetting, error) {
+	return s.authDomain().AdminGoogleSetting(actor)
+}
+
+func (s *Service) UpdateGoogleSetting(actor *model.User, req GoogleSettingRequest) (*PublicGoogleSetting, error) {
+	return s.authDomain().UpdateGoogleSetting(actor, req)
+}
 
 type authHost struct {
 	svc *Service
@@ -238,6 +248,14 @@ func (s *Service) CompleteLinuxDOLogin(stateValue string, code string, cookieVal
 
 func (s *Service) BeginOIDCLogin(ctx context.Context, next string, acceptedTerms bool) (string, string, error) {
 	return s.authDomain().BeginOIDCLogin(ctx, next, acceptedTerms)
+}
+
+func (s *Service) BeginGoogleLogin(ctx context.Context, next string, acceptedTerms bool) (string, string, error) {
+	return s.authDomain().BeginGoogleLogin(ctx, next, acceptedTerms)
+}
+
+func (s *Service) CompleteGoogleLogin(ctx context.Context, state, code string, login LoginContext) (*auth.OAuthCallbackResult, error) {
+	return s.authDomain().CompleteGoogleLogin(ctx, state, code, login)
 }
 
 func (s *Service) CompleteOIDCLogin(ctx context.Context, state, code string, login LoginContext) (*auth.OAuthCallbackResult, error) {

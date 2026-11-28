@@ -179,6 +179,7 @@ export const jaJP: Messages = {
             submit: "ログイン",
             linuxdo: "Linux.do でログイン",
             oidc: "OIDC でログイン",
+            google: "Google でログイン",
             wechat: "WeChat でログイン",
             success: "ログインしました",
             failed: "ログインに失敗しました",

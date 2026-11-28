@@ -73,6 +73,8 @@ description: 影策后端核心持久化表与状态边界
 
 `system_settings.wechat_oauth` 保存独立的微信配置 JSON，AppSecret 使用系统设置密钥加密；对外管理响应仅含密钥存在标志。接入步骤见[微信网站应用登录](/docs/backend/wechat-login)。
 
+`system_settings.google_oauth` 保存 Google 登录配置 JSON：`enabled`、`clientId`、`clientSecret`、`redirectUrl`。客户端密钥使用系统设置密钥加密，管理接口不返回明文；记录存在时（包括停用状态）优先于环境变量，不新增表或列。
+
 ## Agent / MCP 多用户边界（Schema 103–104）
 
 版本 103 `mcp_tenant_boundaries` 增加平台连接的用户授权及工具参数策略，版本 104 `agent_storage_limits` 增加 Agent 持久数据账本。

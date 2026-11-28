@@ -558,6 +558,20 @@ CANVAS_BACKEND_DATA_DIR=/明确的数据目录 ./migrate-schema repair-canvas-re
 
 ## OIDC 登录
 
+### Google 登录与首次注册
+
+Google 使用独立配置，不占用通用 OIDC。在管理员后台「系统设置 → 登录与注册 → Google 登录」填写客户端 ID、客户端密钥、HTTPS 回调地址，控制是否启用并保存；保存后立即生效。密钥加密存储，读取接口只返回 `hasClientSecret`，留空保存保留原密钥。管理接口为 `GET/PATCH /admin/settings/google`，写入字段为 `enabled`、`clientId`、`clientSecret`、`redirectUrl`，仅管理员可访问。
+
+尚未保存后台配置时，后端使用 `CANVAS_GOOGLE_CLIENT_ID`、`CANVAS_GOOGLE_CLIENT_SECRET`、`CANVAS_GOOGLE_REDIRECT_URL` 作为初始配置；后台保存后不再回退环境变量，包括关闭状态。issuer 固定为 `https://accounts.google.com`。在 Google Cloud 创建 Web 应用 OAuth 客户端，将授权重定向 URI 设为 `https://<影策域名>/api/auth/google/callback`，与后台填写值完全一致；登录入口与回调须同一 HTTPS 域名。
+
+`GET /auth/settings` 返回 `googleEnabled`，配置完整时登录/注册共用表单显示「使用 Google 登录」。`GET /auth/google/start?next=/&acceptedTerms=true` 发起授权，`GET /auth/google/callback` 完成登录。Google 使用独立的一次性 state 与浏览器 Cookie，并校验 PKCE、nonce、签名、issuer、audience、有效期、azp。访问令牌不发往前端。
+
+首次登录创建普通账号，仍要求开放注册且同意用户协议；开启短信和邮箱双重验证时不能通过 Google 绕过。关闭注册后已关联账号仍可登录；关闭 Google 登录则停止该方式的登录，不删除账号。账号以 Google 的 issuer 与 sub 识别，不根据同名邮箱自动绑定已有账号；停用账号不能登录。只有已验证邮箱才用于新用户资料。
+
+参考：[Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)。
+
+### 通用 OIDC
+
 在身份提供方创建机密客户端，开启授权码流程和 PKCE S256，在提供方登记 `https://<影策域名>/api/auth/oidc/callback`。将签发方、客户端 ID、客户端密钥和完整回调分别设为后端环境变量 `CANVAS_OIDC_ISSUER`、`CANVAS_OIDC_CLIENT_ID`、`CANVAS_OIDC_CLIENT_SECRET`、`CANVAS_OIDC_REDIRECT_URL`。官方生产 Compose 从部署环境传入这些变量。回调和登录入口使用同一 HTTPS 域名。配置生效后，`GET /auth/settings` 的 `oidcEnabled` 为 true，登录表单显示 OIDC 入口。
 
 默认按公开注册开关决定是否允许首次开户。仅员工可访问时，关闭公开注册，再将 `CANVAS_OIDC_ALLOWED_GROUP` 设为专用组的完整名称或 ID，并让提供方在签名 ID Token 的 `groups` 数组中返回该值。每次 OIDC 登录都校验组成员身份，缺少匹配组时拒绝登录。首次开户要求同意协议，创建普通用户。启用了短信和邮箱双重注册验证时，仍拒绝 OAuth 首次开户。账号按签发方和 `sub` 识别，不按邮箱合并。撤销组权限会拒绝后续 OIDC 登录。需要终止已有会话时，请同时停用影策账号。

@@ -179,6 +179,7 @@ export const koKR: Messages = {
             submit: "로그인",
             linuxdo: "Linux.do로 로그인",
             oidc: "OIDC로 로그인",
+            google: "Google로 로그인",
             wechat: "WeChat으로 로그인",
             success: "로그인했습니다",
             failed: "로그인에 실패했습니다",

@@ -156,6 +156,21 @@ async function beginRegistration(overrides: Partial<AuthSettings> = {}) {
     await input("确认密码", "local-test-only-password");
 }
 
+test("Google 入口随配置显示并传递协议同意状态", async () => {
+    await showLogin({ googleEnabled: true, oidcEnabled: true });
+    const link = document.querySelector<HTMLAnchorElement>('a[href*="/auth/google/start"]');
+    expect(link?.textContent).toContain("使用 Google 登录");
+    expect(new URL(link!.href).searchParams.get("acceptedTerms")).toBe("true");
+    expect(document.querySelector('a[href*="/auth/oidc/start"]')).not.toBeNull();
+    await act(async () => document.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+    expect(new URL(link!.href).searchParams.get("acceptedTerms")).toBe("false");
+});
+
+test("未配置 Google 不显示授权入口", async () => {
+    await showLogin({ googleEnabled: false });
+    expect(document.querySelector('a[href*="/auth/google/start"]')).toBeNull();
+});
+
 test("注册成功后多次会话失败只重试读取，最后正常进入", async () => {
     sessionResponse = async () => {
         if (sessions < 3) throw new Error("暂时离线");

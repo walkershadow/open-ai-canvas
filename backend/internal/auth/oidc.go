@@ -24,6 +24,28 @@ import (
 
 const oidcProvider = "oidc"
 
+const googleProvider = "google"
+
+func readGoogleConfig() oidcConfig {
+	return oidcConfig{issuer: "https://accounts.google.com", clientID: strings.TrimSpace(os.Getenv("CANVAS_GOOGLE_CLIENT_ID")), clientSecret: os.Getenv("CANVAS_GOOGLE_CLIENT_SECRET"), redirectURL: strings.TrimSpace(os.Getenv("CANVAS_GOOGLE_REDIRECT_URL"))}
+}
+
+func (s *Service) BeginGoogleLogin(ctx context.Context, next string, acceptedTerms bool) (string, string, error) {
+	cfg, err := s.googleConfig()
+	if err != nil {
+		return "", "", err
+	}
+	return s.beginOIDCLogin(ctx, next, acceptedTerms, googleProvider, cfg)
+}
+
+func (s *Service) CompleteGoogleLogin(ctx context.Context, state, code string, login LoginContext) (*OAuthCallbackResult, error) {
+	cfg, err := s.googleConfig()
+	if err != nil {
+		return nil, err
+	}
+	return s.completeOIDCLogin(ctx, state, code, login, googleProvider, cfg)
+}
+
 type oidcConfig struct {
 	issuer       string
 	clientID     string
@@ -101,6 +123,10 @@ func oidcRequestContext(ctx context.Context) (context.Context, context.CancelFun
 }
 
 func (s *Service) BeginOIDCLogin(ctx context.Context, next string, acceptedTerms bool) (target, state string, err error) {
+	return s.beginOIDCLogin(ctx, next, acceptedTerms, oidcProvider, readOIDCConfig())
+}
+
+func (s *Service) beginOIDCLogin(ctx context.Context, next string, acceptedTerms bool, identityProvider string, cfg oidcConfig) (target, state string, err error) {
 	count, err := s.repo.UserCount()
 	if err != nil {
 		return "", "", err
@@ -110,7 +136,7 @@ func (s *Service) BeginOIDCLogin(ctx context.Context, next string, acceptedTerms
 	}
 	ctx, cancel := oidcRequestContext(ctx)
 	defer cancel()
-	_, oauth, err := readOIDCConfig().discover(ctx)
+	_, oauth, err := cfg.discover(ctx)
 	if err != nil {
 		return "", "", err
 	}
@@ -119,7 +145,7 @@ func (s *Service) BeginOIDCLogin(ctx context.Context, next string, acceptedTerms
 	}
 	state, verifier := RandomToken(), oauth2.GenerateVerifier()
 	record := model.OAuthState{
-		ID: kernel.NewID(), Provider: oidcProvider, StateHash: HashToken(state), CodeVerifier: verifier,
+		ID: kernel.NewID(), Provider: identityProvider, StateHash: HashToken(state), CodeVerifier: verifier,
 		NextPath: safeOAuthNext(next), AcceptedTerms: acceptedTerms, ExpiresAt: time.Now().Add(10 * time.Minute),
 	}
 	if err := s.repo.CreateOAuthState(&record); err != nil {
@@ -142,7 +168,11 @@ type oidcClaims struct {
 }
 
 func (s *Service) CompleteOIDCLogin(ctx context.Context, stateValue, code string, login LoginContext) (result *OAuthCallbackResult, err error) {
-	event := NewLoginLog(oidcProvider, "login", login)
+	return s.completeOIDCLogin(ctx, stateValue, code, login, oidcProvider, readOIDCConfig())
+}
+
+func (s *Service) completeOIDCLogin(ctx context.Context, stateValue, code string, login LoginContext, identityProvider string, cfg oidcConfig) (result *OAuthCallbackResult, err error) {
+	event := NewLoginLog(identityProvider, "login", login)
 	defer func() {
 		if err != nil {
 			err = s.recordLoginFailure(event, err)
@@ -151,7 +181,7 @@ func (s *Service) CompleteOIDCLogin(ctx context.Context, stateValue, code string
 	if stateValue == "" || code == "" {
 		return nil, kernel.BadAuthRequest("OIDC 登录回调缺少必要参数")
 	}
-	state, err := s.repo.ConsumeOAuthState(oidcProvider, HashToken(stateValue))
+	state, err := s.repo.ConsumeOAuthState(identityProvider, HashToken(stateValue))
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, kernel.BadAuthRequest("OIDC 登录状态无效或已过期")
 	}
@@ -160,7 +190,6 @@ func (s *Service) CompleteOIDCLogin(ctx context.Context, stateValue, code string
 	}
 	ctx, cancel := oidcRequestContext(ctx)
 	defer cancel()
-	cfg := readOIDCConfig()
 	provider, oauth, err := cfg.discover(ctx)
 	if err != nil {
 		return nil, err
@@ -171,8 +200,13 @@ func (s *Service) CompleteOIDCLogin(ctx context.Context, stateValue, code string
 	}
 	rawIDToken, _ := token.Extra("id_token").(string)
 	idToken, err := provider.VerifierContext(ctx, &oidc.Config{ClientID: cfg.clientID}).Verify(ctx, rawIDToken)
-	if err != nil || idToken.Issuer != cfg.issuer || idToken.Subject == "" {
+	if err != nil || idToken.Subject == "" {
 		return nil, kernel.Unauthorized("OIDC 身份令牌无效")
+	}
+	// Google documents both issuer spellings; identity keys remain bound to the
+	// canonical discovery issuer so the same Google subject cannot fork accounts.
+	if idToken.Issuer != cfg.issuer && !(identityProvider == googleProvider && cfg.issuer == "https://accounts.google.com" && idToken.Issuer == "accounts.google.com") {
+		return nil, kernel.Unauthorized("OIDC 身份令牌签发方无效")
 	}
 	var claims oidcClaims
 	if err := idToken.Claims(&claims); err != nil || claims.Nonce != oidcNonce(state.CodeVerifier) {
@@ -194,7 +228,7 @@ func (s *Service) CompleteOIDCLogin(ctx context.Context, stateValue, code string
 	// sub 只在签发方内唯一。固定长度摘要复用现有身份字段，切换签发方也不会串号。
 	subject := HashToken(cfg.issuer + "\x00" + idToken.Subject)
 	return s.finishOAuthLogin(state, event, oauthProfile{
-		provider: oidcProvider, subject: subject, username: kernel.TruncateRunes(claims.PreferredUsername, 160),
+		provider: identityProvider, subject: subject, username: kernel.TruncateRunes(claims.PreferredUsername, 160),
 		name: kernel.FirstNonEmpty(claims.Name, claims.PreferredUsername, "OIDC 用户"), email: email,
 	}, cfg.allowedGroup != "")
 }

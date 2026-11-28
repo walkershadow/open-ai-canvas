@@ -179,6 +179,7 @@ export const frFR: Messages = {
             submit: "Se connecter",
             linuxdo: "Se connecter avec Linux.do",
             oidc: "Se connecter avec OIDC",
+            google: "Se connecter avec Google",
             wechat: "Se connecter avec WeChat",
             success: "Connexion réussie",
             failed: "Échec de la connexion",

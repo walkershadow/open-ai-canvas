@@ -180,6 +180,7 @@ export const zhCN = {
             submit: "登录",
             linuxdo: "使用 Linux.do 登录",
             oidc: "使用 OIDC 登录",
+            google: "使用 Google 登录",
             wechat: "使用微信登录",
             success: "登录成功",
             failed: "登录失败",

@@ -226,6 +226,8 @@ type (
 	LinkShotAssetRequest                   = app.LinkShotAssetRequest
 	LinuxDOCallbackResult                  = app.LinuxDOCallbackResult
 	LinuxDOSettingRequest                  = app.LinuxDOSettingRequest
+	GoogleSettingRequest                   = app.GoogleSettingRequest
+	PublicGoogleSetting                    = app.PublicGoogleSetting
 	LogicalModelQuote                      = app.LogicalModelQuote
 	LogicalModelRequest                    = app.LogicalModelRequest
 	LogicalRouteRequest                    = app.LogicalRouteRequest

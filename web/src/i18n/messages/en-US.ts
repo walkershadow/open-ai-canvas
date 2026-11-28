@@ -178,6 +178,7 @@ export const enUS: Messages = {
             submit: "Sign in",
             linuxdo: "Sign in with Linux.do",
             oidc: "Sign in with OIDC",
+            google: "Sign in with Google",
             wechat: "Sign in with WeChat",
             success: "Signed in",
             failed: "Sign-in failed",

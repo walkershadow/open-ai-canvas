@@ -69,6 +69,7 @@ type PublicAuthSettings struct {
 	LinuxDOEnabled        bool `json:"linuxdoEnabled"`
 	WechatEnabled         bool `json:"wechatEnabled"`
 	OIDCEnabled           bool `json:"oidcEnabled"`
+	GoogleEnabled         bool `json:"googleEnabled"`
 	EmailEnabled          bool `json:"emailEnabled"`
 	EmailCodeRequired     bool `json:"emailCodeRequired"`
 	// EmailRequired：注册必须填写邮箱；EmailVerificationRequired：注册必须先通过验证码。
@@ -154,6 +155,7 @@ func (s *Service) PublicAuthSettings() (*PublicAuthSettings, error) {
 		LinuxDOEnabled:            s.LinuxDOEnabled(),
 		WechatEnabled:             s.WechatEnabled(),
 		OIDCEnabled:               readOIDCConfig().enabled(),
+		GoogleEnabled:             s.GoogleEnabled(),
 		EmailEnabled:              emailEnabled,
 		EmailCodeRequired:         registration.verificationRequired() && (p.EmailRegistration || p.SMSAndEmailRegistration),
 		EmailRequired:             registration.emailRequired(),

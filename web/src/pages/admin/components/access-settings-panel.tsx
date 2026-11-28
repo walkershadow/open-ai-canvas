@@ -13,6 +13,8 @@ import { AdminStatusBadge, configuredSecretText, SettingsSectionCard } from "./a
 import { Select } from "@/components/ui/base/select";
 import { getAdminWechatSetting, type WechatSetting } from "@/services/api/wechat";
 import { WechatSettingsSection } from "./wechat-settings-section";
+import { GoogleSettingsSection } from "./google-settings-section";
+import { getAdminGoogleSetting, type GoogleSetting } from "@/services/api/google";
 
 const LOGIN_MODES: Array<{ mode: AuthLoginMode; label: string; description: string; short: string }> = [
     { mode: "modal", label: "弹窗登录（默认）", description: "在当前页面弹出登录框，登录后留在原页面继续操作；直达 /login 的链接也会改为弹窗。", short: "左侧品牌介绍 + 右侧登录表单" },
@@ -46,6 +48,9 @@ export default function AccessSettingsPanel() {
     const [wechat, setWechat] = useState<WechatSetting | null>(null);
     const [wechatDirty, setWechatDirty] = useState(false);
     const [wechatSaving, setWechatSaving] = useState(false);
+    const [google, setGoogle] = useState<GoogleSetting | null>(null);
+    const [googleDirty, setGoogleDirty] = useState(false);
+    const [googleSaving, setGoogleSaving] = useState(false);
     const [registration, setRegistration] = useState<RegistrationSetting | null>(null);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -73,10 +78,11 @@ export default function AccessSettingsPanel() {
             else setRefreshing(true);
             setLoadError("");
             try {
-                const [linuxdoData, registrationData, wechatData] = await Promise.all([getAdminLinuxDOSetting(), getAdminRegistrationSetting(), getAdminWechatSetting()]);
+                const [linuxdoData, registrationData, wechatData, googleData] = await Promise.all([getAdminLinuxDOSetting(), getAdminRegistrationSetting(), getAdminWechatSetting(), getAdminGoogleSetting()]);
                 if (requestVersion !== requestVersionRef.current) return;
                 setLinuxdo(linuxdoData.setting);
                 setWechat(wechatData.setting);
+                setGoogle(googleData.setting);
                 setRegistration(registrationData.setting);
                 setAgreementTitle(registrationData.setting.agreementTitle || "");
                 setAgreementContent(registrationData.setting.agreementContent || "");
@@ -112,7 +118,7 @@ export default function AccessSettingsPanel() {
         setDraftLinuxDOEnabled(linuxdo.enabled);
     }, [form, linuxdo, loading, registration]);
 
-    const unsaved = (dirty && !savingLinuxDO) || (agreementDirty && !savingAgreement) || wechatDirty || wechatSaving;
+    const unsaved = (dirty && !savingLinuxDO) || (agreementDirty && !savingAgreement) || wechatDirty || wechatSaving || googleDirty || googleSaving;
     const blocker = useBlocker(unsaved);
 
     // 条款编辑区下方的字数与段落提示：与注册页的分段规则保持一致（按空行分段），
@@ -199,8 +205,8 @@ export default function AccessSettingsPanel() {
     };
 
     const requestRefresh = () => {
-        if (wechatSaving) return;
-        if (!dirty && !agreementDirty && !wechatDirty) {
+        if (wechatSaving || googleSaving) return;
+        if (!dirty && !agreementDirty && !wechatDirty && !googleDirty) {
             void load(false, true);
             return;
         }
@@ -325,7 +331,7 @@ export default function AccessSettingsPanel() {
         );
     }
 
-    if (!linuxdo || !registration || !wechat) {
+    if (!linuxdo || !registration || !wechat || !google) {
         return (
             <div className="admin-settings-stack admin-access-settings">
                 <div className="admin-access-load-error" role="alert">
@@ -346,17 +352,17 @@ export default function AccessSettingsPanel() {
 
     return (
         <div className="admin-settings-stack admin-access-settings">
-            <div className={cn("admin-access-command-bar", (dirty || wechatDirty) && "is-dirty")}>
+            <div className={cn("admin-access-command-bar", (dirty || wechatDirty || googleDirty) && "is-dirty")}>
                 <div className="admin-access-command-copy" aria-live="polite">
                     <span className="admin-access-command-icon">
                         <ShieldCheck className="size-4" aria-hidden="true" />
                     </span>
                     <div>
-                        <strong>{dirty || wechatDirty ? "登录方式有未保存的调整" : "登录与注册设置"}</strong>
+                        <strong>{dirty || wechatDirty || googleDirty ? "登录方式有未保存的调整" : "登录与注册设置"}</strong>
                         <p>
-                            {dirty || wechatDirty
+                            {dirty || wechatDirty || googleDirty
                                 ? "完成接入信息后保存生效。"
-                                : `新用户注册${registration.enabled ? "已开放" : "已关闭"} · Linux.do ${linuxdo.enabled ? "已启用" : "未启用"} · 微信 ${wechat.enabled ? "已启用" : "未启用"} · ${(registration.loginMode ?? "modal") === "page" ? "独立页面登录" : "弹窗登录"}`}
+                                : `新用户注册${registration.enabled ? "已开放" : "已关闭"} · Linux.do ${linuxdo.enabled ? "已启用" : "未启用"} · 微信 ${wechat.enabled ? "已启用" : "未启用"} · Google ${google.enabled ? "已启用" : "未启用"} · ${(registration.loginMode ?? "modal") === "page" ? "独立页面登录" : "弹窗登录"}`}
                         </p>
                     </div>
                 </div>
@@ -577,12 +583,13 @@ export default function AccessSettingsPanel() {
             </div>
 
             <WechatSettingsSection setting={wechat} refreshing={refreshing || savingLinuxDO} onSaved={setWechat} onDirtyChange={setWechatDirty} onSavingChange={setWechatSaving} onRefresh={requestRefresh} />
+            <GoogleSettingsSection setting={google} refreshing={refreshing || savingLinuxDO} onSaved={setGoogle} onDirtyChange={setGoogleDirty} onSavingChange={setGoogleSaving} onRefresh={requestRefresh} />
 
             <div id="admin-access-agreement" className="admin-settings-anchor">
                 <SettingsSectionCard
                     className="admin-access-section admin-access-agreement-section"
                     icon={<FileText className="size-4" aria-hidden="true" />}
-                    title="4. 服务协议名称与条款"
+                    title="5. 服务协议名称与条款"
                     description="注册页勾选框与弹窗展示的内容。协议名称留空时自动跟随品牌名生成，条款留空时注册页给出待补充提示。"
                     status={<AdminStatusBadge label={agreementDirty ? "待保存" : agreementContent.trim() ? "已自定义" : "待补充"} tone={agreementDirty ? "warning" : agreementContent.trim() ? "success" : "neutral"} />}
                     footer={
@@ -669,7 +676,7 @@ export default function AccessSettingsPanel() {
                 <SettingsSectionCard
                     className="admin-access-section admin-access-login-mode-section"
                     icon={<AppWindow className="size-4" aria-hidden="true" />}
-                    title="5. 登录与注册的打开方式"
+                    title="6. 登录与注册的打开方式"
                     description="决定用户点击「登录」或访问需要登录的页面时，登录与注册界面以弹窗还是独立页面呈现。"
                     status={<AdminStatusBadge label="切换即保存" tone="info" />}
                 >

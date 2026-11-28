@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { VerificationFields } from "@/components/auth/verification-fields";
 import { TurnstileWidget } from "@/components/auth/turnstile-widget";
 import { clearReferralCode, readReferralCode, type AuthView } from "@/lib/auth-entry";
-import { getAuthSession, invalidateAuthSessionCache, linuxDOLoginURL, login, oidcLoginURL, register, type AuthSettings } from "@/services/api/auth";
+import { getAuthSession, googleLoginURL, invalidateAuthSessionCache, linuxDOLoginURL, login, oidcLoginURL, register, type AuthSettings } from "@/services/api/auth";
 import { ApiError } from "@/services/api/request";
 import { wechatLoginURL } from "@/services/api/wechat";
 import { emptyVerification, loginVerification, registrationVerificationRequired, verificationMethods, type VerificationMethod } from "@/services/api/verification";
@@ -61,8 +61,9 @@ export function AuthLoginForm({ settings, settingsFailed, onReloadSettings, next
     const canRegister = Boolean(settings && (settings.firstUser || settings.registrationEnabled));
     const showLinuxDO = Boolean(settings?.linuxdoEnabled && !settings.smsAndEmailRegistration && !pending);
     const showOIDC = Boolean(settings?.oidcEnabled && !pending);
+    const showGoogle = Boolean(settings?.googleEnabled && !pending);
     const showWechat = Boolean(settings?.wechatEnabled && !pending);
-    const showAgreement = Boolean(settings && (pending || canRegister || showOIDC));
+    const showAgreement = Boolean(settings && (pending || canRegister || showOIDC || showGoogle));
     const verificationRequired = Boolean(settings && registrationVerificationRequired(settings));
     const registerMethods = settings && verificationRequired ? verificationMethods(settings, "register") : [];
     const registerMethod = chosenRegisterMethod && registerMethods.includes(chosenRegisterMethod) ? chosenRegisterMethod : registerMethods[0];
@@ -353,7 +354,7 @@ export function AuthLoginForm({ settings, settingsFailed, onReloadSettings, next
                 {retryCountdown > 0 ? t("auth.register.retryIn", { seconds: retryCountdown }) : pending ? t("auth.login.createAndLogin") : canRegister && method === "password" ? t("auth.login.submitOrRegister") : t("auth.login.submit")}
             </Button>
             {!pending && canRegister && method === "password" ? <p className="auth-form-switch">{t("auth.login.autoRegisterHint")}</p> : null}
-            {showLinuxDO || showOIDC || showWechat ? (
+            {showLinuxDO || showOIDC || showGoogle || showWechat ? (
                 <>
                     <Divider plain className="auth-scene-divider auth-form-divider">
                         {t("common.or")}
@@ -362,6 +363,11 @@ export function AuthLoginForm({ settings, settingsFailed, onReloadSettings, next
                     {showLinuxDO ? (
                         <Button size="large" block icon={<LinuxDOIcon />} href={linuxDOLoginURL(next, agreementAccepted || undefined)}>
                             {t("auth.login.linuxdo")}
+                        </Button>
+                    ) : null}
+                    {showGoogle ? (
+                        <Button size="large" block href={googleLoginURL(next, agreementAccepted)}>
+                            {t("auth.login.google")}
                         </Button>
                     ) : null}
                     {showOIDC ? (

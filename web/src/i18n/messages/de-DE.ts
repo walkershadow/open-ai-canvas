@@ -179,6 +179,7 @@ export const deDE: Messages = {
             submit: "Anmelden",
             linuxdo: "Mit Linux.do anmelden",
             oidc: "Mit OIDC anmelden",
+            google: "Mit Google anmelden",
             wechat: "Mit WeChat anmelden",
             success: "Angemeldet",
             failed: "Anmeldung fehlgeschlagen",

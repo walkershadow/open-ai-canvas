@@ -484,6 +484,7 @@ export type AuthSettings = VerificationPolicy & {
     linuxdoEnabled: boolean;
     wechatEnabled?: boolean;
     oidcEnabled?: boolean;
+    googleEnabled?: boolean;
     emailEnabled: boolean;
     emailCodeRequired: boolean;
     /** 注册必须填写邮箱。旧服务端未返回时按选填处理。 */
@@ -514,6 +515,12 @@ export function oidcLoginURL(next: string, acceptedTerms: boolean) {
     const base = String(apiBaseURL).replace(/\/$/, "");
     const query = new URLSearchParams({ next, acceptedTerms: String(acceptedTerms) });
     return `${base}/auth/oidc/start?${query}`;
+}
+
+export function googleLoginURL(next: string, acceptedTerms: boolean) {
+    const base = String(apiBaseURL).replace(/\/$/, "");
+    const query = new URLSearchParams({ next, acceptedTerms: String(acceptedTerms) });
+    return `${base}/auth/google/start?${query}`;
 }
 
 export function getAuthSession() {

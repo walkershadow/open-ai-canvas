@@ -4445,6 +4445,36 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+  /admin/settings/google:
+    get:
+      tags: [admin]
+      summary: 读取 Google 登录配置
+      description: 仅管理员；返回 enabled、clientId、hasClientSecret、redirectUrl、updatedAt，不返回密钥。
+      responses:
+        "200": { $ref: "#/components/responses/Envelope" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [admin]
+      summary: 更新 Google 登录配置
+      description: 密钥加密保存，留空保留；启用时需要完整凭据与 HTTPS 回调。保存后立即生效并优先于环境变量。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled, clientId, redirectUrl]
+              properties:
+                enabled: { type: boolean }
+                clientId: { type: string }
+                clientSecret: { type: string, writeOnly: true }
+                redirectUrl: { type: string, format: uri }
+      responses:
+        "200": { $ref: "#/components/responses/Envelope" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
   /admin/settings/wechat:
     get:
       tags: [admin]
@@ -4561,6 +4591,31 @@ paths:
         "302": { description: 写入浏览器状态 Cookie 并跳转微信授权页 }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+  /auth/google/start:
+    get:
+      tags: [auth]
+      security: []
+      summary: 发起 Google 登录或首次注册
+      description: 由 googleEnabled 控制入口；首次注册须开放注册并同意协议，使用独立 Google state 与安全 Cookie。
+      parameters:
+        - { name: next, in: query, schema: { type: string } }
+        - { name: acceptedTerms, in: query, schema: { type: boolean } }
+      responses:
+        "302": { description: 跳转 Google 授权页 }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /auth/google/callback:
+    get:
+      tags: [auth]
+      security: []
+      summary: Google 授权码回调
+      parameters:
+        - { name: state, in: query, schema: { type: string } }
+        - { name: code, in: query, schema: { type: string } }
+      responses:
+        "302": { description: 设置会话后跳转，或回登录页显示失败原因 }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
   /auth/oidc/start:
     get:
       tags: [auth]
