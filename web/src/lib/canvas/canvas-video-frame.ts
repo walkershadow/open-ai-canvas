@@ -75,13 +75,23 @@ export async function captureVideoFrames(source: Blob | string, timesMs: number[
 
 async function readVideoBlob(source: Blob | string) {
     if (source instanceof Blob) return source;
+    let response: Response;
     try {
-        const response = await fetch(source, { credentials: "same-origin" });
-        if (!response.ok) throw new Error(String(response.status));
-        return await response.blob();
+        // 视频播放可能留下不带 CORS 头的缓存，抽帧读取不能复用该响应。
+        response = await fetch(source, { credentials: "same-origin", mode: "cors", cache: "no-store", signal: AbortSignal.timeout(60_000) });
     } catch {
-        throw new Error("无法读取视频文件，请重新上传视频后再提取画面");
+        if (source.startsWith("blob:")) throw new Error("视频的临时地址已失效，请重新打开画布；若文件尚未保存，请重新上传视频");
+        throw new Error("视频读取失败，请检查网络及对象存储的跨域（CORS）配置后重试");
     }
+    if (!response.ok) throw new Error(`视频读取失败（HTTP ${response.status}），请检查文件访问权限或链接有效期`);
+    let blob: Blob;
+    try {
+        blob = await response.blob();
+    } catch {
+        throw new Error("视频下载未完成，请检查网络后重试");
+    }
+    if (!blob.size) throw new Error("视频文件为空，无法提取画面");
+    return blob;
 }
 
 export function formatVideoFrameTime(timeMs: number) {

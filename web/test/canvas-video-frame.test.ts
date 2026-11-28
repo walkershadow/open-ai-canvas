@@ -1,7 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test, spyOn } from "bun:test";
 
 import { buildVideoFrameNodes } from "../src/lib/canvas/canvas-video-frame-nodes";
-import { normalizeVideoFrameTimes } from "../src/lib/canvas/canvas-video-frame";
+import { captureVideoFrames, normalizeVideoFrameTimes } from "../src/lib/canvas/canvas-video-frame";
 import { CanvasNodeType, type CanvasNodeData } from "../src/types/canvas";
 
 const sourceNode: CanvasNodeData = {
@@ -13,6 +13,27 @@ const sourceNode: CanvasNodeData = {
     height: 360,
     metadata: { workflowKind: "shot", workflowTitle: "镜头 1", shotIndex: 1 },
 };
+
+describe("video source reading", () => {
+    test("保留 HTTP 错误并跳过播放缓存", async () => {
+        const fetchMock = spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 403 }));
+        try {
+            await expect(captureVideoFrames("https://media.example/video.mp4", [999])).rejects.toThrow("HTTP 403");
+            expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ cache: "no-store", mode: "cors", credentials: "same-origin" });
+        } finally {
+            fetchMock.mockRestore();
+        }
+    });
+    test("区分临时地址失效与网络跨域错误", async () => {
+        const fetchMock = spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+        try {
+            await expect(captureVideoFrames("blob:expired", [999])).rejects.toThrow("临时地址已失效");
+            await expect(captureVideoFrames("https://media.example/video.mp4", [999])).rejects.toThrow("跨域");
+        } finally {
+            fetchMock.mockRestore();
+        }
+    });
+});
 
 describe("normalizeVideoFrameTimes", () => {
     test("按时间排序、去重并限制在可解码范围内", () => {

@@ -355,7 +355,8 @@ export function useCanvasMediaTools({
             setExtractingVideoFramesNodeId(node.id);
             setFrameDialogNodeId(null);
             try {
-                const storedBlob = node.metadata?.storageKey ? await getMediaBlob(node.metadata.storageKey).catch(() => null) : null;
+                // 保留资源授权、下载失败的原始原因，不能退回旧地址后误报为需要重新上传。
+                const storedBlob = node.metadata?.storageKey ? await getMediaBlob(node.metadata.storageKey) : null;
                 progress.update(translate("canvasPage.mediaTools.drawingFrames"), 2);
                 const captured = await captureVideoFrames(storedBlob || content, params.timesMs);
                 const uploadedFrames = [];
