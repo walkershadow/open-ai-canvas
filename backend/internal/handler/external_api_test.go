@@ -41,6 +41,7 @@ func TestExternalAPIKeyHTTPAuthBoundaries(t *testing.T) {
 	t.Cleanup(func() { ConfigureRuntime(nil); svc.Close(); sqlDB, _ := db.DB(); _ = sqlDB.Close() })
 	router := gin.New()
 	RegisterExternalAPIKeyRoutes(router.Group("/api"), svc)
+	RegisterExternalRequestRoutes(router.Group("/api"), svc)
 	// A protected test route exercises the reusable middleware without exposing
 	// an unfinished generation or balance API in production.
 	router.GET("/protected", RequireExternalAPI(svc, "tasks:read"), func(c *gin.Context) {
@@ -104,6 +105,63 @@ func TestExternalAPIKeyHTTPAuthBoundaries(t *testing.T) {
 	if rec := request("GET", "/write", "", "", secret); rec.Code != 403 || !strings.Contains(rec.Body.String(), "insufficient_scope") {
 		t.Fatal("scope bypass")
 	}
+	t.Run("external recovery is key scoped and never exposes task internals", func(t *testing.T) {
+		idem := "recover-only"
+		task := &model.Task{ID: "recovery-task", UserID: "external-user", Status: model.TaskStatusQueued, Operation: "video", Prompt: "private-prompt", InputJSON: `{"key":"private-key"}`}
+		receipt := &model.ExternalRequest{ID: "recovery-request", UserID: "external-user", APIKeyID: id, Operation: "video.create", IdempotencyKey: &idem, NormalizedHash: strings.Repeat("a", 64), NormalizationVersion: 1, Source: "api"}
+		if _, _, err := repository.New(db).CreateExternalTask(receipt, task, nil, 10); err != nil {
+			t.Fatal(err)
+		}
+		query := func(token, key, operation string) *httptest.ResponseRecorder {
+			req := httptest.NewRequest("GET", "/api/external/requests/"+operation, nil)
+			req.Header.Set("Authorization", "Bearer "+token)
+			if key != "" {
+				req.Header.Set("Idempotency-Key", key)
+			}
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+			return rec
+		}
+		for _, tc := range []struct {
+			key, op string
+			status  int
+		}{{idem, "video.create", 200}, {"missing", "video.create", 404}, {"", "video.create", 400}, {"bad key", "video.create", 400}, {idem, "payment.create", 400}} {
+			rec := query(secret, tc.key, tc.op)
+			if rec.Code != tc.status || rec.Header().Get("X-Request-ID") == "" || rec.Header().Get("Cache-Control") != "no-store" {
+				t.Fatalf("recovery: %d %s", rec.Code, rec.Body.String())
+			}
+			for _, sensitive := range []string{"private-prompt", "private-key", secret, idem} {
+				if strings.Contains(rec.Body.String(), sensitive) {
+					t.Fatal("recovery leaked task")
+				}
+			}
+		}
+		if err := db.Model(task).Updates(map[string]any{"status": model.TaskStatusSucceeded, "result_json": `{"video":{"url":"https://upstream.test/private?key=secret"}}`}).Error; err != nil {
+			t.Fatal(err)
+		}
+		rec := query(secret, idem, "video.create")
+		if rec.Code != 200 || strings.Contains(rec.Body.String(), "upstream.test") || strings.Contains(rec.Body.String(), "result_url") {
+			t.Fatal("provider URL exposed")
+		}
+		resource := &model.Resource{ID: "external-result", UserID: "external-user", Status: "ready", Provider: "local", Kind: "video", ObjectKey: "test.mp4"}
+		if err := db.Create(resource).Error; err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Model(task).Update("result_json", `{"video":{"resourceId":"external-result"}}`).Error; err != nil {
+			t.Fatal(err)
+		}
+		rec = query(secret, idem, "video.create")
+		if rec.Code != 200 || !strings.Contains(rec.Body.String(), "/api/public/resources/external-result/file?") || rec.Header().Get("X-Request-ID") != receipt.ID {
+			t.Fatalf("resource delivery: %d %s", rec.Code, rec.Body.String())
+		}
+		if err := db.Model(resource).Update("user_id", "other-user").Error; err != nil {
+			t.Fatal(err)
+		}
+		rec = query(secret, idem, "video.create")
+		if rec.Code != 200 || strings.Contains(rec.Body.String(), "result_url") {
+			t.Fatal("foreign resource exposed")
+		}
+	})
 	t.Run("owner isolation including administrators", func(t *testing.T) {
 		other := "other-session.other"
 		rec := request("GET", "/api/external-api-keys", "", other, "")

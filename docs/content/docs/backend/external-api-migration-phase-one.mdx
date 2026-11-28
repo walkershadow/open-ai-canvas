@@ -222,6 +222,8 @@ Key 管理已接入登录态 `/api/external-api-keys`（GET/POST）和 `DELETE /
 
 P1 的幂等只提供共享执行框架与新站规则：apiKeyId+operation+key 唯一、有效输入摘要、版本、请求与任务/预留原子关联、处理中恢复。各媒体的完整参数归一与成功响应适配在 P2/P3 实现；不能为方便先复制旧 Workbench 指纹。HTTP 与未来 MCP 调用同一应用服务，不能各自扣款。
 
+P1.3 公共基础已实现：`SubmitExternalTask` 对服务端有效输入生成版本 1 摘要，优先重放原单，首次提交在既有事务中关联 ExternalRequest、Task、BillingOrder/预留及 TaskLog；`GET /api/external/requests/:operation` 已挂载独立 Bearer 认证，要求同 Key 与 tasks:read。恢复只读取实时任务状态，可用时复用自有资源交付，不透传供应商 URL。受理/重放/恢复/冲突事件采用既有 TaskLog 白名单载荷，无新表。P2/P3 才接入各协议的必要参数、别名、默认值、未知参数过滤、原模型/资源/配额准入和报价准备回调，不把公共基础测试当作生成接口已上线。
+
 #### P1 实施顺序与完成条件
 
 | 顺序 | 具体工作 | 完成条件 |

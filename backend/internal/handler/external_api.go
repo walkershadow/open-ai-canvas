@@ -6,9 +6,29 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"yingce/backend/internal/kernel"
 	"yingce/backend/internal/service"
 )
+
+func RegisterExternalRequestRoutes(r *gin.RouterGroup, svc *service.Service) {
+	r.GET("/external/requests/:operation", RequireExternalAPI(svc, "tasks:read"), func(c *gin.Context) {
+		principal, _ := ExternalPrincipal(c)
+		values := c.Request.Header.Values("Idempotency-Key")
+		if len(values) != 1 {
+			failExternal(c, kernel.BadAuthRequest("one Idempotency-Key header is required"))
+			return
+		}
+		result, err := svc.RecoverExternalRequest(c.Request.Context(), principal, c.Param("operation"), values[0])
+		if err != nil {
+			failExternal(c, err)
+			return
+		}
+		c.Header("X-Request-ID", result.RequestID)
+		c.Set(requestIDKey, result.RequestID)
+		c.JSON(http.StatusOK, result)
+	})
+}
 
 func RegisterExternalAPIKeyRoutes(r *gin.RouterGroup, svc *service.Service) {
 	keys := r.Group("/external-api-keys")
@@ -68,26 +88,42 @@ const externalPrincipalKey = "yingce.externalPrincipal"
 // or changes currentUser, preventing API keys from reaching admin/web routes.
 func RequireExternalAPI(svc *service.Service, scope string) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		requestID := uuid.NewString()
+		c.Header("X-Request-ID", requestID)
+		c.Set(requestIDKey, requestID)
 		principal, err := svc.AuthorizeExternalAPI(c.Request.Context(), c.GetHeader("Authorization"), scope)
 		if err != nil {
-			status, kind, code, message := 500, "server_error", "internal_error", "Internal server error"
-			var appErr *kernel.AppError
-			if errors.As(err, &appErr) {
-				status, message = appErr.Status, appErr.Message
-				if status == 401 {
-					kind, code = "authentication_error", "invalid_api_key"
-					c.Header("WWW-Authenticate", "Bearer")
-				}
-				if status == 403 {
-					kind, code = "permission_error", "insufficient_scope"
-				}
-			}
-			c.AbortWithStatusJSON(status, gin.H{"error": gin.H{"message": message, "type": kind, "code": code, "param": nil}})
+			failExternal(c, err)
 			return
 		}
 		c.Set(externalPrincipalKey, principal)
 		c.Next()
 	}
+}
+
+func failExternal(c *gin.Context, err error) {
+	status, kind, code, message := 500, "server_error", "internal_error", "Internal server error"
+	var appErr *kernel.AppError
+	if errors.As(err, &appErr) && appErr.Status < 500 {
+		status, message = appErr.Status, appErr.Message
+		switch status {
+		case 400:
+			kind, code = "invalid_request_error", "invalid_request"
+		case 401:
+			kind, code = "authentication_error", "invalid_api_key"
+			c.Header("WWW-Authenticate", "Bearer")
+		case 403:
+			kind, code = "permission_error", "insufficient_scope"
+		case 404:
+			kind, code = "invalid_request_error", "request_not_found"
+		case 409:
+			kind, code = "invalid_request_error", "idempotency_conflict"
+		case 429:
+			kind, code = "rate_limit_error", "quota_exceeded"
+		}
+	}
+	c.AbortWithStatusJSON(status, gin.H{"error": gin.H{"message": message, "type": kind, "code": code, "param": nil}})
 }
 
 func ExternalPrincipal(c *gin.Context) (*service.ExternalAPIPrincipal, bool) {

@@ -47,6 +47,43 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /external/requests/{operation}:
+    get:
+      tags: [integration]
+      summary: 按同一 API Key 和幂等键恢复原任务
+      description: 独立 Bearer 鉴权，要求 tasks:read。不重新生成或预扣；404 不证明供应商未执行。仅返回允许公开的状态；可用时 result_url 来自已落库且归属当前用户的资源，可为站点相对签名 URL。文本不重放 SSE。
+      security: [{ externalBearer: [] }]
+      parameters:
+        - name: operation
+          in: path
+          required: true
+          schema: { type: string, enum: [video.create, image.create, image.edit, text.create] }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128, pattern: '^[!-~]+$' }
+      responses:
+        "200":
+          description: 原请求及实时任务状态（无业务信封）
+          headers:
+            X-Request-ID: { schema: { type: string }, description: 已持久化的 request_id }
+            Cache-Control: { schema: { type: string, enum: [no-store] } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [request_id, task_id, status]
+                properties:
+                  request_id: { type: string }
+                  task_id: { type: string }
+                  status: { type: string, enum: [queued, running, succeeded, failed, cancelled, text_replay] }
+                  result_url: { type: string }
+                  error_code: { type: string, enum: [generation_failed, generation_cancelled] }
+        "400": { $ref: "#/components/responses/ExternalError" }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "404": { $ref: "#/components/responses/ExternalError" }
+        "500": { $ref: "#/components/responses/ExternalError" }
   /external-api-keys:
     get:
       tags: [auth]
@@ -5222,6 +5259,10 @@ components:
       schema:
         type: string
   securitySchemes:
+    externalBearer:
+      type: http
+      scheme: bearer
+      description: 平台 API Key；不能替代网页登录 Cookie
     sessionCookie:
       type: apiKey
       in: cookie
@@ -6642,6 +6683,25 @@ components:
                 - model_catalog_mismatch
                 - invalid_model_selection
   responses:
+    ExternalError:
+      description: 外部错误对象（无业务信封）；X-Request-ID 为当前尝试的服务端关联 ID。
+      headers:
+        X-Request-ID: { schema: { type: string } }
+        Cache-Control: { schema: { type: string, enum: [no-store] } }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [message, type, code, param]
+                properties:
+                  message: { type: string }
+                  type: { type: string }
+                  code: { type: string }
+                  param: { type: string, nullable: true }
     MCPCatalog:
       description: MCP 市场条目列表；空列表返回 items 数组
       content:

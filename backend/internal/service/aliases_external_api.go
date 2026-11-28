@@ -5,3 +5,7 @@ import "yingce/backend/internal/app"
 type CreateExternalAPIKeyRequest = app.CreateExternalAPIKeyRequest
 type CreatedExternalAPIKey = app.CreatedExternalAPIKey
 type ExternalAPIPrincipal = app.ExternalAPIPrincipal
+type ExternalRequestStatus = app.ExternalRequestStatus
+type ExternalEffectiveInput = app.ExternalEffectiveInput
+type ExternalInputReference = app.ExternalInputReference
+type ExternalPrepareTask = app.ExternalPrepareTask
