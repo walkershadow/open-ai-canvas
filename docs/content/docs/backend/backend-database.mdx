@@ -5,6 +5,12 @@ description: 影策后端核心持久化表与状态边界
 
 # 后端数据库
 
+## 受限额度配置管理（P1.5，无 Schema 变更）
+
+复用 `daily_grant_policies`，不新增设置表或钱包。管理员每次保存追加 version=当前版本+1 的不可变记录，唯一版本阻止并发覆盖；`admin_audit_events` 与策略同事务。服务端产生 ID、created_at 和下个 UTC 零点 effective_from，忽略客户端这些字段；未配置时只返回关闭默认值，不初始化记录。当前拒绝 enabled=true，不写 `credit_grants`，不修改已有 scope_snapshot 或累计签到策略。
+
+钱包复用 `Repository.CreditBalance` 的账户锁与 UTC 到期逻辑，仅将过期可用额转为 expired，冻结额保留。业务信封新增 balance 精确字符串 DTO；旧 account/账单记录仍由原钱包提供。
+
 ## 受限额度来源结算（Schema 112）
 
 `billing_orders.funding_version` 为非空整数，默认 0；迁移不修改历史余额、预留、账单价格或签到配置，不创建每日策略和额度。0 表示沿用原普通/团队账户账务；只有实际预留了受限额度的订单写入 1，必须按 `billing_funding_allocations` 还原来源，缺失/不一致时拒绝结算，不回退普通余额。迁移可重复执行。

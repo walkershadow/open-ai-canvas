@@ -11,8 +11,10 @@ import (
 )
 
 func RegisterFinanceRoutes(r *gin.RouterGroup, svc *service.Service) {
+	registerDailyGrantPolicyRoutes(r, svc)
 	registerChannelModelBatchRoutes(r, svc)
 	r.GET("/wallet", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
 		user, err := currentUser(c, svc)
 		if err != nil {
 			failService(c, err)

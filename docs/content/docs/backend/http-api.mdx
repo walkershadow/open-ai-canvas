@@ -5,6 +5,14 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 钱包分项与受限额度配置（P1.5）
+
+`GET /api/wallet` 继续使用登录 Cookie、积分功能开关和业务信封，新增 `data.balance`，字段与下述外部余额查询相同。金额字符串保留 int64 精度；原 account 和流水合同保留。钱包明确区分普通可用/冻结与受限可用/冻结，逐笔展示用途、已消耗、过期额和 UTC 起止时间；两者不合并成通用余额。读取不会领取或发放额度。
+
+管理员 `GET /api/admin/daily-grant-policy` 读取 `data.policy`；无记录返回 version=0、enabled=false、UTC、金额 0、空范围，不写库。`PATCH` 提交当前 version、enabled=false、timezone=UTC、amountMicrocredits（0–100000 积分对应微积分）、capabilities、modelIds。模型为本站渠道模型 ID，不做旧站映射；能力最多 4 项，模型最多 200 项，禁止重复和不存在的模型；同时配置必须匹配，空范围不允许消费。未知字段忽略，id/effectiveFrom/createdAt 由服务端生成。
+
+保存追加版本，与管理员审计同事务，旧版本保存返回 409；生效边界固定下个 UTC 零点。**当前只支持关闭状态的配置，enabled=true 返回 400；每日主动领取/发放尚未上线。** 不改变累计签到、注册奖励或已有 grant 快照。金额及模型名单待运营确定；读取失败时不能保存默认值。
+
 ## 平台 API Key 管理
 
 以下路径包含 `/api` 前缀，均使用现有登录 Cookie 和业务信封；外部 Bearer Key 不能管理密钥或访问后台。

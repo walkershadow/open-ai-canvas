@@ -47,6 +47,63 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /wallet:
+    get:
+      tags: [integration]
+      summary: 当前登录用户的钱包与账单
+      description: Cookie 鉴权，启用积分功能时可读；忽略 user_id。data.balance 与外部余额使用相同的精确字符串合同，UTC 到期，不领取赠送。原 account、entries、total、page、pageSize、policy 保留。
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: type, in: query, schema: { type: string, enum: [all, income, expenses, consume, refund] } }
+      responses:
+        "200":
+          description: 业务信封；Cache-Control 为 no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer, enum: [0] }
+                  data:
+                    type: object
+                    properties:
+                      balance: { $ref: "#/paths/~1external~1balance/get/responses/200/content/application~1json/schema" }
+        "401": { description: 未登录 }
+        "403": { description: 积分功能关闭 }
+  /admin/daily-grant-policy:
+    get:
+      tags: [integration]
+      summary: 管理员读取最新受限额度配置（缺省关闭且不写库）
+      responses:
+        "200":
+          description: 业务信封 data.policy；Cache-Control 为 no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      policy: { $ref: "#/components/schemas/DailyGrantPolicyDraft" }
+        "401": { description: 未登录 }
+        "403": { description: 非管理员 }
+    patch:
+      tags: [integration]
+      summary: 管理员保存关闭状态的新版本配置
+      description: 最多 32 KiB；version 为读取到的版本。只保存配置和审计，不发放额度，不修改签到奖励。effectiveFrom 由服务器设为下一个 UTC 零点，仍保持关闭。忽略额外字段及客户端 id/effectiveFrom。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DailyGrantPolicyDraft" }
+      responses:
+        "200": { description: 业务信封 data.policy 返回新版本 }
+        "400": { description: 开启请求、非 UTC、非法金额或范围 }
+        "401": { description: 未登录 }
+        "403": { description: 非管理员 }
+        "409": { description: 版本冲突，重新读取后保存 }
   /external/balance:
     get:
       tags: [integration]
@@ -5344,6 +5401,18 @@ components:
             themeColors: { type: string }
         projectId: { type: string }
         idempotencyKey: { type: string }
+    DailyGrantPolicyDraft:
+      type: object
+      required: [version, timezone, amountMicrocredits]
+      properties:
+        id: { type: string, readOnly: true }
+        version: { type: integer, minimum: 0, description: 保存请求携带当前版本，响应为新版本 }
+        enabled: { type: boolean, enum: [false], default: false }
+        timezone: { type: string, enum: [UTC] }
+        amountMicrocredits: { type: integer, minimum: 0, maximum: 100000000000 }
+        capabilities: { type: array, maxItems: 4, uniqueItems: true, items: { type: string, enum: [video, image, text, audio] } }
+        modelIds: { type: array, maxItems: 200, uniqueItems: true, items: { type: string }, description: 新站渠道模型 ID；同时设置能力时取交集，两项均空不可消费 }
+        effectiveFrom: { type: string, format: date-time, readOnly: true }
     ExternalBalanceAmounts:
       type: object
       required: [available, reserved]
