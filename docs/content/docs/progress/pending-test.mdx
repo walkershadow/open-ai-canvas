@@ -21,8 +21,9 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - 专项使用临时 SQLite、合成源站 TLS 和模拟签名凭证，覆盖 quota 最小精度/溢出、并发重复入账、流水失败回滚、取消竞争、版本授权、源身份唯一、未知 commit 后恢复、篡改响应、state、HTTP 权限及 Schema 升级不改旧钱包。不是旧站真实实现或生产演练。
 - 海外版会话已提交源站 `18a3564`，报告 6 项隔离 PostgreSQL 专项、补充边界、原有 144 项单元测试、类型和 SQL 验证通过；入口仍关闭。双方协议算法和字段已交叉核对，源站提交/数据库证据与真实双站验收分开记录，见迁移专题。
 - 本地专项 `go test -p 1 ./internal/balancemigration ./internal/repository ./internal/database ./internal/app ./internal/handler -run '^TestBalanceMigration' -count=1 -timeout=240s` 全部通过；前端 `bun test test/balance-migrations.test.ts` 两项通过，包含真实钱包/管理员组件的模拟交互。`bun run typecheck`、`bun run lint`、OpenAPI/Compose YAML 解析及 diff 检查通过。未运行全量测试或推送。
-- [ ] 多实例并发、进程崩溃/重启、真实退款回调与 hold 竞争、部署网关故障和配置轮换；现有跨语言向量、隔离双站超时/断连接及同步恢复已通过，不再列为未验证。
-- [ ] 真实浏览器钱包/管理员流程、旧站 OAuth 登录与一次性码页面，以及上线前恢复负责人、周期和历史服务期限。未运行浏览器或部署验收；定时对账调度尚未实现。
+- [x] 隔离 PostgreSQL/Redis 下双 OS 进程竞争发起、reserve/commit/release 持久边界 SIGKILL、重启后双实例 6 路恢复通过；测试 386.81 秒（含浏览器等待），包 395.537 秒。成功各一笔收入，取消零入账。源站持久替身与重启装置提交 `6c23c43`。
+- [x] 真实 Chrome 新站登录、钱包迁移、旧站 Next 确认取码、原单同步恢复、管理员填写原因开放一次、第二次迁移及第三次禁用通过。合计 200000200 微积分、两条收入、一条再次授权审计；截图已核对。仅测试反代修复 302/Set-Cookie 与 WebSocket，不修改生产鉴权。
+- [ ] 真实退款回调与 hold 竞争、部署网关故障和密钥轮换、旧站真实 OAuth 提供方登录，以及上线前恢复负责人、周期和历史服务期限。测试登录桥不代表真实 OAuth 验收；定时对账调度尚未实现。线上迁移和每日赠送保持关闭，未做付费测试。
 
 ## 海外外部 API：P4.2 模型、素材和充值 MCP
 
