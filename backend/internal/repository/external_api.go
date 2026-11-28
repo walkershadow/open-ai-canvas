@@ -1,10 +1,12 @@
 package repository
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	"yingce/backend/internal/model"
@@ -110,8 +112,9 @@ func (r *Repository) CreateExternalTask(request *model.ExternalRequest, task *mo
 				return ErrExternalRequestConflict
 			}
 			copy = existing
-			return nil
+			return repo.AppendExternalRequestAudit(&copy, "replayed", "")
 		}
+		task.RequestID = copy.ID
 		if order != nil {
 			if err := repo.CreateTaskWithCreditReservation(task, order, activeTaskLimit); err != nil {
 				return err
@@ -120,10 +123,53 @@ func (r *Repository) CreateExternalTask(request *model.ExternalRequest, task *mo
 			return err
 		}
 		created = true
-		return nil
+		return repo.AppendExternalRequestAudit(&copy, "accepted", "")
 	})
 	if err != nil {
 		return nil, false, err
 	}
 	return &copy, created, nil
+}
+
+func (r *Repository) ExternalAPIKeyForUser(userID, id string) (*model.ExternalAPIKey, error) {
+	var key model.ExternalAPIKey
+	err := r.db.Where("id = ? AND user_id = ?", id, userID).First(&key).Error
+	return &key, err
+}
+
+func (r *Repository) ExternalRequestForKey(userID, keyID, operation, idem string) (*model.ExternalRequest, error) {
+	var receipt model.ExternalRequest
+	err := r.db.Where("user_id = ? AND api_key_id = ? AND operation = ? AND idempotency_key = ?", userID, keyID, operation, idem).First(&receipt).Error
+	return &receipt, err
+}
+
+// AppendExternalRequestAudit reuses task logs with a fixed payload allowlist.
+// Never include request bodies, raw errors, credentials or idempotency keys.
+func (r *Repository) AppendExternalRequestAudit(receipt *model.ExternalRequest, event, code string) error {
+	switch event {
+	case "accepted", "replayed", "recovered", "conflict":
+	default:
+		return ErrExternalRequestInvalid
+	}
+	if code != "" && code != "idempotency_conflict" {
+		return ErrExternalRequestInvalid
+	}
+	task, err := r.TaskForUser(receipt.UserID, receipt.TaskID)
+	if err != nil {
+		return err
+	}
+	payload, err := json.Marshal(struct {
+		RequestID      string           `json:"request_id"`
+		APIKeyID       string           `json:"api_key_id"`
+		Operation      string           `json:"operation"`
+		TaskID         string           `json:"task_id"`
+		BillingOrderID *string          `json:"billing_order_id,omitempty"`
+		Source         string           `json:"source"`
+		Status         model.TaskStatus `json:"status"`
+		ErrorCode      string           `json:"error_code,omitempty"`
+	}{receipt.ID, receipt.APIKeyID, receipt.Operation, receipt.TaskID, receipt.BillingOrderID, receipt.Source, task.Status, code})
+	if err != nil {
+		return err
+	}
+	return r.db.Create(&model.TaskLog{ID: uuid.NewString(), UserID: receipt.UserID, TaskID: receipt.TaskID, RequestID: receipt.ID, Level: "info", Message: "external_request." + event, Payload: string(payload)}).Error
 }

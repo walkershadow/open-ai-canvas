@@ -21,7 +21,7 @@ func TestExternalTaskAtomicReservationAndReplay(t *testing.T) {
 	repo := New(db)
 	sqlDB, _ := db.DB()
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db.AutoMigrate(&model.User{}, &model.ExternalAPIKey{}, &model.ExternalRequest{}, &model.Task{}, &model.CreditAccount{}, &model.BillingOrder{}, &model.CreditLedgerEntry{}); err != nil {
+	if err := db.AutoMigrate(&model.User{}, &model.ExternalAPIKey{}, &model.ExternalRequest{}, &model.Task{}, &model.TaskLog{}, &model.CreditAccount{}, &model.BillingOrder{}, &model.CreditLedgerEntry{}); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.Create(&model.User{ID: "u", Username: "u", Status: model.UserStatusActive}).Error; err != nil {

@@ -5,6 +5,14 @@ description: 影策后端核心持久化表与状态边界
 
 # 后端数据库
 
+## 外部请求审计与恢复（P1.3）
+
+保持 Schema 113，不新增任务、钱包、账单或审计表。`external_requests` 是不可变的持久关联；通过 user_id + api_key_id + operation + idempotency_key 查询，状态读取 `tasks`，不复制状态机。首期关联不自动过期；原任务被既有管理流程删除时恢复返回 404，不补建任务。
+
+复用 `task_logs`：`message` 为 `external_request.accepted/replayed/recovered/conflict`，`request_id` 为 ExternalRequest.id，user_id/task_id 使用已有索引。payload 白名单为 request_id、api_key_id、operation、task_id、billing_order_id、source、status、error_code；不保存幂等键、有效输入摘要、提示词、完整 Key、请求正文、原始错误和结果 URL。source 表示原始受理来源；任务后续进度和结算仍通过 task_id 关联既有日志/账单。
+
+受理日志与请求/任务/预留同事务，审计写入失败全部回滚；重放、恢复、冲突追加事件，审计失败明确报错，不伪装成功或创建第二单。关联尚未建立的参数/鉴权拒绝只走现有 HTTP 诊断，不伪造 task 日志。本阶段未扩展日志保留策略。
+
 ## 外部 API 基础（Schema 113）
 
 版本 113 `external_api_foundation` 仅新增下列表，不改写已有任务、钱包、账单或签到配置，不创建策略/赠送记录。当前没有日赠送发放或到期扣费逻辑。
