@@ -14,3 +14,6 @@ type ExternalVideoRequest = app.ExternalVideoRequest
 type ExternalVideo = app.ExternalVideo
 type ExternalImageRequest = app.ExternalImageRequest
 type ExternalImages = app.ExternalImages
+type ExternalChatRequest = app.ExternalChatRequest
+type ExternalChatCompletion = app.ExternalChatCompletion
+type ExternalChatState = app.ExternalChatState

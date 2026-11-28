@@ -29,6 +29,8 @@ description: 影策后端核心持久化表与状态边界
 
 复用 `task_logs`：`message` 为 `external_request.accepted/replayed/recovered/conflict`，`request_id` 为 ExternalRequest.id，user_id/task_id 使用已有索引。payload 白名单为 request_id、api_key_id、operation、task_id、billing_order_id、source、status、error_code；不保存幂等键、有效输入摘要、提示词、完整 Key、请求正文、原始错误和结果 URL。source 表示原始受理来源；任务后续进度和结算仍通过 task_id 关联既有日志/账单。
 
+P3.3 不新增表/列或 Schema 迁移。`text.create` 关联既有 `canvas_text` 任务：`tasks.input_json.externalChat` 只保存过滤后的消息、工具和有效生成参数，`externalChatModel` 为本站公开模型 ID；stream/include_usage 属于交付选项，不进入生成指纹。worker 结果写入 `tasks.result_json.externalChatCompletion`（message/tool_calls/finish_reason/实际 usage），并保留原 `text` 投影供历史记录读取。正文增量沿用 `task_text_deltas`/`tasks.text_draft` 及原保留策略，不新增流事件表；工具参数只在结果完成后对外交付，不假称可按 token 续传。上游 ID/内部模型名不进入公开完成对象，渠道凭据仍走原加密任务配置。
+
 受理日志与请求/任务/预留同事务，审计写入失败全部回滚；重放、恢复、冲突追加事件，审计失败明确报错，不伪装成功或创建第二单。关联尚未建立的参数/鉴权拒绝只走现有 HTTP 诊断，不伪造 task 日志。本阶段未扩展日志保留策略。
 
 ## 外部 API 基础（Schema 113）

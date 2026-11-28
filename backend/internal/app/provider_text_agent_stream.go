@@ -58,17 +58,21 @@ type streamingAgentToolCall struct {
 }
 
 type streamingAgentParser struct {
-	protocol      string
-	buffer        string
-	text          strings.Builder
-	reasoning     strings.Builder
-	toolCalls     map[int]*streamingAgentToolCall
-	toolCallByID  map[string]int
-	completed     map[string]interface{}
-	terminal      bool
-	err           error
-	emit          func(string)
-	emitReasoning func(string)
+	protocol            string
+	buffer              string
+	text                strings.Builder
+	reasoning           strings.Builder
+	toolCalls           map[int]*streamingAgentToolCall
+	toolCallByID        map[string]int
+	completed           map[string]interface{}
+	terminal            bool
+	finishReason        string
+	usage               map[string]any
+	chatMultipleChoices bool
+	refusal             strings.Builder
+	err                 error
+	emit                func(string)
+	emitReasoning       func(string)
 	// claudeThinking 按内容块下标收集 Claude thinking / redacted_thinking 原文与签名，供多轮原样回传。
 	claudeThinking map[int]map[string]interface{}
 }
@@ -188,13 +192,24 @@ func (p *streamingAgentParser) responseToolCallIndex(payload map[string]interfac
 }
 
 func (p *streamingAgentParser) consumeChatCompletionEvent(payload map[string]interface{}) {
+	if usage, ok := payload["usage"].(map[string]any); ok {
+		p.usage = usage
+	}
 	choices, _ := payload["choices"].([]interface{})
+	if len(choices) > 1 {
+		p.chatMultipleChoices = true
+	}
 	for _, value := range choices {
 		choice, _ := value.(map[string]interface{})
+		if index, exists := choice["index"]; exists && index != float64(0) {
+			p.chatMultipleChoices = true
+		}
 		if stringField(choice, "finish_reason") != "" {
+			p.finishReason = stringField(choice, "finish_reason")
 			p.terminal = true
 		}
 		delta, _ := choice["delta"].(map[string]interface{})
+		p.refusal.WriteString(stringField(delta, "refusal"))
 		p.appendText(streamContentText(delta["content"]))
 		p.appendReasoning(firstRawString(stringField(delta, "reasoning_content"), stringField(delta, "reasoning"), stringField(delta, "reasoning_text")))
 		for fallbackIndex, toolValue := range interfaceSlice(delta["tool_calls"]) {

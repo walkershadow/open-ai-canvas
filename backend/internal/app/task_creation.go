@@ -30,6 +30,9 @@ type taskAdmission struct {
 // 这是常规模型生成任务的写入口：客户端只提交创作意图，模型、渠道、协议和计价信息必须由服务端目录重新解析，
 // 以保证“可展示的模型”与“实际执行及扣费的模型”来自同一份有效配置。
 func (s *Service) CreateTask(userID string, req CreateTaskRequest) (*model.Task, error) {
+	if req.Input["externalChat"] != nil && !req.externalChatPrepared {
+		return nil, BadAuthRequest("external chat requires the public chat admission service")
+	}
 	if req.admission == nil && (strings.HasPrefix(req.Operation, "cloud_agent") || req.Input["cloudAgent"] != nil) {
 		return nil, BadAuthRequest("Agent 任务必须通过 Agent 接口创建")
 	}
@@ -102,12 +105,14 @@ func (s *Service) CreateTask(userID string, req CreateTaskRequest) (*model.Task,
 			toolMode = "image"
 		}
 	}
-	if _, err := s.ResolveToolMentionTokens(userID, toolMode, prompt); err != nil {
-		return nil, err
-	}
-	if inputPrompt, ok := normalizedInput["prompt"].(string); ok && inputPrompt != prompt {
-		if _, err := s.ResolveToolMentionTokens(userID, toolMode, inputPrompt); err != nil {
+	if !req.externalChatPrepared {
+		if _, err := s.ResolveToolMentionTokens(userID, toolMode, prompt); err != nil {
 			return nil, err
+		}
+		if inputPrompt, ok := normalizedInput["prompt"].(string); ok && inputPrompt != prompt {
+			if _, err := s.ResolveToolMentionTokens(userID, toolMode, inputPrompt); err != nil {
+				return nil, err
+			}
 		}
 	}
 

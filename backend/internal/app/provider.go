@@ -27,6 +27,7 @@ type canvasGenerationInput struct {
 	ReferenceVideos  []providerMedia        `json:"referenceVideos"`
 	ReferenceAudios  []providerMedia        `json:"referenceAudios"`
 	TextHistory      []providerTextMessage  `json:"textHistory"`
+	ExternalChat     map[string]any         `json:"externalChat,omitempty"`
 	Mask             *providerMedia         `json:"mask"`
 	Metadata         map[string]interface{} `json:"metadata"`
 	AgentRequests    *agentToolRequests     `json:"agentRequests"`
@@ -163,12 +164,14 @@ func (s *Service) processCanvasGenerationTask(ctx context.Context, userID string
 	if strings.TrimSpace(input.Prompt) == "" {
 		return nil, errors.New("prompt is required")
 	}
-	// 将 @[tool:type:ID:label:icon] 令牌替换为对应工具的提示词文本
-	resolved, err := s.ResolveToolMentionTokens(userID, input.Mode, input.Prompt)
-	if err != nil {
-		return nil, err
+	// Public chat messages are literal protocol input, not canvas tool mentions.
+	if input.ExternalChat == nil {
+		resolved, err := s.ResolveToolMentionTokens(userID, input.Mode, input.Prompt)
+		if err != nil {
+			return nil, err
+		}
+		input.Prompt = resolved
 	}
-	input.Prompt = resolved
 	task, _ := ctx.Value(mediaExecutionTaskKey{}).(model.Task)
 	config, err := s.resolveProviderConfig(input.Config, &task)
 	if err != nil {
@@ -281,6 +284,9 @@ func (s *Service) processCanvasGenerationTask(ctx context.Context, userID string
 	case "image":
 		return runImageTask(ctx, input)
 	case "text":
+		if input.ExternalChat != nil {
+			return runExternalChatTask(ctx, input)
+		}
 		if input.AgentRequests != nil {
 			input, err = resolveAgentResourcePlaceholders(input, true)
 			if err != nil {
