@@ -56,7 +56,7 @@ Schema 113 新增迁移记录和授权/绑定记录，复用原 CreditAccount �
 - POST `/:id/commit` 或 `/:id/release`：接收 migration_id、destination_user_id、status、snapshot_hash、ledger_id。服务签名证明目标持久结果，旧站必须校验身份/快照及允许的目标状态；commit 仅接受 destination_credited/completed，release 仅接受 cancelled。不能凭超时或未签名 404 释放。返回 committed/released、snapshot_hash（commit 必须匹配）和 sync_status。未曾 reserve 的合法取消也应返回肯定的 released。
 - 源站 release 必须写入持久 released 墓碑并与 reserve 原子互斥，包括未曾 reserve 的取消，防止延迟 reserve 再锁钱；committed 不得 release。取消墓碑标识即 migration_id + destination_user_id + status=cancelled；新站未入账时 snapshot_hash、ledger_id 传空字符串，不是 null/省略，不要求提供不存在的入账流水。源站如已有 hold，以自身原快照释放，不能从空字段推导金额。commit 是 hold 转为累计已转出，不能再扣一次可用额；release 只恢复 hold。
 
-所有成功源站响应为 HTTP 200 的直接 JSON，无业务信封；可识别服务身份的错误、404 也要签名。未知 key/站点等无法确定签名密钥的身份拒绝可返回无签名 401，新站拒绝继续，不将它解释为未 reserve。源站响应最大 64 KiB。旧站不能返回上游 new-api 余额来替代本地 paid quota。源站 hold/commit/release 和原同步队列仍由海外版会话实施，当前适配仅经本地 TLS 模拟验收。
+所有成功源站响应为 HTTP 200 的直接 JSON，无业务信封；可识别服务身份的错误、404 也要签名。未知 key/站点等无法确定签名密钥的身份拒绝可返回无签名 401，新站拒绝继续，不将它解释为未 reserve。源站响应最大 64 KiB。旧站不能返回上游 new-api 余额来替代本地 paid quota。源站 hold/commit/release 和原同步队列仍由海外版会话实施，已完成隔离双站真实处理器 HTTP/数据库联调，范围和证据见下方专项入口。
 
 ### 签名和快照
 
@@ -72,13 +72,13 @@ snapshot 为下列固定顺序的结构，Go `encoding/json.Marshal` 的无空�
 
 ### 当前对齐记录
 
-源站实现已由海外版会话提交 `18a356423dc1c2a7d5e38b6c9cea90dc938a4e51`，入口为 `src/lib/balance-migration/{protocol,http,service,paid}.ts`。路径、snake_case 字段、直接 JSON 响应、取消的空证明字段，以及源站 `reserved/committed/released` 状态已与新站只读核对；双方实际 Go/TypeScript 实现均通过同一固定向量。源站 authorization_version 接受非负 int32，新站从 1 开始递增，不能向源站发送超出其范围的授权版本。签名/序列化算法核对不等于两个真实服务已联调，也不表示已部署。
+源站实现已由海外版会话提交 `18a356423dc1c2a7d5e38b6c9cea90dc938a4e51`，入口为 `src/lib/balance-migration/{protocol,http,service,paid}.ts`。路径、snake_case 字段、直接 JSON 响应、取消的空证明字段，以及源站 `reserved/committed/released` 状态已与新站只读核对；双方实际 Go/TypeScript 实现均通过同一固定向量。源站 authorization_version 接受非负 int32，新站从 1 开始递增，不能向源站发送超出其范围的授权版本。后续已完成隔离双站 HTTP 联调；签名向量、隔离联调与部署验收分别记录，不表示已部署。
 
 海外版会话报告：6 项隔离 PostgreSQL 专项、补充边界测试、原有 144 项单元测试、TypeScript 检查及新增迁移 SQL 的临时 schema 验证通过。新站在同一本机临时实例的独立随机 schema 完成 12 路同单入账测试，余额只加一次、仅一条流水；测试后 schema 清理，源站会话也已清理临时容器。没有真实渠道调用、部署或付费测试。
 
 配置分工：新站仍使用 `CANVAS_BALANCE_MIGRATION_*`，源站使用 `WB_MIGRATION_ENABLED`（关闭）、`WB_MIGRATION_SITE`、`WB_MIGRATION_PEERS`（目标站与可接受 key_id 白名单）、`WB_MIGRATION_KEYS`。新站 SOURCE_SITE 必须等于旧站 SITE，新站 SITE 必须位于旧站 PEERS。源站响应身份无法识别时拒绝，新站不据此创建 reserve。
 
-源站通过现有 BalanceSyncJob 同步目标用户的绝对余额，保留减额在途延后及版本保护；迁移记录 syncStatus 由同步结果更新。新站 completed 重放 commit、released 且尚未同步重放 release，获取持久最新同步状态，不重新转款。源站实现及测试结果由海外版会话单独提交；本页不把该会话的局部测试代称为真实双站端到端验收。
+源站通过现有 BalanceSyncJob 同步目标用户的绝对余额，保留减额在途延后及版本保护；迁移记录 syncStatus 由同步结果更新。新站 completed 重放 commit、released 且尚未同步重放 release，获取持久最新同步状态，不重新转款。源站实现及测试装置由海外版会话单独提交；本页区分源站局部测试和新站驱动的真实双站 HTTP 专项。
 
 机器可读向量为仓库 `backend/internal/balancemigration/testdata/contract-v1.json`，由新站 Go `TestBalanceMigrationSharedContractVector` 消费，Workbench 必须由实际 TypeScript 签名/序列化实现读取同一份内容核验。固定期望值独立用 Python hashlib/hmac 计算，不在测试里用被测函数生成期望。其中 secret、账号、nonce 均为公开测试值，绝不能用于部署；固定时间戳仅用于纯算法测试，HTTP 验证使用当前 UTC 时间和新 nonce。
 
@@ -116,13 +116,42 @@ snapshot 为下列固定顺序的结构，Go `encoding/json.Marshal` 的无空�
 
 1. 先运行共用向量和双方各自的状态机/数据库测试，冻结字段差异；不以 Mock 测试代替源站实现。
 2. 新站本地 TLS 替身覆盖失败恢复和 HTTP 安全边界，仓储用例覆盖余额/授权回滚。PostgreSQL 专项使用 `CANVAS_TEST_POSTGRES_DSN` 指向隔离测试库，未配置时明确跳过；不读取真实站点数据库。
-3. 海外版完成真实转出路径后，以真实两个服务和临时数据执行上表，new-api 仍用替身；增加 PostgreSQL/Redis 多进程和代理断线验证。当前仅准备方案，不把此阶段写为已通过。
+3. 已以双方真实 HTTP 处理器、独立 PostgreSQL schema 和 Redis 完成下述三组故障场景，new-api 使用替身。尚需多实例、进程崩溃/重启和部署网关验证；不把整张矩阵全部标记为通过。
 4. 浏览器登录/账号确认、权限、过期提示、恢复和管理员审计独立验收；确认负责人、恢复周期和历史访问期限后再单独决定是否开放。功能测试通过不自动开启开关。
 
 新站命令：`cd backend && go test -p 1 ./internal/balancemigration ./internal/repository ./internal/app -run '^TestBalanceMigration' -count=1 -v -timeout=240s`。采用项目本地 Go 缓存时另设 `GOCACHE`，测试仅创建临时 SQLite/TLS 服务；PostgreSQL 缺少隔离 DSN 的跳过不能算通过。Workbench 的具体命令与提交以海外版会话实际反馈为准。
+
+## 隔离双站 HTTP 专项入口
+
+`backend/internal/handler/balance_migration_twosite_test.go` 提供显式启用的 `TestBalanceMigrationTwoSiteHTTP`。它通过真实 HTTP 调用新站 Gin 登录 Cookie 路由，再由真实 Service/Repository、签名客户端和 TLS 故障代理调用 Workbench `handleMigration/service/Prisma`。新站运行 Schema 迁移并使用独立随机 PostgreSQL schema；限流使用临时 Redis；两侧数据库及用户余额均为合成数据。源站使用 `tests/paid-migration-http-harness.cjs`（海外版提交 `048767b`），真实余额同步队列及 syncQuota 调用进程内 new-api 替身，禁止真实渠道访问。
+
+运行前由海外版会话启动仅监听本机的源站 harness 和临时 PostgreSQL，新站准备仅监听本机、无持久化的独立 Redis。只给测试进程设置 `CANVAS_TEST_MIGRATION_SOURCE_URL`、`CANVAS_TEST_POSTGRES_DSN`、`CANVAS_TEST_REDIS_URL`；URL 均须使用 `127.0.0.1`，数据库名必须包含 `test`。未配置时跳过，不视为通过。命令：
+
+```bash
+cd backend
+go test ./internal/handler -run '^TestBalanceMigrationTwoSiteHTTP$' -count=1 -v -timeout=480s
+```
+
+测试自身只信任临时 TLS 代理证书，不跳过证书校验；使用生产默认 30 秒出站超时。控制路由只存在于源站测试文件，带固定测试控制头，不添加生产后门。new-api 不需真实 Key。新站 schema、HTTP/TLS 服务和临时数据目录自动清理；源站 harness、测试 PostgreSQL 与 Redis 由启动方在双方确认后清理。
+
+场景包含：reserve 已落库后真实超时、commit 已落库后断连接、reserve 丢回复后取消且 release 已落库再超时；每组再以 6 个并发 HTTP 请求恢复，同单重复查询最终结果。断言两侧快照、余额/hold/累计转出、新站唯一收入流水、旧站唯一 hold/release 流水及 new-api 替身绝对额度。额外断言 reserve 后新增旧站额度仍留旧，900 quota 赠送始终不迁移，真实同步 deferred→failed→succeeded 不重复转款。该入口不覆盖真实 OAuth 浏览器授权、Next.js 页面/路由部署、网关或跨主机网络。
+
+### 已通过结果
+
+最终命令通过：`TestBalanceMigrationTwoSiteHTTP` 82.97 秒，handler 包 85.615 秒。两次真实 30 秒超时沿用生产客户端默认值，并验证 HTTP 502 后持久状态可恢复；并发中允许已知状态冲突 409，最终必须成功且唯一入账。关闭新发起后 HTTP 403、原单恢复成功也有断言。
+
+新站专项提交 `b0d460a1`，源站装置 `048767b`，源站最终验收记录 `7fd1b4d7b94eedb0b12bb91ab24a446bca0da5a7`。新站日志保存在本地忽略目录 `.local/cache/p5-twosite-http-final.log`，不提交测试数据库。双方已确认新站随机 schema/HTTP 服务清理，源站 HTTP harness 正常退出，专属 PostgreSQL 容器/匿名卷及新站无持久化 Redis 容器删除；未触碰其他服务、线上配置或真实账号。
+
+| 故障场景 | 新站收入流水 | 新站收入微积分 | 旧站最终付费 quota | new-api 替身总 quota（含留旧赠送） |
+| --- | --- | --- | --- | --- |
+| reserve 超时；随后旧站新增 1000 quota | 1 | 100000200 | 1000 | 1900 |
+| commit 断连接；同步 deferred→failed→succeeded | 1 | 100000200 | 0 | 900 |
+| 取消后 release 超时并重复恢复 | 0 | 0 | 500001 | 500901 |
+
+三组最终 hold 均为 0、sync_status 均为 succeeded；每组 reserve 请求仅一次、源站 hold 流水仅一次。取消组先实际同步减额到 900，释放后恢复到 500901；替身操作记录精确为 subtract 500001 / add 500001 各一次，排除了上游额度未改变而误通过。首轮因测试 CA 注册顺序错误在业务请求前失败，修正为先设置根证书回退开关再注册测试 CA 后通过，未放宽生产 HTTPS 校验。未修改业务代码、生产开关或真实渠道配置。
 
 ## 待配置与上线阻塞
 
 `.env.example` 与 Compose 已透传：CANVAS_BALANCE_MIGRATION_ENABLED（默认 false）、SITE（目标站 ID）、SOURCE_SITE、SOURCE_URL（HTTPS 根地址）、KEY_ID、KEYS（key_id→至少 32 字节独立随机密钥的 JSON）。使用同前缀 `CANVAS_BALANCE_MIGRATION_`；不复用用户 Key/new-api Key。切换 KEY_ID 前源站先接受新旧密钥；保留旧站点 ID，不能靠改配置将活动记录指向另一站。
 
-剩余阻塞：真实双站 HTTP/数据库联调，独立密钥及域名/回跳白名单，PostgreSQL/Redis 多进程及网络故障演练，浏览器授权与恢复验收，恢复/人工对账负责人和处理周期。源站本地实现、共享签名向量和新站 PostgreSQL 同单并发已验证，不再列为“未实现”；尚未实现定时对账调度。旧站维护期、历史访问期限另行配置。当前不自动启用配置，不修改每日赠送。
+剩余阻塞：独立密钥及域名/回跳白名单，多实例并发、进程崩溃/重启和部署网关验收，浏览器授权与恢复验收，恢复/人工对账负责人和处理周期。源站实现、共享签名向量、PostgreSQL 同单并发及隔离双站 HTTP 超时/取消/重复入账已验证，不再列为阻塞；尚未实现定时对账调度。旧站维护期、历史访问期限另行配置。当前不自动启用配置，不修改每日赠送。
