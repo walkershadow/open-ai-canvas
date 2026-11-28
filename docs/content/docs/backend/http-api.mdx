@@ -5,6 +5,22 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 平台 API Key 管理（P1 后端基础）
+
+以下路径包含 `/api` 前缀，均使用现有登录 Cookie 和业务信封；外部 Bearer Key 不能管理密钥或访问后台。
+
+| 方法/路径 | 行为 |
+| --- | --- |
+| GET `/api/external-api-keys` | 当前用户元数据列表，不返回完整密钥及哈希 |
+| POST `/api/external-api-keys` | `{name,scopes,expiresAt?}`；name 为 1–80 字符，至少一项合法权限，有效期须在未来；返回 `data.key` 和仅此次提供的 `data.secret` |
+| DELETE `/api/external-api-keys/:id` | 仅撤销自己的 Key；重复撤销幂等，他人 ID 返回 404；不取消既有任务 |
+
+合法权限为 `models:read`、`tasks:read`、`tasks:write`、`assets:write`、`balance:read`、`payments:read`、`payments:write`，不接受通配管理权限。创建限制每用户每小时 20 次；响应 `Cache-Control: no-store`。密钥为随机 256 bit 的 `yc_` 凭据，数据库仅保留 SHA-256 和短展示前缀；完整 Key 不应进入日志或浏览器持久存储。
+
+外部路由独立使用 `RequireExternalAPI`：只读 Authorization Bearer，逐次核验有效期、撤销、用户状态和所需 scope；不接受 Cookie 替代，不转发平台 Key 给上游。鉴权失败按外部 `{error:{message,type,code,param}}` 返回：401 `invalid_api_key`、403 `insufficient_scope`，数据库异常统一 500，不泄露底层信息。
+
+当前只开放 Key 管理路由并完成可复用鉴权组件，尚未挂载媒体生成、余额或恢复查询外部端点，也没有 Key 管理前端。权限可以签发，不意味着对应业务接口已经上线；后续 P1/P2–P4 逐项接入。
+
 ## 团队空间
 
 以下接口均在 `/api` 下，使用登录 Cookie。`teamId`、`membershipId`、素材 ID 只用于定位；操作权限由服务端根据当前账号及其有效成员关系决定。成员不能访问其他团队或冒用所有者，待处理邀请不授予读取权限。

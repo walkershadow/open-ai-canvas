@@ -47,6 +47,78 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /external-api-keys:
+    get:
+      tags: [auth]
+      summary: 列出当前用户的平台 API Key 元数据，不返回密钥或哈希
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 业务信封 data 为元数据数组，Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  msg: { type: string }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/ExternalAPIKey' }
+        '401': { description: 未登录或已禁用；Bearer Key 不可管理密钥 }
+    post:
+      tags: [auth]
+      summary: 创建平台 API Key，完整 secret 仅本次返回
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, scopes]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 80 }
+                scopes:
+                  type: array
+                  minItems: 1
+                  maxItems: 7
+                  items:
+                    type: string
+                    enum: ['models:read', 'tasks:read', 'tasks:write', 'assets:write', 'balance:read', 'payments:read', 'payments:write']
+                expiresAt: { type: string, format: date-time, nullable: true }
+      responses:
+        '200':
+          description: 业务信封 data 包含 key 元数据及一次性 secret，Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  msg: { type: string }
+                  data:
+                    type: object
+                    properties:
+                      key: { $ref: '#/components/schemas/ExternalAPIKey' }
+                      secret: { type: string, description: yc_ 前缀完整密钥，仅创建时展示 }
+        '400': { description: 名称、权限或有效期无效 }
+        '401': { description: 未登录或用户已禁用 }
+        '429': { description: 每用户每小时最多创建 20 次 }
+  /external-api-keys/{id}:
+    delete:
+      tags: [auth]
+      summary: 撤销自己的平台 API Key，不取消已受理任务
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: data.revoked 为 true，重复撤销幂等 }
+        '401': { description: 未登录或用户已禁用 }
+        '404': { description: 不存在或不属于当前用户 }
   /teams:
     get:
       tags: [teams]
@@ -5129,6 +5201,20 @@ components:
             themeColors: { type: string }
         projectId: { type: string }
         idempotencyKey: { type: string }
+    ExternalAPIKey:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        prefix: { type: string, description: 仅供识别的短前缀 }
+        scopes:
+          type: array
+          items: { type: string }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        revokedAt: { type: string, format: date-time, nullable: true }
+        lastUsedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
     SystemUpdateSources:
       type: object
       required: [githubSource, imageSource]
