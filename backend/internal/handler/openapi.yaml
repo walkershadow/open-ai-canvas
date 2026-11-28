@@ -47,6 +47,42 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /mcp:
+    servers: [{ url: / }]
+    post:
+      tags: [mcp]
+      summary: 外部 Agent Streamable HTTP MCP
+      description: |
+        无会话 JSON 传输，每次请求使用平台 Bearer Key。支持 initialize、ping、通知、tools/list 和 tools/call。
+        七个工具为 generate_video、generate_image、generate_text、get_task、get_result、recover_request、get_balance。
+        生成需要 tasks:write、idempotency_key 和 request，异步返回任务回执；查询需要 tasks:read，余额需要 balance:read。
+        与 REST 共用幂等，查询限原 Key。未知工具参数忽略，已知参数仍强校验。
+        工具业务错误返回 isError 与结构化 error；认证失败使用 HTTP 状态。GET/DELETE 不支持（405）。
+        请求体最大 1 MiB，受理预算 100 秒；客户端断线不取消已受理任务。
+      security: [{ externalBearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jsonrpc, method]
+              properties:
+                jsonrpc: { type: string, enum: ["2.0"] }
+                id: { description: JSON-RPC 请求 ID；通知省略 }
+                method: { type: string }
+                params: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: JSON-RPC 响应；工具结果含 content、structuredContent 和可选 isError
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        "202": { description: 已接受协议通知 }
+        "400": { description: 无效协议请求 }
+        "401": { description: API Key 缺失或失效 }
+        "403": { description: Origin 不被允许或账号不可用 }
+        "429": { description: 用户请求限流 }
   /v1/chat/completions:
     servers: [{ url: / }]
     post:

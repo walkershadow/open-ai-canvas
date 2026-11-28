@@ -51,7 +51,41 @@ description: 信封、错误码与 OpenAPI
 
 设置页的「API Key」入口（`/settings?section=api-keys`）提供列表、创建和二次确认撤销，展示权限、前缀、有效期、最近使用及撤销状态，时间统一显示 UTC。默认仅选择模型/任务/余额读取权限，有效期默认 30 天，可选择 7 天、90 天或永不过期。完整 Key 只放在当前组件内存，关闭展示、离开页面或切换账号即清除，不放入 React Query 缓存或浏览器持久存储；创建中的旧账号响应不会显示到新账号。
 
-当前开放 Key 管理、恢复查询、余额查询和视频核心路由；图片、文本和 MCP 外部端点尚未挂载。权限可以签发，不意味着对应业务接口已经上线；后续按 P2–P4 逐项接入。
+当前开放 Key 管理、恢复查询、余额查询、视频核心、图片和文本路由，以及下述外部 MCP 端点。权限仅授权已实现的工具，不代表所有规划能力均已上线。
+
+### 外部 Agent MCP
+
+入口为根路径 `/mcp`，使用 Streamable HTTP、无会话 JSON 响应。客户端每次请求携带 `Authorization: Bearer <平台 API Key>`；不接受登录 Cookie 代替 Key，不提供 OAuth、stdio 或旧 HTTP+SSE 传输。SDK 负责 initialize、notifications、ping、tools/list 和 tools/call；GET/DELETE 返回 405，不维持独立事件流。
+
+| 工具 | 参数 | 权限与返回 |
+| --- | --- | --- |
+| `generate_video` | `idempotency_key`、`request` | tasks:write；视频受理回执 |
+| `generate_image` | `idempotency_key`、`request` | tasks:write；图片受理回执 |
+| `generate_text` | `idempotency_key`、`request` | tasks:write；文本受理回执 |
+| `get_task` | `task_id` | tasks:read；状态和脱敏错误码 |
+| `get_result` | `task_id` | tasks:read；未完成返回状态，成功返回已保存结果 |
+| `recover_request` | `operation`、`idempotency_key` | tasks:read；按原幂等键找回任务 |
+| `get_balance` | 空对象 | balance:read；现有钱包普通/受限可用及冻结分项 |
+
+`request` 沿用对应公开视频、图片或 Chat Completions 的 JSON 参数；视频/图片需要 model、prompt，文本需要 model、messages，已知字段仍按模型能力校验，多传未知字段忽略。图片工具本轮只接入 JSON 生图，不提供 multipart 编辑上传。所有生成工具均异步返回 task_id、request_id 和 status，文本 stream 参数不把 MCP 转为文本流。完成图片结果使用自有资源 URL，文本返回保存的完整 Chat Completion，视频返回公开 Video 对象，不透传供应商临时地址。
+
+例如 `tools/call` 的 params：
+
+```json
+{
+  "name": "generate_text",
+  "arguments": {
+    "idempotency_key": "agent-turn-001",
+    "request": { "model": "YOUR_MODEL_ID", "messages": [{ "role": "user", "content": "写一句场景描述" }] }
+  }
+}
+```
+
+生成必须提供 1–128 字节的可打印非空白 ASCII 幂等键。MCP 与 REST 共用 Key、operation、幂等键及有效参数摘要；相同请求跨入口重放只产生一份任务/预留，修改有效参数返回冲突。operation 为 video.create、image.create、image.edit 或 text.create。查询和恢复仅允许原 Key，不能用同用户另一个 Key 读取；撤销或到期后已有客户端连接也立即失效。
+
+工具成功与业务错误同时提供 JSON 文本和 structuredContent，业务错误设置 isError，错误对象含 status/code/message；认证失败发生在 HTTP 层。每个 HTTP 请求重新鉴权，工具调用再检查权限；不缓存会话授权。请求体上限 1 MiB，每用户 HTTP 120 次/分钟、生成 60 次/分钟，受理请求预算 100 秒；Nginx `/mcp` 为 120 秒。任务执行继续沿用 worker 预算，客户端断开不取消已受理任务；没收到 ID 时先按原键恢复，不换键重下单。
+
+浏览器 Origin 必须精确命中 CANVAS_CORS_ORIGINS，原生客户端可不带 Origin；不允许通配符放行。带 tasks:write 的 Key 可按当前模型价格消费钱包，工具提示不会替代实际扣费授权。本轮未开放充值、模型目录、上传、取消或任意代码执行工具；真实客户端和 HTTPS 代理验收见待测试。
 
 ### 外部余额查询（P1.4）
 

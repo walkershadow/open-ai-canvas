@@ -5,6 +5,10 @@ description: 当前项目已实现的核心工作台能力与使用入口
 
 # 功能清单
 
+## 外部 Agent MCP
+
+根路径 `/mcp` 接受平台 API Key，以 Streamable HTTP 提供视频、图片、文本异步生成、任务状态/结果、按幂等键恢复及余额查询。复用公开 API 的任务和计费，跨 REST/MCP 重试不会重复扣费；每次请求检查 Key，查询限原 Key。接入规则见 [HTTP API](/docs/backend/http-api)，真实客户端与部署验收尚待完成。充值、素材上传和每日赠送未在本轮开放。
+
 ## 外部同步图片 API
 
 外部 API 已接入 OpenAI 风格的同步生图、参考图编辑及结果恢复查询，支持自有资源 URL 和 Base64 交付。编辑支持上传单/多张源图，以及模型明确支持的 PNG 蒙版；按文件内容和顺序识别幂等重试。生成复用原任务、钱包和账单，HTTP 超时后任务继续执行，详见 [HTTP API](/docs/backend/http-api)。

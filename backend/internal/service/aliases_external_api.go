@@ -17,3 +17,4 @@ type ExternalImages = app.ExternalImages
 type ExternalChatRequest = app.ExternalChatRequest
 type ExternalChatCompletion = app.ExternalChatCompletion
 type ExternalChatState = app.ExternalChatState
+type ExternalMCPTask = app.ExternalMCPTask

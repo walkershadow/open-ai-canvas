@@ -5,6 +5,10 @@ description: 从产品功能快速定位主要代码入口
 
 # 代码功能地图
 
+## 外部 Agent MCP 服务端
+
+`handler/external_mcp.go` 使用官方 Go MCP SDK 提供无会话 Streamable HTTP、工具 schema、逐请求 Bearer/Origin/限流及脱敏错误；`cmd/server/main.go` 注册 `/mcp`，Nginx 精确代理。`app/external_mcp.go` 复用外部视频/图片/文本、恢复和余额服务，统一查询原 Key 归属；`app/external_generation.go` 仅用内部 context 标记 mcp 来源。`externalapi.Authenticate` 用于协议发现，业务工具仍经 RequireScope。对应 app/handler 专项验证跨入口幂等与真实 SDK 生命周期，不建立第二套任务、钱包或账本。
+
 ## 外部视频核心接口
 
 - `handler/external_video.go`：标准 `/v1/videos` 和两个旧核心前缀的请求解析、薄 DTO 转换、Bearer 权限及内容交付。`cmd/server/main.go` 挂根路径，`handler/api.go` 挂 `/api` 别名，Nginx/Vite 代理标准前缀。

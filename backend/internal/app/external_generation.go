@@ -15,7 +15,11 @@ func (s *Service) submitExternalGeneration(ctx context.Context, p *ExternalAPIPr
 			s.storageMu.Unlock()
 		}
 	}()
-	result, _, err := s.SubmitExternalTask(ctx, p, operation, idem, effective, "api", func() (*model.Task, *model.BillingOrder, int, error) {
+	source := "api"
+	if ctx.Value(externalMCPSourceKey{}) == true {
+		source = "mcp"
+	}
+	result, _, err := s.SubmitExternalTask(ctx, p, operation, idem, effective, source, func() (*model.Task, *model.BillingOrder, int, error) {
 		if err := ctx.Err(); err != nil {
 			return nil, nil, 0, err
 		}

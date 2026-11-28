@@ -5,6 +5,15 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 # 待测试
 
+## 海外外部 API：P4.1 外部 Agent MCP
+
+- 已接入 `/mcp` 无会话 Streamable HTTP JSON 与七个工具：视频/图片/文本异步受理、任务状态、结果、幂等恢复和余额。复用现有 Key、任务、钱包、账单与公共幂等；跨 REST/MCP 重放保留首次来源，不新增表或迁移。
+- 本地专项使用临时 SQLite、官方 Go MCP SDK 和本机 httptest，验证生命周期/工具发现、三类生成复用、跨入口重放、参数冲突、同用户跨 Key 隔离、余额 scope、Key 撤销、Origin 和 HTTP 方法边界。文本终态由测试合成，仅验证 MCP 交付；worker 结算证据沿用 P3 专项，不将本轮测试称为真实模型验收。
+- `go test -p 1 ./internal/app ./internal/handler ./cmd/server -run '^TestExternalMCP' -count=1 -timeout=240s` 的应用、SDK handler 和 server 跨域专项通过（21.003 / 19.699 / 4.796 秒）；`go test ./internal/externalapi -count=1 -timeout=120s` 全包通过（9.597 秒）。扩大回归的 handler/repository/server 通过，但 app 在既有图片测试建表时达到 360 秒总时限，不能记作全量通过。OpenAPI MCP YAML/security、gofmt 和 diff 检查通过。
+- [ ] 真实外部 Agent 客户端、HTTPS/Nginx/CDN、浏览器跨域、超时后恢复和生产限流验收。本机 SDK 测试不能替代各客户端的配置与交互验收。
+- [ ] PostgreSQL/Redis 多进程并发；图片/视频完整 worker 与自有对象存储交付的部署验收。
+- 后续工具：模型目录、素材上传、充值商品/订单。当前不改 Workbench、不启用每日赠送、不做付费测试。
+
 ## 海外外部 API：P3.3/P3.4 文本接口
 
 - 已接入三前缀 Chat Completions JSON/SSE 和原 Key 的持久结果恢复；使用本站支持协议的文本模型、同一 `canvas_text` worker、公共 `text.create` 幂等、钱包、账单与正文增量。stream/include_usage 只控制交付，不重复下单。普通任务 API 不能注入受保护的外部 Chat 请求体。
@@ -73,7 +82,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 ## 海外外部 API：P1.3 公共幂等、恢复与审计
 
-- 已实现：服务端有效输入的版本化摘要、同 Key/operation/幂等键重放与 409 冲突；已有终态重放不再准备/报价。媒体 HTTP 入口在 P2/P3 分阶段接入；MCP 尚未实现。
+- 已实现：服务端有效输入的版本化摘要、同 Key/operation/幂等键重放与 409 冲突；已有终态重放不再准备/报价。媒体 HTTP 入口在 P2/P3 接入，MCP 接入状态见 P4.1。
 - 已开放 `GET /api/external/requests/:operation`：tasks:read、同 Key 查询、no-store、X-Request-ID；仅返回允许公开的实时任务状态和已落库自有资源的交付地址。无 Cookie 回退，不返回上游 URL、提示词、原始错误或 SSE 草稿；404 不能当作上游未执行的证明。
 - 复用 ExternalRequest/Task/钱包/BillingOrder/TaskLog，不改 Schema 111。受理日志与请求/任务/预留原子写入，日志失败也回滚；脱敏日志记录受理、重放、恢复和冲突。任务后续状态与账务继续使用现有流程。
 - 本地专项通过：外部域/Repository/HTTP 三包，覆盖稳定对象键与忽略额外顶层字段、有序参考、非法幂等键、8 并发仅一次预留、关闭/重开数据库恢复、终态重放不执行准备、同账号不同 Key 隔离、审计脱敏及失败回滚、恢复错误状态/请求头、供应商 URL 不透传、仅自有资源签名交付，并回归 Key 生命周期和跨账号鉴权。OpenAPI YAML 解析通过。

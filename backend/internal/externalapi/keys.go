@@ -117,6 +117,18 @@ func (s *Service) Authorize(header, scope string) (*Principal, error) {
 	if !slices.Contains(validScopes, scope) {
 		return nil, kernel.Forbidden("未配置外部接口权限")
 	}
+	p, err := s.Authenticate(header)
+	if err != nil {
+		return nil, err
+	}
+	if !slices.Contains(p.Scopes, scope) {
+		return nil, kernel.Forbidden("API Key 缺少所需权限")
+	}
+	return p, nil
+}
+
+// Authenticate is for protocol discovery. Business operations still require a scope.
+func (s *Service) Authenticate(header string) (*Principal, error) {
 	parts := strings.Fields(header)
 	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") || len(parts[1]) != 67 || !strings.HasPrefix(parts[1], "yc_") {
 		return nil, kernel.Unauthorized("无效或已失效的 API Key")
@@ -135,9 +147,6 @@ func (s *Service) Authorize(header, scope string) (*Principal, error) {
 	}
 	if err := s.activeUser(key.UserID); err != nil {
 		return nil, err
-	}
-	if !slices.Contains(key.Scopes, scope) {
-		return nil, kernel.Forbidden("API Key 缺少所需权限")
 	}
 	if err := s.repo.TouchExternalAPIKey(key.ID, now); err != nil {
 		return nil, err

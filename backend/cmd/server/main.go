@@ -145,6 +145,7 @@ func run(ctx context.Context) error {
 	handler.RegisterExternalVideoRoutes(r.Group("/v1"), svc, false)
 	handler.RegisterExternalImageRoutes(r.Group("/v1"), svc)
 	handler.RegisterExternalChatRoutes(r.Group("/v1"), svc)
+	handler.RegisterExternalMCPRoutes(r, svc)
 	r.NoRoute(handler.SystemProxyNoRouteHandler(svc))
 
 	listener, err := net.Listen("tcp", addr)
@@ -247,7 +248,7 @@ func envDuration(key string, fallback time.Duration) (time.Duration, error) {
 	return parsed, nil
 }
 
-const corsAllowedHeaders = "Accept, Content-Type, Authorization, X-Requested-With, X-Canvas-Scene, Idempotency-Key, X-Idempotency-Key, X-Canvas-Expected-User, X-Canvas-Trace-ID, X-Canvas-Upstream-URL, X-Canvas-Upstream-Format, X-Canvas-Upstream-Base-URL"
+const corsAllowedHeaders = "Accept, Content-Type, Authorization, MCP-Protocol-Version, X-Requested-With, X-Canvas-Scene, Idempotency-Key, X-Idempotency-Key, X-Canvas-Expected-User, X-Canvas-Trace-ID, X-Canvas-Upstream-URL, X-Canvas-Upstream-Format, X-Canvas-Upstream-Base-URL"
 
 const corsAllowedMethods = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
 

@@ -1,0 +1,147 @@
+package handler
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"yingce/backend/internal/kernel"
+	"yingce/backend/internal/service"
+)
+
+func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
+	server := mcp.NewServer(&mcp.Implementation{Name: "yingce-external", Version: "1"}, nil)
+	for _, name := range []string{"generate_video", "generate_image", "generate_text", "get_task", "get_result", "recover_request", "get_balance"} {
+		write := strings.HasPrefix(name, "generate_")
+		properties := map[string]any{}
+		required := []string{}
+		description := ""
+		if write {
+			properties["idempotency_key"] = map[string]any{"type": "string", "minLength": 1, "maxLength": 128}
+			fields := map[string]any{"model": map[string]any{"type": "string", "description": "本站公开模型 ID"}}
+			need := []string{"model", "prompt"}
+			fields["prompt"] = map[string]any{"type": "string"}
+			if name == "generate_text" {
+				delete(fields, "prompt")
+				fields["messages"] = map[string]any{"type": "array", "items": map[string]any{"type": "object"}}
+				need = []string{"model", "messages"}
+			}
+			properties["request"] = map[string]any{"type": "object", "properties": fields, "required": need, "additionalProperties": true, "description": "沿用对应公开视频/图片/Chat Completions JSON 参数。未知字段忽略。"}
+			required = []string{"idempotency_key", "request"}
+			description = "需要 tasks:write。按当前模型价格预留并结算余额；仅受理持久任务，不等待生成。重试必须使用原幂等键和参数，返回 ID 后使用 get_task/get_result 查询。不执行客户端工具。"
+		} else {
+			switch name {
+			case "get_task", "get_result":
+				properties["task_id"] = map[string]any{"type": "string", "minLength": 1}
+				required = []string{"task_id"}
+				description = "需要 tasks:read。仅查询原 API Key 的公开任务；get_result 对未完成任务返回状态，完成后返回自有资源 URL 或完整文本结果，不生成或扣费。"
+			case "recover_request":
+				properties["operation"] = map[string]any{"type": "string", "enum": []string{"video.create", "image.create", "image.edit", "text.create"}}
+				properties["idempotency_key"] = map[string]any{"type": "string", "minLength": 1}
+				required = []string{"operation", "idempotency_key"}
+				description = "需要 tasks:read。用原幂等键找回受理记录；用于客户端未收到任务 ID 的恢复，不重复生成。"
+			case "get_balance":
+				description = "需要 balance:read。查询当前普通余额、受限额度及冻结额；不领取赠送、不充值。"
+			}
+		}
+		server.AddTool(&mcp.Tool{Name: name, Description: description, InputSchema: map[string]any{"type": "object", "properties": properties, "required": required, "additionalProperties": true}, Annotations: &mcp.ToolAnnotations{ReadOnlyHint: !write, IdempotentHint: true}}, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			if req.Extra == nil {
+				return externalMCPResult(nil, kernel.Unauthorized("API Key required")), nil
+			}
+			p, err := svc.AuthenticateExternalAPI(ctx, req.Extra.Header.Get("Authorization"))
+			if err != nil {
+				return externalMCPResult(nil, err), nil
+			}
+			value, err := svc.CallExternalMCP(ctx, p, name, req.Params.Arguments)
+			return externalMCPResult(value, err), nil
+		})
+	}
+	transport := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
+	r.Any("/mcp", func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		if origins := c.Request.Header.Values("Origin"); len(origins) > 0 {
+			allowed := false
+			if len(origins) == 1 && origins[0] != "" {
+				for _, origin := range strings.Split(os.Getenv("CANVAS_CORS_ORIGINS"), ",") {
+					if strings.TrimSpace(origin) == origins[0] && origin != "*" {
+						allowed = true
+					}
+				}
+			}
+			if !allowed {
+				failExternal(c, kernel.Forbidden("MCP origin is not allowed"))
+				return
+			}
+		}
+		if len(c.Request.Header.Values("Authorization")) != 1 {
+			failExternal(c, kernel.Unauthorized("one Bearer API Key is required"))
+			return
+		}
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 100*time.Second)
+		defer cancel()
+		p, err := svc.AuthenticateExternalAPI(ctx, c.GetHeader("Authorization"))
+		if err != nil {
+			failExternal(c, err)
+			return
+		}
+		allowed, err := svc.AllowRequest(ctx, "external-mcp:"+p.UserID, 120, time.Minute)
+		if err != nil {
+			failExternal(c, err)
+			return
+		}
+		if !allowed {
+			c.Header("Retry-After", "60")
+			failExternal(c, service.RateLimited("MCP request rate limit reached"))
+			return
+		}
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
+		transport.ServeHTTP(c.Writer, c.Request.WithContext(ctx))
+	})
+}
+
+func externalMCPResult(value any, err error) *mcp.CallToolResult {
+	failed := err != nil
+	if failed {
+		status, code, message := 500, "internal_error", "Request failed"
+		var appErr *kernel.AppError
+		if errors.As(err, &appErr) {
+			status = appErr.Status
+			if status < 500 {
+				message = appErr.Message
+			}
+			switch status {
+			case 400:
+				code = "invalid_request"
+			case 401:
+				code = "invalid_api_key"
+			case 403:
+				code = "insufficient_scope"
+			case 404:
+				code = "not_found"
+			case 409:
+				code = "conflict_or_not_ready"
+			case 429:
+				code = "quota_exceeded"
+			case 502:
+				code = "upstream_error"
+			case 504:
+				code = "timeout"
+			}
+		}
+		if errors.Is(err, context.DeadlineExceeded) {
+			status, code, message = 504, "timeout", "Request timed out; recover with the original idempotency_key"
+		}
+		value = map[string]any{"error": map[string]any{"status": status, "code": code, "message": message}}
+	}
+	raw, e := json.Marshal(value)
+	if e != nil {
+		return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: `{"error":{"code":"encoding_error"}}`}}}
+	}
+	return &mcp.CallToolResult{IsError: failed, StructuredContent: value, Content: []mcp.Content{&mcp.TextContent{Text: string(raw)}}}
+}
