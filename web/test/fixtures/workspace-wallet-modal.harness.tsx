@@ -68,6 +68,7 @@ async function renderWallet(initialTab: "income" | "history" = "history") {
                         resolve(
                             response({
                                 account: { userId: "member", availableMicrocredits: 1_000_000, reservedMicrocredits: 0, version: 1, createdAt, updatedAt: createdAt },
+                                balance: { unit: "microcredits", microcredits_per_point: "1000000", timezone: "UTC", as_of: createdAt, ordinary: { available: "1000000", reserved: "0" }, restricted: { available: "0", reserved: "0" }, grants: [] },
                                 entries,
                                 total,
                                 page: request.params.page,

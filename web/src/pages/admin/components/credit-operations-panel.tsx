@@ -12,6 +12,7 @@ import { adjustAdminUserCredits, getAdminCreditPolicy, listAdminBillingOrders, r
 
 import { AdminBatchBar, AdminDataTable, AdminRowActions, AdminStatusBadge, AdminTableEmpty } from "./admin-ui";
 import { Select } from "@/components/ui/base/select";
+import { DailyGrantPolicyPanel } from "./daily-grant-policy-panel";
 
 export type CreditOperation = "policy" | "adjustment" | null;
 
@@ -458,6 +459,7 @@ export default function CreditOperationsPanel({ users, activeOperation, onOperat
 
     return (
         <div className="admin-credit-operations flex min-h-0 flex-1 flex-col">
+            <DailyGrantPolicyPanel />
             <section className="mb-3 border border-amber-500/30 bg-amber-500/5 p-3" aria-labelledby="credit-gift-policy-heading">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">

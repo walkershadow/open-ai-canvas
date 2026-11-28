@@ -3,6 +3,21 @@
  * 插值使用 i18next 的 {{name}} 语法；不要把后端协议值或提示词放进这里。
  */
 export const zhCN = {
+    creditBalance: {
+        title: "积分分项",
+        ordinary: "普通余额（可用积分）",
+        restricted: "受限额度（可用积分）",
+        reserved: "冻结",
+        hint: "受限额度仅适用于指定能力或模型，不计入普通余额；到期按 UTC 处理。",
+        empty: "暂无受限额度",
+        details: "查看受限额度明细",
+        available: "可用",
+        consumed: "已消耗",
+        expired: "已过期",
+        pending: "未生效",
+        active: "有效",
+        scope: "能力 / 渠道模型 ID",
+    },
     externalKeys: {
         title: "API Key",
         description: "管理外部应用与 Agent 使用的平台密钥。",

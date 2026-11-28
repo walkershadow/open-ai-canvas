@@ -66,6 +66,7 @@ export type WalletHistoryEntry = WalletBillingEntry | WalletCreditEntry;
 export type WalletHistoryType = "all" | "income" | "expenses" | "consume" | "refund";
 
 export type WalletSummary = {
+    balance: CreditBalance;
     account: CreditAccount;
     entries: WalletHistoryEntry[];
     total: number;
@@ -77,6 +78,24 @@ export type WalletSummary = {
         checkedInToday: boolean;
     };
 };
+
+export type CreditBalance = {
+    unit: "microcredits";
+    microcredits_per_point: string;
+    timezone: "UTC";
+    as_of: string;
+    ordinary: { available: string; reserved: string };
+    restricted: { available: string; reserved: string };
+    grants: { id: string; kind: string; business_day: string; starts_at: string; expires_at: string; scope: { capabilities: string[]; modelIds: string[] }; available: string; reserved: string; consumed: string; expired: string }[];
+};
+
+export type DailyGrantPolicy = { id: string; version: number; enabled: boolean; timezone: "UTC"; amountMicrocredits: number; capabilities: string[]; modelIds: string[]; effectiveFrom: string };
+export function getAdminDailyGrantPolicy() {
+    return http.get<{ policy: DailyGrantPolicy }>("/admin/daily-grant-policy");
+}
+export function updateAdminDailyGrantPolicy(policy: DailyGrantPolicy) {
+    return http.patch<{ policy: DailyGrantPolicy }>("/admin/daily-grant-policy", policy);
+}
 
 export type CreditPolicy = {
     signupBonusMicrocredits: number;

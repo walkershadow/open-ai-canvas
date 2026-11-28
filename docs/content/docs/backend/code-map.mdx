@@ -5,6 +5,12 @@ description: 从产品功能快速定位主要代码入口
 
 # 代码功能地图
 
+## 钱包分项和受限策略
+
+- 钱包：`app/finance.go` → `repository/credit_balance.go`；前端 `workspace-wallet-modal.tsx`、`wallet-credit-breakdown.tsx`，精确金额转换在 `lib/credit-balance.ts`。
+- 受限配置：`handler/daily_grant_policy.go` → service 别名 → `app/daily_grant_policy.go` → `repository/daily_grant_policy.go`。版本和管理员审计同事务，默认关闭且本期拒绝开启。
+- 后台积分运营入口复用 `credit-operations-panel.tsx`，配置表单在 `daily-grant-policy-panel.tsx`；不改普通签到/注册策略。
+
 ## 团队空间
 
 - `web/src/router.tsx` 为个人和团队挂载相同的 `pages/canvas`、`pages/create`、`pages/assets`；`lib/workspace-routes.ts` 选择 API 前缀，`lib/user-scope.ts` 隔离本地缓存。`pages/teams` 只负责空间、成员、邀请和钱包。

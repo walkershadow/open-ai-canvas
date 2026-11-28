@@ -1,6 +1,21 @@
 import type { Messages } from "./zh-CN";
 
 export const enUS: Messages = {
+    creditBalance: {
+        title: "Credit breakdown",
+        ordinary: "Ordinary balance (available points)",
+        restricted: "Restricted credits (available points)",
+        reserved: "Reserved",
+        hint: "Restricted credits apply only to eligible capabilities or models and are separate from ordinary balance. Expiry uses UTC.",
+        empty: "No restricted credits",
+        details: "View restricted credit details",
+        available: "Available",
+        consumed: "Consumed",
+        expired: "Expired",
+        pending: "Pending",
+        active: "Active",
+        scope: "Capabilities / channel model IDs",
+    },
     externalKeys: {
         title: "API keys",
         description: "Manage platform credentials for external apps and agents.",

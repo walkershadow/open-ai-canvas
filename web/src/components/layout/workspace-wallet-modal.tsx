@@ -7,10 +7,11 @@ import { useTranslation } from "react-i18next";
 
 import { WalletTopupPanel, type TopupCategory } from "@/components/layout/workspace-wallet-topup";
 import { WalletHistoryRow } from "@/components/layout/workspace-wallet-history-row";
+import { WalletCreditBreakdown } from "@/components/layout/wallet-credit-breakdown";
+import { formatMicrocreditsExact } from "@/lib/credit-balance";
 import { usePaymentOrderFlow } from "@/components/payment/use-payment-order-flow";
 import { PaymentOrdersPanel, paymentOrdersQueryKey } from "@/components/payment/payment-orders-panel";
 import { AppModal } from "@/components/ui/product/app-modal";
-import { formatCredits } from "@/constant/credits";
 import { useAccountFileStorageUsage } from "@/hooks/use-account-file-storage-usage";
 import { accountFileStorageUsageQueryKey, accountStorageMeter } from "@/lib/account-storage-usage";
 import { estimatePaymentCharge, paymentOptionsFromProviders, type PaymentOption } from "@/lib/payment-options";
@@ -28,6 +29,7 @@ const storageGrantsQueryKey = ["account-storage-grants"] as const;
 export function WorkspaceWalletHost() {
     const creditsEnabled = useUserStore((state) => state.features.creditsEnabled);
     const loggedIn = useUserStore((state) => Boolean(state.user));
+    const userId = useUserStore((state) => state.user?.id);
     const { pathname, search } = useLocation();
     const navigate = useNavigate();
     const [open, setOpen] = useState(false);
@@ -60,6 +62,7 @@ export function WorkspaceWalletHost() {
     if (!loggedIn) return null;
     return (
         <WorkspaceWalletModal
+            key={userId}
             open={open}
             creditsEnabled={creditsEnabled}
             initialTab={openDetail.tab}
@@ -255,9 +258,6 @@ export function WorkspaceWalletModal({
     };
 
     const account = wallet?.account;
-    const available = account ? account.availableMicrocredits + (account.imageAvailableMicrocredits || 0) + (account.videoAvailableMicrocredits || 0) : 0;
-    const reserved = account ? account.reservedMicrocredits + (account.imageReservedMicrocredits || 0) + (account.videoReservedMicrocredits || 0) : 0;
-    const hasRestrictedCredits = Boolean(account && ((account.imageAvailableMicrocredits || 0) > 0 || (account.videoAvailableMicrocredits || 0) > 0));
     const totalPages = Math.max(1, Math.ceil((historyWallet?.total || 0) / 20));
 
     return (
@@ -276,19 +276,12 @@ export function WorkspaceWalletModal({
                         <div className="workspace-wallet-stats">
                             {creditsEnabled ? (
                                 <div className="workspace-wallet-balance">
-                                    <span>{t("shell.account.availableCredits")}</span>
-                                    <strong>{wallet ? formatCredits(available, 6) : "--"}</strong>
-                                    <small>
-                                        {hasRestrictedCredits && account
-                                            ? [
-                                                  `通用 ${formatCredits(account.availableMicrocredits, 6)}`,
-                                                  (account.imageAvailableMicrocredits || 0) > 0 ? `仅图片 ${formatCredits(account.imageAvailableMicrocredits || 0, 6)}` : null,
-                                                  (account.videoAvailableMicrocredits || 0) > 0 ? `仅视频 ${formatCredits(account.videoAvailableMicrocredits || 0, 6)}` : null,
-                                              ]
-                                                  .filter(Boolean)
-                                                  .join(" · ")
-                                            : t("account.wallet.reserved", { amount: wallet ? formatCredits(reserved, 6) : "--" })}
-                                    </small>
+                                    <span>{t("creditBalance.ordinary")}</span>
+                                    <strong>{wallet ? formatMicrocreditsExact(wallet.balance.ordinary.available) : "--"}</strong>
+                                    <small>{t("account.wallet.reserved", { amount: wallet ? formatMicrocreditsExact(wallet.balance.ordinary.reserved) : "--" })}</small>
+                                    {account && ((account.imageAvailableMicrocredits || 0) > 0 || (account.videoAvailableMicrocredits || 0) > 0) ? (
+                                        <small>仅图片 {formatCredits(account.imageAvailableMicrocredits || 0, 6)} · 仅视频 {formatCredits(account.videoAvailableMicrocredits || 0, 6)}</small>
+                                    ) : null}
                                 </div>
                             ) : null}
                             <button type="button" className="workspace-wallet-balance is-storage" aria-label={t("account.wallet.viewStorage")} onClick={() => focusProducts("storage")}>
@@ -311,6 +304,13 @@ export function WorkspaceWalletModal({
                             </button>
                         </div>
                     </header>
+
+                    {creditsEnabled && wallet ? <WalletCreditBreakdown balance={wallet.balance} /> : null}
+                    {creditsEnabled && walletError && activeTab !== "income" && activeTab !== "history" ? (
+                        <p role="alert" className="px-6 pb-3">
+                            {walletError}
+                        </p>
+                    ) : null}
 
                     <div className="workspace-wallet-tabs" role="tablist" aria-label={t("nav.tools.wallet")}>
                         <button type="button" role="tab" aria-selected={activeTab === "topup"} onClick={() => setTab("topup")}>
