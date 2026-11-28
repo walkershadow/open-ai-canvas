@@ -47,6 +47,103 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /v1/chat/completions:
+    servers: [{ url: / }]
+    post:
+      tags: [integration]
+      summary: OpenAI Chat Completions 文本与工具调用
+      description: tasks:write；model 为本站配置为 Chat Completions 协议的文本渠道模型 ID。先持久化任务及预留，再以 JSON 或 SSE 交付。仅 n=1，支持文本 messages、function tools、tool_choice、采样和 JSON 结构化输出参数；不执行客户端工具。未知扩展字段忽略，多模态与尚未适配的语义字段明确拒绝。1 MiB JSON，每账号每分钟 60 次；同步/受理预算 100 秒，流交付总预算 8 分钟，正文首包 100 秒、正文空闲 120 秒，15 秒心跳；断线不取消任务或退款。
+      security: [{ externalBearer: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string, minLength: 1, maxLength: 128 }
+          description: 可选但建议提供；text.create 命名空间，stream/include_usage 不参与生成指纹。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model, messages]
+              properties:
+                model: { type: string }
+                messages:
+                  type: array
+                  minItems: 1
+                  maxItems: 256
+                  items:
+                    type: object
+                    required: [role]
+                    properties:
+                      role: { type: string, enum: [system, developer, user, assistant, tool] }
+                      content: { type: string, nullable: true, description: 也支持纯 text 内容块数组；多模态内容尚未开放 }
+                      name: { type: string }
+                      tool_call_id: { type: string }
+                      tool_calls: { type: array, items: { type: object } }
+                      reasoning_content: { type: string }
+                stream: { type: boolean, default: false }
+                stream_options:
+                  type: object
+                  properties:
+                    include_usage: { type: boolean, default: false }
+                n: { type: integer, enum: [1], default: 1 }
+                max_completion_tokens: { type: integer, minimum: 1, maximum: 131072, description: 默认取 4096 与模型上限较小值 }
+                max_tokens: { type: integer, minimum: 1, maximum: 131072, description: max_completion_tokens 的别名；同时提供必须相同 }
+                temperature: { type: number, minimum: 0, maximum: 2 }
+                top_p: { type: number, minimum: 0, maximum: 1 }
+                presence_penalty: { type: number, minimum: -2, maximum: 2 }
+                frequency_penalty: { type: number, minimum: -2, maximum: 2 }
+                seed: { type: integer, format: int64, minimum: -9007199254740991, maximum: 9007199254740991 }
+                tools: { type: array, maxItems: 128, items: { type: object }, description: 仅 function 工具，保留参数 JSON Schema }
+                parallel_tool_calls: { type: boolean }
+                tool_choice: { description: auto/none/required 或指定 function 对象 }
+                stop: { description: 字符串或至多四个字符串 }
+                response_format: { type: object, description: text/json_object/json_schema；实际支持范围以模型为准 }
+      responses:
+        "200":
+          description: X-Request-ID/X-Task-ID 关联持久任务；JSON 为 chat.completion，SSE 为 chat.completion.chunk。正文增量实时交付，工具调用与 reasoning/refusal 在结果确认后交付，结束原因后按需发送实际 usage，再发送 [DONE]；流内错误不伪造成功结束。
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExternalChatCompletion" }
+            text/event-stream:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/ExternalError" }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "409": { $ref: "#/components/responses/ExternalError" }
+        "429": { $ref: "#/components/responses/ExternalError" }
+        "502": { $ref: "#/components/responses/ExternalError" }
+        "504":
+          description: 同步等待超时返回 chat_wait_timeout 和任务/请求/recovery_url；原任务继续执行，不重新调用上游。
+  /v1/chat/requests/{id}:
+    servers: [{ url: / }]
+    get:
+      tags: [integration]
+      summary: 恢复文本完成结果（平台扩展）
+      description: tasks:read 且原 API Key；未完成（包括等待核对的失败状态）时 409 chat_not_ready，确认失败 502，成功返回原任务的 Chat Completion。已保存完整响应的交付与账单核对独立处理。
+      security: [{ externalBearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: 已保存的完整响应，不重复生成或扣费
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExternalChatCompletion" }
+        "401": { $ref: "#/components/responses/ExternalError" }
+        "403": { $ref: "#/components/responses/ExternalError" }
+        "404": { $ref: "#/components/responses/ExternalError" }
+        "409": { $ref: "#/components/responses/ExternalError" }
+        "502": { $ref: "#/components/responses/ExternalError" }
+  /api/v1/chat/completions:
+    $ref: "#/paths/~1v1~1chat~1completions"
+  /api/openai/v1/chat/completions:
+    $ref: "#/paths/~1v1~1chat~1completions"
+  /api/v1/chat/requests/{id}:
+    $ref: "#/paths/~1v1~1chat~1requests~1{id}"
+  /api/openai/v1/chat/requests/{id}:
+    $ref: "#/paths/~1v1~1chat~1requests~1{id}"
   /v1/images/generations:
     servers: [{ url: / }]
     post:
@@ -5592,6 +5689,36 @@ components:
       in: cookie
       name: open_ai_canvas_session
   schemas:
+    ExternalChatCompletion:
+      type: object
+      required: [id, object, created, model, choices]
+      properties:
+        id: { type: string, description: chatcmpl- 加平台持久任务 ID }
+        object: { type: string, enum: [chat.completion] }
+        created: { type: integer, format: int64 }
+        model: { type: string, description: 本站公开模型 ID }
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              index: { type: integer, enum: [0] }
+              message:
+                type: object
+                properties:
+                  role: { type: string, enum: [assistant] }
+                  content: { type: string, nullable: true }
+                  tool_calls: { type: array, items: { type: object } }
+                  reasoning_content: { type: string }
+                  refusal: { type: string, nullable: true }
+              finish_reason: { type: string, enum: [stop, length, tool_calls, content_filter] }
+        usage:
+          type: object
+          description: 仅供应商实际返回的 token 用量；缺失不伪造为零，账务仍沿用待核对策略
+          properties:
+            prompt_tokens: { type: integer }
+            completion_tokens: { type: integer }
+            total_tokens: { type: integer }
     ExternalImages:
       type: object
       required: [created, data]

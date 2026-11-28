@@ -253,7 +253,9 @@ P1 不承担视频旧路径适配、图片同步等待、Chat Completions、MCP 
 
 P3.1 已接入同步 `/v1/images/generations`，共用视频抽取出的任务准备/原子提交入口、现有资源、钱包、账单和 worker；新增同 Key 的 `/v1/images/requests/:id` 恢复查询，无新数据表。标准 JSON 图片响应支持 `url`/`b64_json`，100 秒同步等待，超时不取消/退款；格式切换不改变生成指纹。只提取模型启用参数，未知参数忽略。
 
-P3.2 已接入 `/v1/images/edits` 的 multipart 单/多源图、按能力开放的 PNG 蒙版、内容摘要和 `image.edit` 公共幂等；源图通过现有资源上传保存，复用 `image_to_image` 任务准入/计费与同一同步等待、结果恢复。具体上限和错误见 [HTTP API](./http-api)。后续继续文本与 MCP，不修改 Workbench，不发放每日额度；本地专项与待验收边界见待测试。
+P3.2 已接入 `/v1/images/edits` 的 multipart 单/多源图、按能力开放的 PNG 蒙版、内容摘要和 `image.edit` 公共幂等；源图通过现有资源上传保存，复用 `image_to_image` 任务准入/计费与同一同步等待、结果恢复。
+
+P3.3 已接入 `/v1/chat/completions` 和同 Key 的 `/v1/chat/requests/:id` 恢复；当前支持本站 Chat Completions 协议文本模型、JSON/SSE、function tools、结束原因、实际 usage 和 JSON 结构化输出参数，复用 `canvas_text` worker、正文增量、原钱包/账单与 `text.create` 幂等。工具由客户端执行，不进入平台 Agent 工具循环。多模态、其他文本供应商线格式与 reasoning_effort 映射后续补齐，不静默丢失这些输入。具体上限和错误见 [HTTP API](./http-api)。不修改 Workbench，不发放每日额度；本地专项与待验收边界见待测试。
 
 ### P4：MCP 与充值
 

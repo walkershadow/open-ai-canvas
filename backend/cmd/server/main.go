@@ -144,6 +144,7 @@ func run(ctx context.Context) error {
 	handler.RegisterCanvasAPI(api, svc)
 	handler.RegisterExternalVideoRoutes(r.Group("/v1"), svc, false)
 	handler.RegisterExternalImageRoutes(r.Group("/v1"), svc)
+	handler.RegisterExternalChatRoutes(r.Group("/v1"), svc)
 	r.NoRoute(handler.SystemProxyNoRouteHandler(svc))
 
 	listener, err := net.Listen("tcp", addr)

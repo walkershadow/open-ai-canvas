@@ -5,6 +5,18 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 # 待测试
 
+## 海外外部 API：P3.3 文本核心
+
+- 已接入三前缀 Chat Completions JSON/SSE 和原 Key 的持久结果恢复；使用当前 Chat Completions 协议文本模型、同一 `canvas_text` worker、公共 `text.create` 幂等、钱包、账单与正文增量。stream/include_usage 只控制交付，不重复下单。普通任务 API 不能注入受保护的外部 Chat 请求体。
+- 支持文本消息、现代 function tools/tool_choice、JSON 结构化输出参数、采样、单候选、输出 token 上限、finish_reason 和实际 usage。不执行客户端工具，也不把 required 工具选择降级后重发；多模态、其他供应商线格式与 reasoning_effort 仍待适配，当前明确拒绝。
+- 正文按已保存增量交付，最终结果补足尚未发布的正文；工具参数/reasoning/refusal 在确认完整结果后交付。缺少结束标记/结束原因、异常多个 choice 均不当作成功；断线不等于零费用，不取消后台任务。Nginx 仅为三条 chat 路径关闭缓冲/缓存/gzip。
+- 本地验证使用临时 SQLite、合成任务状态及本机 httptest（只精确放行 127.0.0.1），不连接付费上游。测试覆盖归一/未知字段、工具历史、别名与冲突、同 Key 恢复/撤销、跨 Key 隔离、预留不重复、HTTP 超时后继续运行、SSE 正文/工具/usage/DONE、上游 JSON/SSE 解析、截断流与拒答、不重试不支持的 tool_choice。新增执行链测试使用正式 Service 构造器，从持久任务进入执行器及本机上游，确认画布工具标记按普通文本传递、token 上限保留且仅调用一次。
+- 已通过 `internal/app`、`internal/handler`、`internal/repository`、`cmd/server` 的相关专项：`TestExternalChat*`、`TestExternalImage*`、`TestExternalVideo*`、`TestStreamingAgentParser*`、实际 token 计价/补扣、原子预留重放与普通工具准入回归。应用层最终运行 48.610 秒；其余三个包分别 64.528、12.446、13.146 秒。新增执行链夹具的缺表/未初始化协调器问题已修正并通过重跑；OpenAPI YAML 及新增 Chat 引用、gofmt 和 diff 空白检查通过。
+- [ ] 免费受控上游下完整后台 worker 调度、持久文本增量、实际 token 结算/退款/usage 不确定闭环；当前测试分别验证准入、任务执行器、协议和交付，不声称完整调度链路验收。
+- [ ] 实际 Nginx/HTTPS/CDN 与 OpenAI 客户端的首包、心跳、断线、长流、签名认证和重放。当前本机无 Nginx，未声称代理运行验收；实际 PostgreSQL/Redis 多进程竞争也待验证。
+- [ ] 扩展文本多模态资源归属/存储交付、非 Chat Completions 上游映射与 reasoning_effort 能力归一；当前不是所有 OpenAI 参数/所有渠道协议的完整实现。
+- 不改 Workbench、不启用每日赠送、不做付费测试；无新增表/列或数据迁移。
+
 ## 海外外部 API：P3.2 参考图编辑
 
 - 已实现 `/v1/images/edits` 及两个 `/api` 别名：multipart 单图/多图、模型明确支持的 PNG 蒙版；实际内容格式、数量、文件大小与蒙版尺寸强校验，未知普通字段和文件字段忽略。

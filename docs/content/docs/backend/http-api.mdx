@@ -90,7 +90,7 @@ description: 信封、错误码与 OpenAPI
 
 建议始终发送 `Idempotency-Key`（1–128 位无空白可打印 ASCII）。超时后使用原 Key、原幂等键和相同生成参数重试；额外未知字段不影响指纹。没有幂等键的 POST 每次都是新任务，不可通过再次 POST 恢复。
 
-`GET /v1/images/requests/:id?response_format=url` 是平台恢复扩展（另有上述两个 `/api` 前缀别名），要求原 API Key 的 `tasks:read`，支持生图和编辑任务。成功返回同样的图片响应，未完成/资源未保存/订单不确定时返回 409 `image_not_ready`，确认失败返回 502，不存在或不属于原 Key 返回 404；只查询持久任务和资源，不生成、不预留费用。需要完整任务状态时，可继续使用 `GET /api/external/requests/image.create` 或 `/api/external/requests/image.edit` 携带原幂等键。文本接口尚未实现。
+`GET /v1/images/requests/:id?response_format=url` 是平台恢复扩展（另有上述两个 `/api` 前缀别名），要求原 API Key 的 `tasks:read`，支持生图和编辑任务。成功返回同样的图片响应，未完成/资源未保存/等待核对时返回 409 `image_not_ready`，确认失败返回 502，不存在或不属于原 Key 返回 404；只查询持久任务和资源，不生成、不预留费用。需要完整任务状态时，可继续使用 `GET /api/external/requests/image.create` 或 `/api/external/requests/image.edit` 携带原幂等键。已保存完整结果的交付与账单核对独立处理。
 
 ### 参考图编辑（P3.2）
 
@@ -112,6 +112,28 @@ curl "$API_BASE/v1/images/edits" \
   -F "image[]=@source.png" \
   -F "response_format=url"
 ```
+
+## 外部 Chat Completions（P3.3）
+
+`POST /v1/chat/completions` 使用平台 API Key 的 `tasks:write` 权限。`/api/v1/chat/completions` 与 `/api/openai/v1/chat/completions` 为同合同别名。当前接入配置为 `chat-completion` 协议的文本渠道模型；`model` 是本站公开模型 ID，不接收供应商密钥，不执行客户端工具，不自动把强制工具选择降级为 auto 后再次调用。
+
+```json
+{"model":"本站文本模型ID","messages":[{"role":"user","content":"用一句话介绍这项服务"}],"max_completion_tokens":512,"stream":true,"stream_options":{"include_usage":true}}
+```
+
+- 必需 `model`、`messages`，最多 256 条消息。支持 system/developer/user/assistant/tool 角色、文本字符串或纯 text 内容块数组、assistant function tool_calls 和对应 tool_call_id 结果；工具结果必须紧随原调用且完整。助手工具调用时 content 可为 null，reasoning_content 可随助手历史回传。消息中的画布工具提及标记作为普通文本，不解析或执行平台工具。
+- 支持现代 `tools`（最多 128 个 function 工具）、`tool_choice`、`parallel_tool_calls`；工具名称/类型/参数结构强校验，指定名称必须已声明。工具调用交给客户端处理，再把 assistant 调用和 tool 结果放入下一次请求；每轮请求都是独立计费任务。
+- 支持 temperature、top_p、presence_penalty、frequency_penalty、seed 和 stop。seed 限于 ±9007199254740991 的精确整数范围，避免现有任务 JSON 数值通道改变其含义。仅支持 n=1；`max_tokens` 与 `max_completion_tokens` 归一为同一输出上限，同时传入须相同。默认取 4096 与模型上限的较小值，显式上限不得超过模型上限或 131072；沿用既有 token 预估检查上下文容量及账单预留。
+- `response_format` 支持 text、json_object、json_schema，JSON Schema/strict 保留并转发；实际工具和结构化输出能力以所选模型为准，上游不支持时返回失败，不额外生成修复请求。多模态图片/视频/音频、旧 functions/function_call、modalities/audio/prediction、reasoning_effort，以及非 Chat Completions 渠道协议尚未适配，明确返回 400，不能当作未知字段丢弃而改变请求含义。其他未知扩展字段忽略。
+- 非流式返回标准 `chat.completion`，单个 choice 包含 message、finish_reason、tool_calls，以及上游实际提供的 usage。响应 ID 为 `chatcmpl-` 加持久任务 ID，model 为本站公开 ID；不暴露上游内部模型名或请求 ID。没有实际 usage 时省略，不虚构零用量；账单继续使用既有实际用量、预留与待核对机制。
+- 流式返回 `text/event-stream` 的 `data: {...}`：先发送 assistant role，随后发送已持久化正文增量；完整结果确认后发送 tool_calls（带 index）、reasoning_content/refusal 和结束原因。`include_usage=true` 且上游提供实际用量时，追加 choices 为空的 usage chunk，再发送 `[DONE]`。工具参数和推理不是逐 token 回放；不支持多候选或 SSE 游标续传，重放是完整的一次新交付。
+- `Idempotency-Key` 建议始终提供。`text.create` 指纹包含归一后的消息、工具和生成参数；未知字段、stream、include_usage 不参与。同键可在 JSON/SSE 间切换交付；更换有效生成输入返回 409。复用现有任务、账单、钱包和正文回放，不增加聊天账本。
+- POST 每账号每分钟 60 次，JSON 最多 1 MiB。受理/非流式总等待 100 秒；流式交付从受理后计时，最多 8 分钟、首段正文等待 100 秒、后续正文空闲 120 秒，每 15 秒发送注释心跳。模型不支持上游流式时，等待完整结果后以标准 chunks 交付。上述只限制 HTTP 交付，后台任务执行预算沿用模型任务策略。
+- 已受理后响应头包含 X-Request-ID、X-Task-ID；同步超时 504 `chat_wait_timeout` 含任务关联和 recovery_url，SSE 中途错误以 `data: {error:...}` 返回恢复关联，不伪造 `[DONE]` 成功。超时/断线不取消任务、不退款、不重新下单；实际失败、usage 缺失或不确定情况沿用原账务处理。
+
+`GET /v1/chat/requests/:id`（含上述两个 `/api` 前缀别名）要求原 Key 的 `tasks:read`。完成返回已保存的完整 Chat Completion；未完成返回 409 `chat_not_ready`，确认失败 502，无归属返回 404；查询不生成、不扣费。也可用原幂等键查询 `GET /api/external/requests/text.create`，或向原 POST 重放相同输入。客户端必须把恢复与另起一轮对话区分开。
+
+Nginx 仅为这三条 Chat Completions 路径关闭缓冲、缓存与 gzip；读取空闲超时 120 秒，配合 SSE 心跳，不改变其他 `/v1` 媒体接口或全局 `/api` 策略。实际 CDN、HTTPS 客户端和网关仍需部署验收。
 
 ## 团队空间
 

@@ -12,6 +12,10 @@ description: 从产品功能快速定位主要代码入口
 - `handler/external_image.go`：OpenAI 同步生图 JSON、编辑 multipart、100 秒等待与结果恢复。`app/external_image.go`：模型参数归一、持久任务等待、所有权/完整产物校验及自有资源 URL/Base64 交付；`app/external_image_edit.go` 验证源图/蒙版、计算内容摘要并复用资源上传。`storage.GetOriginObjectRangeContext` 让对象读取遵守请求取消。
 - `repository.ExternalRequestForTask` 限当前账号、任务 ID 和明确的 operation 集合（视频为 video.create，图片为 image.create/image.edit）；下载复用原资源交付。新代码不改 Schema。
 
+## 外部文本核心接口
+
+外部文本入口为 `handler/external_chat.go`；`app/external_chat_input.go` 过滤并校验 OpenAI 消息/工具/生成参数，`app/external_chat.go` 复用公共提交与持久结果归属查询。`provider_external_chat.go` 复用原 HTTP 鉴权、出站限制、usage 日志和流解析，只执行一次配置的 Chat Completions 调用，不进入内部 Agent 工具循环。`task_creation.go` 的内部准入标记阻止普通任务 API 注入外部请求体；`provider.go` 在既有文本 worker 中分派。SSE 正文来自既有任务草稿，工具/结束原因/usage 来自最终保存结果；Nginx 只对公开 chat 路径关闭缓冲。
+
 ## 钱包分项和受限策略
 
 - 钱包：`app/finance.go` → `repository/credit_balance.go`；前端 `workspace-wallet-modal.tsx`、`wallet-credit-breakdown.tsx`，精确金额转换在 `lib/credit-balance.ts`。
