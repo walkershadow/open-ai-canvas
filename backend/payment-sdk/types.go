@@ -59,8 +59,14 @@ type Checkout struct {
 	ExpiresAt time.Time
 }
 
-type QueryRequest struct{ MerchantOrderNo string }
-type CloseRequest struct{ MerchantOrderNo string }
+type QueryRequest struct {
+	MerchantOrderNo string
+	CheckoutValue   string `json:",omitempty"`
+}
+type CloseRequest struct {
+	MerchantOrderNo string
+	CheckoutValue   string `json:",omitempty"`
+}
 
 type Result struct {
 	MerchantOrderNo string    `json:"merchantOrderNo"`

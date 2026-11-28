@@ -364,7 +364,7 @@ func (s *Service) RefreshPaymentCheckout(ctx context.Context, actor *model.User,
 	if err != nil {
 		return nil, err
 	}
-	providerResult, queryErr := provider.QueryOrder(ctx, values, payment.QueryRequest{MerchantOrderNo: order.MerchantOrderNo})
+	providerResult, queryErr := provider.QueryOrder(ctx, values, payment.QueryRequest{MerchantOrderNo: order.MerchantOrderNo, CheckoutValue: order.CheckoutValue})
 	if queryErr == nil {
 		if strings.TrimSpace(providerResult.MerchantOrderNo) != order.MerchantOrderNo {
 			return nil, repository.ErrPaymentEvidenceMismatch
@@ -514,7 +514,7 @@ func (s *Service) queryPaymentOrder(ctx context.Context, order *model.PaymentOrd
 		return err
 	}
 	_ = config
-	result, err := provider.QueryOrder(ctx, values, payment.QueryRequest{MerchantOrderNo: order.MerchantOrderNo})
+	result, err := provider.QueryOrder(ctx, values, payment.QueryRequest{MerchantOrderNo: order.MerchantOrderNo, CheckoutValue: order.CheckoutValue})
 	if errors.Is(err, payment.ErrOrderNotFound) {
 		_ = s.repo.RecordPaymentQuery(order.ID, "NOT_FOUND")
 		return nil
@@ -536,7 +536,7 @@ func (s *Service) closePaymentOrder(ctx context.Context, order *model.PaymentOrd
 		return err
 	}
 	queryNotFound := false
-	result, queryErr := provider.QueryOrder(ctx, values, payment.QueryRequest{MerchantOrderNo: order.MerchantOrderNo})
+	result, queryErr := provider.QueryOrder(ctx, values, payment.QueryRequest{MerchantOrderNo: order.MerchantOrderNo, CheckoutValue: order.CheckoutValue})
 	if queryErr == nil {
 		if strings.TrimSpace(result.MerchantOrderNo) != order.MerchantOrderNo {
 			return repository.ErrPaymentEvidenceMismatch
@@ -553,7 +553,7 @@ func (s *Service) closePaymentOrder(ctx context.Context, order *model.PaymentOrd
 	} else {
 		return WrapAppError(http.StatusBadGateway, "关单前查单失败，请稍后重试", queryErr)
 	}
-	closed, err := provider.CloseOrder(ctx, values, payment.CloseRequest{MerchantOrderNo: order.MerchantOrderNo})
+	closed, err := provider.CloseOrder(ctx, values, payment.CloseRequest{MerchantOrderNo: order.MerchantOrderNo, CheckoutValue: order.CheckoutValue})
 	if err == nil {
 		if closed.MerchantOrderNo == "" {
 			closed.MerchantOrderNo = order.MerchantOrderNo
@@ -571,7 +571,7 @@ func (s *Service) closePaymentOrder(ctx context.Context, order *model.PaymentOrd
 	// A payment can complete after the first query and immediately before the
 	// close request. Query once more on every close failure so a successful
 	// payment is credited instead of being left in a closing retry loop.
-	recheck, recheckErr := provider.QueryOrder(ctx, values, payment.QueryRequest{MerchantOrderNo: order.MerchantOrderNo})
+	recheck, recheckErr := provider.QueryOrder(ctx, values, payment.QueryRequest{MerchantOrderNo: order.MerchantOrderNo, CheckoutValue: order.CheckoutValue})
 	if recheckErr == nil {
 		if strings.TrimSpace(recheck.MerchantOrderNo) != order.MerchantOrderNo {
 			return repository.ErrPaymentEvidenceMismatch

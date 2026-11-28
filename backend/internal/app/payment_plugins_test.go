@@ -187,6 +187,26 @@ func TestZhiFuFMOfficialPackageIsPaymentPlugin(t *testing.T) {
 	}
 }
 
+func TestStripeOfficialPackageIsPaymentPlugin(t *testing.T) {
+	center, err := newPluginRuntime(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider, ok := center.paymentRegistrySnapshot().Get("stripe")
+	if !ok {
+		t.Fatal("Stripe plugin is missing from official runtime")
+	}
+	if _, ok := provider.(*payment.RPCProvider); !ok {
+		t.Fatalf("Stripe provider type = %T", provider)
+	}
+	if err := provider.ValidateConfig(payment.Config{}); err == nil {
+		t.Fatal("empty Stripe config accepted")
+	}
+	if err := provider.ValidateConfig(payment.Config{"secretKey": "sk_test_fixture", "webhookSecret": "whsec_fixture", "settlementCurrency": "USD"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestEpayOfficialPackageIsPaymentPlugin(t *testing.T) {
 	center, err := newPluginRuntime(t.TempDir())
 	if err != nil {

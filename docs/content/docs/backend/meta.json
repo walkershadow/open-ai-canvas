@@ -10,6 +10,7 @@
     "external-api-migration-phase-one",
     "external-api-p0-baseline",
     "wechat-login",
+    "stripe-payment",
     "code-map",
     "backend-database",
     "channel-configuration",

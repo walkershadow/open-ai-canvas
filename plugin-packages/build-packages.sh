@@ -3,7 +3,7 @@ set -eu
 
 root_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 repo_dir=$(CDPATH= cd -- "$root_dir/.." && pwd)
-payment_plugins="official-payment-wechat-native official-payment-alipay-page official-payment-xunhupay official-payment-zhifufm official-payment-epay"
+payment_plugins="official-payment-wechat-native official-payment-alipay-page official-payment-xunhupay official-payment-zhifufm official-payment-epay official-payment-stripe"
 payments_only=false
 default_payment_targets="linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64"
 
@@ -36,12 +36,17 @@ if [ "${1:-}" = "--protocol" ] && [ "$#" -eq 2 ]; then
   exit 0
 fi
 
-if [ "${1:-}" = "--payments-only" ]; then
+if [ "${1:-}" = "--payment" ] && [ "$#" -eq 2 ]; then
+  case " $payment_plugins " in *" $2 "*) ;; *) exit 2 ;; esac
+  payment_plugins=$2
+  payments_only=true
+  shift 2
+elif [ "${1:-}" = "--payments-only" ]; then
   payments_only=true
   shift
 fi
 if [ "$#" -ne 0 ]; then
-  echo "usage: $0 [--payments-only | --protocol ID]" >&2
+  echo "usage: $0 [--payments-only | --payment ID | --protocol ID]" >&2
   exit 2
 fi
 
@@ -144,11 +149,17 @@ done
 for target in $payment_targets; do
   target_goos=${target%/*}
   target_goarch=${target#*/}
-  build_payment_provider official-payment-wechat-native ./cmd/payment-wechat "$target_goos" "$target_goarch"
-  build_payment_provider official-payment-alipay-page ./cmd/payment-alipay "$target_goos" "$target_goarch"
-  build_payment_provider official-payment-xunhupay ./cmd/payment-xunhupay "$target_goos" "$target_goarch"
-  build_payment_provider official-payment-zhifufm ./cmd/payment-zhifufm "$target_goos" "$target_goarch"
-  build_payment_provider official-payment-epay ./cmd/payment-epay "$target_goos" "$target_goarch"
+  for payment_plugin in $payment_plugins; do
+    case "$payment_plugin" in
+      official-payment-wechat-native) command=./cmd/payment-wechat ;;
+      official-payment-alipay-page) command=./cmd/payment-alipay ;;
+      official-payment-xunhupay) command=./cmd/payment-xunhupay ;;
+      official-payment-zhifufm) command=./cmd/payment-zhifufm ;;
+      official-payment-epay) command=./cmd/payment-epay ;;
+      official-payment-stripe) command=./cmd/payment-stripe ;;
+    esac
+    build_payment_provider "$payment_plugin" "$command" "$target_goos" "$target_goarch"
+  done
 done
 
 if [ "$payments_only" = true ]; then

@@ -1,0 +1,27 @@
+---
+title: Stripe 支付插件
+description: Stripe Checkout 安装、支付渠道配置和测试验收
+---
+
+# Stripe 支付插件
+
+安装 `official-payment-stripe.yingce-plugin` 后，在后台支付渠道启用 Stripe。插件使用独立 RPC 可执行文件，不把支付密钥交给浏览器。支持一次性银行卡充值、查单、过期关单、签名回调；不支持订阅、自动退款和账单下载。
+
+## 配置
+
+1. 填写服务器公网 HTTPS 地址、Stripe Secret Key（`sk_test_` 测试或 `sk_live_` 正式）、Webhook Signing Secret（`whsec_`），选择 USD 或 CNY 结算。
+2. 将后台显示的完整回调地址 `/api/payments/notify/stripe/<配置ID>` 登记到 Stripe Dashboard；配置版本变化后核对回调地址。订阅 `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.expired`。
+3. 默认未支付关闭时间 60 分钟，允许 31 分钟至 24 小时。启用前确认充值商品与结算货币；跨币种按系统中已有的 USD/CNY 汇率处理。插件不自行引入额外汇率。
+4. 用户充值时跳转 Stripe 托管页面。成功跳回只是展示，必须由签名回调或服务端查单确认 `complete` 且 `paid` 后才增加积分。
+
+测试密钥与正式密钥、回调签名密钥应配套。不得将 `pk_` 可发布密钥填入 Secret Key。当前只支持 Stripe 标准托管地址 `https://checkout.stripe.com/c/pay/cs_...`，不支持自定义 Checkout 域名。Session 标识从宿主持久化的收银地址提取；缺少地址或格式变化时查单明确失败，不重复创建 Session。
+
+## 验证与部署
+
+先在 Stripe 测试模式下验证付款成功、取消返回、过期、重复通知、错误签名和金额不匹配。测试模式积分也属于当前站点账户数据，请使用专门测试账号与商品。真实付款验收需要运营方填写凭据，代码测试不会访问 Stripe 实付接口。
+
+`sh plugin-packages/build-packages.sh --payment official-payment-stripe` 单独构建六个平台的支付插件；默认完整支付包构建也包含 Stripe。插件与宿主须一起升级：`query_order` 和 `close_order` 使用宿主新增的可选 `CheckoutValue` 字段，其它支付插件无需使用。
+
+不支持自动交易账单对账时，后台返回明确错误，请在 Stripe Dashboard 人工核对。接口与安全细节见插件包中的 `docs/interface.md`。
+
+参考：[创建 Checkout Session](https://docs.stripe.com/api/checkout/sessions/create)、[Webhook](https://docs.stripe.com/webhooks)。

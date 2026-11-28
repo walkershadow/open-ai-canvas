@@ -9,6 +9,7 @@
 - [Docker 部署](content/docs/overview/docker.mdx)：默认服务器方案、Compose 选择与已有部署核对。
 - [在线更新与安全回退](content/docs/backend/system-update.mdx)：受管部署条件、安装、备份、迁移和回退。
 - [本地开发](content/docs/backend/local-development.mdx)：宿主机与热更新开发环境。
+- [Stripe 支付插件](content/docs/backend/stripe-payment.mdx)：托管收银台、签名回调和测试配置；[Google 登录](content/docs/backend/http-api.mdx#google-登录与首次注册)说明独立 OAuth 客户端配置与注册边界。
 
 ## 设计沉淀
 
