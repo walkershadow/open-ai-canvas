@@ -47,7 +47,7 @@ Schema 113 新增迁移记录和授权/绑定记录，复用原 CreditAccount �
 
 新站作为协调器主动调用以下源站端点，不开放可由浏览器直接提交快照的 credit 接口。P0 的目标 credit/cancel 在新站应用/仓储事务内实现；取消及入账证明通过下述服务身份签名请求传给源站。
 
-- 旧站 `/migrations/authorize` 是登录确认页，接收 migration_id、destination_site、destination_user_id、state。仅固定服务器白名单站点可授权；原始查询参数不是可信目标证明，必须在后端 exchange 时与服务身份绑定核对。此阶段不 reserve。旧站自行实施登录/CSRF/一次性授权码及固定回跳规则；当前新站提供授权码输入方式，不把授权码或票据放入回跳 URL。
+- 旧站 `/migrations/authorize` 是登录确认页，接收 migration_id、destination_site、destination_user_id、state。仅固定服务器白名单站点可授权；原始查询参数不是可信目标证明，必须在后端 exchange 时与服务身份绑定核对。此阶段不 reserve。旧站实施登录/Origin/一次性授权码校验；当前用户手动复制授权码到新站，无迁移自动回跳或对应 redirect_uri 白名单，不把授权码或票据放入 URL。
 - POST `/internal/migrations/exchange`：接收 migration_id、destination_site、destination_user_id、state、code、authorization_version；返回 source_user_id、binding_id、ticket。旧站须将授权绑定、单次消费和迁移 ID 持久化；同一已交换授权的网络重试返回原绑定，不能因响应丢失另发新绑定，也不能将已消费 code 用于另一个迁移。
 - exchange 重放必须核对原服务身份、目标用户、state、authorization_version、code 摘要及授权绑定，不能仅凭 ID 返回票据。已成功交换的同一授权可在 code 后来过期后恢复原绑定。首次未交换的过期 code 拒绝。原绑定已持久化、服务身份和全部绑定字段匹配时，reserve 的同单恢复不能仅因原 ticket 到期永久卡住；源站可按原 ticket 摘要验证该绑定的恢复身份，不允许过期票据授权新 ID/新账号。新站只恢复当前用户原单，源站取消墓碑仍优先拒绝。
 - GET `/internal/migrations/:id`：已 reserved 返回 status、snapshot、snapshot_hash；未 reserve 返回**已签名的 404**。只有已验证该响应，协调器才尝试 reserve。
@@ -224,7 +224,57 @@ Workbench 专项提交 `3f5bb5c`，使用真实 `tasks.refreshTasks → refundQu
 已完成的隔离网关故障、密钥轮换、任务退款竞争、多实例重启及浏览器迁移验收不再列为阻塞。仍有以下独立上线待办：
 
 - 真实 OAuth：分别验证两站真实提供方登录、回调域名与 HTTPS Cookie、拒绝/过期/取消授权及目标账号确认；测试 Auth.js 登录桥不替代此项。
-- 上线配置：独立随机服务密钥、站点 ID、源站 HTTPS 根地址、授权/回跳白名单、密钥分发与重叠轮换窗口；核对实际 CDN/Nginx 超时和重试策略、证书、网络准入及滚动更新。隔离短超时配置不直接用于生产。
+- 上线配置：独立随机服务密钥、站点 ID、源站 HTTPS 根地址、迁移 peer/key 授权和独立的 Google OAuth 回调配置、密钥分发与重叠轮换窗口；核对实际 CDN/Nginx 超时和重试策略、证书、网络准入及滚动更新。手动码迁移不配置自动回跳白名单，隔离短超时配置不直接用于生产。
 - 运维：明确同单恢复/人工对账负责人和处理周期、旧站维护期及历史访问期限；定时对账调度尚未实现。
 
 线上迁移入口继续保持关闭。测试通过不自动开启配置，不启用每日赠送，不做真实付费请求。
+
+## P5 收尾清单：只读核实、配置准备与上线验收
+
+本清单区分仓库代码结论与实际部署状态；未读取生产密钥或连接生产控制台，不能把「代码支持」记成「线上已配置」。此前隔离资金/网关/重启/轮换专项继续有效，不要求重复做付费测试。
+
+### A. 可继续只读核实，无需新增产品决策
+
+| 项目 | 已确认事实及证据 | 下一步只读核对 |
+| --- | --- | --- |
+| 新站 Google 配置来源 | `auth/google_settings.go` 优先使用后台 `google_oauth` 保存值，只有无记录时回退环境变量；后台关闭状态也优先 | 查看后台脱敏结果中的 enabled、clientId、redirectUrl、hasClientSecret，不输出 secret，不用仅检查 env 判断已启用 |
+| 新站回调与 Cookie | `handler/auth_oidc.go`：`/api/auth/google/start`、`/api/auth/google/callback`；独立 state Cookie 为 Secure/HttpOnly/SameSite=Lax、600 秒；`auth/oidc.go` 有一次性 state、PKCE、nonce 校验 | 核对实际 HTTPS 域名、OAuth 控制台登记路径、外层代理转发协议和禁缓存规则；运行时检查留到 C 类 |
+| 新站账号准入 | `auth/linuxdo.go` 的共用 OAuth 完成逻辑检查首次注册及协议同意；Google 身份由 issuer+subject 识别 | 区分已有 Google 账号与首次开户，不为验收临时开放全站注册；确认测试账号当前绑定状态 |
+| 迁移授权合同 | `app/balance_migration.go` 生成旧站 `/migrations/authorize`，包含目标账号、migration_id、state；用户手动复制一次性码回新站，无自动迁移回调 URL | 对照实际页面核对目标站标签与账号标识；OAuth 回调配置和迁移 peer 配置分开记录 |
+| 旧站 Google 与登录返回 | 海外版确认 `src/auth.ts` 使用 Google，要求已验证邮箱并支持邮箱/域名限制；回调为旧站 origin 下 `/api/auth/callback/google`。登录通常回 `/workbench`，迁移页未登录只提示登录后重开链接 | 核对 `AUTH_GOOGLE_ID/SECRET` 是否配置、账号允许范围和实际回调；按「先登录旧站，再重新打开原授权链接」验收，不假设自动返回 |
+| 旧站 Auth.js 配置 | Auth.js 支持 `AUTH_URL > NEXTAUTH_URL`、`AUTH_SECRET > NEXTAUTH_SECRET`，但迁移 Origin 检查和加密直接读取 `AUTH_URL/AUTH_SECRET` | 必须显式配置 `AUTH_*`；原 `AUTH_SECRET` 还保护 new-api 凭据和迁移票据，不随站间 HMAC key 轮换；HTTPS 会话 host-only，不共享国内站 Cookie |
+| 旧站关闭开关 | `WB_MIGRATION_ENABLED=false` 阻止签新码/首次 exchange；已 exchange 的同身份重放、reserve、status、commit/release 仍可恢复 | 保留 `WB_MIGRATION_SITE/PEERS/KEYS`、数据库、路由和 worker，不能把关闭入口理解为冻结一切写入；PEERS 为目标站到 keyIds/label 的映射 |
+| 源站 new-api 同步 | 海外版确认 `NEWAPI_BASE_URL/NEWAPI_ADMIN_TOKEN`、持久 `NewApiAccount` 与同步 worker 为依赖；有在途任务可 deferred | 检查账号关联、额度单位、队列启动及重试、时钟同步。无关联账号时同步可能返回空并被队列标 succeeded，必须同时核对关联与远端只读额度，不能仅看状态 |
+| 关闭入口后恢复 | 新站仅发起检查 enabled，已有授权/恢复仍校验站点和站间配置 | 保留原站点 ID、源站 URL、密钥与加密设置密钥；停新迁移不能删除恢复所需配置或更换目标站身份 |
+| 部署与持久化 | `.env.example`、`docker-compose.deploy.yml` 已透传迁移/Google/OIDC 配置；临时迁移票据加密保存 | 核对实际 Release/Compose、数据库 schema、Redis、数据目录与 `.settings-key` 多实例一致及备份可恢复性；只检查存在性/一致性，不展示内容 |
+| 网关及审计 | 隔离 Nginx 故障/轮换、原单恢复已有证据 | 对照实际网关的 Host/Forwarded-Proto、超时/重试/缓存、服务路由和日志脱敏；不得记录 OAuth code/state、迁移授权码、Cookie 或密钥 |
+
+缺少实际部署信息时，以上运行环境核对标为「待取得配置摘要」，不推断为配置错误。Google 与通用 OIDC 是独立入口，首期继续现有 Google 登录即可，不要求为了迁移再接一套 OIDC。
+
+### B. 需要用户提供或指定的配置
+
+| 需要提供的信息 | 推荐处理方式 |
+| --- | --- |
+| 两站验收域名、正式域名，以及实际部署项目/网关管理入口 | 优先独立 HTTPS 验收环境，使用合成余额与 new-api 替身；给域名和配置位置即可，先只读核对 |
+| 两站 Google OAuth 应用归属、客户端 ID、已登记回调、允许验收的账号 | 推荐验收环境独立客户端；已有配置可提供脱敏摘要。真实登录由用户在浏览器完成，不提供 Google 密码 |
+| 两站业务验收账号及一个管理员账号的安排 | 使用无真实余额的专用账号；管理员操作与用户操作分开，确认首次开户政策，避免误把旧邮箱等同于新站账号 |
+| 正式 source/destination site ID、源站 HTTPS 根地址、peer 显示名 | 固定且不相同；旧 10 points/USD→新 100 points/USD、USD→USD、UTC 已冻结，无需再次确认模型映射或兑换政策 |
+| OAuth secret、站间独立随机 key、Auth.js secret 等由谁配置、存放在哪里 | 只需要负责人和安全注入位置；密钥通过后台/部署秘密管理注入，不粘贴到会话、文档或 Git。站间 key 不复用 OAuth/new-api/API Key |
+| 恢复/人工对账负责人、处理周期、维护及历史访问期限、拟上线窗口 | 推荐在开放前明确，保留关新入口但可恢复原单的流程；此次不执行开放 |
+
+源站 new-api 管理访问与同步队列由海外版会话核对既有配置，不新增新站与 new-api 用户打通。已完成的金额规则、默认一次/管理员重开一次规则不再列为用户待确认项。
+
+Workbench 只读依据：`src/auth.ts`、`src/lib/session.ts`、`src/app/api/migrations/authorize/route.ts`、`src/lib/crypto.ts`、`src/lib/balance-migration/{service,http,protocol}.ts`、`src/lib/newapi-account.ts`、`src/lib/balance-sync.ts` 及 `instrumentation.ts`；Auth.js Cookie/配置优先级同时核对已安装依赖。未读取其 `.env` 或真实密钥，未连接线上，运行环境仍须按上述清单核实。双方站间签名时钟窗口为源站校验的 ±300 秒，上线需校时。
+
+### C. 上线前必须验收，不能由只读检查替代
+
+| 验收 | 通过标准 | 边界 |
+| --- | --- | --- |
+| 两站真实 Google 登录 | 真实提供方登录后落到预期账号；已有账号不重复开户；首次账号遵循注册政策和协议；拒绝、过期、重放或错误 state 不产生错误登录态 | 无生成/充值；不使用此前测试 Cookie 桥来替代 |
+| 实际域名与浏览器安全 | HTTPS、Cookie Secure/HttpOnly/SameSite、state 清除、返回路径与跨账号切换正确，代理不缓存授权页/回调且不泄露凭据 | 用户自行完成 Google 认证；浏览器证据只保留非敏感结果 |
+| 真实登录后的迁移链路 | 两站登录→核对目标账号→手动码→同单入账/恢复；默认一次、管理员原因与再次许可、第三次拒绝；金额/收入/源站 hold 对账一致 | 仅在隔离验收环境临时开放迁移，合成余额和 new-api 替身，正式环境入口始终关闭 |
+| 实际部署接线与可恢复性 | 实际版本/schema/密钥分发一致；TLS/Origin/路由/超时策略正确；关闭新发起后已有单可恢复；备份恢复和轮换方案可执行；源站原 AUTH_SECRET 不变 | 资金故障逻辑已有专项证据，重点验部署差异；不对真实用户注入故障或转移余额 |
+| 源站同步依赖 | 验收账号的 NewApiAccount 对应正确、new-api 管理权限/额度单位可只读核对、BalanceSyncJob worker 开启且可观察失败重试；不以 succeeded 独立证明远端额度 | 真实远端仅做只读核实，写入同步继续在替身环境验证；不产生真实转款、生成或充值 |
+| 运维接管 | 恢复负责人可按 migration_id 查两站状态和唯一账单，区分已入账但源站同步待完成；有失败升级、人工对账和回退流程 | 当前无自动定时对账，不能按已有自动恢复调度交接 |
+
+推荐顺序：先完成 A 类仓库与脱敏部署核对 → 用户提供 B 类域名/客户端/账号及配置负责人 → 在独立 HTTPS 验收环境配置真实 Google → 先验两站登录，再验合成余额迁移闭环 → 核对正式部署差异、恢复/回退与运维清单 → 另行安排开放审批。本轮只整理清单，不配置、不开服务、不执行 OAuth 登录、不迁移真实余额。
