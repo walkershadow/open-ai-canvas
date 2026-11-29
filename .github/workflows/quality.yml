@@ -52,9 +52,9 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    # 后端有 5 个用例默认会静默跳过：3 个需要 CANVAS_TEST_POSTGRES_DSN（PostgreSQL 迁移、
-    # 素材字节修复、画布版本历史），2 个用 exec.LookPath("redis-server") 自起临时实例
-    # （Redis 租约、缓存白名单）。只跑 go test ./... 而不备齐这两样，这些路径永远不会被执行。
+    # PostgreSQL 集成测试需要 CANVAS_TEST_POSTGRES_DSN；Redis 测试通过
+    # exec.LookPath("redis-server") 自起临时实例。数量随用例增长，不使用固定跳过数。
+    # 双站迁移还需独立 Workbench harness 和 CANVAS_TEST_REDIS_URL，不能视为本 job 已覆盖。
     services:
       postgres:
         image: postgres:16-alpine

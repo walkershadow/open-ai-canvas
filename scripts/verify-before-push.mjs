@@ -14,10 +14,11 @@
  * 只读取 Git 状态，不修改工作区、暂存区或分支；工作区有未提交改动时，格式检查用临时提交对象覆盖它们。
  */
 import { spawn, spawnSync } from "node:child_process";
-import { createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { cpus, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { summarizeGoTests } from "./go-test-results.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB = path.join(ROOT, "web");
@@ -91,7 +92,7 @@ const base = git(["merge-base", "HEAD", options.base]);
 const behind = Number(git(["rev-list", "--count", `HEAD..${options.base}`]));
 const dirty = lines(git(["status", "--porcelain"]));
 const changed = [...new Set([...lines(git(["diff", "--name-only", base])), ...lines(git(["ls-files", "--others", "--exclude-standard"]))])];
-const workflowChanged = changed.some((file) => file.startsWith(".github/workflows/") || file.startsWith("scripts/verify-before-push"));
+const workflowChanged = changed.some((file) => file.startsWith(".github/workflows/") || file.startsWith("scripts/verify-before-push") || file.startsWith("scripts/go-test-results"));
 const wantWeb = options.only ? options.only === "web" : options.all || workflowChanged || changed.some((file) => file.startsWith("web/"));
 const wantBackend = options.only ? options.only === "backend" : options.all || workflowChanged || changed.some((file) => file.startsWith("backend/") || file.startsWith(".github/scripts/"));
 const formatHead = dirty.length ? snapshotCommit() : git(["rev-parse", "HEAD"]);
@@ -104,6 +105,7 @@ if (dirty.length) console.log("⚠ 工作区有未提交改动：本次结果包
 const tasks = [];
 const skipped = [];
 const notCovered = ["Payment plugin artifacts（需要 Docker 双架构构建，由 CI 检查）"];
+if (workflowChanged || options.all) tasks.push({ name: "scripts:test-report", cwd: ROOT, cmd: "node", args: ["--test", "scripts/go-test-results.test.mjs"], weight: 5 });
 
 if (wantWeb) {
     const leftovers = ["pnpm-lock.yaml", "package-lock.json", "yarn.lock"].filter((file) => existsSync(path.join(WEB, file)));
@@ -144,7 +146,7 @@ if (wantBackend) {
     } else notCovered.push("Agent 静态检查 golangci-lint v2.5.0（本机未安装；Agent 架构测试已包含在 backend:test-rest）");
     const appPackage = "yingce/backend/internal/app";
     const otherPackages = lines(spawnSync("go", ["list", "./..."], { cwd: BACKEND, encoding: "utf8" }).stdout).filter((pkg) => pkg !== appPackage);
-    tasks.push({ name: "backend:test-rest", cwd: BACKEND, cmd: "go", args: ["test", "-timeout=20m", ...otherPackages], weight: 100 });
+    tasks.push({ name: "backend:test-rest", cwd: BACKEND, cmd: "go", args: ["test", "-json", "-timeout=20m", ...otherPackages], weight: 100 });
     // 与 CI 相同：internal/app 的顶层用例按名字排序后轮转分片，子用例跟随顶层用例。
     tasks.push({ name: "backend:list-app", cwd: BACKEND, cmd: "go", args: ["test", "-list", ".", "./internal/app"], weight: 200 });
     for (let shard = 1; shard <= options.appShards; shard++) {
@@ -160,11 +162,10 @@ if (wantBackend) {
                     .sort()
                     .filter((_, index) => index % options.appShards === shard - 1);
                 if (!names.length) throw new Error(`分片 ${shard} 没有用例`);
-                return { args: ["test", "-timeout=20m", "-run", `^(${names.join("|")})$`, "./internal/app"] };
+                return { args: ["test", "-json", "-timeout=20m", "-run", `^(${names.join("|")})$`, "./internal/app"] };
             },
         });
     }
-    if (!process.env.CANVAS_TEST_POSTGRES_DSN || spawnSync("redis-server", ["--version"]).status !== 0) notCovered.push("依赖 PostgreSQL / redis-server 的 5 个后端用例（本机缺少服务时会跳过，由 CI 检查）");
 } else skipped.push("后端检查（没有 backend/ 改动）");
 
 if (!tasks.length) {
@@ -214,6 +215,7 @@ function runTask(task) {
         }
         const log = createWriteStream(logPath);
         let output = "";
+        let testOutput = "";
         const startedAt = Date.now();
         // 独立进程组：超时或中断时能结束 vite、chrome、go 子进程。
         const child = spawn(task.cmd, args, { cwd: task.cwd, env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0", ...task.env }, detached: true, stdio: ["ignore", "pipe", "pipe"] });
@@ -222,7 +224,7 @@ function runTask(task) {
             output += chunk;
             log.write(chunk);
         };
-        child.stdout.on("data", collect);
+        child.stdout.on("data", (chunk) => { testOutput += chunk; collect(chunk); });
         child.stderr.on("data", collect);
         const timer = setTimeout(() => {
             collect(`\n[verify] 超过 ${TASK_TIMEOUT_MS / 60000} 分钟，已终止\n`);
@@ -234,6 +236,12 @@ function runTask(task) {
             running.delete(task.name);
             log.end();
             outputs.set(task.name, output);
+            if (task.name.startsWith("backend:test-")) {
+                const summary = summarizeGoTests(testOutput);
+                writeFileSync(`${logPath}.results.json`, JSON.stringify(summary, null, 2) + "\n");
+                console.log(`  ${task.name} 测试事件（含父测试与子测试）：通过 ${summary.pass}，失败 ${summary.fail}，跳过 ${summary.skip}`);
+                for (const row of summary.skipped) notCovered.push(`${row.package}/${row.test}（实际 skip；原因见 ${path.relative(ROOT, logPath)}）`);
+            }
             const reason = code !== 0 ? `退出码 ${code}` : task.check ? task.check(output) : "";
             resolve({ ok: !reason, ms: Date.now() - startedAt, logPath, reason, output });
         });
