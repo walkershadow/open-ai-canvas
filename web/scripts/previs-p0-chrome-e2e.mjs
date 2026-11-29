@@ -114,6 +114,9 @@ async function launchChrome(chromePath, cdpPort, profileDir) {
         `--user-data-dir=${profileDir}`,
         "--no-first-run",
         "--no-default-browser-check",
+        "--disable-background-timer-throttling",
+        "--disable-renderer-backgrounding",
+        "--disable-backgrounding-occluded-windows",
         "--window-size=1440,1000",
         // 保留 WebGL：不要 --disable-gpu。SwiftShader 提供确定性软件渲染。
         "--enable-unsafe-swiftshader",
@@ -287,7 +290,17 @@ async function connectCdp(cdpPort) {
             for (let ancestor = el; ancestor; ancestor = ancestor.parentElement) {
                 const ancestorStyle = getComputedStyle(ancestor);
                 if (ancestorStyle.display === "none" || ancestorStyle.visibility === "hidden" || Number(ancestorStyle.opacity) <= 0) return null;
-                if (ancestor.getAnimations().some((animation) => animation.pending || animation.playState === "running")) return null;
+                // Hover colors and nonzero opacity do not move or hide the hit target.
+                // They may remain pending under software rendering; keep waiting only for
+                // geometry changes or an actual fade from/to invisibility (e.g. a modal).
+                if (ancestor.getAnimations().some((animation) => {
+                    if (!animation.pending && animation.playState !== "running") return false;
+                    return animation.effect?.getKeyframes().some((frame) =>
+                        (frame.opacity !== undefined && Number(frame.opacity) <= 0) || Object.keys(frame).some((key) =>
+                            /^(transform|translate|scale|rotate|visibility|offset[A-Z].*|top|right|bottom|left|width|height|minWidth|maxWidth|minHeight|maxHeight|margin.*|padding.*)$/.test(key)
+                        )
+                    );
+                })) return { blocked: 'animation', className: ancestor.className };
             }
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
@@ -299,13 +312,20 @@ async function connectCdp(cdpPort) {
         // 目标必须"站稳"再点：AntD 弹窗/抽屉有约 200ms 入场动画，只要求相邻两次读数相同
         // 会在动画刚开始、坐标还没动的那一拍就下判定，真正派发鼠标事件时控件已经移位 ——
         // 点击落到遮罩上（mask.closable=false）就完全无效（"留在世界引擎" 曾这样偶发失败）。
-        const deadline = Date.now() + 8000;
+        // A software-rendered CDP round trip can take several seconds on a busy host.
+        // Keep the same stability checks, but budget for those round trips as well.
+        const clickTimeout = 30000;
+        const deadline = Date.now() + clickTimeout;
         let previous = null;
         let hovered = null;
         let stableSince = 0;
         let box = null;
+        const samples = [];
         while (Date.now() < deadline) {
-            const next = await readInteractiveBox();
+            const reading = await readInteractiveBox();
+            const next = reading?.blocked ? null : reading;
+            samples.push({ reading, elapsed: Date.now() - (deadline - clickTimeout) });
+            if (samples.length > 8) samples.shift();
             if (next && previous && next.x === previous.x && next.y === previous.y) {
                 if (!stableSince) stableSince = Date.now();
                 if (Date.now() - stableSince >= 300) {
@@ -325,6 +345,21 @@ async function connectCdp(cdpPort) {
         }
         if (!box) {
             console.log(`      (click target not interactable: ${label})`);
+            console.log(`      click samples: ${JSON.stringify({ samples, previous, hovered, stableSince })}`);
+            const diagnostic = await evaluate(`(() => {
+                const el = ${locatorExpression};
+                if (!(el instanceof HTMLElement)) return { exists: false };
+                const rect = el.getBoundingClientRect();
+                const ancestors = [];
+                for (let parent = el; parent; parent = parent.parentElement) {
+                    const style = getComputedStyle(parent);
+                    ancestors.push({ tag: parent.tagName, className: parent.className, display: style.display, visibility: style.visibility, opacity: style.opacity,
+                        animations: parent.getAnimations().map((a) => ({ state: a.playState, pending: a.pending, properties: Object.keys(a.effect?.getKeyframes()[0] || {}) })) });
+                }
+                return { rect: rect.toJSON(), viewport: [innerWidth, innerHeight], disabled: el.matches(':disabled'),
+                    hit: document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.outerHTML.slice(0, 500), ancestors };
+            })()`);
+            console.log(`      click diagnostic: ${JSON.stringify(diagnostic)}`);
             return false;
         }
         const point = { x: box.x, y: box.y, button: "left", pointerType: "mouse" };
@@ -894,7 +929,7 @@ async function shotOutputs(cdp, baseUrl) {
     assert(result.maxColorError <= 2, "G5 beauty matches default framebuffer tone mapping", `max error=${result.maxColorError}`);
     const recording = await cdp.evaluate(`(async () => {
         const handle=window.__previsCaptureTest.handle;
-        const blob=await handle.recordVideo(.6,12,'depth',{longEdge:320});
+        const blob=await handle.recordVideo(3,12,'depth',{longEdge:320});
         const video=document.createElement('video'),url=URL.createObjectURL(blob);video.muted=true;
         try { await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=()=>reject(new Error('recording cannot decode'));video.src=url;});
             const abort=new AbortController();const pending=handle.recordVideo(2,12,'beauty',{longEdge:320,signal:abort.signal});abort.abort();
@@ -927,59 +962,57 @@ async function main() {
     console.log(`Chrome binary: ${chromePath}`);
 
     const vitePort = await freePort();
-    const cdpPort = await freePort();
     const baseUrl = `http://127.0.0.1:${vitePort}`;
-    const profileDir = mkdtempSync(join(tmpdir(), "previs-p0-e2e-"));
 
     let vite = null;
-    let chrome = null;
-    let cdp = null;
 
     try {
         console.log(`Starting Vite on ${baseUrl} ...`);
         vite = await launchVite(vitePort);
         console.log(`      vite pid=${vite.pid}`);
 
-        console.log(`Starting Chrome with CDP on 127.0.0.1:${cdpPort} ...`);
-        chrome = await launchChrome(chromePath, cdpPort, profileDir);
-        console.log(`      chrome pid=${chrome.pid}, profile=${profileDir}`);
-
-        cdp = await connectCdp(cdpPort);
-        console.log("      CDP connected (Runtime, Page, Log, Network enabled)");
-
-        // 故意保存失败的场景最后运行：它保留 beforeunload 保护，后续导航会被浏览器拦住。
+        // Each scenario owns its browser: pending saves/beforeunload guards and WebGL
+        // resources from one scenario must not block the next scenario's navigation.
         const scenarios = [smokeWorkbench, localModel, missingRetry, deleteWhileLoading, webglLossRestore, shotOutputs, saveFailureCloseGuard];
         const selected = process.env.PREVIS_E2E_SCENARIO;
         if (selected && !scenarios.some((scenario) => scenario.name === selected)) throw new Error(`Unknown scenario: ${selected}`);
         for (const scenario of scenarios.filter((scenario) => !selected || scenario.name === selected)) {
+            const cdpPort = await freePort();
+            const profileDir = mkdtempSync(join(tmpdir(), "previs-p0-e2e-"));
+            let chrome = null;
+            let cdp = null;
             try {
+                console.log(`Starting Chrome for ${scenario.name} on 127.0.0.1:${cdpPort} ...`);
+                chrome = await launchChrome(chromePath, cdpPort, profileDir);
+                console.log(`      chrome pid=${chrome.pid}, profile=${profileDir}`);
+                cdp = await connectCdp(cdpPort);
                 await scenario(cdp, baseUrl);
             } catch (error) {
                 fail(`${scenario.name} threw`, String(error?.message || error));
+            } finally {
+                try {
+                    cdp?.close();
+                } catch {
+                    /* socket already closed */
+                }
+                try {
+                    await stopExact(chrome, "chrome");
+                } catch (error) {
+                    fail("cleanup: stop chrome", String(error?.message || error));
+                }
+                try {
+                    rmSync(profileDir, { recursive: true, force: true });
+                    console.log(`      removed profile ${profileDir}`);
+                } catch (error) {
+                    fail("cleanup: remove profile", `${profileDir}: ${String(error?.message || error)}`);
+                }
             }
         }
     } finally {
         try {
-            cdp?.close();
-        } catch {
-            /* socket already closed */
-        }
-        // 三个清理步骤互不阻塞：任一失败都记为断言失败（最终 exit 1），但不吞掉其余清理。
-        try {
-            await stopExact(chrome, "chrome");
-        } catch (error) {
-            fail("cleanup: stop chrome", String(error?.message || error));
-        }
-        try {
             await stopExact(vite, "vite");
         } catch (error) {
             fail("cleanup: stop vite", String(error?.message || error));
-        }
-        try {
-            rmSync(profileDir, { recursive: true, force: true });
-            console.log(`      removed profile ${profileDir}`);
-        } catch (error) {
-            fail("cleanup: remove profile", `${profileDir}: ${String(error?.message || error)}`);
         }
     }
 
