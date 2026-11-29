@@ -1,5 +1,6 @@
 {
     "text": {
+        "Stripe 托管银行卡收银台，支持签名通知、查单和过期关单。": "Stripe hosted card checkout with signed webhooks, payment lookup and session expiration.",
         "上一镜关键帧": "Previous shot keyframe",
         "上一镜帧": "Previous shot frame",
         "主体原图": "Original subject image",

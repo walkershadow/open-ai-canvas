@@ -485,9 +485,7 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                     {preview ? (
                         <div className="drama-transfer-plan" role="status">
                             <strong>
-                                {translateStudio("studioCopy.s8eed02156c0e")}
-                                {preview.availableSegments} / {preview.totalSegments}
-                                {translateStudio("studioCopy.s5061056bb842")}
+                                {translateStudio("studioCopy.s8eed02156c0e")} {preview.availableSegments} / {preview.totalSegments} {translateStudio("studioCopy.s5061056bb842")}
                                 {(preview.durationMs / 1000).toFixed(1)}
                                 {translateStudio("studioCopy.s9eb6d9e63f86")}
                                 {formatBytes(preview.mediaBytes)}
@@ -507,10 +505,7 @@ export function JianyingDraftModal({ open, projectId, episodeId, episodeLabel, o
                                 <ul>
                                     {preview.segments.map((segment) => (
                                         <li key={segment.index}>
-                                            {translateStudio("studioCopy.saf50a0fe2a50")}
-                                            {segment.index + 1}
-                                            {translateStudio("studioCopy.s5061056bb842")}
-                                            {segment.title}：
+                                            {translateStudio("studioCopy.saf50a0fe2a50")} {segment.index + 1} {translateStudio("studioCopy.s5061056bb842")} {segment.title}：
                                             {segment.included
                                                 ? translateStudio("studioCopy.s2a1677dd8e45", {
                                                       p0: (segment.durationMs / 1000).toFixed(1),
