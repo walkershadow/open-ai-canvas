@@ -466,6 +466,12 @@ func (s *Service) AcceptPaymentNotification(ctx context.Context, providerID, con
 	if err != nil {
 		return BadAuthRequest("支付通知验签失败")
 	}
+	if notification.Ignored {
+		if notification.EventID == "" {
+			return BadAuthRequest("忽略的支付通知缺少事件标识")
+		}
+		return nil
+	}
 	order, err := s.repo.PaymentOrderByMerchant(providerID, notification.MerchantOrderNo)
 	if err != nil || order.ProviderConfigID != config.ID {
 		return BadAuthRequest("支付通知订单不存在或配置版本不匹配")

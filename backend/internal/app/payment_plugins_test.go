@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -202,8 +203,13 @@ func TestStripeOfficialPackageIsPaymentPlugin(t *testing.T) {
 	if err := provider.ValidateConfig(payment.Config{}); err == nil {
 		t.Fatal("empty Stripe config accepted")
 	}
-	if err := provider.ValidateConfig(payment.Config{"secretKey": "sk_test_fixture", "webhookSecret": "whsec_fixture", "settlementCurrency": "USD"}); err != nil {
+	if err := provider.ValidateConfig(payment.Config{"secretKey": "sk_test_fixture", "webhookSecret": "whsec_fixture", "settlementCurrency": "USD", "siteId": "frameisle"}); err != nil {
 		t.Fatal(err)
+	}
+	headers, body := stripeOwnershipEvent("seedance-cheap", "sameorder", "whsec_fixture", 500)
+	notification, err := provider.VerifyNotification(context.Background(), payment.Config{"secretKey": "sk_test_fixture", "webhookSecret": "whsec_fixture", "settlementCurrency": "USD", "siteId": "frameisle"}, headers, body)
+	if err != nil || !notification.Ignored || notification.EventID == "" || notification.Paid {
+		t.Fatalf("packaged Stripe RPC ignored result: %+v %v", notification, err)
 	}
 }
 

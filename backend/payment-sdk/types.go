@@ -81,6 +81,8 @@ type Result struct {
 
 type Notification struct {
 	EventID string `json:"eventId"`
+	// Ignored is returned only after authenticating an event owned by another site.
+	Ignored bool `json:"ignored,omitempty"`
 	Result
 }
 

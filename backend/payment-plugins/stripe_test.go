@@ -17,10 +17,10 @@ type stripeTestTransport func(*http.Request) (*http.Response, error)
 
 func (f stripeTestTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 func stripeTestConfig() Config {
-	return Config{"secretKey": "sk_test_fixture", "webhookSecret": "whsec_fixture", "settlementCurrency": "USD"}
+	return Config{"secretKey": "sk_test_fixture", "webhookSecret": "whsec_fixture", "settlementCurrency": "USD", "siteId": "frameisle"}
 }
 func stripeFixtureSession() stripeSession {
-	return stripeSession{ID: "cs_test_fixture", Object: "checkout.session", URL: "https://checkout.stripe.com/c/pay/cs_test_fixture#opaque", Mode: "payment", Order: "order-1", Amount: 500, Currency: "usd", Status: "open", PaymentStatus: "unpaid", Expires: time.Now().Add(time.Hour).Unix()}
+	return stripeSession{ID: "cs_test_fixture", Object: "checkout.session", URL: "https://checkout.stripe.com/c/pay/cs_test_fixture#opaque", Mode: "payment", Order: "order-1", Amount: 500, Currency: "usd", Status: "open", PaymentStatus: "unpaid", Expires: time.Now().Add(time.Hour).Unix(), Metadata: map[string]string{"site": "frameisle", "yingce_order": "order-1"}}
 }
 
 func TestStripeCreateQueryClose(t *testing.T) {
@@ -39,12 +39,12 @@ func TestStripeCreateQueryClose(t *testing.T) {
 			if e := r.ParseForm(); e != nil {
 				t.Fatal(e)
 			}
-			for k, want := range map[string]string{"mode": "payment", "client_reference_id": "order-1", "line_items[0][price_data][unit_amount]": "500", "line_items[0][price_data][currency]": "usd", "payment_method_types[0]": "card"} {
+			for k, want := range map[string]string{"mode": "payment", "metadata[site]": "frameisle", "metadata[yingce_order]": "order-1", "client_reference_id": "order-1", "line_items[0][price_data][unit_amount]": "500", "line_items[0][price_data][currency]": "usd", "payment_method_types[0]": "card"} {
 				if r.Form.Get(k) != want {
 					t.Fatalf("%s=%q", k, r.Form.Get(k))
 				}
 			}
-			if r.Header.Get("Idempotency-Key") != "yingce-create-order-1" {
+			if r.Header.Get("Idempotency-Key") != "yingce-create-frameisle-order-1" {
 				t.Fatal("missing idempotency")
 			}
 		} else if r.Method == "POST" && strings.HasSuffix(r.URL.Path, "/expire") {
@@ -109,6 +109,75 @@ func TestStripeWebhookSignatureAndPaymentValidation(t *testing.T) {
 				t.Fatal("modified body accepted")
 			}
 		})
+	}
+}
+
+func TestStripeSharedAccountOwnership(t *testing.T) {
+	now := time.Unix(1800000000, 0)
+	p := NewStripeProvider(nil)
+	p.now = func() time.Time { return now }
+	for _, tc := range []struct {
+		name, site, order, secret string
+		ignored, invalid          bool
+	}{
+		{"own", "frameisle", "order-1", "whsec_fixture", false, false},
+		{"old site same order number", "seedance-cheap", "order-1", "whsec_fixture", true, false},
+		{"another site", "other-site", "other-order", "whsec_fixture", true, false},
+		{"missing site", "", "order-1", "whsec_fixture", false, true},
+		{"invalid site", "foreign site", "order-1", "whsec_fixture", false, true},
+		{"own wrong metadata order", "frameisle", "other-order", "whsec_fixture", false, true},
+		{"foreign wrong endpoint secret", "seedance-cheap", "order-1", "whsec_old_endpoint", false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, kind := range []string{"checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.expired"} {
+				s := stripeFixtureSession()
+				s.Metadata = map[string]string{"site": tc.site, "yingce_order": tc.order}
+				s.Status, s.PaymentStatus = "complete", "paid"
+				if kind == "checkout.session.expired" {
+					s.Status, s.PaymentStatus = "expired", "unpaid"
+				}
+				body, _ := json.Marshal(map[string]any{"id": "evt_shared", "type": kind, "created": now.Unix(), "livemode": false, "data": map[string]any{"object": s}})
+				mac := hmac.New(sha256.New, []byte(tc.secret))
+				mac.Write(append([]byte("1800000000."), body...))
+				headers := http.Header{"Stripe-Signature": {"t=1800000000,v1=" + hex.EncodeToString(mac.Sum(nil))}}
+				for range 2 {
+					n, err := p.VerifyNotification(context.Background(), stripeTestConfig(), headers, body)
+					if (err != nil) != tc.invalid || n.Ignored != tc.ignored {
+						t.Fatalf("%s ignored=%v err=%v", kind, n.Ignored, err)
+					}
+					if n.Ignored && (n.MerchantOrderNo != "" || n.Paid || n.EventID == "") {
+						t.Fatal("ignored event contains payment evidence")
+					}
+				}
+			}
+		})
+	}
+	for _, site := range []string{"", "FrameIsle", "a/b", strings.Repeat("x", 65)} {
+		c := stripeTestConfig()
+		c["siteId"] = site
+		if p.ValidateConfig(c) == nil {
+			t.Fatal("invalid site accepted", site)
+		}
+	}
+}
+
+func TestStripeForeignSessionCannotBeQueriedOrClosed(t *testing.T) {
+	posts := 0
+	p := NewStripeProvider(&http.Client{Transport: stripeTestTransport(func(r *http.Request) (*http.Response, error) {
+		if r.Method == "POST" {
+			posts++
+		}
+		s := stripeFixtureSession()
+		s.Metadata["site"] = "seedance-cheap"
+		b, _ := json.Marshal(s)
+		return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(string(b)))}, nil
+	})})
+	s := stripeFixtureSession()
+	if _, err := p.QueryOrder(context.Background(), stripeTestConfig(), QueryRequest{MerchantOrderNo: s.Order, CheckoutValue: s.URL}); err == nil {
+		t.Fatal("foreign query accepted")
+	}
+	if _, err := p.CloseOrder(context.Background(), stripeTestConfig(), CloseRequest{MerchantOrderNo: s.Order, CheckoutValue: s.URL}); err == nil || posts != 0 {
+		t.Fatal("foreign session expired", err, posts)
 	}
 }
 

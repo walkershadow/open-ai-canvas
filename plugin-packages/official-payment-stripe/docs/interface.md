@@ -1,9 +1,11 @@
 # Stripe 支付接口
 
-- 创建：`POST https://api.stripe.com/v1/checkout/sessions`；`mode=payment`、银行卡、整数 `unit_amount`、`client_reference_id` 对应宿主商户订单号。订单号同时作为幂等键，禁止重复下单。API 版本固定为 `2025-02-24.acacia`。
+- 创建：`POST https://api.stripe.com/v1/checkout/sessions`；`mode=payment`、银行卡、整数 `unit_amount`、`client_reference_id` 与 `metadata.yingce_order` 对应宿主商户订单号，`metadata.site` 对应必填 `siteId`。幂等键为 `yingce-create-{siteId}-{订单号}`，避免两站相同订单号相互重放。API 版本固定为 `2025-02-24.acacia`。
 - 查询：从持久化 `CheckoutValue` 中校验并提取 Stripe Session ID，调用 `GET /v1/checkout/sessions/:id`。只接受 `https://checkout.stripe.com/c/pay/cs_...` 托管地址，不向地址中的主机发送密钥，也不扫描商户的其他订单。若 Stripe 改变 URL 格式，明确失败，需要更新插件；不猜测或创建替代订单。
 - 关闭：先查单，已支付保留支付结果；未支付的 open Session 调用 `POST /v1/checkout/sessions/:id/expire`。complete 但尚未付款不视为关闭。接口异常后查单确认，不假定关单成功。
 - 通知：签名原文是 `timestamp.rawBody`，HMAC-SHA256，支持多个 v1 签名轮换。校验测试/正式环境、Session ID、商户订单号、金额与货币。`status=complete` 且 `payment_status=paid` 才算支付成功。
+- 归属：创建响应/查询/关单及本站通知要求 `metadata.site=siteId`，且 `metadata.yingce_order=client_reference_id=本地订单号`。通知在本站 webhook secret 验签、环境与支持的事件类型校验后，明确属于另一有效 site 的 Session 返回 `{eventId, ignored:true}`；不带付款证据。缺失/非法 site、错签名、未知本站订单不忽略。
+- 独立端点：使用宿主给出的 `/api/payments/notify/stripe/:configId`，每个端点使用其对应 signing secret。同一 Stripe 商户不会按网站自动隔离事件，旧站 `seedance-cheap` 不改，新站 `frameisle` 不与旧站复用端点。订单固定配置版本，错配置 URL 即便签名有效也不能给本站订单入账。
 - 结算：宿主继续验证订单金额、货币、配置版本及流水唯一性，处理重复事件和积分入账。默认有效期 60 分钟，支持 31 分钟至 24 小时。仅创建同一个 Session，过期后应新建宿主订单。
 - 不支持订阅、自动退款、Stripe Connect、折扣、自动税费或交易账单下载。账单下载返回明确的不支持错误；人工在 Stripe Dashboard 对账，不将空账单当作成功。
 
@@ -19,7 +21,7 @@ RPC 的 `query_order`、`close_order` 请求增加可选 `CheckoutValue`，由�
   "apiVersion": "yingce.plugin/v1",
   "id": "official-payment-stripe",
   "name": "Stripe Checkout",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Stripe",
   "description": "Stripe 托管银行卡收银台，支持签名通知、查单和过期关单。",
   "enabled": true,
@@ -39,6 +41,14 @@ RPC 的 `query_order`、`close_order` 请求增加可选 `CheckoutValue`，由�
   ],
   "configuration": {
     "fields": [
+      {
+        "name": "siteId",
+        "type": "string",
+        "label": "站点标识",
+        "required": true,
+        "default": "frameisle",
+        "description": "稳定的独立订单归属标识，1-64 位小写字母、数字或连字符；不得复用旧站 seedance-cheap。已有历史订单后不得更改。"
+      },
       {
         "name": "publicBaseUrl",
         "type": "url",
@@ -83,7 +93,8 @@ RPC 的 `query_order`、`close_order` 请求增加可选 `CheckoutValue`，由�
         "icon": "assets/icon.svg",
         "checkoutMode": "redirect",
         "identityFields": [
-          "secretKey"
+          "secretKey",
+          "siteId"
         ],
         "expiryPolicy": {
           "defaultMinutes": 60,

@@ -32,10 +32,13 @@ func NewStripeProvider(client *http.Client) *StripeProvider {
 }
 
 func (p *StripeProvider) Descriptor() Descriptor {
-	return Descriptor{ID: "stripe", PluginID: "official-payment-stripe", PluginVersion: "1.0.0", Name: "Stripe", CheckoutMode: "redirect", IdentityFields: []string{"secretKey"}, NotificationSuccess: NotificationResponse{Status: 200, ContentType: "text/plain", Body: "ok"}, NotificationFailure: NotificationResponse{Status: 400, ContentType: "text/plain", Body: "invalid"}}
+	return Descriptor{ID: "stripe", PluginID: "official-payment-stripe", PluginVersion: "1.1.0", Name: "Stripe", CheckoutMode: "redirect", IdentityFields: []string{"secretKey", "siteId"}, NotificationSuccess: NotificationResponse{Status: 200, ContentType: "text/plain", Body: "ok"}, NotificationFailure: NotificationResponse{Status: 400, ContentType: "text/plain", Body: "invalid"}}
 }
 
 func (p *StripeProvider) ValidateConfig(c Config) error {
+	if !stripeSiteID.MatchString(c["siteId"]) {
+		return errors.New("Stripe 需要稳定的站点标识（小写字母、数字和连字符，1-64 位）")
+	}
 	if !(strings.HasPrefix(c["secretKey"], "sk_test_") || strings.HasPrefix(c["secretKey"], "sk_live_")) || !strings.HasPrefix(c["webhookSecret"], "whsec_") {
 		return errors.New("Stripe 需要 Secret Key 和 Webhook Signing Secret")
 	}
@@ -46,20 +49,22 @@ func (p *StripeProvider) ValidateConfig(c Config) error {
 }
 
 type stripeSession struct {
-	ID            string `json:"id"`
-	Object        string `json:"object"`
-	URL           string `json:"url"`
-	Mode          string `json:"mode"`
-	Order         string `json:"client_reference_id"`
-	Amount        int64  `json:"amount_total"`
-	Currency      string `json:"currency"`
-	Status        string `json:"status"`
-	PaymentStatus string `json:"payment_status"`
-	Expires       int64  `json:"expires_at"`
-	Live          bool   `json:"livemode"`
+	ID            string            `json:"id"`
+	Object        string            `json:"object"`
+	URL           string            `json:"url"`
+	Mode          string            `json:"mode"`
+	Order         string            `json:"client_reference_id"`
+	Amount        int64             `json:"amount_total"`
+	Currency      string            `json:"currency"`
+	Status        string            `json:"status"`
+	PaymentStatus string            `json:"payment_status"`
+	Expires       int64             `json:"expires_at"`
+	Live          bool              `json:"livemode"`
+	Metadata      map[string]string `json:"metadata"`
 }
 
 var stripeSessionID = regexp.MustCompile(`^cs_(test_|live_)?[A-Za-z0-9]+$`)
+var stripeSiteID = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
 
 // Checkout URLs are retained in the host order. Only the validated
 // session identifier is used to construct API requests, never the supplied host.
@@ -128,8 +133,9 @@ func (p *StripeProvider) CreateOrder(ctx context.Context, c Config, r CreateRequ
 		return Checkout{}, errors.New("Stripe 收银有效期须为 30 分钟至 24 小时")
 	}
 	v := url.Values{"mode": {"payment"}, "payment_method_types[0]": {"card"}, "client_reference_id": {r.MerchantOrderNo}, "metadata[yingce_order]": {r.MerchantOrderNo}, "success_url": {r.ReturnURL}, "cancel_url": {r.ReturnURL}, "expires_at": {strconv.FormatInt(r.ExpiresAt.Unix(), 10)}, "line_items[0][quantity]": {"1"}, "line_items[0][price_data][currency]": {strings.ToLower(r.Currency)}, "line_items[0][price_data][unit_amount]": {strconv.FormatInt(r.AmountFen, 10)}, "line_items[0][price_data][product_data][name]": {r.Description}}
+	v.Set("metadata[site]", c["siteId"])
 	var s stripeSession
-	if e = p.api(ctx, c, "POST", "/checkout/sessions", v, "yingce-create-"+r.MerchantOrderNo, &s); e != nil {
+	if e = p.api(ctx, c, "POST", "/checkout/sessions", v, "yingce-create-"+c["siteId"]+"-"+r.MerchantOrderNo, &s); e != nil {
 		return Checkout{}, e
 	}
 	id, e := stripeCheckoutID(s.URL)
@@ -146,6 +152,9 @@ func (p *StripeProvider) CreateOrder(ctx context.Context, c Config, r CreateRequ
 }
 
 func (p *StripeProvider) sessionResult(c Config, s stripeSession, order string) (Result, error) {
+	if s.Metadata["site"] != c["siteId"] || s.Metadata["yingce_order"] != order {
+		return Result{}, errors.New("Stripe Session 站点或订单归属不匹配")
+	}
 	if !stripeSessionID.MatchString(s.ID) || s.Object != "checkout.session" || s.Mode != "payment" || s.Order == "" || s.Order != order || s.Amount <= 0 || !strings.EqualFold(s.Currency, c["settlementCurrency"]) || s.Live != strings.HasPrefix(c["secretKey"], "sk_live_") {
 		return Result{}, errors.New("Stripe Session 身份、金额或模式不匹配")
 	}
@@ -249,6 +258,15 @@ func (p *StripeProvider) VerifyNotification(ctx context.Context, c Config, heade
 	}
 	if event.ID == "" || event.Live != strings.HasPrefix(c["secretKey"], "sk_live_") || (event.Type != "checkout.session.completed" && event.Type != "checkout.session.async_payment_succeeded" && event.Type != "checkout.session.expired") {
 		return Notification{}, errors.New("Stripe 事件类型或模式不匹配")
+	}
+	// A missing/malformed site is not evidence of foreign ownership. Never hide
+	// malformed own events or authenticate against another endpoint's secret.
+	site := event.Data.Object.Metadata["site"]
+	if !stripeSiteID.MatchString(site) || event.Data.Object.Object != "checkout.session" || !stripeSessionID.MatchString(event.Data.Object.ID) || event.Data.Object.Live != event.Live {
+		return Notification{}, errors.New("Stripe 事件缺少有效的站点或 Session 身份")
+	}
+	if site != c["siteId"] {
+		return Notification{EventID: event.ID, Ignored: true}, nil
 	}
 	result, e := p.sessionResult(c, event.Data.Object, event.Data.Object.Order)
 	if e != nil {
