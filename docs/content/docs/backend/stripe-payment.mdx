@@ -18,6 +18,34 @@ description: Stripe Checkout 安装、支付渠道配置和测试验收
 
 ## 验证与部署
 
+### 独立 webhook 配置准备记录
+
+已通过用户登录的 Stripe Dashboard 查看 AI Creator 账户的接收端列表，旧站 `https://ai-creator.xprismai.com/api/stripe/webhook` 显示「使用中」、3 个事件，未编辑或禁用。未打开 API Key 或签名密钥详情，也未读取事件正文、发测试通知或创建支付。
+
+新建向导中的可确定项已填为以下草稿，**未提交创建，不代表服务器端已保存**；浏览器刷新或关闭可能丢失草稿：
+
+| Stripe 字段 | 确定值 |
+| --- | --- |
+| 接收端名称 | `FrameIsle Checkout` |
+| 范围 | 您的账户；不选 Connect 子账户 |
+| 有效载荷 | 快照（Snapshot）；不选 Thin，当前插件直接解析事件内完整 Session |
+| API 版本 | `2025-02-24.acacia`，与当前插件固定请求版本一致；已确认控制台可选，不使用向导默认的 `2026-02-25.clover` |
+| 接收端类型 | Webhook 端点 |
+| 事件 | `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.expired`；不选全部事件 |
+| 描述 | FrameIsle checkout notifications. Independent endpoint; metadata.site=frameisle. Keep the existing AI Creator endpoint unchanged. |
+| URL | 待正式新站生成 `https://frameisle.xprismai.com/api/payments/notify/stripe/<配置ID>`；不能使用本机 ID、占位符或旧站路径 |
+
+描述中的 site 只是备注，不是 Stripe 过滤条件；两站事件仍由各自应用验签后判定归属。当前页面处于旧站使用的账户上下文，尚未创建新接收端；测试环境与正式环境必须分别准备端点和对应凭据，不能拿正式端点做沙盒投递。
+
+新站后台已确定：`siteId=frameisle`、`publicBaseUrl=https://frameisle.xprismai.com`、结算 USD、未支付关闭 60 分钟，准备阶段支付渠道保持关闭。暂不部署的情况下，不修改本机后台冒充正式配置。
+
+剩余步骤及分工：
+
+1. 获得部署授权后，在正式新站保存关闭状态的 Stripe 配置草稿，产生持久配置 ID 和完整通知 URL；此步骤依赖正式部署，不要求用户现在提供 ID。
+2. 用户/配置负责人在安全界面写入同环境 Stripe Secret Key，不在聊天或 Git 传递。创建独立端点后，由用户保管并安全填写该端点 signing secret；助手不读取真实值。
+3. 保存凭据或启用都会生成新的配置 ID，最后更新同一 Stripe 端点到最终 URL，并保留历史订单所需配置。新端点开始接收事件前先保证路由可达，旧站端点始终保留。
+4. 另行安排隔离测试模式通知与钱包闭环验收，再决定开放充值；本轮未创建端点、未发送测试或付费请求。Google 登录及双站迁移入口未操作，继续关闭。
+
 FrameIsle 替代 ai-creator，按同一业务共用 Stripe 商户账户推进，允许两站同时运行。旧站保留 `metadata.site=seedance-cheap` 和 `/api/stripe/webhook`；新站使用 `metadata.site=frameisle` 和独立的配置版本通知 URL。两个端点分别配置各自的 signing secret；不能覆盖旧站端点或复用其签名密钥。独立端点仍可能收到他站事件，不能依赖 Stripe 按网站自动分发。
 
 插件 1.1.0 创建 Session 时写入站点、订单 metadata 和 client reference，创建幂等键包含站点；创建结果、查单、关单及本站通知均校验归属。仅当原文验签、环境、事件类型和 Session 身份均通过，且合法 site 明确属于另一站时，返回 `ignored=true`，宿主回复 200，不创建通知、账单或钱包流水。缺失 site、错误签名、本站未知订单和错误配置端点均拒绝；本站金额冲突沿用持久通知重试机制，不增加余额。本站重复成功通知只入账一次。
