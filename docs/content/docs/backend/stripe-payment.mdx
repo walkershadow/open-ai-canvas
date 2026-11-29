@@ -10,7 +10,7 @@ description: Stripe Checkout 安装、支付渠道配置和测试验收
 ## 配置
 
 1. 填写独立且稳定的 `siteId`（FrameIsle 使用 `frameisle`）、服务器公网 HTTPS 地址、Stripe Secret Key（`sk_test_` 测试或 `sk_live_` 正式）、Webhook Signing Secret（`whsec_`），选择 USD 或 CNY 结算。已有历史订单后不能更改渠道身份（Secret Key、siteId）。
-2. 将后台显示的完整回调地址 `/api/payments/notify/stripe/<配置ID>` 登记到 Stripe Dashboard；配置版本变化后核对回调地址。订阅 `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.expired`。
+2. 将后台显示的完整回调地址 `/api/payments/notify/stripe/<配置ID>` 登记到 Stripe Dashboard；每次保存（包括启用）都会生成新配置 ID，须在最后一次保存后更新并核对端点 URL。首次可关闭渠道保存草稿、取得 URL 并创建端点，再安全填入对应 signing secret，最后将同一端点更新到最终 URL，完成验收才开放充值。保留历史订单所需的旧配置/端点。订阅 `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.expired`。
 3. 默认未支付关闭时间 60 分钟，允许 31 分钟至 24 小时。启用前确认充值商品与结算货币；跨币种按系统中已有的 USD/CNY 汇率处理。插件不自行引入额外汇率。
 4. 用户充值时跳转 Stripe 托管页面。成功跳回只是展示，必须由签名回调或服务端查单确认 `complete` 且 `paid` 后才增加积分。
 
