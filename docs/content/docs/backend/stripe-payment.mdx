@@ -32,6 +32,43 @@ Stripe 插件 1.2.0 与宿主一起升级后，推荐固定 `https://frameisle.x
 
 本轮只完成本地实现和合成数据验证，不修改线上 Nginx、Stripe 端点或密钥。以下按版本 URL 的线上验收记录仍是部署现状，不能把固定入口视为已上线。
 
+### 固定回调本地强化验收
+
+本轮使用专属 PostgreSQL 17 容器、每轮随机 `stripe_process_*` schema、两个独立 Go 测试子进程、真实 Gin/Service/GORM 和 Stripe 1.2.0 RPC。仅合成管理员、订单、余额及签名密钥，不连接真实 Stripe；新充值、注册、Google 登录与余额迁移保持关闭。
+
+| 验收项 | 实际结果 |
+| --- | --- |
+| 两进程同时初始化、同修订轮换 | 每组恰好一个成功写入，脱敏审计各一条；未丢失更新 |
+| 24 次相同事件 + 24 个不同事件同时通知同一订单 | 新旧 URL、当前/过渡密钥混合投递；25 条去重通知、1 条积分收入、余额 1000000 微积分 |
+| 撤销、到期与重启 | 两进程均拒绝已撤销旧密钥；持久 UTC 到期后均拒绝过期密钥；两服务重启后当前密钥有效、旧密钥仍无效，不重复入账 |
+| Docker linux/amd64 与 linux/arm64 | 实际执行对应 canonical Stripe 插件二进制；每架构 10 项 RPC 通过，容器 `--network none --read-only`。amd64 在 ARM 宿主上由 Docker 模拟运行 |
+| 真实 Chrome 管理后台 | 实际登录合成管理员；复制 URL、导入、1 小时过渡轮换、撤销、非法输入拒绝、保存渠道 v2 后 URL 不变、刷新持久化及明暗主题均通过 |
+| 浏览器操作后的数据库 | 接收修订 3、过渡密钥已清除、渠道版本 2 且全部关闭；26 条通知均处理完成，仍只有原来的 1 条合成收入；迁移单及启用每日策略均 0 |
+
+浏览器发现 PostgreSQL 时间响应可带 `+08:00`，原界面直接展示却标注 UTC；已改用 ISO UTC 显示，补充偏移时间组件回归并现场复验。到期判断始终比较绝对时间，未改账务或到期语义。UI 用真实应用路由和合成账号，未使用静态仿制页面；Vite 使用空 envDir，未加载真实 `.env`。
+
+最终自动并发/到期/重启回归 21.43 秒（Go 包 23.555 秒）；含人工浏览器停留的一轮为 395.02 秒。前端专项四项组件交互、typecheck、lint 通过。两个随机 schema 均已自动删除，专属 PostgreSQL 容器及匿名卷、测试 HTTP 进程和本轮 Vite 已清理。日志与截图保存在 Git 忽略的 `.local/cache/stripe-*`，不提交测试数据、账号会话或密钥。
+
+复跑入口：仅向 `CANVAS_TEST_STRIPE_POSTGRES_DSN` 提供本机专属测试库 URL（主机必须是字面量 `127.0.0.1`，库名包含 `test`），执行：
+
+```sh
+cd backend
+go test ./internal/handler -run '^TestStripeWebhookPostgresMultiProcess$' -count=1 -v -timeout=5m
+```
+
+如需真实浏览器，设置 `CANVAS_TEST_STRIPE_BROWSER_HOLD_FILE` 为本地临时完成标记路径，并将 timeout 调整为 40m；测试在并发阶段完成后输出同路径 `.json`（只含合成登录信息、后端地址和 schema），保留环境最多 30 分钟。使用真实 Vite 页面、回环监听和空 envDir，把 `VITE_API_PROXY_TARGET` 指向其中 `backendURL`。浏览器结束后创建完成标记；测试检查钱包未变化后自动清理 schema/子进程。不要将此装置指向现有部署库。
+
+Docker 从仓库根目录执行，两个架构分别运行；容器验收覆盖 canonical 插件实际运行，不等同整套 Release 镜像、Host Updater 或生产网关验收：
+
+```sh
+docker buildx build --platform linux/amd64 -f scripts/stripe-webhook-acceptance.Dockerfile -t frameisle-stripe-acceptance:amd64 --load .
+docker run --rm --network none --read-only --platform linux/amd64 frameisle-stripe-acceptance:amd64
+docker buildx build --platform linux/arm64 -f scripts/stripe-webhook-acceptance.Dockerfile -t frameisle-stripe-acceptance:arm64 --load .
+docker run --rm --network none --read-only --platform linux/arm64 frameisle-stripe-acceptance:arm64
+```
+
+尚未执行真实 Stripe 服务端投递、付款、生产路由切换或新 Release 发布。本轮没有推送、部署或修改线上开关，旧站端点不动。
+
 ### 当前独立 webhook 接线验收
 
 用户已创建并停用 `FrameIsle Checkout` 端点；本次控制台只读确认「已禁用」，旧站端点仍「使用中」，未改动。新站管理 API 仅回读配置 ID、版本、开关和密钥 configured 标志：版本 2，`configId=93e32be899fe8e96c54f20362adf4b3d`，两项密钥均已配置，渠道 `configEnabled=false`、`enabled=false`。没有读取真实密钥。

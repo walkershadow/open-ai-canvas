@@ -11,6 +11,8 @@ description: 从产品功能快速定位主要代码入口
 
 后台 `web/src/pages/admin/payments/stripe-webhook-settings.tsx` 负责固定地址复制、初始化/轮换/撤销，API 仍使用统一 `http`。`app/payment_webhook_test.go` 覆盖旧单跨版本、密钥轮换与并发重放，`handler/payment_stripe_webhook_test.go` 经真实 RPC 验证固定/旧路由；前端 happy-dom 装置验证真实组件交互。
 
+`handler/stripe_webhook_process_test.go` 显式启用本机 PostgreSQL 随机 schema 和两独立服务进程，覆盖配置 CAS、同事件/不同事件同单竞争、密钥到期/撤销与重启；可保留真实后台供浏览器验收。`scripts/stripe-webhook-acceptance.Dockerfile` 与 `stripe-webhook-rpc-smoke.mjs` 在两个 Linux 架构断网容器内运行 canonical Stripe 插件的合成签名 RPC。
+
 ## 双站余额迁移
 
 `handler/balance_migration_twosite_test.go` 是显式环境变量启用的真实双站 HTTP 专项：真实 Gin/Service/GORM、随机 PostgreSQL schema、Redis 与 Workbench 测试 host，TLS 故障代理只延迟/丢弃回复；不模拟迁移签名或业务结果。源站 harness 由海外版会话维护，new-api 使用测试替身；运行命令与边界见[双站余额迁移](./balance-migration#隔离双站-http-专项入口)。
