@@ -1,9 +1,12 @@
-import { afterAll, beforeEach, expect, test } from "bun:test";
+import { afterAll, beforeEach, expect, setDefaultTimeout, test } from "bun:test";
 import { Window } from "happy-dom";
 import type { FormInstance } from "antd";
 import type { ChannelModelFormValues } from "../../src/pages/admin/components/channel-model-editor-form";
 import type { ModelProtocolDefinition } from "../../src/lib/model-protocols";
 import type { ChannelModel } from "../../src/services/api/wallet";
+
+// These integration cases mount several real AntD forms and dialogs per test.
+setDefaultTimeout(30000);
 
 const dom = new Window({ url: "http://localhost/" });
 const originals = new Map<string, PropertyDescriptor | undefined>();
