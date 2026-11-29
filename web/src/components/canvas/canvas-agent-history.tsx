@@ -163,8 +163,8 @@ export function AgentHistory({
                                             </span>
                                         </button>
                                         <Popconfirm
-                                            title={cloud ? "删除这段云端对话？" : "删除这段本机对话？"}
-                                            description={cloud ? "Agent 历史会从账号中删除，任务、画布和素材不会删除。" : "对话和排队消息都会从本机移除。"}
+                                            title={cloud ? translateStudio("studio.deleteCloudConversationConfirm") : translateStudio("studioCopy.sd16e439c1c02")}
+                                            description={cloud ? translateStudio("studio.deleteCloudConversationHelp") : translateStudio("studioCopy.sd3265f773393")}
                                             okText={translateStudio("studioCopy.s2f9daa828907")}
                                             cancelText={translateStudio("studioCopy.s2cd0f3be8738")}
                                             okButtonProps={{ danger: true }}
@@ -179,7 +179,7 @@ export function AgentHistory({
                                                 className="canvas-agent-history-delete"
                                                 icon={deletingId === item.id ? <LoaderCircle className="size-3.5 motion-safe:animate-spin" /> : <Trash2 className="size-3.5" />}
                                                 aria-label={translateStudio("studioCopy.sb9af98595295", { p0: item.title })}
-                                                title={disabledReason || (cloud ? "删除云端对话" : "删除本机对话")}
+                                                title={disabledReason || (cloud ? translateStudio("studio.deleteCloudConversation") : translateStudio("studioCopy.s7cf1952ccdb2"))}
                                             />
                                         </Popconfirm>
                                     </li>

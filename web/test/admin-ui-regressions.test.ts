@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { moduleGroupSource } from "./helpers/module-group-source";
+import { studioCopy } from "../src/i18n/studio-copy";
 
 function compactSource(source: string) {
     return source.replace(/\s+/g, " ").trim();
@@ -43,8 +44,10 @@ test("plugin upload owns native drops and price availability text remains readab
     expect(pluginSource).toContain("event.preventDefault()");
     expect(pluginSource).toContain("onDragOver={(event)");
     expect(pluginSource).toContain("onDrop={handlePluginDrop}");
-    expect(pluginSource).toContain("点击选择插件文件，也可拖拽到此处");
-    expect(pluginSource).toContain("释放文件以上传插件");
+    expect(pluginSource).toContain('translateStudio("studioCopy.s12210f805fb7")');
+    expect(pluginSource).toContain('translateStudio("studioCopy.sf777757ed485")');
+    expect(studioCopy["zh-CN"].s12210f805fb7).toBe("点击选择插件文件，也可拖拽到此处");
+    expect(studioCopy["zh-CN"].sf777757ed485).toBe("释放文件以上传插件");
     expect(pluginSource).toContain("isDraggingPlugin");
     expect(compactSource(adminCss)).toContain(".admin-price-tier-controls { margin-left: auto;");
     expect(toggleCss).toContain("overflow-wrap: anywhere;");

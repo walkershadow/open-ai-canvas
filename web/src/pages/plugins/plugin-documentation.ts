@@ -11,7 +11,7 @@ const permissionLabels: Record<string, string> = {
     "generation.run": translateStudio("studioCopy.s55fcc332aed6"),
     "ai.text": translateStudio("studioCopy.sfb57673f5829"),
     "external.open": translateStudio("studioCopy.sf5740423f2e9"),
-    "media.read": "读取输入媒体",
+    "media.read": translateStudio("studioCopy.s129b7df70fe5"),
 };
 
 export function pluginPermissionLabel(permission: string) {

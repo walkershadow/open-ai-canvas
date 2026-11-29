@@ -1,6 +1,14 @@
 /** New studio copy is available in Chinese and English; other locales use English. */
 export const studioMessages = {
     "en-US": {
+        deleteCloudConversation: "Delete cloud conversation",
+        deleteCloudConversationConfirm: "Delete this cloud conversation?",
+        deleteCloudConversationHelp: "Agent history will be removed from your account. Tasks, canvases and assets will be kept.",
+        workspaceRestoreFailed: "Workspace initialization failed",
+        totalReferenceAudioSeconds: "Total reference audio duration (seconds, 0 for unlimited)",
+        totalReferenceVideoSeconds: "Total reference video duration (seconds, 0 for unlimited)",
+        imagePool: "Images only",
+        videoPool: "Videos only",
         teamSpace: "Team space",
         noWorkbenchModel: "No {{kind}} model available",
         workbenchHeading: "{{kind}} generation",
@@ -118,6 +126,14 @@ export const studioMessages = {
         saveCanvasHelp: "Keep your favorite shots and images in the asset library.",
     },
     "zh-CN": {
+        deleteCloudConversation: "删除云端对话",
+        deleteCloudConversationConfirm: "删除这段云端对话？",
+        deleteCloudConversationHelp: "Agent 历史会从账号中删除，任务、画布和素材不会删除。",
+        workspaceRestoreFailed: "工作区初始化失败",
+        totalReferenceAudioSeconds: "参考音频总时长上限（秒，0 为不限）",
+        totalReferenceVideoSeconds: "参考视频总时长上限（秒，0 为不限）",
+        imagePool: "仅图片",
+        videoPool: "仅视频",
         teamSpace: "团队空间",
         noWorkbenchModel: "暂无可用的{{kind}}模型",
         workbenchHeading: "{{kind}}生成",

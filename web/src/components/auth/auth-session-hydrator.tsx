@@ -91,7 +91,7 @@ export function AuthSessionHydrator({ children }: { children: ReactNode }) {
     if (recoveryFailed) {
         const retryRestore = () => setRetry((value) => value + 1);
         if (recoveryFailed instanceof PageResourceError) return <PageResourceErrorState error={recoveryFailed} onRetry={retryRestore} />;
-        return <WorkspaceErrorState title={recoveryFailed === "session" ? translate("studio.sessionRestoreFailed") : "工作区初始化失败"} description={translate("studio.sessionRestoreHelp")} onRetry={retryRestore} />;
+        return <WorkspaceErrorState title={recoveryFailed === "session" ? translate("studio.sessionRestoreFailed") : translate("studio.workspaceRestoreFailed")} description={translate("studio.sessionRestoreHelp")} onRetry={retryRestore} />;
     }
     return hydrated ? children : <FullScreenLoader />;
 }

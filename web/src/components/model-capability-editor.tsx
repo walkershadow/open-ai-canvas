@@ -181,10 +181,10 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                     >
                         {supportsAudioInput || profile.references.maxAudios > 0 ? (
                             <>
-                                <NumberField label="参考音频最多段数" value={profile.references.maxAudios} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudios: value || 0 })} />
-                                <NumberField label="单个音频上限 MB" value={bytesToMB(profile.references.maxAudioBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudioBytes: mbToBytes(value) })} />
+                                <NumberField label={translateStudio("studioCopy.s05282a7dd2af")} value={profile.references.maxAudios} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudios: value || 0 })} />
+                                <NumberField label={translateStudio("studioCopy.s7e6421d49753")} value={bytesToMB(profile.references.maxAudioBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudioBytes: mbToBytes(value) })} />
                                 <NumberField
-                                    label="参考音频总时长上限（秒，0 为不限）"
+                                    label={translateStudio("studio.totalReferenceAudioSeconds")}
                                     value={profile.references.maxTotalAudioDurationSeconds ?? 0}
                                     min={0}
                                     disabled={disabled}
@@ -193,11 +193,11 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                             </>
                         ) : null}
                     </ReferenceCard>
-                    <ReferenceCard title="视频引用" description="视频数量、大小与时长限制">
-                        <NumberField label="参考视频最多段数" value={profile.references.maxVideos} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideos: value || 0 })} />
-                        <NumberField label="单个视频上限 MB" value={bytesToMB(profile.references.maxVideoBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideoBytes: mbToBytes(value) })} />
+                    <ReferenceCard title={translateStudio("studioCopy.sf41a0fc8cb79")} description={translateStudio("studioCopy.se35f0be081db")}>
+                        <NumberField label={translateStudio("studioCopy.sdbe5dfd81aa1")} value={profile.references.maxVideos} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideos: value || 0 })} />
+                        <NumberField label={translateStudio("studioCopy.s9d43d70bd28d")} value={bytesToMB(profile.references.maxVideoBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideoBytes: mbToBytes(value) })} />
                         <NumberField
-                            label="参考视频总时长上限（秒，0 为不限）"
+                            label={translateStudio("studio.totalReferenceVideoSeconds")}
                             value={profile.references.maxTotalVideoDurationSeconds ?? 0}
                             min={0}
                             disabled={disabled}
@@ -334,10 +334,10 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
                 {section === "all" ? (
                     <CapabilityBlock title={translateStudio("studioCopy.sf41a0fc8cb79")}>
                         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                            <NumberField label="参考视频最多段数" value={profile.references.maxVideos} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideos: value || 0 })} />
-                            <NumberField label="单个视频上限 MB" value={bytesToMB(profile.references.maxVideoBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideoBytes: mbToBytes(value) })} />
+                            <NumberField label={translateStudio("studioCopy.sdbe5dfd81aa1")} value={profile.references.maxVideos} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideos: value || 0 })} />
+                            <NumberField label={translateStudio("studioCopy.s9d43d70bd28d")} value={bytesToMB(profile.references.maxVideoBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxVideoBytes: mbToBytes(value) })} />
                             <NumberField
-                                label="参考视频总时长上限（秒，0 为不限）"
+                                label={translateStudio("studio.totalReferenceVideoSeconds")}
                                 value={profile.references.maxTotalVideoDurationSeconds ?? 0}
                                 min={0}
                                 disabled={disabled}
@@ -376,10 +376,10 @@ export function ModelCapabilityEditor({ value, onChange, protocol, definition, c
 
                     <CapabilityGroup title={translateStudio("studioCopy.s296c632ec857")} description={translateStudio("studioCopy.sb449046d5f4f")}>
                         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                            <NumberField label="参考音频最多段数" value={profile.references.maxAudios} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudios: value || 0 })} />
-                            <NumberField label="单个音频上限 MB" value={bytesToMB(profile.references.maxAudioBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudioBytes: mbToBytes(value) })} />
+                            <NumberField label={translateStudio("studioCopy.s05282a7dd2af")} value={profile.references.maxAudios} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudios: value || 0 })} />
+                            <NumberField label={translateStudio("studioCopy.s7e6421d49753")} value={bytesToMB(profile.references.maxAudioBytes)} min={0} disabled={disabled} onChange={(value) => updateReferences({ maxAudioBytes: mbToBytes(value) })} />
                             <NumberField
-                                label="参考音频总时长上限（秒，0 为不限）"
+                                label={translateStudio("studio.totalReferenceAudioSeconds")}
                                 value={profile.references.maxTotalAudioDurationSeconds ?? 0}
                                 min={0}
                                 disabled={disabled}

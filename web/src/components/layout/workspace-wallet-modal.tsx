@@ -282,7 +282,7 @@ export function WorkspaceWalletModal({
                                     <small>{t("account.wallet.reserved", { amount: wallet ? formatMicrocreditsExact(wallet.balance.ordinary.reserved) : "--" })}</small>
                                     {account && ((account.imageAvailableMicrocredits || 0) > 0 || (account.videoAvailableMicrocredits || 0) > 0) ? (
                                         <small>
-                                            仅图片 {formatMicrocreditsExact(String(account.imageAvailableMicrocredits || 0))} · 仅视频 {formatMicrocreditsExact(String(account.videoAvailableMicrocredits || 0))}
+                                            {t("studio.imagePool")} {formatMicrocreditsExact(String(account.imageAvailableMicrocredits || 0))} · {t("studio.videoPool")} {formatMicrocreditsExact(String(account.videoAvailableMicrocredits || 0))}
                                         </small>
                                     ) : null}
                                 </div>
