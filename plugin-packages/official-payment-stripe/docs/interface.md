@@ -5,7 +5,7 @@
 - 关闭：先查单，已支付保留支付结果；未支付的 open Session 调用 `POST /v1/checkout/sessions/:id/expire`。complete 但尚未付款不视为关闭。接口异常后查单确认，不假定关单成功。
 - 通知：签名原文是 `timestamp.rawBody`，HMAC-SHA256，支持多个 v1 签名轮换。校验测试/正式环境、Session ID、商户订单号、金额与货币。`status=complete` 且 `payment_status=paid` 才算支付成功。
 - 归属：创建响应/查询/关单及本站通知要求 `metadata.site=siteId`，且 `metadata.yingce_order=client_reference_id=本地订单号`。通知在本站 webhook secret 验签、环境与支持的事件类型校验后，明确属于另一有效 site 的 Session 返回 `{eventId, ignored:true}`；不带付款证据。缺失/非法 site、错签名、未知本站订单不忽略。
-- 独立端点：使用宿主给出的 `/api/payments/notify/stripe/:configId`，每个端点使用其对应 signing secret。同一 Stripe 商户不会按网站自动隔离事件，旧站 `seedance-cheap` 不改，新站 `frameisle` 不与旧站复用端点。订单固定配置版本，错配置 URL 即便签名有效也不能给本站订单入账。
+- 独立端点：固定 `/api/payments/notify/stripe`。宿主以独立接收配置的 `siteId`、`webhookSecret`、`webhookMode=test|live` 调用验签；此调用不需要 API Secret Key，不访问 Stripe。验证通过后再按订单固定版本复核正文，并使用实际验签的签名密钥替代订单里的旧签名密钥。旧站端点不变；旧版本 URL 过渡路由不能跨订单版本，也不能绕过密钥撤销。
 - 结算：宿主继续验证订单金额、货币、配置版本及流水唯一性，处理重复事件和积分入账。默认有效期 60 分钟，支持 31 分钟至 24 小时。仅创建同一个 Session，过期后应新建宿主订单。
 - 不支持订阅、自动退款、Stripe Connect、折扣、自动税费或交易账单下载。账单下载返回明确的不支持错误；人工在 Stripe Dashboard 对账，不将空账单当作成功。
 
@@ -21,7 +21,7 @@ RPC 的 `query_order`、`close_order` 请求增加可选 `CheckoutValue`，由�
   "apiVersion": "yingce.plugin/v1",
   "id": "official-payment-stripe",
   "name": "Stripe Checkout",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Stripe",
   "description": "Stripe 托管银行卡收银台，支持签名通知、查单和过期关单。",
   "enabled": true,

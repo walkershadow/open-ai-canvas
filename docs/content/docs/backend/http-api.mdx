@@ -5,6 +5,15 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## Stripe 固定回调与接收配置
+
+- POST `/api/payments/notify/stripe`：无需登录 Cookie，必须原文签名；正文最多 1 MiB。先验证签名、五分钟时间窗口、站点与环境，再定位订单、复核历史配置及保存的 Checkout Session；复用通知收件箱和幂等入账。成功/合法他站忽略返回 `200 ok`，拒绝返回 `400 invalid`。未初始化固定入口拒绝；关闭新充值不阻断历史通知。
+- POST/GET `/api/payments/notify/stripe/:configId`：保留过渡；初始化接收配置后使用同一当前/过渡签名密钥，本站订单仍需匹配路径版本。其他支付渠道行为不变。
+- PUT `/api/admin/payments/stripe/webhook`：service 强制管理员；JSON 为 `revision`（当前修订号，首次 0）、`action`、可选 `secret` 和 `overlapHours`。`initialize` 从现有渠道配置导入签名密钥（或接受新输入）；`rotate` 要求新密钥和 0-72 小时过渡；`revoke_previous` 立即清除过渡密钥。活动过渡期间不能再轮换，须先撤销；过期按 UTC 时刻校验，不依赖清理 worker。该接口不调用 Stripe，控制台轮换须另行协调。
+- GET `/api/admin/payments/providers` 的 Stripe 项新增 `webhook={url,revision,configured,keyId,previousExpiresAt}`。响应仅包含状态，不返回密钥。首次无渠道配置时先保存关闭配置再初始化；初始化后普通渠道保存不能修改 signing secret，也不能切换站点、环境或公网地址。
+
+配置写入以修订号防丢失更新，与脱敏管理员审计同事务。保存订单配置仍递增配置版本，固定 URL 不变。撤销不撤回已经验签并持久化的通知；进行中的请求按读取到的密钥快照完成，后续请求使用新状态。应用启用与外部 Stripe webhook 是否停用相互独立。
+
 ## 双站余额迁移（P5 新站侧）
 
 已接入 Cookie 登录的 `/api/wallet/migrations` 查询/发起、`/:id/authorize|resume|cancel`，以及管理员 `/api/admin/users/:id/balance-migrations` GET/PATCH。浏览器不提交可信余额，后端通过签名源站凭证按 USD quota×200 入账。新发起默认关闭，恢复不因关闭新发起而停用；旧站接口尚未实现，不能作为已上线双站能力。完整入参、状态、服务签名和待配置项见 [双站 USD 余额迁移](./balance-migration)。

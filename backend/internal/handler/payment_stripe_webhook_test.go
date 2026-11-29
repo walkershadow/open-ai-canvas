@@ -43,6 +43,16 @@ func TestStripeIndependentWebhookHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := gin.New()
+	if _, err = svc.UpdateStripeWebhook(admin, service.UpdatePaymentWebhookRequest{Action: "initialize"}); err != nil {
+		t.Fatal(err)
+	}
+	updated, err := svc.UpdatePaymentProviderConfig(admin, "stripe", service.UpdatePaymentProviderConfigRequest{Enabled: false, CloseAfterMinutes: 90, Values: config.Values})
+	if err != nil || updated.ConfigID == config.ConfigID || updated.Webhook.URL != config.Webhook.URL || updated.ConfigEnabled {
+		t.Fatalf("saving channel changed endpoint or enabled payments: %v", err)
+	}
+	if _, err = svc.UpdatePaymentProviderConfig(admin, "stripe", service.UpdatePaymentProviderConfigRequest{Enabled: false, CloseAfterMinutes: 60, Values: map[string]string{"webhookSecret": "whsec_wrong_place"}}); err == nil {
+		t.Fatal("channel save changed endpoint secret")
+	}
 	RegisterPaymentRoutes(r.Group("/api"), svc)
 	for _, tc := range []struct {
 		name, site, secret, configID string
@@ -53,6 +63,9 @@ func TestStripeIndependentWebhookHTTP(t *testing.T) {
 		{"own unknown order", "frameisle", "whsec_frameisle_endpoint", config.ConfigID, 400},
 		{"missing site", "", "whsec_frameisle_endpoint", config.ConfigID, 400},
 		{"unknown endpoint", "seedance-cheap", "whsec_frameisle_endpoint", "missing-config", 400},
+		{"fixed foreign valid", "seedance-cheap", "whsec_frameisle_endpoint", "", 200},
+		{"fixed bad signature", "seedance-cheap", "whsec_old_endpoint", "", 400},
+		{"fixed unknown order", "frameisle", "whsec_frameisle_endpoint", "", 400},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			stamp := strconv.FormatInt(time.Now().Unix(), 10)
@@ -60,7 +73,11 @@ func TestStripeIndependentWebhookHTTP(t *testing.T) {
 			mac := hmac.New(sha256.New, []byte(tc.secret))
 			mac.Write(append([]byte(stamp+"."), body...))
 			for range 2 {
-				req := httptest.NewRequest("POST", "/api/payments/notify/stripe/"+tc.configID, bytes.NewReader(body))
+				path := "/api/payments/notify/stripe"
+				if tc.configID != "" {
+					path += "/" + tc.configID
+				}
+				req := httptest.NewRequest("POST", path, bytes.NewReader(body))
 				req.Header.Set("Stripe-Signature", "t="+stamp+",v1="+hex.EncodeToString(mac.Sum(nil)))
 				w := httptest.NewRecorder()
 				r.ServeHTTP(w, req)

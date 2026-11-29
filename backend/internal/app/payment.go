@@ -46,6 +46,7 @@ type PaymentMethodView struct {
 }
 
 type AdminPaymentProviderView struct {
+	Webhook *PaymentWebhookView `json:"webhook,omitempty"`
 	PaymentProviderView
 	ConfigID         string                   `json:"configId,omitempty"`
 	ConfigEnabled    bool                     `json:"configEnabled"`
@@ -296,10 +297,14 @@ func resolvePaymentMethod(methods []PaymentMethodView, requested string) (string
 // paymentCreateRequest 按订单快照组装渠道下单请求；首次下单与重建收银台共用，保证金额、货币和方式不漂移。
 func paymentCreateRequest(order *model.PaymentOrder, description string, values payment.Config, configID string) payment.CreateRequest {
 	baseURL := strings.TrimRight(values["publicBaseUrl"], "/")
+	notifyURL := baseURL + "/api/payments/notify/" + url.PathEscape(order.ProviderID) + "/" + url.PathEscape(configID)
+	if order.ProviderID == "stripe" {
+		notifyURL = baseURL + stripeWebhookPath
+	}
 	return payment.CreateRequest{
 		MerchantOrderNo: order.MerchantOrderNo, Description: description, AmountFen: order.ChargeAmountFen,
 		Currency: order.ChargeCurrency, Method: order.PaymentMethod, ExpiresAt: order.ExpiresAt,
-		NotifyURL: baseURL + "/api/payments/notify/" + url.PathEscape(order.ProviderID) + "/" + url.PathEscape(configID),
+		NotifyURL: notifyURL,
 		ReturnURL: baseURL + "/api/payments/return/" + url.PathEscape(order.ProviderID) + "?orderId=" + url.QueryEscape(order.ID),
 	}
 }
@@ -450,6 +455,18 @@ func (s *Service) ClosePaymentOrder(ctx context.Context, actor *model.User, id s
 }
 
 func (s *Service) AcceptPaymentNotification(ctx context.Context, providerID, configID string, headers http.Header, rawBody []byte) error {
+	if providerID == "stripe" {
+		endpoint, err := s.repo.PaymentWebhook("stripe")
+		if err == nil {
+			return s.acceptStripeWebhook(ctx, configID, headers, rawBody, endpoint)
+		}
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return err
+		}
+		if configID == "" {
+			return BadAuthRequest("Stripe 接收端尚未初始化")
+		}
+	}
 	provider, ok := s.paymentRegistry.Get(providerID)
 	if !ok {
 		return BadAuthRequest("未知支付通知渠道")
@@ -476,6 +493,10 @@ func (s *Service) AcceptPaymentNotification(ctx context.Context, providerID, con
 	if err != nil || order.ProviderConfigID != config.ID {
 		return BadAuthRequest("支付通知订单不存在或配置版本不匹配")
 	}
+	return s.savePaymentNotification(config, order, notification, rawBody, "")
+}
+
+func (s *Service) savePaymentNotification(config *model.PaymentProviderConfig, order *model.PaymentOrder, notification payment.Notification, rawBody []byte, keyID string) error {
 	normalized, err := json.Marshal(notification.Result)
 	if err != nil {
 		return err
@@ -486,7 +507,7 @@ func (s *Service) AcceptPaymentNotification(ctx context.Context, providerID, con
 	}
 	digest := sha256.Sum256(rawBody)
 	inbox := &model.PaymentNotification{
-		ID: newID(), ProviderID: providerID, ProviderEventID: truncateRunes(notification.EventID, 160),
+		ID: newID(), ProviderID: config.ProviderID, ProviderEventID: truncateRunes(notification.EventID, 160), WebhookKeyID: keyID,
 		ProviderConfigID: config.ID, MerchantOrderNo: order.MerchantOrderNo, PaymentOrderID: order.ID,
 		PayloadDigest: hex.EncodeToString(digest[:]), PayloadCipher: payloadCipher, NormalizedJSON: string(normalized),
 		Status: model.PaymentNotificationPending, NextAttemptAt: time.Now(),

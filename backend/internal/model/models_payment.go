@@ -82,7 +82,8 @@ type TopupProduct struct {
 }
 
 // PaymentProviderConfig is immutable and versioned. Payment orders pin one
-// version so key rotation cannot make an older callback unverifiable.
+// version for order evidence and historical query/close operations. Stripe
+// delivery signatures use the independent PaymentWebhook credential instead.
 type PaymentProviderConfig struct {
 	ID                string    `json:"id" gorm:"primaryKey;size:36"`
 	ProviderID        string    `json:"providerId" gorm:"size:80;index;uniqueIndex:idx_payment_provider_version,priority:1"`
@@ -142,6 +143,7 @@ type PaymentOrder struct {
 // PaymentNotification is a durable, verified inbox. NormalizedJSON contains
 // only the provider-neutral evidence required by the asynchronous credit job.
 type PaymentNotification struct {
+	WebhookKeyID     string                    `json:"webhookKeyId,omitempty" gorm:"size:36"`
 	ID               string                    `json:"id" gorm:"primaryKey;size:36"`
 	ProviderID       string                    `json:"providerId" gorm:"size:80;index;uniqueIndex:idx_payment_provider_event,priority:1"`
 	ProviderEventID  string                    `json:"providerEventId" gorm:"size:160;uniqueIndex:idx_payment_provider_event,priority:2"`

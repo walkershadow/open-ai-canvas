@@ -32,7 +32,7 @@ func NewStripeProvider(client *http.Client) *StripeProvider {
 }
 
 func (p *StripeProvider) Descriptor() Descriptor {
-	return Descriptor{ID: "stripe", PluginID: "official-payment-stripe", PluginVersion: "1.1.0", Name: "Stripe", CheckoutMode: "redirect", IdentityFields: []string{"secretKey", "siteId"}, NotificationSuccess: NotificationResponse{Status: 200, ContentType: "text/plain", Body: "ok"}, NotificationFailure: NotificationResponse{Status: 400, ContentType: "text/plain", Body: "invalid"}}
+	return Descriptor{ID: "stripe", PluginID: "official-payment-stripe", PluginVersion: "1.2.0", Name: "Stripe", CheckoutMode: "redirect", IdentityFields: []string{"secretKey", "siteId"}, NotificationSuccess: NotificationResponse{Status: 200, ContentType: "text/plain", Body: "ok"}, NotificationFailure: NotificationResponse{Status: 400, ContentType: "text/plain", Body: "invalid"}}
 }
 
 func (p *StripeProvider) ValidateConfig(c Config) error {
@@ -152,10 +152,14 @@ func (p *StripeProvider) CreateOrder(ctx context.Context, c Config, r CreateRequ
 }
 
 func (p *StripeProvider) sessionResult(c Config, s stripeSession, order string) (Result, error) {
+	live := strings.HasPrefix(c["secretKey"], "sk_live_")
+	if c["webhookMode"] != "" {
+		live = c["webhookMode"] == "live"
+	}
 	if s.Metadata["site"] != c["siteId"] || s.Metadata["yingce_order"] != order {
 		return Result{}, errors.New("Stripe Session 站点或订单归属不匹配")
 	}
-	if !stripeSessionID.MatchString(s.ID) || s.Object != "checkout.session" || s.Mode != "payment" || s.Order == "" || s.Order != order || s.Amount <= 0 || !strings.EqualFold(s.Currency, c["settlementCurrency"]) || s.Live != strings.HasPrefix(c["secretKey"], "sk_live_") {
+	if !stripeSessionID.MatchString(s.ID) || s.Object != "checkout.session" || s.Mode != "payment" || s.Order == "" || s.Order != order || s.Amount <= 0 || !strings.EqualFold(s.Currency, c["settlementCurrency"]) || s.Live != live {
 		return Result{}, errors.New("Stripe Session 身份、金额或模式不匹配")
 	}
 	if s.Status != "open" && s.Status != "complete" && s.Status != "expired" {
@@ -207,8 +211,17 @@ func (p *StripeProvider) CloseOrder(ctx context.Context, c Config, r CloseReques
 }
 
 func (p *StripeProvider) VerifyNotification(ctx context.Context, c Config, headers http.Header, body []byte) (Notification, error) {
-	if e := p.ValidateConfig(c); e != nil {
-		return Notification{}, e
+	mode := c["webhookMode"]
+	if mode == "" {
+		if e := p.ValidateConfig(c); e != nil {
+			return Notification{}, e
+		}
+		mode = "test"
+		if strings.HasPrefix(c["secretKey"], "sk_live_") {
+			mode = "live"
+		}
+	} else if (mode != "test" && mode != "live") || !stripeSiteID.MatchString(c["siteId"]) || !strings.HasPrefix(c["webhookSecret"], "whsec_") {
+		return Notification{}, errors.New("Stripe 接收配置无效")
 	}
 	var timestamp string
 	var signatures []string
@@ -256,7 +269,7 @@ func (p *StripeProvider) VerifyNotification(ctx context.Context, c Config, heade
 	if e = json.Unmarshal(body, &event); e != nil {
 		return Notification{}, errors.New("Stripe 事件格式无效")
 	}
-	if event.ID == "" || event.Live != strings.HasPrefix(c["secretKey"], "sk_live_") || (event.Type != "checkout.session.completed" && event.Type != "checkout.session.async_payment_succeeded" && event.Type != "checkout.session.expired") {
+	if event.ID == "" || event.Live != (mode == "live") || (event.Type != "checkout.session.completed" && event.Type != "checkout.session.async_payment_succeeded" && event.Type != "checkout.session.expired") {
 		return Notification{}, errors.New("Stripe 事件类型或模式不匹配")
 	}
 	// A missing/malformed site is not evidence of foreign ownership. Never hide
@@ -267,6 +280,14 @@ func (p *StripeProvider) VerifyNotification(ctx context.Context, c Config, heade
 	}
 	if site != c["siteId"] {
 		return Notification{EventID: event.ID, Ignored: true}, nil
+	}
+	if c["webhookMode"] != "" {
+		currency := strings.ToUpper(event.Data.Object.Currency)
+		if currency != "USD" && currency != "CNY" {
+			return Notification{}, errors.New("Stripe 币种无效")
+		}
+		// Verification-only config deliberately contains no Stripe API credential.
+		c = Config{"siteId": c["siteId"], "settlementCurrency": currency, "webhookMode": mode}
 	}
 	result, e := p.sessionResult(c, event.Data.Object, event.Data.Object.Order)
 	if e != nil {

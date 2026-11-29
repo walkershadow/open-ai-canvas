@@ -776,15 +776,20 @@ docker compose -f docker-compose.deploy.yml up -d backend web
 
 ## 支付与插件版本
 
+自有迁移账本新增版本 5 `stripe_fixed_webhook`，官方 schema 仍为 115。迁移只建接收配置表及通知验签标识列，不复制密钥、不改订单或支付开关。管理员显式初始化时在服务器内部导入既有加密配置；配置写入及脱敏审计同事务，修订号 CAS 防止并发覆盖。
+
 | 表 | 用途 | 关键边界 |
 | --- | --- | --- |
 | `topup_products` | 保存服务端维护的充值商品、金额，以及积分或存储空间权益 | 客户端只能提交商品 ID；金额和权益由 service 读取，不能由请求覆盖 |
 | `payment_provider_configs` | 保存支付插件某个渠道配置的不可变版本 | `provider_id + version` 唯一；密钥只保存加密密文；`plugin_id` / `plugin_version` 记录配置对应的插件版本 |
+| `payment_webhooks` | 独立接收配置，首期仅 Stripe | `provider_id` 主键；`revision` 乐观锁；固定 site/mode/public_base_url；当前及最多一个旧签名密钥均加密保存，旧密钥必须有 UTC 到期时间；key_id 仅用于审计 |
 | `payment_orders` | 保存充值订单、幂等键、渠道交易号、权益快照、实收金额与货币、汇率快照、支付方式和入账状态 | 创建订单时固定 `plugin_id`、`plugin_version`、配置 ID 与配置版本；回调、查单、关单必须使用同一运行时版本，并以 `charge_amount_fen` / `charge_currency` 校验渠道凭据 |
-| `payment_notifications` | 保存已验签的支付通知收件箱 | 以渠道事件 ID 幂等；只保存用于异步入账的标准化证据，重复通知不会重复发放积分 |
+| `payment_notifications` | 保存已验签的支付通知收件箱 | 以渠道事件 ID 幂等；`provider_config_id` 仍对应订单历史版本，新增 `webhook_key_id` 记录本次实际验签密钥标识；重复通知不会重复发放积分 |
 | `payment_reconciliation_runs` / `payment_reconciliation_items` | 保存渠道账单下载和对账结果 | 账单只能作为发现线索，金额、币种和交易号仍需由插件查单确认；历史订单继续绑定原插件版本 |
 
 支付宝、微信及后续聚合平台都只作为支付插件包提供 `yingce.payment/v1` 适配器，宿主数据库不保存平台专用字段。插件升级不会改写历史订单的 `plugin_version`；存在未完成订单时，原插件版本和配置必须继续可解析通知、查单和关单。
+
+Stripe 固定入口是接收配置与订单配置分离的特例：先用接收配置验签，再用订单历史参数复核。回调使用当前支持该协议的 Stripe 插件；历史查单、关单仍走订单版本运行时。已有版本记录不改写；初始化后旧 URL 也不得再用订单中的旧签名密钥独立验签。
 
 ## 模型渠道与目录
 

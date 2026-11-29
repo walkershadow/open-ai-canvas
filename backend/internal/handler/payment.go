@@ -191,6 +191,13 @@ func RegisterPaymentRoutes(r *gin.RouterGroup, svc *service.Service) {
 	}
 
 	r.POST("/payments/notify/:providerId/:configId", notifyHandler)
+	r.POST("/payments/notify/:providerId", func(c *gin.Context) {
+		if c.Param("providerId") != "stripe" {
+			c.Status(http.StatusNotFound)
+			return
+		}
+		notifyHandler(c)
+	})
 	r.GET("/payments/notify/:providerId/:configId", notifyHandler)
 	r.GET("/payments/return/:providerId", func(c *gin.Context) {
 		orderID := strings.ToLower(strings.TrimSpace(c.Query("orderId")))
@@ -277,6 +284,24 @@ func RegisterPaymentRoutes(r *gin.RouterGroup, svc *service.Service) {
 			return
 		}
 		ok(c, gin.H{"provider": provider})
+	})
+	admin.PUT("/stripe/webhook", func(c *gin.Context) {
+		user, err := currentUser(c, svc)
+		if err != nil {
+			failService(c, err)
+			return
+		}
+		var request service.UpdatePaymentWebhookRequest
+		if err := c.ShouldBindJSON(&request); err != nil {
+			fail(c, http.StatusBadRequest, err)
+			return
+		}
+		view, err := svc.UpdateStripeWebhook(user, request)
+		if err != nil {
+			failService(c, err)
+			return
+		}
+		ok(c, gin.H{"webhook": view})
 	})
 	admin.GET("/products", func(c *gin.Context) {
 		user, err := currentUser(c, svc)

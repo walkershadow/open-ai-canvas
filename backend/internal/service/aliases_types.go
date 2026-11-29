@@ -395,6 +395,7 @@ type (
 	UpdateAssetFolderRequest               = app.UpdateAssetFolderRequest
 	UpdateManager                          = app.UpdateManager
 	UpdatePaymentProviderConfigRequest     = app.UpdatePaymentProviderConfigRequest
+	UpdatePaymentWebhookRequest            = app.UpdatePaymentWebhookRequest
 	UpdateProjectAssetFolderRequest        = app.UpdateProjectAssetFolderRequest
 	UpdateProjectAssetRequest              = app.UpdateProjectAssetRequest
 	UpdateProjectCharacterRequest          = app.UpdateProjectCharacterRequest

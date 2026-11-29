@@ -205,6 +205,12 @@ func (s *Service) AdminPaymentProviders(actor *model.User) ([]AdminPaymentProvid
 			view.ConfigEnabled = config.Enabled
 			view.Version = config.Version
 			view.UpdatedAt = &config.CreatedAt
+			if descriptor.ID == "stripe" {
+				view.Webhook, err = s.stripeWebhookView(values)
+				if err != nil {
+					return nil, err
+				}
+			}
 			for _, field := range manifest.Configuration.Fields {
 				if field.Secret {
 					view.SecretConfigured[field.Name] = strings.TrimSpace(values[field.Name]) != ""
@@ -277,6 +283,20 @@ func (s *Service) UpdatePaymentProviderConfig(actor *model.User, providerID stri
 		}
 		if orderCount > 0 {
 			return nil, BadAuthRequest("该渠道已有历史订单，首期不支持切换商户身份；请保持 " + changedIdentityField + " 不变")
+		}
+	}
+	if providerID == "stripe" {
+		endpoint, endpointErr := s.repo.PaymentWebhook("stripe")
+		if endpointErr != nil && !errors.Is(endpointErr, gorm.ErrRecordNotFound) {
+			return nil, endpointErr
+		}
+		if endpointErr == nil {
+			if strings.TrimRight(values["publicBaseUrl"], "/") != endpoint.PublicBaseURL || values["siteId"] != endpoint.SiteID || strings.HasPrefix(values["secretKey"], "sk_live_") != (endpoint.Mode == "live") {
+				return nil, BadAuthRequest("接收端已初始化，首期不支持更改站点、环境或公网地址")
+			}
+			if strings.TrimSpace(request.Values["webhookSecret"]) != "" {
+				return nil, BadAuthRequest("请在独立 Webhook 配置中轮换签名密钥")
+			}
 		}
 	}
 	if base := values["publicBaseUrl"]; base != "" {
