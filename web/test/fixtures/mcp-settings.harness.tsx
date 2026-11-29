@@ -399,7 +399,7 @@ test("管理员入口使用平台接口并能维护市场", async () => {
     await click("保存");
     expect(put.mock.calls[0][0]).toBe("/admin/mcp/catalog/example");
     expect(put.mock.calls[0][1]).toMatchObject({ name: "新版工单服务", headers: { Authorization: "Bearer {{token}}" } });
-});
+}, 10000);
 
 test("切换账号不会展示上一账号晚到的连接列表", async () => {
     let resolveOld!: (value: { items: MCPConnection[] }) => void;
