@@ -320,10 +320,10 @@ Workbench 只读依据：`src/auth.ts`、`src/lib/session.ts`、`src/app/api/mig
 
 新站域名、服务器、Google 控制台入口已补齐，不再重复询问。专用 Google 验收账号/管理员安排，以及恢复负责人和维护期限按用户要求后置；不索取数据库密码、OAuth secret 或 API Token。
 
-### Stripe 共用账户评估（未配置、未支付）
+### Stripe 同业务双站共用（已实现，未配置、未支付）
 
-技术上可以设计同一商户账户服务新旧站，但当前代码不能仅复制 Stripe Key 就直接共用上线。商业账户选择须区分同一业务换站与独立经营的网站：[Stripe 官方说明](https://support.stripe.com/questions/create-and-manage-multiple-stripe-accounts)要求独立运营的网站/项目使用独立账户，同一主体可以复用主体信息并用同一登录管理多个账户。业务迁移是否沿用旧商户账户应依据实际经营关系及 Stripe 账户适用情况确定，不因 Google 项目独立即推断 Stripe 必须独立。
+已确认 FrameIsle 是 ai-creator 的替代平台，按同一业务沿用 Stripe 商户账户推进，两站可以同时运行。共用收款账户不合并用户、钱包、订单和账单；本轮不调整 Stripe 后台或线上配置。
 
-源码核对发现：旧站固定 `metadata.site=seedance-cheap`，保留旧订单归属；webhook `/api/stripe/webhook` 对其他 site 在查单成功后忽略，对同 site 的未知订单会失败重试。新站 `payment-plugins/stripe.go` 仅设置 `metadata.yingce_order`，尚无站点归属过滤；`app/payment.go` 对非本站订单返回失败，同账户其他站的合法事件可能导致重复投递/告警。独立 webhook URL 不会天然按业务网站隔离事件，参见 [Stripe Webhooks](https://docs.stripe.com/webhooks)。
+旧站固定 `metadata.site=seedance-cheap`，保留旧订单归属及 `/api/stripe/webhook`。新站 Stripe 1.1.0 增加必填 siteId，采用 `frameisle`；创建、查单、关单与本站回调检查站点及订单，创建幂等键按站点隔离。有效签名的明确他站事件返回 200 且不产生通知或资金写入，缺失归属不自动认领。独立 webhook URL 不会天然按业务网站隔离事件，参见 [Stripe Webhooks](https://docs.stripe.com/webhooks)。
 
-若选择沿用同一商户账户，后续必须补齐并验证新站独立 site 标记（例如 frameisle）、验签后的他站事件安全忽略、金额/币种/订单归属/幂等校验，使用独立端点及该端点的签名 secret；保留旧站端点与旧 site。新站端点为 `/api/payments/notify/stripe/:configId`，不得复制旧站回调 URL 或 signing secret。共用收款账户不合并两站钱包、用户和账单；本轮只记录待办，不改支付代码、不读取 Stripe 密钥、不创建支付订单。
+配置时使用后台生成的新站 `/api/payments/notify/stripe/:configId` 完整地址，为其设置独立 signing secret；保留旧站端点与 site。已有订单固定原配置版本；宿主与插件一起升级。剩余待办为实际 Stripe 配置和测试模式端到端验收，见 [Stripe 支付插件](/docs/backend/stripe-payment)。本轮仅合成数据专项，不读取真实密钥、不发真实支付请求；迁移入口和每日赠送保持关闭。

@@ -9,7 +9,7 @@ description: Stripe Checkout 安装、支付渠道配置和测试验收
 
 ## 配置
 
-1. 填写服务器公网 HTTPS 地址、Stripe Secret Key（`sk_test_` 测试或 `sk_live_` 正式）、Webhook Signing Secret（`whsec_`），选择 USD 或 CNY 结算。
+1. 填写独立且稳定的 `siteId`（FrameIsle 使用 `frameisle`）、服务器公网 HTTPS 地址、Stripe Secret Key（`sk_test_` 测试或 `sk_live_` 正式）、Webhook Signing Secret（`whsec_`），选择 USD 或 CNY 结算。已有历史订单后不能更改渠道身份（Secret Key、siteId）。
 2. 将后台显示的完整回调地址 `/api/payments/notify/stripe/<配置ID>` 登记到 Stripe Dashboard；配置版本变化后核对回调地址。订阅 `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.expired`。
 3. 默认未支付关闭时间 60 分钟，允许 31 分钟至 24 小时。启用前确认充值商品与结算货币；跨币种按系统中已有的 USD/CNY 汇率处理。插件不自行引入额外汇率。
 4. 用户充值时跳转 Stripe 托管页面。成功跳回只是展示，必须由签名回调或服务端查单确认 `complete` 且 `paid` 后才增加积分。
@@ -17,6 +17,12 @@ description: Stripe Checkout 安装、支付渠道配置和测试验收
 测试密钥与正式密钥、回调签名密钥应配套。不得将 `pk_` 可发布密钥填入 Secret Key。当前只支持 Stripe 标准托管地址 `https://checkout.stripe.com/c/pay/cs_...`，不支持自定义 Checkout 域名。Session 标识从宿主持久化的收银地址提取；缺少地址或格式变化时查单明确失败，不重复创建 Session。
 
 ## 验证与部署
+
+FrameIsle 替代 ai-creator，按同一业务共用 Stripe 商户账户推进，允许两站同时运行。旧站保留 `metadata.site=seedance-cheap` 和 `/api/stripe/webhook`；新站使用 `metadata.site=frameisle` 和独立的配置版本通知 URL。两个端点分别配置各自的 signing secret；不能覆盖旧站端点或复用其签名密钥。独立端点仍可能收到他站事件，不能依赖 Stripe 按网站自动分发。
+
+插件 1.1.0 创建 Session 时写入站点、订单 metadata 和 client reference，创建幂等键包含站点；创建结果、查单、关单及本站通知均校验归属。仅当原文验签、环境、事件类型和 Session 身份均通过，且合法 site 明确属于另一站时，返回 `ignored=true`，宿主回复 200，不创建通知、账单或钱包流水。缺失 site、错误签名、本站未知订单和错误配置端点均拒绝；本站金额冲突沿用持久通知重试机制，不增加余额。本站重复成功通知只入账一次。
+
+合成签名、替身 HTTP、隔离 SQLite 与实际 RPC 包专项覆盖上述边界，不连接真实 Stripe。无 site 的早期测试订单不自动认领；启用前确认没有此类未结束订单，宿主与插件一起升级。实际 Stripe Dashboard 配置、测试模式投递及上线验收另行安排，本轮不部署或支付。
 
 先在 Stripe 测试模式下验证付款成功、取消返回、过期、重复通知、错误签名和金额不匹配。测试模式积分也属于当前站点账户数据，请使用专门测试账号与商品。真实付款验收需要运营方填写凭据，代码测试不会访问 Stripe 实付接口。
 

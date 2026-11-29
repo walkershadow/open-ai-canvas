@@ -29,7 +29,8 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - [ ] 上线配置单独核对：独立密钥/白名单、生产 CDN/网关/证书、实际滚动更新与轮换窗口、恢复负责人/周期、历史访问期限；定时对账调度尚未实现。隔离短超时与轮换不代表已部署生产。线上迁移和每日赠送保持关闭，未做付费测试。
 - 收尾分工见[三类清单](../backend/balance-migration#p5-收尾清单只读核实配置准备与上线验收)：可先只读核对后台 Google 配置优先级、实际部署与队列；用户提供两站域名、OAuth 客户端/验收账号安排及安全注入位置；随后在独立 HTTPS 环境验真实登录和合成余额闭环。本轮仅源码核对，未读取生产 secret 或执行 OAuth。旧站登录后需重开迁移链接，手动码没有自动回跳；必须显式 AUTH_URL/AUTH_SECRET，且 new-api 同步 succeeded 需结合账号关联和远端只读额度核实。
 - 后续实际部署只读核对见[最小配置表](../backend/balance-migration#现有部署只读核实与最小配置表)：新站本机为旧构建、Schema 110；正式域名 frameisle.xprismai.com、SSH us1 已由用户指定，服务器尚无 Docker/nginx/80/443。Google frameisle 控制台显示 Auth Platform 未配置，未保存任何设置。旧站 SQL 已补齐 PostgreSQL 17.11/UTC、P5 表不存在、13 用户中 6 个关联 new-api/7 个未关联、6 条均有同步时间且无非空 lastError、队列 0。无独立 heartbeat，不能证明定时 worker 当前活跃；不得以空队列替代实效验收。验收账号/管理员及运维安排后置，不再询问域名或控制台入口。
-- [ ] 如选择共用 Stripe 商户账户，先补新站站点归属与合法他站事件忽略专项，再配置独立 webhook 与对应 signing secret；现有新站对其他站未知订单会返回失败，不能只复制 Key 上线。旧站 site=seedance-cheap 保留，两个钱包不合并。商业账户选择区分同一业务换站与独立运营网站，详见迁移专题；本轮未改支付代码、未读取密钥或做付费测试。
+- [x] 按同一业务双站共用 Stripe 实现新站 siteId 归属、站点创建幂等键、已验签他站通知无副作用忽略，以及独立配置版本 webhook；旧站 site=seedance-cheap 保留，新站使用 frameisle，两个钱包不合并。专项使用合成签名与隔离数据库，不读取真实密钥或支付。
+- [ ] 在获准配置后设置新站独立 Stripe webhook 和对应 signing secret，保留旧站端点；验收测试模式真实投递和两站同时收款隔离。本轮未部署、未操作 Stripe 后台。
 
 ## 海外外部 API：P4.2 模型、素材和充值 MCP
 
@@ -148,6 +149,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 ## Stripe 支付
 
 - 已实现 Stripe RPC 支付插件：托管银行卡收银台、查单、关单、Webhook 原文签名校验与宿主幂等入账；配置使用 USD/CNY，沿用现有结算换算规则。暂不支持账单下载、订阅和退款。
+- [x] 1.1.0 双站归属专项通过：插件层三类事件及重复通知、跨站查单/关单拒绝；宿主验证同订单号他站事件零写入、本站重复通知唯一入账、金额冲突不重复增加余额；真实 Gin 路由与打包 RPC 验证独立端点和已忽略响应。`go test ./payment-plugins ./internal/payment ./payment-sdk` 与 `go test ./internal/app ./internal/handler -run '^TestStripe' -count=1` 通过，六个平台插件包重新构建。仅本机合成数据，未覆盖 Stripe 服务端真实投递、生产部署和真实付款。
 - [ ] Stripe 测试模式核对收银跳转、回调入账、重复事件、过期关单和金额不匹配；尚未调用真实支付接口。
 
 ## Google 登录
