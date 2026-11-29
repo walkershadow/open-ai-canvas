@@ -430,6 +430,7 @@ func migrations() []tableMigration {
 		migrateTable[model.BillingOrder]("billing_orders"),
 		migrateTable[model.TopupProduct]("topup_products"),
 		migrateTable[model.PaymentProviderConfig]("payment_provider_configs"),
+		migrateTable[model.PaymentWebhook]("payment_webhooks"),
 		migrateTable[model.PaymentOrder]("payment_orders"),
 		migrateTable[model.PaymentNotification]("payment_notifications"),
 		migrateTable[model.PaymentReconciliationRun]("payment_reconciliation_runs"),
