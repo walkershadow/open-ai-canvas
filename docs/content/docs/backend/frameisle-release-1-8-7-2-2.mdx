@@ -1,0 +1,48 @@
+---
+title: FrameIsle v1.8.7.2.2 发布准备
+description: 固定 Stripe 回调版本的产物合同、验收门槛和切换回退顺序
+---
+
+# FrameIsle v1.8.7.2.2 发布准备
+
+本版只在本地准备，尚未推送、创建 tag、发布或部署。官方基线仍为 v1.8.7.2 / `732b7c37100028300be9075cfc1e30c16333e18a`，不合并 main。线上继续使用 v1.8.7.2.1，登录、迁移、充值及每日赠送保持关闭，旧站端点不动。
+
+## 变更及测试的含义
+
+新增生产能力是固定 Stripe 回调、独立接收签名配置、限时密钥过渡与撤销，以及后台操作界面。订单仍绑定创建时的渠道配置版本；需要宿主与 Stripe 1.2.0 插件一起升级，自有 schema 从 4 到 5，官方 schema 仍为 115。
+
+PostgreSQL 双进程是自有专项测试：两个独立操作系统进程共享隔离数据库，验证竞争、去重入账和重启。Docker 双架构专项分别执行 amd64/arm64 插件。它们不是新增生产部署组件；仓库原有 PostgreSQL、双架构镜像及更新器机制。本次新增的测试入口和实际结果见 [Stripe 强化验收](./stripe-payment#固定回调本地强化验收)。
+
+## 推送前及发布顺序
+
+1. 只获取 `origin dev`，确认 dev 未落后远端。提交版本与变更后保持工作区干净，运行 `bun scripts/verify-before-push.mjs --base origin/dev --jobs 2`；这是本次自有补丁的完整变更范围，不采用 `--only`，不以同步官方 main 作为前置条件。
+2. 等待用户授权推送后，重新 fetch dev 并核对本次已验证提交；如远端变化，整合 dev 后重新验证。推送 dev 会触发发布工作流，不能把推送视为纯存档操作。本轮不执行。
+3. dev 的 Quality checks 和三组镜像构建成功后，才在相同已验证提交创建并推送 `v1.8.7.2.2`。tag 的 VERSION/CHANGELOG 必须一致；工作流强制重建 tag 镜像，再发布清单和 Release。
+4. 发布后核对下表全部产物，再安排隔离 Compose 验收及 us1 升级。当前没有本版远端 digest、Release 资产或 CI 成功记录，不沿用上一版证据。
+
+| 产物 | 必须核对的内容 |
+| --- | --- |
+| `ghcr.io/walkershadow/open-ai-canvas-web:1.8.7.2.2` | linux/amd64、linux/arm64；OCI revision 为发布 SHA，version 为 v1.8.7.2.2 |
+| `ghcr.io/walkershadow/open-ai-canvas-backend:1.8.7.2.2` | 同上；各架构内置 Stripe manifest 1.2.0，固定路径及 schema 5 已包含 |
+| `ghcr.io/walkershadow/open-ai-canvas-yingce-agent:1.8.7.2.2` | 同上；独立 Agent 保留，不降级为内嵌或删去容器 |
+| Host Updater linux-amd64 / linux-arm64 | `open-ai-canvas-host-updater-linux-<arch>`；ELF 架构和 `SHA256SUMS` 一致 |
+| `docker-compose.deploy.yml` | Release 附件与同 SHA 源码逐字节一致；保留 PostgreSQL/Redis/migrate/Agent/backend/web |
+
+复用 `.github/workflows/publish-images.yml`，不增加另一套发布工作流。Release 的 SHA256SUMS 当前只覆盖两个更新器，不能声称已覆盖镜像或 Compose；镜像用 OCI digest 核对，Compose 单独比较。记录三个 index digest、六个平台 manifest、源码 SHA 和更新器校验值。部署固定 `CANVAS_IMAGE_TAG=1.8.7.2.2`、`REPOSITORY_REF=v1.8.7.2.2` 和自有 repository，避免使用浮动 latest。
+
+整套镜像仍需在隔离环境用正式 Compose 验收：专用卷和合成配置、仅回环端口，迁移容器退出 0，readiness schema 115/5；检查三服务实际版本、插件版本、资源访问与重启恢复，并执行无签名拒绝、重复合成回调唯一入账。Updater 先验证校验文件和架构，再单独演练备份、升级及失败回退。插件的双架构 smoke 不等于以上验收；ARM 宿主模拟 amd64 也不替代 us1 的实际运行验收。
+
+## 回调切换方案（待部署授权后执行）
+
+1. 保持 FrameIsle Stripe 新端点停用和渠道关闭。通过已有管理员通道操作，备份数据库、backend 数据及受控配置；不在日志或聊天导出密钥。备份需实际恢复验证。
+2. 先升级整套受管服务并完成迁移，确认宿主和插件版本一致。后台初始化固定接收配置，可导入现有签名配置，无需读取或复制密钥值。核对 mode/site、已配置状态、revision 与固定 URL；旧订单渠道配置保留。
+3. Nginx 仅增加精确 `location = /api/payments/notify/stripe`，仅允许 POST，其余方法 405；沿用既有反代目标和请求体限制，原样传递原始请求体及 Stripe-Signature，不加 Basic Auth 或交互式登录。不要开放整个 `/api/payments/` 或普通页面。先 `nginx -t` 再 reload，保留原完整版本路径直至确认切换完成。
+4. 通过新固定 URL 发送无签名合成空请求，应返回 400；对比订单/通知/积分流水计数和余额摘要不变。GET 应为 405，其他公开页面继续维护拦截。不得用实际 Stripe 测试事件代替本轮允许的负例检查。
+5. 在 Stripe 控制台编辑已停用的 FrameIsle 端点 URL 为 `https://frameisle.xprismai.com/api/payments/notify/stripe`，保持停用，旧站端点不动。优先编辑原端点；若重新创建端点或主动轮换签名密钥，必须由管理员安全更新独立接收配置，不能假设旧密钥继续有效。
+6. 真实投递/端点启用需单独授权；成功后才撤销已确认无用途的旧版本精确放行规则。固定 URL 后保存渠道新版本无需更新 Stripe/Nginx；密钥轮换仍须更新接收配置，并验收过渡到期/撤销。
+
+回退优先关闭新端点并恢复受限网关，不删除密钥或配置以免破坏历史订单恢复。schema 5 和已更新支付数据存在时，不直接把宿主降回旧版并继续收单；先停接收、核对是否有新通知/入账，再决定修复前进或使用一致备份恢复。恢复数据库可能丢失备份后事件，需保留事件对账与幂等重放计划；不能只回退镜像就声称账务已回退。
+
+## 本轮验收记录
+
+验证结果在本地检查完成后补录。真实 OAuth、Stripe 服务端投递、付费、生产回调切换和公开开放均不在本轮范围。
