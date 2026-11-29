@@ -5,7 +5,22 @@ description: 正式镜像部署、关闭状态初始化、Google 与 Stripe 接�
 
 # FrameIsle us1 部署与上线清单
 
-本文保留发布前方案及 Google、Stripe、迁移的后续接线步骤。**当前发布和部署状态以 [v1.8.7.2.1 部署验收记录](./frameisle-release-1-8-7-2-1)为准**：自有 Release 已发布并安装到 us1，公网维持维护关闭。下方“已知环境”“部署前必须收敛的阻塞”和“获授权后执行的部署顺序”均为执行前历史基线，其中“尚未发布/安装”等描述不代表当前状态。旧站切换不公告；Google 登录、公开注册、Stripe 充值和余额迁移保持关闭，每日赠送不启用。用户已自行处理 Google 客户端及密钥，不需要重新创建。
+本文保留发布前方案及 Google、Stripe、迁移的后续接线步骤。**当前发布和部署状态以 [v1.8.7.2.2 部署验收记录](./frameisle-release-1-8-7-2-2)为准**：自有 Release 已发布并安装到 us1，固定 Stripe 回调已接线，公网维持维护关闭。下方“已知环境”“部署前必须收敛的阻塞”和“获授权后执行的部署顺序”均为执行前历史基线，其中“尚未发布/安装”等描述不代表当前状态。旧站切换不公告；Google 登录、公开注册、Stripe 充值和余额迁移保持关闭，每日赠送不启用。用户已自行处理 Google 客户端及密钥，不需要重新创建。
+
+## 当前核心上线顺序
+
+| 顺序 | 可继续准备 | 验收前条件与通过标准 |
+| --- | --- | --- |
+| 1. Google 配置核对 | 只查看后台 enabled、Client ID 是否存在、hasClientSecret、redirectUrl；控制台核对品牌、Testing/发布范围和精确回调，不查看 Secret | 用户已创建客户端不等于已填入新站；缺项由用户在 SSH 管理通道填写。回调固定 `https://frameisle.xprismai.com/api/auth/google/callback` |
+| 2. 受控真实 OAuth | 制定仅验收人员可访问的正式 HTTPS 路径和账号范围，保持其他公网访问受限 | 需单独授权受控启用 Google；不能用 HTTP 隧道替代正式回调。验收成功登录、会话恢复/退出、拒绝/取消、state 过期与重放、禁用账号；结束后恢复关闭 |
+| 3. 核心创作链路 | 只读核对模型目录、渠道配置状态、存储、资源权限和 SSE/网关预算 | 受控账号先验不付费页面与已有资源；真实模型生成涉及费用，须另行授权。任务、扣费/失败退款、资源存取未验收前不宣称核心业务就绪 |
+| 4. Stripe 正式验收 | 固定接收修订 1、订单配置 v2、live/site=frameisle、密钥已配置、独立端点停用均已有实证；无需重建端点或读取密钥 | 先另行授权在隔离测试配置下验真实签名投递，再安排 live 端点启用与内部最小付款。渠道公开开放另行决定；本轮不发送事件或付款 |
+| 5. 分阶段开放 | 汇总 OAuth、核心业务、支付、备份恢复和公开页面准备结果 | 获准后分别开放登录及充值；Testing 范围与公开受众须相符，政策页面和品牌要求单独收敛。旧站继续运行，不公告切换 |
+| 6. 双站迁移 | Workbench 海外版会话负责源站发布/schema/同步核对；沿用已有迁移合同 | 双端接线、源站同步和内部账号专项验收完成后单独授权开放；不阻塞新站独立上线，当前迁移仍关闭 |
+
+Google 首次开户与已有 Google 身份登录必须分开验收：代码在身份不存在时检查公开注册策略，关闭注册可能阻止首次开户。不能只创建同邮箱本地账号就假定可登录，也不自动按邮箱合并身份。首次开户若需临时开启注册，必须在受限验收窗口单独授权，不扩大普通用户访问。此前允许内部普通账号验收迁移，不代表本轮已授权开放 OAuth 或付费。
+
+仍需用户处理的最小项：Google 后台缺失凭据的安全填写（如有）、验收 Google 账号是否沿用既定内部账号及其 Testing 可访问性、受控 OAuth 窗口授权；Stripe 测试模式配置安全填写及事件验收授权；最后才是实际付费和公开开放授权。域名、USD、UTC、固定 Stripe URL 已确定，无需重新确认。真实密钥不进入聊天、日志或仓库。
 
 ## 已知环境和部署选择
 
@@ -181,7 +196,7 @@ ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCoun
 
 ### Google 配置状态
 
-当前新站已通过真实管理 API 保存回调 `https://frameisle.xprismai.com/api/auth/google/callback` 并回读；`enabled=false`、Client ID 为空、`hasClientSecret=false`。没有读取用户已创建客户端的 Secret，没有修改 Google 控制台发布状态，也没有运行真实 OAuth。
+此前配置准备时，真实管理 API 保存并回读回调 `https://frameisle.xprismai.com/api/auth/google/callback`，当时 `enabled=false`、Client ID 为空、`hasClientSecret=false`。这不是用户后续填写状态的最新证据；下一轮只读核对上述非敏感字段即可。v1.8.7.2.2 部署验收确认 Google 仍关闭，尚未运行真实 OAuth。
 
 | 位置 | 可直接确定的内容 | 需要用户安全填写或后续核对 |
 | --- | --- | --- |
@@ -201,11 +216,11 @@ ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCoun
 
 ## 部署后完成 Stripe 独立 webhook
 
-1. 正式新站保存**关闭状态**渠道草稿，获得真实持久配置 ID。用户安全写入同环境 Secret Key；不使用本机 ID，也不在 Google/迁移配置中复用此 Key。
-2. 按[独立 webhook 准备记录](./stripe-payment#独立-webhook-配置准备记录)创建新端点：您的账户、Snapshot、`2025-02-24.acacia`，仅三个已支持 Checkout 事件。URL 根据正式管理员 API 返回的最新 `configId` 组成，当前前端没有独立 URL 复制控件。先确保 HTTPS 路由可达；旧站 `/api/stripe/webhook` 不改。浏览器上次草稿不保证长期保存，必要时重填确定值。
-3. 用户保管并安全输入新端点 signing secret。**每次保存渠道（包括填密钥、启用）都会更换配置 ID**，最后更新同一个 Stripe 端点到后台最新完整 URL。渠道未对外开放、没有新单时完成该闭环；保留历史配置用于已有订单，不删除旧站端点。
+1. v1.8.7.2.2 已部署 Stripe 1.2.0，独立接收端修订 1 从既有加密配置初始化；订单渠道仍 v2、保持关闭，两项密钥仅确认已配置。历史订单继续使用创建时的渠道版本。
+2. 现有 FrameIsle 端点已改为固定 `https://frameisle.xprismai.com/api/payments/notify/stripe`，仍停用；API 版本 `2025-02-24.acacia`，事件为 `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.expired`。旧站 `/api/stripe/webhook` 不改。后续保存渠道版本无需再修改 Stripe URL 或 Nginx。
+3. Nginx 已仅放行固定路径 POST；无签名请求 400、GET 405、其余公网维护 503，订单/账单/钱包无变化。密钥轮换走独立接收配置及限时过渡，不读取密钥、不混用 test/live。端点启用、真实签名通知和真实付款尚未验收。
 4. 描述里的 `metadata.site=frameisle` 不是 Stripe 过滤器。两站通知都可能被投递，分别依靠应用验签及归属检查；付款成功跳转也不等于已入账。
-5. 测试环境和正式环境使用各自端点/凭据。另行安排测试模式真实通知、重复事件和唯一入账验收；本轮及部署准备不发送测试事件或支付请求。完成后再单独决定何时开放充值，不能仅通过健康检查就开放。
+5. 测试环境和正式环境使用各自端点/凭据；不得为测试覆盖生产接收配置。另行授权后先在隔离测试环境验真实通知、重复投递唯一入账、金额/币种/归属不符拒绝、他站事件不入账和历史订单版本。随后受控 live 验收需分别授权启用端点及最小付款，对账 Stripe 实付、订单、钱包流水和重复事件；不能将无签名 400 或测试模式成功当作 live 支付成功。本轮不发送测试事件或支付请求，充值保持关闭。
 
 ## P5 迁移上线额外阻塞与回退
 
