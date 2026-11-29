@@ -1,0 +1,73 @@
+---
+title: FrameIsle us1 部署与上线清单
+description: 正式镜像部署、关闭状态初始化、Google 与 Stripe 接线及上线阻塞
+---
+
+# FrameIsle us1 部署与上线清单
+
+本文是待执行方案，不是部署记录。本轮仅只读核对服务器和仓库；不安装、不启动、不读取真实密钥、不发送支付请求。Google 登录、公开注册、Stripe 充值和余额迁移按准备阶段保持关闭，每日赠送不启用。用户已自行处理 Google 客户端及密钥，不需要重新创建。
+
+## 已知环境和部署选择
+
+- 正式域名 `frameisle.xprismai.com`，服务器 SSH 别名 us1；用户已配置 DNS 指向 us1。此前公网查询得到 Cloudflare 地址，不能用该结果证明代理背后的 origin 地址或源站证书已安装。
+- 本轮 SSH 只读结果：Linux x86_64、16 个逻辑 CPU、约 16 GB 内存、无 swap；根盘 39 GB、可用约 38 GB。Docker/nginx 命令不存在，systemd 可用，未发现 80/443/3000/8080 监听。不读取 SSH 私钥或服务器环境文件。
+- 默认采用 `scripts/install-server-image.sh` + 同一官方 Release 的 `docker-compose.deploy.yml` + Host Updater。包含 PostgreSQL 17、Redis 7.4、一次性 migrate、独立 yingce-agent、backend、web；不改成 SQLite 或两容器方案，不搬本机测试数据库/钱包。
+- 推荐沿用安装目录 `/opt/open-ai-canvas`，避免偏离安装器和更新器默认路径。数据库、Redis、backend 数据和 web 静态文件分别持久化；独立于旧站部署。38 GB 可用于初始部署，但媒体、备份、旧镜像必须有容量预算和清理周期；正式素材存储配置和配额须验收，不能视为无限空间。
+
+## 部署前必须收敛的阻塞
+
+| 阻塞 | 处理方式 | 当前状态 |
+| --- | --- | --- |
+| 可部署 Release | 固定包含 P5、Google 和 Stripe 1.1.0 的提交，确认对应三类镜像、linux-amd64 Host Updater、SHA256SUMS 均已发布并可获取；核对镜像 digest 与版本 | 尚未选择或核实 Release；本地提交不等于已发布。需要发布时先按仓库要求完成推送前验证，不能任意拿旧 Release 或 main 部署 |
+| 源站 TLS 与网络 | 准备覆盖该域名的源站证书及续期方案，由负责人安全安装；Cloudflare 到源站使用证书验证，确认 DNS origin/代理和防火墙 | 公网证书覆盖曾核实，源站证书位置及可用性未核实；不读取证书私钥 |
+| 初次启动隔离 | 安装器会直接启动服务且 Compose 默认映射 `3000:3000`，不是默认仅回环；安装前在云侧/宿主机阻断公网直达 3000，确认 Docker 端口转发规则有效 | 待部署窗口执行，不仅依靠 UFW 表面规则；backend/PG/Redis/Agent 不发布宿主机端口 |
+| 首管理员与恢复 | 用户在受限访问下完成首管理员；备份 PostgreSQL、backend 数据和 `.settings-key`，指定恢复/对账负责人 | 待指定操作账号与窗口；首次用户逻辑会允许初始化，不能认为注册 env=false 就阻止抢占首管理员 |
+| 运行配置与存储 | 明确对象存储、渠道等后续业务依赖的安全注入位置、资源预算和备份目标 | 不读取现有真实密钥；无付费生成验收不代表生产模型或素材链路已可用 |
+
+没有必要现在提供数据库密码、Google Secret、Stripe Key 或 HMAC 密钥；只需指定配置负责人和安全注入途径。域名/us1/同业务共用 Stripe/USD→USD/UTC 均已确定，无需重复确认。
+
+## 获授权后执行的部署顺序
+
+1. **固定版本和发布物。** `REPOSITORY_REF` 指向选定 Release tag，`CANVAS_IMAGE_TAG` 使用同一版本；安装脚本也取该 Release，不直接执行 main 上脚本。核对三类镜像及更新器校验文件；拉取失败先排查权限/网络，不切换成临时源码部署。
+2. **先隔离再安装。** 预设云侧/主机入站规则，3000 仅允许管理访问或本机反代，禁止公网直连。保存非敏感环境基线，预留维护窗口。运行正式镜像安装器，安装 Docker/Compose、生成本机凭据、拉取镜像、固定 digest、执行 schema migrate、启动服务及 Host Updater。脚本会修改服务器，当前不执行。
+3. **补部署配置并复核。** 安装器仅写入部分默认项，不能假定外层传入的域名变量已被保存。安全维护 `.env`，设置下表非敏感值后重建受影响服务；不要输出整个 `.env` 或带真实值的 Compose 渲染结果。migrate 成功只是结构就绪，不是资金验收。
+4. **初始化及 HTTPS。** 安装宿主机 TLS 反代，将该域名转到 web 的 3000；仅开放需要的 443（80 是否开放取决于证书验证/跳转方案），关闭公网直达 3000。在受限入口完成首管理员、确认 firstUser=false 和注册关闭后再扩大入口。web 现有 Nginx 继续处理 `/api`、`/v1`、`/mcp` 等路由，不直接公开 backend。
+5. **不付费基础验收。** 检查各服务健康、schema、数据持久化、管理端、资源读取和重启后配置保留；不创建模型任务或付款。只对已有流式路径按需关闭外层缓冲，不对全部 `/api` 复制长超时。外层代理保留 Host/HTTPS 协议；OAuth/支付/迁移路径不缓存、不重写正文、不盲目重试写请求，日志不记录授权码、Cookie、签名或密钥。
+6. **分开配置 Google/Stripe/迁移。** 按下面流程接线，仍保持相应开关关闭；只有另行授权验收时才临时开启对应能力，不一并开放全部入口。
+
+| 配置 | 准备值/原则 |
+| --- | --- |
+| `CANVAS_PUBLIC_BASE_URL` | `https://frameisle.xprismai.com` |
+| `CANVAS_CORS_ORIGINS` | `https://frameisle.xprismai.com`；不保留本机 origin 或通配符 |
+| `CANVAS_REGISTRATION_ENABLED` | `false`；后台注册设置也核对关闭 |
+| Google | 首次部署 env 中不填一整套可自动启用的 Google 凭据；推荐后台配置并保持 enabled=false |
+| Stripe | 安装与宿主配套的 1.1.0；渠道关闭，siteId=frameisle、公网地址为正式域名、USD、60 分钟 |
+| `CANVAS_BALANCE_MIGRATION_ENABLED` | `false`；站点/peer/key 按迁移合同另行安全配置，开关不能替代恢复配置 |
+| 独立 Agent | 保留 Compose 的 `YINGCE_AGENT_URL` 和专用凭据，不回退内嵌模式 |
+| PostgreSQL/Redis/backend/web | 使用 Compose 的持久卷，记录实际卷名和备份方式；不导入本机合成余额 |
+
+## 部署后完成 Google 登录
+
+1. Google 品牌已创建，首页 `https://frameisle.xprismai.com` 已保存，授权域 `xprismai.com` 已确认，仍为 Testing。客户端和密钥由用户完成，不打开密钥页面核对。
+2. 正式站 `/admin/settings/access` 填入该客户端 ID、由用户安全输入 Client Secret；回调必须完整等于 `https://frameisle.xprismai.com/api/auth/google/callback`，保持「显示 Google 登录」关闭。查看脱敏 hasClientSecret 即可，不读取密钥。
+3. 核对 Google 控制台重定向 URI 与实际域名、外层 HTTPS/Cookie。后台保存值优先于 env；不同时维护冲突配置。
+4. 用户指定验收账号及首次注册策略，另行授权后在受控环境启用 Google 验证已有账号、首次开户、取消/过期/state 重放和退出。Google 登录开关与公开注册开关分开控制，不自动按同邮箱合并账号。
+5. 隐私政策/服务条款按用户要求暂缓，不阻塞部署准备。公开上线所需政策链接及品牌验证单独处理；不能把 Testing 配置保存成功当作公开上线或真实登录验收通过。
+
+## 部署后完成 Stripe 独立 webhook
+
+1. 正式新站保存**关闭状态**渠道草稿，获得真实持久配置 ID。用户安全写入同环境 Secret Key；不使用本机 ID，也不在 Google/迁移配置中复用此 Key。
+2. 按[独立 webhook 准备记录](./stripe-payment#独立-webhook-配置准备记录)创建新端点：您的账户、Snapshot、`2025-02-24.acacia`，仅三个已支持 Checkout 事件，URL 从正式后台复制。先确保 HTTPS 路由可达；旧站 `/api/stripe/webhook` 不改。浏览器上次草稿不保证长期保存，必要时重填确定值。
+3. 用户保管并安全输入新端点 signing secret。**每次保存渠道（包括填密钥、启用）都会更换配置 ID**，最后更新同一个 Stripe 端点到后台最新完整 URL。渠道未对外开放、没有新单时完成该闭环；保留历史配置用于已有订单，不删除旧站端点。
+4. 描述里的 `metadata.site=frameisle` 不是 Stripe 过滤器。两站通知都可能被投递，分别依靠应用验签及归属检查；付款成功跳转也不等于已入账。
+5. 测试环境和正式环境使用各自端点/凭据。另行安排测试模式真实通知、重复事件和唯一入账验收；本轮及部署准备不发送测试事件或支付请求。完成后再单独决定何时开放充值，不能仅通过健康检查就开放。
+
+## P5 迁移上线额外阻塞与回退
+
+- 新站单独部署不要求同时开放迁移。Workbench 发布和源站 schema 升级仍由海外版会话实施；本地隔离验收通过不等于旧站已部署。
+- 迁移前须双站版本/schema、稳定 source/destination site、HMAC peer/key、时钟、旧站 new-api 账号关联与同步 worker 实效完成核对；真实 Google 登录后再做隔离合成余额闭环。入口继续关闭，不为验收转真实余额。
+- 备份至少覆盖 PostgreSQL、backend 数据与 `.settings-key`、必要运行配置；敏感备份受控存储。Redis 持久化不能替代账务数据库备份。指定留存周期和异地副本，安排隔离恢复验证。
+- 更新前记录 Release/digest 和 schema，检查 Host Updater 状态及备份实际结果；不能只因已安装更新器就宣称备份可恢复。回退先关闭新发起并保留已有单恢复所需路由/凭据。schema 不兼容时不能只降镜像，也不能用旧库覆盖已有新入账；先停写核对账务，选择兼容前滚或协调恢复。
+- 正式开放仍待：真实 OAuth、Stripe 环境接线与测试通知、政策页面、双站迁移接线与源站同步实效、运维接管/历史访问期限。尚无自动定时迁移对账，不按已有自动对账服务交接。
+
+依据：当前仓库 `docker-compose.deploy.yml`、`scripts/install-server-image.sh`、`scripts/install-host-updater.sh`、`nginx.conf`、`auth/google_settings.go`、`auth/auth.go`、`app/payment_providers.go` 和既有 P5 专项记录。此次不运行安装脚本、构建、业务测试或任何配置写入。

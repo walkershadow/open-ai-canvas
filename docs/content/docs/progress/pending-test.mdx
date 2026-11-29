@@ -148,6 +148,8 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 ## Stripe 支付
 
+- [ ] 按 [us1 部署方案](../backend/frameisle-us1-launch)在另行授权后准备正式环境：固定含 P5/Stripe 1.1.0 的 Release、源站 TLS、首管理员和备份；部署后完成 Google 关闭配置及 Stripe 最终配置版本 webhook 接线，再分别验收。此次只读核对 us1 资源与仓库脚本，未部署、未读取真实密钥、未做支付测试，Google 登录/迁移不开放。
+
 - 已实现 Stripe RPC 支付插件：托管银行卡收银台、查单、关单、Webhook 原文签名校验与宿主幂等入账；配置使用 USD/CNY，沿用现有结算换算规则。暂不支持账单下载、订阅和退款。
 - [x] 1.1.0 双站归属专项通过：插件层三类事件及重复通知、跨站查单/关单拒绝；宿主验证同订单号他站事件零写入、本站重复通知唯一入账、金额冲突不重复增加余额；真实 Gin 路由与打包 RPC 验证独立端点和已忽略响应。`go test ./payment-plugins ./internal/payment ./payment-sdk` 与 `go test ./internal/app ./internal/handler -run '^TestStripe' -count=1` 通过，六个平台插件包重新构建。仅本机合成数据，未覆盖 Stripe 服务端真实投递、生产部署和真实付款。
 - [ ] Stripe 测试模式核对收银跳转、回调入账、重复事件、过期关单和金额不匹配；尚未调用真实支付接口。
