@@ -24,7 +24,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - `TestBalanceMigrationSharedContractVector` 通过；直接只读加载海外版工作树实际 `src/lib/balance-migration/protocol.ts`，快照与四个 HMAC 向量亦通过。共用 JSON 文件 SHA-256：`84d5b3fe1f2f5fe4dc78587581c293fab4f08fa9b98d11a51773fa27ca5c61db`。这仅证明两种语言协议算法一致，不代表 HTTP/数据库双站联调通过。
 - 新站仓储 `go test ./internal/repository -run '^TestBalanceMigration' -count=1 -v -timeout=120s` 通过（9.897 秒）；首轮缺少 DSN 的 PostgreSQL 用例跳过后，复用海外版新建的仅本机临时 PostgreSQL，在独立随机 schema 单独运行 `TestBalanceMigrationPostgresConcurrentCredit` 通过（包 55.727 秒），12 路同单恢复仅一笔入账；schema 自动清理，不涉及生产数据。这不是双服务/Redis 多进程验收。双站临时数据/替身同步、故障注入及对账断言见[联调方案](../backend/balance-migration#共用向量与无付费联调方案)。
 
-- Schema 113 新增迁移及授权/身份绑定表，原 CreditAccount/收入流水入账；用户主动发起、授权码交换、恢复/取消与管理员再次授权已接入真实钱包/用户详情。新发起默认关闭，恢复允许继续；不改 Workbench、不启用每日赠送、不做付费测试。
+- Schema 115 新增迁移及授权/身份绑定表，原 CreditAccount/收入流水入账；用户主动发起、授权码交换、恢复/取消与管理员再次授权已接入真实钱包/用户详情。新发起默认关闭，恢复允许继续；不改 Workbench、不启用每日赠送、不做付费测试。
 - 专项使用临时 SQLite、合成源站 TLS 和模拟签名凭证，覆盖 quota 最小精度/溢出、并发重复入账、流水失败回滚、取消竞争、版本授权、源身份唯一、未知 commit 后恢复、篡改响应、state、HTTP 权限及 Schema 升级不改旧钱包。不是旧站真实实现或生产演练。
 - 海外版会话已提交源站 `18a3564`，报告 6 项隔离 PostgreSQL 专项、补充边界、原有 144 项单元测试、类型和 SQL 验证通过；入口仍关闭。双方协议算法和字段已交叉核对，源站提交/数据库证据与真实双站验收分开记录，见迁移专题。
 - 本地专项 `go test -p 1 ./internal/balancemigration ./internal/repository ./internal/database ./internal/app ./internal/handler -run '^TestBalanceMigration' -count=1 -timeout=240s` 全部通过；前端 `bun test test/balance-migrations.test.ts` 两项通过，包含真实钱包/管理员组件的模拟交互。`bun run typecheck`、`bun run lint`、OpenAPI/Compose YAML 解析及 diff 检查通过。未运行全量测试或推送。
@@ -116,7 +116,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 ## 海外外部 API：P1.4 余额与受限额度账务
 
-- Schema 112 增加账单 funding_version（历史为 0），不新增钱包/账单，不发放 grant、不启用每日策略。新来源分配仅用于实际消费受限额度的个人受管模型订单；团队和非模型服务费保持原流程。
+- Schema 114 增加账单 funding_version（历史为 0），不新增钱包/账单，不发放 grant、不启用每日策略。新来源分配仅用于实际消费受限额度的个人受管模型订单；团队和非模型服务费保持原流程。
 - 已接入原预留/结算/退款入口：先匹配用途的 grant，再普通余额；固定价、Token、图片用量、按秒计费复用既有计算函数。UTC 到期将可用额移至 expired，冻结额保留；成功消费原冻结额，退款/差额回原来源，过期 grant 退款绝不变成永久余额。
 - 已开放 `/api/external/balance`，要求 balance:read，输出精确十进制微积分字符串（1 积分 = 1000000 微积分）、普通/受限可用及冻结、每笔用途和 UTC 到期时间。查询不触发发放，不能用 user_id 或 Cookie 替代 Key 所有人。
 - 本地验证：Repository 全量、externalapi 全量、数据库全量和 HTTP/路由专项通过；新增测试覆盖 8 并发预留、结算/退款竞争、重复终态、来源守恒、模型限制、额度不足/状态冲突回滚、UTC 边界及带偏移时间、跨日消费与退款、部分差额到期失效、Token 补扣、图片/时长计价、精确大整数、Key 权限与隔离、迁移重复及旧余额不变。数据库连接参数用本机模拟 PostgreSQL 服务验证，不是真实 PostgreSQL 账务验收。
@@ -128,7 +128,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 - 已实现：服务端有效输入的版本化摘要、同 Key/operation/幂等键重放与 409 冲突；已有终态重放不再准备/报价。媒体 HTTP 入口在 P2/P3 接入，MCP 接入状态见 P4.1。
 - 已开放 `GET /api/external/requests/:operation`：tasks:read、同 Key 查询、no-store、X-Request-ID；仅返回允许公开的实时任务状态和已落库自有资源的交付地址。无 Cookie 回退，不返回上游 URL、提示词、原始错误或 SSE 草稿；404 不能当作上游未执行的证明。
-- 复用 ExternalRequest/Task/钱包/BillingOrder/TaskLog，不改 Schema 111。受理日志与请求/任务/预留原子写入，日志失败也回滚；脱敏日志记录受理、重放、恢复和冲突。任务后续状态与账务继续使用现有流程。
+- 复用 ExternalRequest/Task/钱包/BillingOrder/TaskLog，不改 Schema 113。受理日志与请求/任务/预留原子写入，日志失败也回滚；脱敏日志记录受理、重放、恢复和冲突。任务后续状态与账务继续使用现有流程。
 - 本地专项通过：外部域/Repository/HTTP 三包，覆盖稳定对象键与忽略额外顶层字段、有序参考、非法幂等键、8 并发仅一次预留、关闭/重开数据库恢复、终态重放不执行准备、同账号不同 Key 隔离、审计脱敏及失败回滚、恢复错误状态/请求头、供应商 URL 不透传、仅自有资源签名交付，并回归 Key 生命周期和跨账号鉴权。OpenAPI YAML 解析通过。
 - [ ] PostgreSQL 实际隔离库并发与事务故障验收；本次使用 SQLite 文件库，没有生产升级或收费生成。
 - [ ] P2/P3 的完整 worker 联调与部署验收；媒体参数归一和准入实现进度见本页相应章节。公共恢复专项使用模拟已持久化任务，不代表实际供应商生成验收。
@@ -136,7 +136,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 ## 海外外部 API：P1.1 与 P1.2 后端基础
 
-- 新增 Schema 111：ExternalAPIKey、ExternalRequest、日福利策略/额度及账单来源分配表。升级不更改已有钱包、账单、任务或签到配置，不发放每日赠送。
+- 新增 Schema 113：ExternalAPIKey、ExternalRequest、日福利策略/额度及账单来源分配表。升级不更改已有钱包、账单、任务或签到配置，不发放每日赠送。
 - 新增原子外部任务提交持久层入口，复用现有任务/账单/积分预留；同键同摘要返回原关联，冲突拒绝，失败全部回滚。恢复查询已由 P1.3 接入；尚未开放生成外部路由，完整模型参数归一及媒体协议后续接入。
 - 新增登录态 Key 创建/列表/撤销接口；256 bit 随机密钥仅创建时返回，数据库只存哈希，JSON 不输出哈希。独立 Bearer 中间件检查 scopes、过期、撤销及用户禁用，不将外部 Key 当登录 Cookie。
 - 本地专项验证通过：数据库/Repository/外部鉴权域/HTTP handler 共 7 个用例；覆盖 Schema 版本及重复迁移、历史钱包不变、WAL 文件库 8 连接并发去重、预留后任务失败全回滚、无键与跨 Key 隔离、过期/撤销/禁用、Cookie/Bearer 边界及整体路由注册。OpenAPI YAML 解析与 `git diff --check` 通过；不是付费模型或生产部署验收。
