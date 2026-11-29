@@ -223,7 +223,41 @@ Workbench 专项提交 `3f5bb5c`，使用真实 `tasks.refreshTasks → refundQu
 
 ### 上线前最小清单
 
-本次仅复核源码、配置模板和既有部署核实记录，未再次连接服务器或控制台，未读取真实密钥。没有部署、配置写入或付费测试；迁移入口继续关闭。Google、Stripe 和迁移分别配置，不共享登录 Cookie、webhook secret 或站间密钥。
+Google 的最新操作结果见下方「Google 配置填写对照」；后文 Auth Platform 未配置的表述为此前只读快照，已由本次品牌初始化更新。客户端与新站后台仍未启用。
+
+#### Google 配置填写对照
+
+已在项目 frameisle 的真实控制台创建 OAuth 品牌，页面确认 `OAuth configuration created!`。应用名 `FrameIsle`，支持邮箱和开发者联系邮箱均按用户明确确认使用其当前 Google 账号邮箱（不在仓库记录个人地址）；选择 External，向导说明初始处于 Testing。用户已在操作当下确认同意 Google API Services User Data Policy。未发布到 Production，未添加测试用户，未读取任何真实密钥。
+
+Web 客户端创建表单已填好但未提交：类型 Web application，名称 `FrameIsle Web`，授权重定向 URI 为 `https://frameisle.xprismai.com/api/auth/google/callback`。最终创建和凭据保管由用户完成，避免创建弹窗展示真实 Client Secret。未创建不等于已保存客户端；离开表单可能丢失草稿。
+
+| 控制台字段 | 具体内容与处理方式 | 当前状态 |
+| --- | --- | --- |
+| 项目 / App name | frameisle / `FrameIsle` | 已创建品牌 |
+| User support email / Contact Information | 用户确认的当前 Google 账号邮箱 | 已填写并提交 |
+| Audience / 发布状态 | External；先保持 Testing，不发布 Production | 已选择 External；未执行发布 |
+| Application type / Name | Web application / `FrameIsle Web` | 客户端表单已填写，未提交 |
+| Authorized redirect URIs | `https://frameisle.xprismai.com/api/auth/google/callback` | 表单已填写，未提交；不能使用旧站 `/api/auth/callback/google` |
+| Authorized JavaScript origins | 当前为服务端授权码流程，留空 | 未添加；不启用浏览器 Google SDK |
+| AI-powered agent 选项 | 不勾选；这是用户登录客户端，不是外部 MCP 授权 | 未勾选 |
+| Data Access | 代码仅请求 `openid`、`profile`、`email` | 未操作控制台权限页；如登记范围，仅登记这三项，不增加其他 Google API 权限 |
+| 首页 / Authorized domains | 首页可确定为 `https://frameisle.xprismai.com`，品牌授权域应使用 `xprismai.com` | 尚未填写/核实；客户端页面说明 URI 域名会加入授权域，创建后再核对 |
+| 隐私政策 / 服务条款 / Logo | 使用真实已发布页面和正式素材，不猜 URL | 待用户指定或上线后核实可访问性；本轮未部署 |
+| Test users | 专用验收 Google 账号 | 待用户指定；联系邮箱不自动等同验收账号 |
+| Client ID / Client Secret | Google 创建客户端后生成；密钥仅由用户安全保管并注入后台 | 未创建、未读取；不要贴聊天或提交 Git |
+
+新站后台路径 `/admin/settings/access` →「是否开放 Google 登录」，对应如下；当前正式站尚未部署，不把本机后台当正式配置，本轮未操作任何后台设置：
+
+| 新站字段 | 对应值 | 谁处理 |
+| --- | --- | --- |
+| 客户端 ID（clientId） | 上述 Web 客户端生成的 ID | 创建后填写，可核对非敏感 ID |
+| 客户端密钥（clientSecret） | 同一客户端的 Secret | 用户/配置负责人安全填写；不读取或输出真实值 |
+| 本站回调地址（redirectUrl） | `https://frameisle.xprismai.com/api/auth/google/callback` | 已确定，后续可直接填写 |
+| 在登录与注册页显示 Google（enabled） | 准备阶段保持关闭 | HTTPS 部署和配置齐备后另行启用验收，不自动开放注册 |
+
+后台保存配置优先于环境变量；仅无后台记录时使用 `CANVAS_GOOGLE_CLIENT_ID`、`CANVAS_GOOGLE_CLIENT_SECRET`、`CANVAS_GOOGLE_REDIRECT_URL`。不要同时维护两套互相冲突的值。真实登录/注册准入/Cookie/state 验收仍未执行，迁移入口保持关闭。
+
+以下最小清单形成时仅复核源码、配置模板和既有部署记录，未连接服务器或控制台；随后获授权的 Google 品牌写入及客户端草稿见上方记录，覆盖表中较早的「尚未配置」状态。两阶段均未读取真实密钥、部署或付费测试，迁移入口继续关闭。Google、Stripe 和迁移分别配置，不共享登录 Cookie、webhook secret 或站间密钥。
 
 | 项目 | 已确认 | 需要用户或配置负责人完成 | 上线前待验收 |
 | --- | --- | --- | --- |
