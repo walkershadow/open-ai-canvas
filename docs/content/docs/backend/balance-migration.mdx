@@ -35,7 +35,7 @@ authorize/resume/cancel 每用户 20 次/分钟；HTTP 处理上限 100 秒，�
 
 仅 USD→USD：500000 旧 quota = 10 旧 points = 1 USD = 100 新 points = 100000000 微积分。目标微积分严格为 `paid_quota × 200`，不先取整到美分，不使用充值折扣、模型倍率或支付汇率。quota 必须为正数规范十进制字符串，拒绝前导零、符号、小数、负值、零和 int64 溢出；钱包可用额+冻结额+迁入额也检查溢出。
 
-Schema 113 新增迁移记录和授权/绑定记录，复用原 CreditAccount 和 CreditLedgerEntry，流水类型为 `balance_migration`；迁移不是生成订单，不伪造 BillingOrder 或 PaymentOrder。个人钱包“收入”包含该流水。
+Schema 115 新增迁移记录和授权/绑定记录，复用原 CreditAccount 和 CreditLedgerEntry，流水类型为 `balance_migration`；迁移不是生成订单，不伪造 BillingOrder 或 PaymentOrder。个人钱包“收入”包含该流水。
 
 身份交换后锁定一对一绑定：目标用户唯一，`SHA-256(source_site + NUL + source_user_id)` 唯一；取消后也不自动改绑。入账在一个数据库事务中完成快照核对、唯一来源流水、余额增量、状态及授权消耗。当前用户同一时刻只允许一个活动 ID；同 ID 同快照重放返回原记录，异快照拒绝。没有第二套钱包或每日额度。
 
@@ -361,7 +361,7 @@ Workbench 只读依据：`src/auth.ts`、`src/lib/session.ts`、`src/app/api/mig
 - 宿主机前端监听 `127.0.0.1:3000`，后端监听 `127.0.0.1:8080`；不是当前 Docker 容器部署。现有进程实际打开 `.local/project-workbench-debug/open_ai_canvas.db`，因此只读数据库结果可归属到该实例。
 - 运行程序为 `.local/canvas-backend-en`；Go 构建元数据 revision 为 `7f618590733c5301d2ff7f3fd9de8d84bbf12156`，`vcs.modified=true`。这只是构建基线，不能当作完整可复现 Release，也不是本轮 P5 已提交版本。
 - 公开 `/api/auth/settings` 返回 `googleEnabled=false`、`oidcEnabled=false`、`registrationEnabled=true`、`firstUser=false`；只读查询 `google_oauth` 的 enabled/clientId/redirectUrl 投影无记录，不能据此推断环境变量是否已填 secret。
-- SQLite 的 `schema_migrations` 最大版本为 110，未发现余额迁移表；另一迁移台账 `yingce_schema_migrations` 最大版本为 4，不混用为业务 schema 版本。该实例尚不具备 P5 Schema 113 的迁移数据结构，不应将源码的 P5 完成情况表述为运行实例已上线。
+- SQLite 的 `schema_migrations` 最大版本为 110，未发现余额迁移表；另一迁移台账 `yingce_schema_migrations` 最大版本为 4，不混用为业务 schema 版本。该实例尚不具备 P5 Schema 115 的迁移数据结构，不应将源码的 P5 完成情况表述为运行实例已上线。
 - `.settings-key` 文件存在，仅检查存在性；未读取内容，也未验证备份恢复或多实例一致性。
 
 用户已指定正式域名 `frameisle.xprismai.com` 和 SSH 别名 `us1`，本机实例不等于正式海外站。本轮通过既有 SSH 只读连接 us1：未安装 Docker，未找到 nginx，未监听 80/443；未安装、启动或部署任何服务。正式 Release 尚未确定。

@@ -91,6 +91,8 @@ func settleFundedBillingOrder(tx *gorm.DB, order model.BillingOrder, providerReq
 		return err
 	}
 	updates["actual_amount_microcredits"] = actual
+	updates["image_actual_microcredits"] = movement.ImageActual
+	updates["video_actual_microcredits"] = movement.VideoActual
 	updates["uncapped_amount_microcredits"] = uncapped
 	updates["refunded_amount_microcredits"] = max(order.AmountMicrocredits-actual, 0)
 	if providerRequestID != "" {

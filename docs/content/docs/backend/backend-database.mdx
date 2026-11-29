@@ -5,7 +5,7 @@ description: 影策后端核心持久化表与状态边界
 
 # 后端数据库
 
-## 双站余额迁移（Schema 113）
+## 双站余额迁移（Schema 115）
 
 新增 `balance_migrations` 和 `balance_migration_eligibilities`，不改历史余额或生成账单，不发放每日额度。迁移记录以 ID 为主键，保存来源/目标身份、授权版本、不可变快照摘要、USD quota 字符串、目标微积分、原流水 ID、资金状态与独立上游同步状态；授权 state 只存哈希，短期源站票据加密保存且不通过 JSON 输出，入账/取消清除。
 
@@ -19,13 +19,13 @@ description: 影策后端核心持久化表与状态边界
 
 钱包复用 `Repository.CreditBalance` 的账户锁与 UTC 到期逻辑，仅将过期可用额转为 expired，冻结额保留。业务信封新增 balance 精确字符串 DTO；旧 account/账单记录仍由原钱包提供。
 
-## 受限额度来源结算（Schema 112）
+## 受限额度来源结算（Schema 114）
 
 `billing_orders.funding_version` 为非空整数，默认 0；迁移不修改历史余额、预留、账单价格或签到配置，不创建每日策略和额度。0 表示沿用原普通/团队账户账务；只有实际预留了受限额度的订单写入 1，必须按 `billing_funding_allocations` 还原来源，缺失/不一致时拒绝结算，不回退普通余额。迁移可重复执行。
 
-受限额度仍使用 Schema 111 的 `credit_grants`。`scope_snapshot` 结构为 `{capabilities: string[], modelIds: string[]}`，modelIds 是新站 `ChannelModel.id`；二者都配置时取交集，都空或格式损坏时不参与消费。仅个人受管模型生成可用；团队余额、电商整单和非模型服务费不消费个人 grant。按最早到期顺序预留，剩余从原 CreditAccount 预留；所有更新与原账单同一事务。
+受限额度仍使用 Schema 113 的 `credit_grants`。`scope_snapshot` 结构为 `{capabilities: string[], modelIds: string[]}`，modelIds 是新站 `ChannelModel.id`；二者都配置时取交集，都空或格式损坏时不参与消费。仅个人受管模型生成可用；团队余额、电商整单和非模型服务费不消费个人 grant。按最早到期顺序预留，剩余从原 CreditAccount 预留；所有更新与原账单同一事务。
 
-固定价、Token、图片实际用量、音视频实际时长复用现有快照与计价函数。结算先消耗原 grant 预留，再消耗普通预留；实际费用更高时额外部分仅走普通余额，保留原有 Token 补扣/授权上限规则，不挪用次日 grant。`BillingOrder` 金额表示总预留/消费/释放；普通积分流水的金额及余额增减仅表示普通账户部分，grant 变动由额度守恒计数及来源分配还原。来源分配的 settled/released 不超过原 reserved，普通补扣通过既有流水关联同一订单。
+固定价、Token、图片实际用量、音视频实际时长复用现有快照与计价函数。结算先消耗原 grant 预留，再消耗账户原预留（对应图片/视频专享池优先，之后普通余额）；实际费用更高时额外部分仅走普通余额，保留原有 Token 补扣/授权上限规则，不挪用次日 grant。`BillingOrder` 金额表示总预留/消费/释放；普通积分流水的金额及余额增减仅表示普通账户部分，grant 变动由额度守恒计数及来源分配还原。来源分配的 settled/released 不超过原 reserved，普通补扣通过既有流水关联同一订单。
 
 到期使用 UTC 时间点，生效区间为 `[period_start, period_end)`；余额读取、预留和结算/退款按账号锁刷新过期可用额，无需开启发放任务。到期只将 available 移到 expired，reserved 保留。退款或差额释放回原 grant：尚未到期恢复 available，已到期增加 expired，绝不进入普通余额。守恒关系始终为 granted = available + reserved + consumed + expired。
 
@@ -254,7 +254,7 @@ SQLite 写事务与 PostgreSQL 行锁串行化同一对话的修订检查；读�
 
 ## 灵感上新（Schema 87）
 
-版本 87 `inspiration_feed` 建立 `inspiration_feed_entries`；版本 110 `inspiration_languages` 增加 `original_prompt`（原文，text）和 `english`（JSON 文本，可空）。原有记录保留，下一次同步补齐语言字段。同步接收中英文来源，英文版本包含 `title`、`description`、`prompt`、`provenance`（`upstream` 或 `translated`）；内容摘要包含这些字段，英文变更也会触发更新。
+版本 87 `inspiration_feed` 建立 `inspiration_feed_entries`；版本 112 `inspiration_languages` 增加 `original_prompt`（原文，text）和 `english`（JSON 文本，可空）。原有记录保留，下一次同步补齐语言字段。同步接收中英文来源，英文版本包含 `title`、`description`、`prompt`、`provenance`（`upstream` 或 `translated`）；内容摘要包含这些字段，英文变更也会触发更新。
 
 | 字段 | 说明 |
 | --- | --- |

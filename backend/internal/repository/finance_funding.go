@@ -116,6 +116,7 @@ func reserveGrantFunding(tx *gorm.DB, order *model.BillingOrder) (int64, error) 
 type fundingMovement struct {
 	Account                              model.CreditAccount
 	Reserved, Actual, Refund, Supplement int64
+	ImageActual, VideoActual             int64
 }
 
 // settleGrantFunding consumes reserved grants first, then the reserved account
@@ -197,18 +198,33 @@ func settleGrantFunding(tx *gorm.DB, order model.BillingOrder, actual int64) (*f
 	if !accountSeen || total != order.AmountMicrocredits {
 		return nil, errFundingInconsistent
 	}
-	updated := billingAccountQuery(tx, order).Where("reserved_microcredits >= ?", movement.Reserved).Updates(map[string]any{
-		"available_microcredits": gorm.Expr("available_microcredits + ?", movement.Refund-movement.Supplement), "reserved_microcredits": gorm.Expr("reserved_microcredits - ?", movement.Reserved), "version": gorm.Expr("version + 1"), "updated_at": now.UTC(),
-	})
-	if updated.Error != nil {
-		return nil, updated.Error
-	}
-	if updated.RowsAffected != 1 {
+	// The account allocation includes its reserved capability pools. Consume only
+	// those original reservations; any supplement still uses ordinary balance.
+	if order.ImageReservedMicrocredits < 0 || order.VideoReservedMicrocredits < 0 ||
+		order.ImageReservedMicrocredits > movement.Reserved || order.VideoReservedMicrocredits > movement.Reserved-order.ImageReservedMicrocredits {
 		return nil, errFundingInconsistent
 	}
-	if err := billingAccountQuery(tx, order).First(&movement.Account).Error; err != nil {
+	held := poolAllocation{General: movement.Reserved - order.ImageReservedMicrocredits - order.VideoReservedMicrocredits, Image: order.ImageReservedMicrocredits, Video: order.VideoReservedMicrocredits}
+	remainingActual := movement.Actual
+	var consumed poolAllocation
+	for _, pool := range billingPoolOrder(order) {
+		used := min(remainingActual, held.get(pool))
+		consumed.add(pool, used)
+		remainingActual -= used
+	}
+	consumed.General += remainingActual
+	refund := poolAllocation{General: max(held.General-consumed.General, 0), Image: held.Image - consumed.Image, Video: held.Video - consumed.Video}
+	supplement := max(consumed.General-held.General, 0)
+	account, err := applyAccountPoolDeltas(tx, order,
+		poolAllocation{General: refund.General - supplement, Image: refund.Image, Video: refund.Video},
+		poolAllocation{General: -held.General, Image: -held.Image, Video: -held.Video}, false, true)
+	if err != nil {
 		return nil, err
 	}
+	movement.Account = account
+	movement.Reserved, movement.Actual = held.General, consumed.General
+	movement.Refund, movement.Supplement = refund.General, supplement
+	movement.ImageActual, movement.VideoActual = consumed.Image, consumed.Video
 	return movement, nil
 }
 

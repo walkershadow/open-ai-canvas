@@ -5,6 +5,13 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 # 待测试
 
+## FrameIsle 自有版本整合
+
+- 候选版本 `v1.8.7.2.1`，main 跟随官方，dev 负责自有开发、部署与发布；仅本次纳入官方 `732b7c37`，以后同步须明确授权。
+- 官方与本地迁移编号冲突已分离：官方 110/111 不变，本地灵感/API/来源账务/余额迁移为 112/113/114/115。历史隔离验收记录中的旧编号不代表正式发布编号；已有旧编号的本地测试数据库不得直接当作正式升级数据源。
+- 混合资金订单按 grant、已预留的能力池、普通余额结算；退款回原池，过期 grant 不进入可用余额，后置补差仍仅用普通余额。新增隔离专项验证，不创建每日赠送策略。
+- 真实 Google OAuth、正式 Stripe webhook、发布镜像/更新器双架构和生产配置仍需上线前验收；本轮不部署、不触碰真实密钥、不做付费测试，Google 与迁移入口保持关闭。
+
 ## P5 双站余额迁移：新站侧
 
 - 隔离真实双站 HTTP 专项 `go test ./internal/handler -run '^TestBalanceMigrationTwoSiteHTTP$' -count=1 -v -timeout=480s` 通过（测试 82.97 秒，包 85.615 秒）。新站真实 Gin/Cookie/Service/GORM、独立 PostgreSQL schema 和 Redis，调用海外版真实 handleMigration/Prisma；仅 new-api 为进程内替身。源站测试装置提交 `048767b`，没有修改生产业务或开启线上入口。
