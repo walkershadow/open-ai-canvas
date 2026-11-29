@@ -399,8 +399,14 @@ async function openUnifiedWorkbench(cdp, label) {
 
 /** 使用当前产品流程从预设库加入一个真实道具，不依赖旧版快捷菜单。 */
 async function addProp(cdp, name, label) {
-    if (!(await cdp.click('[aria-label="场景对象列表"]'))) throw new Error(`${label}: 场景对象列表 button not clickable`);
-    if (!(await cdp.click('[aria-label="添加到场景"]'))) throw new Error(`${label}: 添加到场景 button not clickable`);
+    const listButton = 'button[aria-label="场景对象列表"]';
+    if (!(await cdp.evaluate(`document.querySelector(${JSON.stringify(listButton)})?.getAttribute('aria-pressed') === 'true'`)) && !(await cdp.click(listButton))) throw new Error(`${label}: 场景对象列表 button not clickable`);
+    if (!(await cdp.click('button[aria-label="添加到场景"]'))) {
+        const state = await cdp.evaluate(
+            `(() => { const b=document.querySelector('button[aria-label="添加到场景"]'); const r=b?.getBoundingClientRect(); return { layout:document.querySelector('.pv-layout')?.className, list:document.querySelector(${JSON.stringify(listButton)})?.getAttribute('aria-pressed'), button:r?.toJSON(), hit:r?document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML.slice(0,400):null }; })()`,
+        );
+        throw new Error(`${label}: 添加到场景 button not clickable: ${JSON.stringify(state)}`);
+    }
     if (!(await cdp.poll(`!!document.querySelector('.previs-add-dialog [role="tab"]')`, `${label} add dialog`, 10000))) throw new Error(`${label}: add dialog did not open`);
     if (!(await cdp.clickText("道具", '[role="tab"]'))) throw new Error(`${label}: 道具 tab not clickable`);
     if (!(await cdp.clickText("室内家具"))) throw new Error(`${label}: 室内家具 category not clickable`);
