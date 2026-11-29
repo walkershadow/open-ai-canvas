@@ -10,7 +10,7 @@ description: Stripe Checkout 安装、支付渠道配置和测试验收
 ## 配置
 
 1. 填写独立且稳定的 `siteId`（FrameIsle 使用 `frameisle`）、服务器公网 HTTPS 地址、Stripe Secret Key（`sk_test_` 测试或 `sk_live_` 正式）、Webhook Signing Secret（`whsec_`），选择 USD 或 CNY 结算。已有历史订单后不能更改渠道身份（Secret Key、siteId）。
-2. 将后台显示的完整回调地址 `/api/payments/notify/stripe/<配置ID>` 登记到 Stripe Dashboard；每次保存（包括启用）都会生成新配置 ID，须在最后一次保存后更新并核对端点 URL。首次可关闭渠道保存草稿、取得 URL 并创建端点，再安全填入对应 signing secret，最后将同一端点更新到最终 URL，完成验收才开放充值。保留历史订单所需的旧配置/端点。订阅 `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.expired`。
+2. 从管理员接口 `/api/admin/payments/providers` 获取 Stripe 的最新 `configId`，按 `/api/payments/notify/stripe/<配置ID>` 组成完整回调地址，再登记到 Stripe Dashboard。当前支付配置抽屉未直接展示/复制此 URL，不能要求用户寻找不存在的复制按钮；每次保存（包括启用）都会生成新配置 ID，须在最后一次保存后更新并核对端点 URL。首次可通过后台 API 保存关闭且无密钥的草稿；当前前端即使关闭渠道仍校验必填密钥，不能把 API 支持等同于表单支持。填入对应 signing secret 后，将同一端点更新到最终 URL，完成验收才开放充值。保留历史订单所需的旧配置/端点。订阅 `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.expired`。
 3. 默认未支付关闭时间 60 分钟，允许 31 分钟至 24 小时。启用前确认充值商品与结算货币；跨币种按系统中已有的 USD/CNY 汇率处理。插件不自行引入额外汇率。
 4. 用户充值时跳转 Stripe 托管页面。成功跳回只是展示，必须由签名回调或服务端查单确认 `complete` 且 `paid` 后才增加积分。
 
@@ -37,13 +37,15 @@ description: Stripe Checkout 安装、支付渠道配置和测试验收
 
 描述中的 site 只是备注，不是 Stripe 过滤条件；两站事件仍由各自应用验签后判定归属。当前页面处于旧站使用的账户上下文，尚未创建新接收端；测试环境与正式环境必须分别准备端点和对应凭据，不能拿正式端点做沙盒投递。
 
-新站后台已确定：`siteId=frameisle`、`publicBaseUrl=https://frameisle.xprismai.com`、结算 USD、未支付关闭 60 分钟，准备阶段支付渠道保持关闭。暂不部署的情况下，不修改本机后台冒充正式配置。
+新站 us1 已正式部署，通过真实管理 API 保存并回读了无密钥关闭草稿：`siteId=frameisle`、`publicBaseUrl=https://frameisle.xprismai.com`、结算 USD、未支付关闭 60 分钟；配置版本 1，`configEnabled=false`、`enabled=false`，`secretKey` 和 `webhookSecret` 的 configured 标志均为 false。真实草稿 ID 已保存在服务器，本地脱敏核对日志不作为最终 URL 的长期来源；保存密钥后必须重取最新 ID。
+
+公网统一返回 503，Stripe 无法投递；本轮没有创建外部 webhook，也没有打开通知路由或发送测试事件。不要为绕过 503 把旧站端点指向新站。后续应单独安排通知路径的受控放行，保持登录、充值下单和迁移关闭，再核对 TLS、签名及投递。
 
 剩余步骤及分工：
 
-1. 获得部署授权后，在正式新站保存关闭状态的 Stripe 配置草稿，产生持久配置 ID 和完整通知 URL；此步骤依赖正式部署，不要求用户现在提供 ID。
+1. 关闭草稿和持久配置 ID 已在正式新站生成；下一步确认准备测试环境还是正式环境，推荐先在隔离测试环境验收。用户不需自行编造配置 ID。
 2. 用户/配置负责人在安全界面写入同环境 Stripe Secret Key，不在聊天或 Git 传递。创建独立端点后，由用户保管并安全填写该端点 signing secret；助手不读取真实值。
-3. 保存凭据或启用都会生成新的配置 ID，最后更新同一 Stripe 端点到最终 URL，并保留历史订单所需配置。新端点开始接收事件前先保证路由可达，旧站端点始终保留。
+3. 保存凭据或启用都会生成新的配置 ID，最后由管理员 API 读取非敏感 `configId`，更新同一 Stripe 端点到最终 URL，并保留历史订单所需配置。新端点开始接收事件前先保证路由可达；若先建立外部端点，应保持禁用直到接线完成，避免接收旧站共享账户的实时事件并产生失败重试。旧站端点始终保留。
 4. 另行安排隔离测试模式通知与钱包闭环验收，再决定开放充值；本轮未创建端点、未发送测试或付费请求。Google 登录及双站迁移入口未操作，继续关闭。
 
 FrameIsle 替代 ai-creator，按同一业务共用 Stripe 商户账户推进，允许两站同时运行。旧站保留 `metadata.site=seedance-cheap` 和 `/api/stripe/webhook`；新站使用 `metadata.site=frameisle` 和独立的配置版本通知 URL。两个端点分别配置各自的 signing secret；不能覆盖旧站端点或复用其签名密钥。独立端点仍可能收到他站事件，不能依赖 Stripe 按网站自动分发。

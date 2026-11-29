@@ -165,6 +165,18 @@ server {
 
 ## 部署后完成 Google 登录
 
+当前新站已通过真实管理 API 保存回调 `https://frameisle.xprismai.com/api/auth/google/callback` 并回读；`enabled=false`、Client ID 为空、`hasClientSecret=false`。没有读取用户已创建客户端的 Secret，没有修改 Google 控制台发布状态，也没有运行真实 OAuth。
+
+| 位置 | 可直接确定的内容 | 需要用户安全填写或后续核对 |
+| --- | --- | --- |
+| Google 项目 | `frameisle`，应用名 FrameIsle | 沿用用户已创建的 Web application 客户端，不重新创建或轮换 |
+| 品牌 | 首页 `https://frameisle.xprismai.com`；授权域 `xprismai.com`；支持/开发者邮箱沿用已确认控制台账号 | 隐私政策和条款暂缓；此前 Testing 状态需在真实验收时再确认 |
+| OAuth 客户端 | Authorized redirect URI 必须精确为上述 `/api/auth/google/callback`；若配置 JavaScript origin，填 `https://frameisle.xprismai.com`，本实现使用服务端授权码流程 | 用户核对已建客户端中的实际 URI；不使用旧站 `/api/auth/callback/google` |
+| 新站 `/admin/settings/access` | 回调已保存；显示 Google 登录保持关闭；公开注册保持关闭 | Client ID、Client Secret 由用户通过受控管理界面安全填写，不发聊天或 Git |
+| 授权范围与验收 | 当前代码仅请求 `openid profile email` | 验收账号及 Testing 访问范围在验收前核对；不在配置准备时启动真实登录 |
+
+公网 503 也会阻止浏览器 OAuth 回调。用户填写凭据前先安排仅管理人员可用的访问通道；本轮没有扩大公网访问。依据：[Google 服务端 OAuth 文档](https://developers.google.com/identity/protocols/oauth2/web-server)。
+
 1. Google 品牌已创建，首页 `https://frameisle.xprismai.com` 已保存，授权域 `xprismai.com` 已确认，仍为 Testing。客户端和密钥由用户完成，不打开密钥页面核对。
 2. 正式站 `/admin/settings/access` 填入该客户端 ID、由用户安全输入 Client Secret；回调必须完整等于 `https://frameisle.xprismai.com/api/auth/google/callback`，保持「显示 Google 登录」关闭。查看脱敏 hasClientSecret 即可，不读取密钥。
 3. 核对 Google 控制台重定向 URI 与实际域名、外层 HTTPS/Cookie。后台保存值优先于 env；不同时维护冲突配置。
@@ -174,7 +186,7 @@ server {
 ## 部署后完成 Stripe 独立 webhook
 
 1. 正式新站保存**关闭状态**渠道草稿，获得真实持久配置 ID。用户安全写入同环境 Secret Key；不使用本机 ID，也不在 Google/迁移配置中复用此 Key。
-2. 按[独立 webhook 准备记录](./stripe-payment#独立-webhook-配置准备记录)创建新端点：您的账户、Snapshot、`2025-02-24.acacia`，仅三个已支持 Checkout 事件，URL 从正式后台复制。先确保 HTTPS 路由可达；旧站 `/api/stripe/webhook` 不改。浏览器上次草稿不保证长期保存，必要时重填确定值。
+2. 按[独立 webhook 准备记录](./stripe-payment#独立-webhook-配置准备记录)创建新端点：您的账户、Snapshot、`2025-02-24.acacia`，仅三个已支持 Checkout 事件。URL 根据正式管理员 API 返回的最新 `configId` 组成，当前前端没有独立 URL 复制控件。先确保 HTTPS 路由可达；旧站 `/api/stripe/webhook` 不改。浏览器上次草稿不保证长期保存，必要时重填确定值。
 3. 用户保管并安全输入新端点 signing secret。**每次保存渠道（包括填密钥、启用）都会更换配置 ID**，最后更新同一个 Stripe 端点到后台最新完整 URL。渠道未对外开放、没有新单时完成该闭环；保留历史配置用于已有订单，不删除旧站端点。
 4. 描述里的 `metadata.site=frameisle` 不是 Stripe 过滤器。两站通知都可能被投递，分别依靠应用验签及归属检查；付款成功跳转也不等于已入账。
 5. 测试环境和正式环境使用各自端点/凭据。另行安排测试模式真实通知、重复事件和唯一入账验收；本轮及部署准备不发送测试事件或支付请求。完成后再单独决定何时开放充值，不能仅通过健康检查就开放。
