@@ -107,6 +107,7 @@ export type PaymentConfigField = {
 };
 
 export type AdminPaymentProvider = PaymentProvider & {
+    webhook?: PaymentWebhook;
     configId?: string;
     configEnabled: boolean;
     version: number;
@@ -115,6 +116,18 @@ export type AdminPaymentProvider = PaymentProvider & {
     configFields: PaymentConfigField[];
     updatedAt?: string;
 };
+
+export type PaymentWebhook = {
+    url: string;
+    revision: number;
+    configured: boolean;
+    keyId?: string;
+    previousExpiresAt?: string;
+};
+
+export function updateStripeWebhook(input: { revision: number; action: "initialize" | "rotate" | "revoke_previous"; secret?: string; overlapHours?: number }) {
+    return http.put<{ webhook: PaymentWebhook }>("/admin/payments/stripe/webhook", input);
+}
 
 export function listPaymentProviders() {
     return http.get<{ providers: PaymentProvider[] }>("/payments/providers");

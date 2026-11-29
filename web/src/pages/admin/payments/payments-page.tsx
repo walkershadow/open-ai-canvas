@@ -1,4 +1,5 @@
 import { PaymentBrandIcon } from "@/components/payment-brand-icons";
+import { StripeWebhookSettings } from "./stripe-webhook-settings";
 import { Callout } from "@/pages/admin/ui/controls";
 import { App, Button, DatePicker, Descriptions, Form, Input, InputNumber, Tabs, Typography } from "antd";
 import { AdminDrawer } from "@/pages/admin/ui/overlays";
@@ -1019,10 +1020,27 @@ export default function AdminPaymentsPage() {
                         <Form.Item name="enabled" label="渠道配置启用" valuePropName="checked">
                             <Switch />
                         </Form.Item>
+                        {providerDrawer.webhook && (
+                            <StripeWebhookSettings
+                                key={providerDrawer.id}
+                                value={providerDrawer.webhook}
+                                onChange={(webhook) => {
+                                    providerForm.setFieldValue(["values", "webhookSecret"], "");
+                                    setProviderDrawer({ ...providerDrawer, webhook });
+                                    setProviders((items) => items.map((item) => (item.id === providerDrawer.id ? { ...item, webhook } : item)));
+                                }}
+                            />
+                        )}
+                        {providerDrawer.configId && (
+                            <Typography.Paragraph>
+                                订单配置版本：{providerDrawer.version}；ID：<Typography.Text copyable>{providerDrawer.configId}</Typography.Text>
+                            </Typography.Paragraph>
+                        )}
                         <Form.Item name="closeAfterMinutes" label="未支付订单自动关闭时间（分钟）" rules={[{ required: true }, { type: "number", min: 5, max: 1440 }]}>
                             <InputNumber min={5} max={1440} precision={0} className="w-full" />
                         </Form.Item>
                         {providerDrawer.configFields.map((field) => {
+                            if (providerDrawer.id === "stripe" && providerDrawer.webhook?.configured && field.name === "webhookSecret") return null;
                             const secretReady = Boolean(providerDrawer.secretConfigured[field.name]);
                             const rules = field.required && !secretReady ? [{ required: true, message: `请输入${field.label || field.name}` }] : undefined;
                             const placeholder = field.secret && secretReady ? configuredSecretText : field.description || undefined;
