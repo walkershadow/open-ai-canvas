@@ -5,7 +5,7 @@ description: 自有 Release 产物、us1 受限部署、备份恢复和后续开
 
 # FrameIsle v1.8.7.2.1 发布与部署验收
 
-自有 [Release v1.8.7.2.1](https://github.com/walkershadow/open-ai-canvas/releases/tag/v1.8.7.2.1) 已发布，并以正式镜像安装到 us1。公网 HTTPS 维持 503 维护状态；这次完成独立新站的受限部署，不公告旧站切换，不开放 Google 登录、公开注册、Stripe 充值或迁移，不启用每日赠送，不执行付费测试。
+自有 [Release v1.8.7.2.1](https://github.com/walkershadow/open-ai-canvas/releases/tag/v1.8.7.2.1) 已发布，并以正式镜像安装到 us1。公网仅放行已核对的 Stripe 完整回调路径 POST，其余保持维护拦截；这次完成独立新站的受限部署，不公告旧站切换，不开放 Google 登录、公开注册、Stripe 充值或迁移，不启用每日赠送，不执行付费测试。
 
 ## 发布来源与验证
 
@@ -52,7 +52,7 @@ us1 已安装更新器的实际哈希与 linux-amd64 资产一致；实际 backe
 
 - 用户明确授权后，将旧站匹配的 Cloudflare Origin 证书和私钥通过 SSH 加密管道转送到 us1；未在聊天、日志、本地文件或 Git 展示私钥内容，未更改 Workbench 配置。
 - 证书 SAN 覆盖域名，证书链校验和带主机名检查的本机 TLS 握手通过，`nginx -t` 通过。Cloudflare 控制台 Full (strict) 设置未直接核实，不能以握手通过代替控制台配置证据。
-- 外层 Nginx 仅允许服务器回环请求进入应用，公网请求返回 503；80 跳转 HTTPS。访问日志不记录 query、Cookie、Authorization 或 Referer。
+- 外层 Nginx 保留服务器回环管理访问；公网仅允许当前 Stripe 配置版本的完整回调路径 POST（其他方法 405），其他路径返回 503；80 跳转 HTTPS。访问日志不记录 query、Cookie、Authorization 或 Referer。无签名回调 400、账务零变化的验收见 [Stripe 接线记录](./stripe-payment#当前独立-webhook-接线验收)。
 - Docker 默认 bridge 和用户自建 bridge 的发布地址设为 `127.0.0.1`；实际 web 映射为 `127.0.0.1:3000`。数据库、Redis、backend、Agent 没有发布宿主机端口。此设置不依赖修改 Release Compose，后续更新仍能保留。
 - 外层完整画布 WebSocket/SSE、可信代理真实 IP 和 Cloudflare 超时仍需在公开开放前验收；当前外部文本流和图片/MCP 精确路径已有单独预算，不对所有 API 关闭缓冲。
 

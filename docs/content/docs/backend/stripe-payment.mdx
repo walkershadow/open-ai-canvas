@@ -18,7 +18,32 @@ description: Stripe Checkout 安装、支付渠道配置和测试验收
 
 ## 验证与部署
 
-### 独立 webhook 配置准备记录
+### 当前独立 webhook 接线验收
+
+用户已创建并停用 `FrameIsle Checkout` 端点；本次控制台只读确认「已禁用」，旧站端点仍「使用中」，未改动。新站管理 API 仅回读配置 ID、版本、开关和密钥 configured 标志：版本 2，`configId=93e32be899fe8e96c54f20362adf4b3d`，两项密钥均已配置，渠道 `configEnabled=false`、`enabled=false`。没有读取真实密钥。
+
+最终 URL：`https://frameisle.xprismai.com/api/payments/notify/stripe/93e32be899fe8e96c54f20362adf4b3d`。
+
+us1 外层 Nginx 已仅为此完整路径放行 POST，正文上限 1 MiB，不缓存、不自动重试；其他公网路径保持维护拦截，管理员回环通道保留。原配置已备份，`nginx -t` 通过后重载。长字符串 map 键首次触发 bucket 限制，配置校验失败即恢复，未重载失败配置；最终采用首尾锚定的大小写敏感规则与精确 location，未扩大路径范围。
+
+| 实际公网检查 | 结果 |
+| --- | --- |
+| 当前回调 POST `{}`，不携带 Stripe-Signature | HTTP 400，正文 `invalid` |
+| 当前回调 GET | HTTP 405 |
+| 上一版本回调 GET | HTTP 503 |
+| 首页、登录页、支付订单路径 GET | HTTP 503 |
+| 请求前后数据库对比 | 支付订单、通知、积分流水均 0；1 个钱包的余额/预留额/版本/更新时间指纹完全一致 |
+| 关闭状态 | Google 登录、公开注册和支付渠道关闭；启用支付配置、每日策略、迁移单均 0 |
+
+初次 Python 探测受到本机 HTTP 代理影响返回统一 403，不计入通过证据；上述结果来自绕过本机代理的公开 HTTPS 请求。未发送 Stripe 测试事件、未访问支付接口、未产生入账；这只证明无签名请求拒绝，不代表有效签名投递和真实支付闭环已验收。迁移开关未修改，新端点继续禁用。
+
+配置采用不可变版本：每次「保存新版本」创建新的配置记录和 ID，订单保存 `ProviderConfigID`，历史订单继续使用原配置。当前实现把配置 ID 放入通知 URL，因此保存凭据、参数或启用开关后，都需要核对新的 URL，并同步 Stripe 端点与网关精确放行路径。重启、时间经过或正常支付不会改变 ID。此机制是本站实现，不是 Stripe 要求；ID 不是密钥，也不是 Stripe 的 `we_` 端点 ID。
+
+当前后台没有直接显示/复制配置 ID 的控件。管理员登录后可打开 `/api/admin/payments/providers`，在 `data.providers` 中找到 `id="stripe"`，查看 `configId`、`version` 和脱敏 `secretConfigured`；也可从保存配置请求的响应 `data.provider.configId` 查看。只读取这些字段，不读取或分享真实密钥。历史订单未结束时不能删除旧配置或关闭其必要回调路径；本站当前订单数为 0，本轮只放行版本 2。
+
+### 独立 webhook 初始准备记录（历史阶段）
+
+以下保留初始无密钥草稿阶段证据；当前状态以上节验收为准。
 
 已通过用户登录的 Stripe Dashboard 查看 AI Creator 账户的接收端列表，旧站 `https://ai-creator.xprismai.com/api/stripe/webhook` 显示「使用中」、3 个事件，未编辑或禁用。未打开 API Key 或签名密钥详情，也未读取事件正文、发测试通知或创建支付。
 
