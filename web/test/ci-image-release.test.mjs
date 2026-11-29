@@ -32,7 +32,7 @@ function fixture(overrides = {}) {
         PATH: `${bin}:${process.env.PATH}`,
         GITHUB_OUTPUT: output,
         GITHUB_SHA: sha,
-        GITHUB_REF: "refs/heads/main",
+        GITHUB_REF: "refs/heads/dev",
         GITHUB_REPOSITORY: "fixture/repo",
         IMAGE: "ghcr.io/fixture/image",
         VERSION_TAG: "1.5.5",
@@ -77,7 +77,7 @@ describe("commit image reuse", () => {
 });
 
 describe("digest promotion", () => {
-    test("current main promotes latest and SHA tags using digests", () => {
+    test("current dev promotes latest and SHA tags using digests", () => {
         const repo = fixture();
         expect(repo.run("promote-image.sh").status).toBe(0);
         expect(repo.call()).toContain("ghcr.io/fixture/image:latest");
@@ -85,7 +85,7 @@ describe("digest promotion", () => {
         expect(repo.call()).toContain(`ghcr.io/fixture/image:sha-${sha}`);
         expect(repo.call()).not.toContain("ghcr.io/fixture/image:1.5.5");
     });
-    test("stale main cannot roll latest back", () => {
+    test("stale dev cannot roll latest back", () => {
         const repo = fixture({ MOCK_MAIN: "c".repeat(40) });
         expect(repo.run("promote-image.sh").status).toBe(0);
         expect(repo.call()).not.toContain(":latest");
@@ -96,14 +96,41 @@ describe("digest promotion", () => {
         expect(repo.call()).toContain("ghcr.io/fixture/image:1.5.5");
         expect(repo.call()).not.toContain(":latest");
     });
+    test("official main cannot change the self-hosted latest tag", () => {
+        const repo = fixture({ GITHUB_REF: "refs/heads/main" });
+        expect(repo.run("promote-image.sh").status).toBe(0);
+        expect(repo.call()).not.toContain(":latest");
+    });
+    test("self-hosted five-component release keeps its exact version", () => {
+        const repo = fixture({ GITHUB_REF: "refs/tags/v1.8.7.2.1", VERSION_TAG: "1.8.7.2.1" });
+        expect(repo.run("promote-image.sh").status).toBe(0);
+        expect(repo.call()).toContain("ghcr.io/fixture/image:1.8.7.2.1");
+        expect(repo.call()).not.toContain(":latest");
+    });
     test("missing architecture blocks every tag update", () => {
         const repo = fixture({ EXPECTED_DIGESTS: "2" });
         expect(repo.run("promote-image.sh").status).not.toBe(0);
         expect(repo.call()).toBe("");
     });
-    test("failure to resolve main blocks promotion", () => {
+    test("failure to resolve dev blocks promotion", () => {
         const repo = fixture({ MOCK_GH_ERROR: "1" });
         expect(repo.run("promote-image.sh").status).not.toBe(0);
         expect(repo.call()).toBe("");
     });
+});
+
+test("release rebuild records the fresh digest while cache-only builds keep the existing digest", () => {
+    const workflow = readFileSync(new URL("../../.github/workflows/publish-images.yml", import.meta.url), "utf8");
+    const expression = workflow.match(/DIGEST: \$\{\{\s*(.*?)\s*\}\}/)?.[1];
+    expect(expression).toBeDefined();
+    const resolve = (build, existing) => {
+        const values = { "steps.build.outputs.digest": build, "steps.existing.outputs.digest": existing };
+        return expression
+            .split("||")
+            .map((term) => values[term.trim()])
+            .find(Boolean);
+    };
+    expect(resolve("sha256:fresh", "sha256:cached")).toBe("sha256:fresh");
+    expect(resolve("", "sha256:cached")).toBe("sha256:cached");
+    expect(resolve("sha256:fresh", "")).toBe("sha256:fresh");
 });
