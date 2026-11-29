@@ -104,7 +104,7 @@ if (dirty.length) console.log("⚠ 工作区有未提交改动：本次结果包
 /** @type {Array<{name: string, cwd: string, cmd: string, args?: string[], env?: Record<string,string>, weight: number, after?: string, check?: (output: string) => string, build?: () => {args: string[]} }>} */
 const tasks = [];
 const skipped = [];
-const notCovered = ["Payment plugin artifacts（需要 Docker 双架构构建，由 CI 检查）"];
+const notCovered = ["Payment plugin artifacts（本脚本不运行 Docker 双架构 smoke；独立验收结果须另行记录）"];
 if (workflowChanged || options.all) tasks.push({ name: "scripts:test-report", cwd: ROOT, cmd: "node", args: ["--test", "scripts/go-test-results.test.mjs"], weight: 5 });
 
 if (wantWeb) {
@@ -283,5 +283,5 @@ for (const task of failed) {
 
 console.log(`\n共 ${tasks.length} 项，失败 ${failed.length} 项，用时 ${seconds(Date.now() - started)}（并行 ${options.jobs}）`);
 for (const item of skipped) console.log(`  跳过：${item}`);
-for (const item of notCovered) console.log(`  本地未覆盖：${item}`);
+for (const item of notCovered) console.log(`  本次脚本未覆盖：${item}`);
 process.exit(failed.length ? 1 : 0);

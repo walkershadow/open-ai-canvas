@@ -5,7 +5,7 @@ description: 正式镜像部署、关闭状态初始化、Google 与 Stripe 接�
 
 # FrameIsle us1 部署与上线清单
 
-本文是待执行方案，不是部署记录。本轮仅只读核对服务器和仓库；不安装、不启动、不读取真实密钥、不发送支付请求。Google 登录、公开注册、Stripe 充值和余额迁移按准备阶段保持关闭，每日赠送不启用。用户已自行处理 Google 客户端及密钥，不需要重新创建。
+本文是部署方案，不是部署成功记录。用户已授权完成验收后在 us1 独立上线新站；当前优先补齐本地隔离验收，再核对自有 Release 和部署阻塞。旧站切换不公告、不影响现有用户；Google 登录、公开注册、Stripe 充值和余额迁移在完成对应接线验收前保持关闭，每日赠送不启用。不读取真实密钥、不做付费测试。用户已自行处理 Google 客户端及密钥，不需要重新创建。
 
 ## 已知环境和部署选择
 
@@ -15,6 +15,17 @@ description: 正式镜像部署、关闭状态初始化、Google 与 Stripe 接�
 - 推荐沿用安装目录 `/opt/open-ai-canvas`，避免偏离安装器和更新器默认路径。数据库、Redis、backend 数据和 web 静态文件分别持久化；独立于旧站部署。38 GB 可用于初始部署，但媒体、备份、旧镜像必须有容量预算和清理周期；正式素材存储配置和配额须验收，不能视为无限空间。
 
 ## 部署前必须收敛的阻塞
+
+### 当前验收与部署边界
+
+| 项目 | 已确认 | 后续处理与阻塞范围 |
+| --- | --- | --- |
+| 本地专项 | Go 1.25 下 Agent 静态检查、支付插件 Linux 双架构及 P5 三组隔离专项已通过，详见[隔离补验记录](../progress/pending-test#隔离补验记录) | 完整回归与实际 skip 清单以该记录最终结果为准；不得把插件 smoke 当作整套镜像验收 |
+| 自有 Release | 自有仓库尚无已核实可安装的 P5/Stripe 1.1.0 Release | 必须完成下述 dev 发布、镜像/更新器/哈希核对，阻塞受管部署；不能使用官方旧版替代 |
+| us1 基础设施 | 再次只读确认 Docker/nginx 未安装，80/443/3000/8080 未监听 | 产物就绪后按安装器安装完整 Compose；先限制验收访问、初始化管理员，避免公开首次开户 |
+| TLS | 源站公钥证书的 SAN 和有效期已确认可用于 FrameIsle 的 Cloudflare 回源 | 仍需受控安装匹配证书/私钥及实际回源验收；不在聊天或 Git 提供密钥，不以边缘证书成功替代源站验证 |
+| Google / Stripe | 客户端已由用户处理；独立 webhook 和订单归属代码已完成 | 配置安全注入、真实 OAuth、正式回调/通知待验；可先部署关闭状态，未验收前不开放对应入口 |
+| 双站真实迁移 | 合成余额/new-api 替身下 HTTP、故障恢复已通过；旧站生产 P5 schema 尚未上线 | Workbench 侧由海外版会话实施、双方接线完成后才能验证真实迁移；不阻塞独立新站关闭迁移入口的部署，不公告切换 |
 
 ### Release 和产物实查结论
 
@@ -32,21 +43,23 @@ description: 正式镜像部署、关闭状态初始化、Google 与 Stripe 接�
 
 Release 的 `docker-compose.deploy.yml`、两个架构 Host Updater 和 `SHA256SUMS` 均实际下载至本机忽略缓存；amd64/arm64 更新器哈希均通过，未执行任何二进制。这只能证明旧版发布物可获取，不允许把旧版更新器/镜像混入未来新版本部署。us1 到 GitHub/GHCR 的拉取能力仍须部署前核对，本机成功不代表服务器成功。
 
-### 还需要的发布步骤（本轮不执行）
+### 还需要的发布步骤
 
 1. 本次将官方 main 合入自有开发线；以后未经明确要求不主动同步官方代码。main 仅保持官方原样，dev 是开发、部署和发布基准；不能把自有功能合入 main。
 2. 自有版本以官方基线版本追加一段递增编号，本次 `v1.8.7.2.1`，下次同基线为 `v1.8.7.2.2`。VERSION 与 CHANGELOG 和未来 tag 保持一致，本轮不创建 tag。
 3. 对干净的候选提交运行 `bun scripts/verify-before-push.mjs --base main`，覆盖本次官方基线上全部自有改动；只更新实际目标 dev 的远端状态，不因推送准备而自动合并官方 main。补看隔离 P5 证据和六平台 Stripe 交付，不使用真实付费测试。
-4. 验证后整合到 dev；获另行发布授权才推送 dev，确认 Quality checks 及镜像构建成功，再对同一 dev 提交推自有版本 tag。发布工作流已以 dev 为分支触发源；它检查 VERSION/CHANGELOG 并产出三类多架构镜像、两个 Linux 更新器、SHA256SUMS 与 Compose。dev 构建成功不等于已发布 Release。
+4. 以验证通过的干净 dev 提交进入自有发布流程，推送 dev 后确认 Quality checks 及镜像构建成功，再对同一提交推自有版本 tag。当前独立部署授权不意味着可以跳过发布检查，也不意味着可以公告或切换旧站。发布工作流已以 dev 为分支触发源；它检查 VERSION/CHANGELOG 并产出三类多架构镜像、两个 Linux 更新器、SHA256SUMS 与 Compose。dev 构建成功不等于已发布 Release。
 5. tag 工作流成功后重新核对 Release SHA、功能文件、三类镜像 digest/架构、版本内 Stripe manifest=1.1.0、更新器哈希和安装脚本，明确新站所用 migration schema；固定该 Release 的 REPOSITORY_REF 和 CANVAS_IMAGE_TAG。只有这一步通过才解除发布物阻塞。
 
-自有发布物来源必须一致：Release/脚本来自 `walkershadow/open-ai-canvas`，镜像前缀为 `ghcr.io/walkershadow/open-ai-canvas`。安装时显式设置 `REPOSITORY`、`REPOSITORY_REF`、`RELEASE_TAG`、`IMAGE_REPOSITORY`、`COMPOSE_URL`、`UPDATER_INSTALL_URL` 为同一自有版本；不能沿用脚本的官方仓库默认值。Host Updater 服务还须显式设置 `CANVAS_UPDATER_REPOSITORY=walkershadow/open-ai-canvas`，仅设置安装器的 REPOSITORY 不会自动写入服务配置。正式配置/产物可见性仍待发布授权后验收，本轮不运行安装器。
+自有发布物来源必须一致：Release/脚本来自 `walkershadow/open-ai-canvas`，镜像前缀为 `ghcr.io/walkershadow/open-ai-canvas`。安装时显式设置 `REPOSITORY`、`REPOSITORY_REF`、`RELEASE_TAG`、`IMAGE_REPOSITORY`、`COMPOSE_URL`、`UPDATER_INSTALL_URL` 为同一自有版本；不能沿用脚本的官方仓库默认值。Host Updater 服务还须显式设置 `CANVAS_UPDATER_REPOSITORY=walkershadow/open-ai-canvas`，仅设置安装器的 REPOSITORY 不会自动写入服务配置。正式配置/产物可见性仍待发布后验收；在产物齐备前不运行安装器。
 
 英文分支核对：`codex/studio-english` 的 `38d8a6d2` 与 dev 中的 `4124f631` 是同一批英文功能的前后版本，后者也是 `codex/studio-english-followup`。两者差异仅 15 个文件，补充场景库、电商流程和界面翻译、措辞与对应测试；其他英文改动相同。原 dev 已包含后续版，不需再次 cherry-pick 旧提交。本次官方整合保留这些功能，并适配启动恢复与钱包等新逻辑。
 
 版本追溯：英文分支与原 dev 的官方共同基点为 `292dc4d9640bfff0abf0acc34873e138df893969`，当时 VERSION 为 `v1.8.7.1`。本次按明确授权同步到官方 `732b7c37`（`v1.8.7.2`），所以自有发行号采用 `v1.8.7.2.1`，而非自行占用官方下一版本。重放前后的 range-diff 将原 dev 的 49 个提交逐一配对，未丢弃功能提交；冲突适配和后续修复另有本地提交。正式发布前仍须复核最终 dev SHA 与 Release/镜像/更新器产物的一致性。
 
 ### 证书和反代的可执行准备方案
+
+海外版会话已只读核实源站实际 Nginx 配置及公钥证书：现有证书由 CloudFlare Origin SSL Certificate Authority 签发，SAN 为 `*.xprismai.com`、`xprismai.com`，有效期为 2026-09-17 02:25:00 UTC 至 2041-09-13 02:25:00 UTC；`openssl x509 -checkhost frameisle.xprismai.com` 匹配成功。因此域名覆盖不再是待确认项。它是 Cloudflare 回源证书，不是浏览器直接信任的边缘证书；尚未核实匹配私钥、us1 安装、Cloudflare Full (strict) 或实际回源握手。没有读取/复制私钥，不能把该结果写成 us1 已启用 HTTPS。
 
 us1 进一步只读确认为 Ubuntu 20.04.4 LTS，未找到 certbot。正式安装前先确定系统维护基线和软件源可用性；若选择升级/重装到较新受支持系统，须独立授权，不在本轮操作。以下为待执行命令和配置示例，未在服务器安装或运行。
 
