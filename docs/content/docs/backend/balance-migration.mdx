@@ -227,9 +227,15 @@ Google 的最新操作结果见下方「Google 配置填写对照」；后文 Au
 
 #### Google 配置填写对照
 
+最新补齐：用户已自行完成客户端创建及密钥处理，未由助手读取密钥或打开客户端详情。品牌页首页已保存为 `https://frameisle.xprismai.com`，页面确认 `Branding changes saved!`；授权域 `xprismai.com` 已存在并保留，未重复添加。页面仍显示 Testing。隐私政策和服务条款链接保持空白，未发布或启用登录。
+
+政策复用只读核实：仓库 `auth/registration.go` 仅维护注册协议标题与纯文本正文，`auth-form-parts.tsx` 使用弹窗展示；未发现独立隐私政策/服务条款公开路由或现成正文文件。本机公开 `/api/auth/settings` 返回 `googleEnabled=false`、标题「FrameIsle服务协议」，未返回正文。因此只能复用现有配置/展示能力，不能把标题或登录弹窗当作 Google 所需的公开政策页面。此结论针对当前仓库和本机实例，不代表已部署的正式站。
+
+后续需准备真实政策正文与无需登录的公开页面，再填入已验证可访问的 URL；隐私政策、服务条款分别核对，不猜测 `/privacy` 或 `/terms` 已存在。本轮未改业务代码、未部署、未读取密钥，未改变登录或迁移开关。
+
 已在项目 frameisle 的真实控制台创建 OAuth 品牌，页面确认 `OAuth configuration created!`。应用名 `FrameIsle`，支持邮箱和开发者联系邮箱均按用户明确确认使用其当前 Google 账号邮箱（不在仓库记录个人地址）；选择 External，向导说明初始处于 Testing。用户已在操作当下确认同意 Google API Services User Data Policy。未发布到 Production，未添加测试用户，未读取任何真实密钥。
 
-Web 客户端创建表单已填好但未提交：类型 Web application，名称 `FrameIsle Web`，授权重定向 URI 为 `https://frameisle.xprismai.com/api/auth/google/callback`。最终创建和凭据保管由用户完成，避免创建弹窗展示真实 Client Secret。未创建不等于已保存客户端；离开表单可能丢失草稿。
+此前由助手填好 Web 客户端表单：类型 Web application，名称 `FrameIsle Web`，授权重定向 URI 为 `https://frameisle.xprismai.com/api/auth/google/callback`。用户随后确认已完成最终创建和凭据处理；以下客户端字段保留准备时的证据，不表示已重新读取最终客户端配置。
 
 | 控制台字段 | 具体内容与处理方式 | 当前状态 |
 | --- | --- | --- |
@@ -241,10 +247,10 @@ Web 客户端创建表单已填好但未提交：类型 Web application，名称
 | Authorized JavaScript origins | 当前为服务端授权码流程，留空 | 未添加；不启用浏览器 Google SDK |
 | AI-powered agent 选项 | 不勾选；这是用户登录客户端，不是外部 MCP 授权 | 未勾选 |
 | Data Access | 代码仅请求 `openid`、`profile`、`email` | 未操作控制台权限页；如登记范围，仅登记这三项，不增加其他 Google API 权限 |
-| 首页 / Authorized domains | 首页可确定为 `https://frameisle.xprismai.com`，品牌授权域应使用 `xprismai.com` | 尚未填写/核实；客户端页面说明 URI 域名会加入授权域，创建后再核对 |
+| 首页 / Authorized domains | `https://frameisle.xprismai.com` / `xprismai.com` | 首页保存成功；授权域已存在并核实，无需重复添加 |
 | 隐私政策 / 服务条款 / Logo | 使用真实已发布页面和正式素材，不猜 URL | 待用户指定或上线后核实可访问性；本轮未部署 |
 | Test users | 专用验收 Google 账号 | 待用户指定；联系邮箱不自动等同验收账号 |
-| Client ID / Client Secret | Google 创建客户端后生成；密钥仅由用户安全保管并注入后台 | 未创建、未读取；不要贴聊天或提交 Git |
+| Client ID / Client Secret | Google 创建客户端后生成；密钥仅由用户安全保管并注入后台 | 用户确认已创建并处理密钥，助手未读取；不要贴聊天或提交 Git |
 
 新站后台路径 `/admin/settings/access` →「是否开放 Google 登录」，对应如下；当前正式站尚未部署，不把本机后台当正式配置，本轮未操作任何后台设置：
 
