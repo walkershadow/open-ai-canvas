@@ -69,3 +69,30 @@ func TestModelsIncludeCloudAgentCanvasMutation(t *testing.T) {
 	}
 	t.Fatal("Models must include CloudAgentCanvasMutation")
 }
+
+func TestModelsIncludeExternalAPIAndMigrationFunding(t *testing.T) {
+	want := map[string]bool{
+		"external_api_keys": false, "external_requests": false,
+		"daily_grant_policies": false, "credit_grants": false,
+		"billing_funding_allocations": false, "balance_migrations": false,
+		"balance_migration_eligibilities": false,
+	}
+	cache := &sync.Map{}
+	for _, item := range Models() {
+		parsed, err := schema.Parse(item, cache, schema.NamingStrategy{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, exists := want[parsed.Table]; exists {
+			if want[parsed.Table] {
+				t.Fatalf("duplicate model: %s", parsed.Table)
+			}
+			want[parsed.Table] = true
+		}
+	}
+	for table, found := range want {
+		if !found {
+			t.Errorf("persistent model list is missing %s", table)
+		}
+	}
+}
