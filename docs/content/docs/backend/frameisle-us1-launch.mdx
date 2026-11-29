@@ -16,9 +16,107 @@ description: 正式镜像部署、关闭状态初始化、Google 与 Stripe 接�
 
 ## 部署前必须收敛的阻塞
 
+### Release 和产物实查结论
+
+本次通过 GitHub API、GHCR manifest 和公开 Release 下载只读核实：**没有已核实可用于本轮 P5 + Stripe 1.1.0 的正式 Release**。
+
+- 最新非草稿、非预发布版本为 [v1.8.7.2](https://github.com/ddcat-ai/open-ai-canvas/releases/tag/v1.8.7.2)，发布于 2026-11-23，对应提交 `7da665512f30efeb46fa6f9703aa6472dedadcf1`。完整 Git tree 未包含 balance_migration 或 Stripe 插件文件，不满足本次部署要求。
+- 当前远端 main 为 `732b7c37100028300be9075cfc1e30c16333e18a`，VERSION=v1.8.7.2，完整 tree 同样无这些文件。本地 VERSION 仍为 v1.8.7.1；不能直接打标签，必须先完成代码整合和版本整理。main 最新构建成功不能替代本轮功能覆盖核对。
+- 旧 Release 的三类 GHCR 镜像均实际查询成功，包含 linux/amd64、linux/arm64。Agent 首次查询 EOF，重试成功，不判定缺失。此处只查询 manifest，不拉取运行镜像，未验证镜像内文件或 OCI revision。
+
+| 镜像标签（均为 1.8.7.2） | 实查 index digest |
+| --- | --- |
+| `ghcr.io/ddcat-ai/open-ai-canvas-web` | `sha256:8214d035eb14b17b2bf2d4b2d409f38fa868d976e349c0e2a62aee2ee48e690e` |
+| `ghcr.io/ddcat-ai/open-ai-canvas-backend` | `sha256:0f672120a7ef67c53eb01c6c1705dca2590ac77d0ac23d5afe3a456728419a04` |
+| `ghcr.io/ddcat-ai/open-ai-canvas-yingce-agent` | `sha256:2b84ccb0a1046701ad38ae893053b579f977e4b39336481b90c1e68d3771e4a5` |
+
+Release 的 `docker-compose.deploy.yml`、两个架构 Host Updater 和 `SHA256SUMS` 均实际下载至本机忽略缓存；amd64/arm64 更新器哈希均通过，未执行任何二进制。这只能证明旧版发布物可获取，不允许把旧版更新器/镜像混入未来新版本部署。us1 到 GitHub/GHCR 的拉取能力仍须部署前核对，本机成功不代表服务器成功。
+
+### 还需要的发布步骤（本轮不执行）
+
+1. 基于最新远端建立干净发布分支，整合本地 P5、Google、Stripe 1.1.0 及依赖改动；核对与远端近期修改的冲突。不能只拣 Stripe 最后一个提交，忽略钱包/SDK/迁移基础和插件包。
+2. 选择未占用的新版本，更新 VERSION 和 CHANGELOG 对应节；版本名与最终 tag 完全一致，不覆盖已有 v1.8.7.2。此次不预定或创建版本号。
+3. fetch/rebase 到最终目标后，对干净的待推送提交运行 `bun scripts/verify-before-push.mjs`，完成与改动相关的检查；补看已完成的隔离 P5 证据和六平台 Stripe 交付，不需要真实付费测试。
+4. 获发布授权后通过仓库流程合入 main，确认 Quality checks 及镜像构建成功，再对同一提交推新版本 tag。`.github/workflows/publish-images.yml` 会检查 VERSION/CHANGELOG，发布三类多架构镜像、两个 Linux 更新器、SHA256SUMS 与 Compose。main 构建和版本 Release 不是同一交付状态。
+5. tag 工作流成功后重新核对 Release SHA、功能文件、三类镜像 digest/架构、版本内 Stripe manifest=1.1.0、更新器哈希和安装脚本，明确新站所用 migration schema；固定该 Release 的 REPOSITORY_REF 和 CANVAS_IMAGE_TAG。只有这一步通过才解除发布物阻塞。
+
+### 证书和反代的可执行准备方案
+
+us1 进一步只读确认为 Ubuntu 20.04.4 LTS，未找到 certbot。正式安装前先确定系统维护基线和软件源可用性；若选择升级/重装到较新受支持系统，须独立授权，不在本轮操作。以下为待执行命令和配置示例，未在服务器安装或运行。
+
+证书优先复用用户已有、覆盖域名且可安全分发到 us1 的源站证书，由负责人安装完整链和私钥并负责续期；不能因两个站点公网证书相同就复制未知私钥。只核对公钥证书的 SAN、颁发者、期限和链，不输出私钥。若没有可复用源站证书，推荐为 FrameIsle 独立申请证书：
+
+1. 先核对 DNS 的 A/AAAA origin；没有对应 IPv6 服务时不得留错误 AAAA。确认 Cloudflare 的 challenge 路径无缓存、验证码或 Access 登录拦截。
+2. 获准安装后按系统基线安装 Nginx/Certbot：`sudo apt-get update`、`sudo apt-get install nginx certbot`。创建 `/var/www/letsencrypt`，先只启用下面的 HTTP challenge server，不启用引用尚不存在证书的 HTTPS server。
+3. 80 入站必须能到 challenge 路径；先写一个无敏感内容的探测文件，从外部验证并删除，再执行 `sudo certbot certonly --webroot -w /var/www/letsencrypt -d frameisle.xprismai.com`。联系邮箱及协议由负责人交互确认，不在脚本预先代为接受。若端口 80 不可用，改用经授权的 DNS-01 方案，DNS API 凭据由负责人安全注入，不能用关闭 TLS 验证替代。
+4. 证书签发后安装下面 HTTPS server，运行 `sudo nginx -t` 通过后才 `sudo systemctl reload nginx`。使用 certbot 路径时配置自动续期 timer，并设置成功续期 deploy hook 先 `nginx -t` 再 reload；另外安排 `sudo certbot renew --dry-run`，本轮未执行签发或 dry-run。
+5. Cloudflare 使用 Full (strict)；从源站和公网分别验 TLS 链与域名，不能只验证边缘证书。现有证书方案替换示例路径，不要为了凑路径复制或暴露旧站私钥。
+
+HTTP 初始化片段（`/etc/nginx/sites-available/frameisle`，启用前检查无冲突）：
+
+```nginx
+server {
+    listen 80;
+    server_name frameisle.xprismai.com;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/letsencrypt;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+    location / { return 503; }
+}
+```
+
+HTTPS 就绪后可将 HTTP 的 `location /` 改成 `return 308 https://frameisle.xprismai.com$request_uri;`。正式启用下面代理前，先完成首管理员初始化或在云侧限定验收访问，不把首次开户页面直接暴露给公众。日志格式放在 Nginx http 上下文，不记录 query、Cookie、Authorization 或 Referer。
+
+```nginx
+log_format frameisle_safe '$remote_addr "$request_method $uri" $status $body_bytes_sent';
+server {
+    listen 443 ssl;
+    server_name frameisle.xprismai.com;
+    ssl_certificate /etc/letsencrypt/live/frameisle.xprismai.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/frameisle.xprismai.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    access_log /var/log/nginx/frameisle-access.log frameisle_safe;
+    client_max_body_size 1024m;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header Connection "";
+    proxy_connect_timeout 10s;
+    proxy_read_timeout 60s;
+    proxy_send_timeout 60s;
+    proxy_next_upstream off;
+    proxy_cache off;
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+    }
+    location ~ ^/(?:v1|api/(?:openai/)?v1)/chat/completions$ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_buffering off;
+        gzip off;
+        proxy_read_timeout 130s;
+        proxy_send_timeout 130s;
+    }
+    location ~ ^/(?:mcp$|(?:v1|api/(?:openai/)?v1)/images/) {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_read_timeout 130s;
+        proxy_send_timeout 130s;
+    }
+}
+```
+
+该片段覆盖本轮 Google/Stripe 接线和公开同步接口预算，不是完整画布流式网关验收。开放画布前按发布版本 `nginx.conf` 的实时 WebSocket、任务 text-events、Agent events、系统模型流式路径补外层精确 location；各层超时/缓冲取实际最短限制，Cloudflare 限制也需核对。不要对全部 `/api` 关闭缓冲。容器已有无 query 访问日志仍带 Referer，正式 OAuth 验收前检查是否会记录回调来源，必要时另行修改脱敏；本轮不改业务或网关代码。
+
+3000 默认是全网卡映射，安装前须在云侧关闭公网直达，确认 Docker 转发规则不会绕过主机防火墙。以后如改回环绑定，须使用更新器可持续保留的编排方案，不能临时改 Compose 后让更新覆盖。初始方案保留受管 Compose，以云侧规则阻断 3000，只有 Nginx 本机访问。代理在未配置可信 Cloudflare 地址前不信任客户端自带 X-Forwarded-For/CF-Connecting-IP；准确真实 IP 还原另行按可信源配置。
+
+依据：[Let’s Encrypt challenge 说明](https://letsencrypt.org/docs/challenge-types/)、[Certbot 续期与 deploy hook](https://eff-certbot.readthedocs.io/en/stable/using.html)。配置文本未做真实 Nginx 语法或网络验收，执行前必须完成 nginx -t、外部 challenge/HTTPS 访问和关闭入口验证。
+
 | 阻塞 | 处理方式 | 当前状态 |
 | --- | --- | --- |
-| 可部署 Release | 固定包含 P5、Google 和 Stripe 1.1.0 的提交，确认对应三类镜像、linux-amd64 Host Updater、SHA256SUMS 均已发布并可获取；核对镜像 digest 与版本 | 尚未选择或核实 Release；本地提交不等于已发布。需要发布时先按仓库要求完成推送前验证，不能任意拿旧 Release 或 main 部署 |
+| 可部署 Release | 固定包含 P5、Google 和 Stripe 1.1.0 的提交，确认对应三类镜像、linux-amd64 Host Updater、SHA256SUMS 均已发布并可获取；核对镜像 digest 与版本 | 已实查最新 v1.8.7.2 产物可获取但不含目标功能，远端 main 也未整合；必须按上方步骤发布新版本，不能任意拿旧 Release 或 main 部署 |
 | 源站 TLS 与网络 | 准备覆盖该域名的源站证书及续期方案，由负责人安全安装；Cloudflare 到源站使用证书验证，确认 DNS origin/代理和防火墙 | 公网证书覆盖曾核实，源站证书位置及可用性未核实；不读取证书私钥 |
 | 初次启动隔离 | 安装器会直接启动服务且 Compose 默认映射 `3000:3000`，不是默认仅回环；安装前在云侧/宿主机阻断公网直达 3000，确认 Docker 端口转发规则有效 | 待部署窗口执行，不仅依靠 UFW 表面规则；backend/PG/Redis/Agent 不发布宿主机端口 |
 | 首管理员与恢复 | 用户在受限访问下完成首管理员；备份 PostgreSQL、backend 数据和 `.settings-key`，指定恢复/对账负责人 | 待指定操作账号与窗口；首次用户逻辑会允许初始化，不能认为注册 env=false 就阻止抢占首管理员 |

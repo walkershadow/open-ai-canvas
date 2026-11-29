@@ -148,6 +148,8 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 ## Stripe 支付
 
+- [ ] 发布物阻塞已核实：最新 v1.8.7.2 与远端 main 均不含 P5/Stripe；旧版三类多架构镜像可查询、两个 Host Updater 哈希通过，但不能用于本轮上线。按 [us1 发布与 TLS 方案](../backend/frameisle-us1-launch)整合功能、完成推送前检查、发布新 tag 后重新核验全部产物。源站证书/反代只准备了命令与配置，未安装、签发或执行 Nginx 测试。
+
 - [ ] 按 [us1 部署方案](../backend/frameisle-us1-launch)在另行授权后准备正式环境：固定含 P5/Stripe 1.1.0 的 Release、源站 TLS、首管理员和备份；部署后完成 Google 关闭配置及 Stripe 最终配置版本 webhook 接线，再分别验收。此次只读核对 us1 资源与仓库脚本，未部署、未读取真实密钥、未做支付测试，Google 登录/迁移不开放。
 
 - 已实现 Stripe RPC 支付插件：托管银行卡收银台、查单、关单、Webhook 原文签名校验与宿主幂等入账；配置使用 USD/CNY，沿用现有结算换算规则。暂不支持账单下载、订阅和退款。
