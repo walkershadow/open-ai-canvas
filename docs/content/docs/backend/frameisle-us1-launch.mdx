@@ -21,7 +21,7 @@ description: 正式镜像部署、关闭状态初始化、Google 与 Stripe 接�
 本次通过 GitHub API、GHCR manifest 和公开 Release 下载只读核实：**没有已核实可用于本轮 P5 + Stripe 1.1.0 的正式 Release**。
 
 - 最新非草稿、非预发布版本为 [v1.8.7.2](https://github.com/ddcat-ai/open-ai-canvas/releases/tag/v1.8.7.2)，发布于 2026-11-23，对应提交 `7da665512f30efeb46fa6f9703aa6472dedadcf1`。完整 Git tree 未包含 balance_migration 或 Stripe 插件文件，不满足本次部署要求。
-- 当前远端 main 为 `732b7c37100028300be9075cfc1e30c16333e18a`，VERSION=v1.8.7.2，完整 tree 同样无这些文件。本地 VERSION 仍为 v1.8.7.1；不能直接打标签，必须先完成代码整合和版本整理。main 最新构建成功不能替代本轮功能覆盖核对。
+- 本次同步的官方 main 为 `732b7c37100028300be9075cfc1e30c16333e18a`，VERSION=v1.8.7.2，官方 tree 无这些文件。自有候选版本为 `v1.8.7.2.1`；本地 origin 是 `walkershadow/open-ai-canvas`，不能将 fork 的 origin/main 当作官方最新版本。
 - 旧 Release 的三类 GHCR 镜像均实际查询成功，包含 linux/amd64、linux/arm64。Agent 首次查询 EOF，重试成功，不判定缺失。此处只查询 manifest，不拉取运行镜像，未验证镜像内文件或 OCI revision。
 
 | 镜像标签（均为 1.8.7.2） | 实查 index digest |
@@ -34,11 +34,15 @@ Release 的 `docker-compose.deploy.yml`、两个架构 Host Updater 和 `SHA256S
 
 ### 还需要的发布步骤（本轮不执行）
 
-1. 基于最新远端建立干净发布分支，整合本地 P5、Google、Stripe 1.1.0 及依赖改动；核对与远端近期修改的冲突。不能只拣 Stripe 最后一个提交，忽略钱包/SDK/迁移基础和插件包。
-2. 选择未占用的新版本，更新 VERSION 和 CHANGELOG 对应节；版本名与最终 tag 完全一致，不覆盖已有 v1.8.7.2。此次不预定或创建版本号。
-3. fetch/rebase 到最终目标后，对干净的待推送提交运行 `bun scripts/verify-before-push.mjs`，完成与改动相关的检查；补看已完成的隔离 P5 证据和六平台 Stripe 交付，不需要真实付费测试。
-4. 获发布授权后通过仓库流程合入 main，确认 Quality checks 及镜像构建成功，再对同一提交推新版本 tag。`.github/workflows/publish-images.yml` 会检查 VERSION/CHANGELOG，发布三类多架构镜像、两个 Linux 更新器、SHA256SUMS 与 Compose。main 构建和版本 Release 不是同一交付状态。
+1. 本次将官方 main 合入自有开发线；以后未经明确要求不主动同步官方代码。main 仅保持官方原样，dev 是开发、部署和发布基准；不能把自有功能合入 main。
+2. 自有版本以官方基线版本追加一段递增编号，本次 `v1.8.7.2.1`，下次同基线为 `v1.8.7.2.2`。VERSION 与 CHANGELOG 和未来 tag 保持一致，本轮不创建 tag。
+3. 对干净的候选提交运行 `bun scripts/verify-before-push.mjs --base main`，覆盖本次官方基线上全部自有改动；只更新实际目标 dev 的远端状态，不因推送准备而自动合并官方 main。补看隔离 P5 证据和六平台 Stripe 交付，不使用真实付费测试。
+4. 验证后整合到 dev；获另行发布授权才推送 dev，确认 Quality checks 及镜像构建成功，再对同一 dev 提交推自有版本 tag。发布工作流已以 dev 为分支触发源；它检查 VERSION/CHANGELOG 并产出三类多架构镜像、两个 Linux 更新器、SHA256SUMS 与 Compose。dev 构建成功不等于已发布 Release。
 5. tag 工作流成功后重新核对 Release SHA、功能文件、三类镜像 digest/架构、版本内 Stripe manifest=1.1.0、更新器哈希和安装脚本，明确新站所用 migration schema；固定该 Release 的 REPOSITORY_REF 和 CANVAS_IMAGE_TAG。只有这一步通过才解除发布物阻塞。
+
+自有发布物来源必须一致：Release/脚本来自 `walkershadow/open-ai-canvas`，镜像前缀为 `ghcr.io/walkershadow/open-ai-canvas`。安装时显式设置 `REPOSITORY`、`REPOSITORY_REF`、`RELEASE_TAG`、`IMAGE_REPOSITORY`、`COMPOSE_URL`、`UPDATER_INSTALL_URL` 为同一自有版本；不能沿用脚本的官方仓库默认值。Host Updater 服务还须显式设置 `CANVAS_UPDATER_REPOSITORY=walkershadow/open-ai-canvas`，仅设置安装器的 REPOSITORY 不会自动写入服务配置。正式配置/产物可见性仍待发布授权后验收，本轮不运行安装器。
+
+英文分支核对：`codex/studio-english` 的 `38d8a6d2` 与 dev 中的 `4124f631` 是同一批英文功能的前后版本，后者也是 `codex/studio-english-followup`。两者差异仅 15 个文件，补充场景库、电商流程和界面翻译、措辞与对应测试；其他英文改动相同。原 dev 已包含后续版，不需再次 cherry-pick 旧提交。本次官方整合保留这些功能，并适配启动恢复与钱包等新逻辑。
 
 ### 证书和反代的可执行准备方案
 
