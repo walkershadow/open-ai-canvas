@@ -278,3 +278,38 @@ Workbench 只读依据：`src/auth.ts`、`src/lib/session.ts`、`src/app/api/mig
 | 运维接管 | 恢复负责人可按 migration_id 查两站状态和唯一账单，区分已入账但源站同步待完成；有失败升级、人工对账和回退流程 | 当前无自动定时对账，不能按已有自动恢复调度交接 |
 
 推荐顺序：先完成 A 类仓库与脱敏部署核对 → 用户提供 B 类域名/客户端/账号及配置负责人 → 在独立 HTTPS 验收环境配置真实 Google → 先验两站登录，再验合成余额迁移闭环 → 核对正式部署差异、恢复/回退与运维清单 → 另行安排开放审批。本轮只整理清单，不配置、不开服务、不执行 OAuth 登录、不迁移真实余额。
+
+### 现有部署只读核实与最小配置表
+
+本轮在不重启服务的前提下检查已有进程、镜像元数据、公开状态和数据库的非敏感投影。不读取 `.env`、全量进程环境、OAuth secret 列或 `.settings-key` 内容，不解密任何凭据；没有执行生成、充值、迁移或真实 Google 登录。下列结果是核实时点证据，不替代上线前再核对。
+
+**新站现有本机实例已确认：**
+
+- 宿主机前端监听 `127.0.0.1:3000`，后端监听 `127.0.0.1:8080`；不是当前 Docker 容器部署。现有进程实际打开 `.local/project-workbench-debug/open_ai_canvas.db`，因此只读数据库结果可归属到该实例。
+- 运行程序为 `.local/canvas-backend-en`；Go 构建元数据 revision 为 `7f618590733c5301d2ff7f3fd9de8d84bbf12156`，`vcs.modified=true`。这只是构建基线，不能当作完整可复现 Release，也不是本轮 P5 已提交版本。
+- 公开 `/api/auth/settings` 返回 `googleEnabled=false`、`oidcEnabled=false`、`registrationEnabled=true`、`firstUser=false`；只读查询 `google_oauth` 的 enabled/clientId/redirectUrl 投影无记录，不能据此推断环境变量是否已填 secret。
+- SQLite 的 `schema_migrations` 最大版本为 110，未发现余额迁移表；另一迁移台账 `yingce_schema_migrations` 最大版本为 4，不混用为业务 schema 版本。该实例尚不具备 P5 Schema 113 的迁移数据结构，不应将源码的 P5 完成情况表述为运行实例已上线。
+- `.settings-key` 文件存在，仅检查存在性；未读取内容，也未验证备份恢复或多实例一致性。
+
+新站正式 HTTPS 域名、服务器/Release 及配置管理入口未从已定位的部署记录中确认。本机实例不等于正式海外站；不扫描其他服务器、不猜测域名，也不启动/升级该本机实例。
+
+**Workbench 海外版实际部署已确认（由海外版会话只读核对）：**
+
+- 实际 `AUTH_URL=https://ai-creator.xprismai.com`；公开 `/api/auth/providers` 注册唯一 Google provider，返回回调 `https://ai-creator.xprismai.com/api/auth/callback/google`。不必再次向用户索取源站域名或推导回调；公开 provider 可用不等于 Google 控制台配置及真实登录已验收。
+- 运行镜像 revision 为 `6d4745214e726244d32e2e387e32510db9dac8b2`，镜像 digest 为 `sha256:f3798b3443dc238348ed30c3bc7df4e3894ec99abcef0162aaeb5e820f7c0cbc`；早于迁移实现，不能把本地已验收功能当作已发布。海外站有独立 `postgres:17-alpine` 容器，与国内站分开；这是容器镜像证据，不是 SQL 查询到的数据库版本。
+- 非敏感环境字段 `WB_MIGRATION_ENABLED/SITE/PEERS` 未设置，`NEWAPI_USER_GROUP=outsea`，`DISABLE_BALANCE_SYNC_WORKER` 未设置。当前线上基线尚无迁移功能，不表述为「P5 已部署且仅被开关关闭」。worker 无禁用配置只表明源码默认应启动，不证明运行实效。
+- 通过现有应用 Prisma 获取 schema/迁移表存在性和关联总数的只读摘要失败，未扩大权限或读取连接密钥；这些项保持未知。不能把查询失败当作无迁移表、无关联账号或同步失败。
+
+**最小配置表（实际值优先；未确认项不补猜测默认值）：**
+
+| 项目 | 已确认 | 仍需提供的信息或后续动作 |
+| --- | --- | --- |
+| 旧站 origin 与 Google 回调 | `https://ai-creator.xprismai.com`；回调 `/api/auth/callback/google`，公开 provider 已注册 | 不需重新提供域名；由既有配置负责人核对 Google 控制台应用范围及登记值，随后真实登录验收 |
+| 新站验收/正式入口 | 仅确认本机 HTTP 3000/8080、SQLite，Google/OIDC 关闭；没有定位正式 HTTPS 部署 | 用户指定已有正式入口/部署管理位置；若尚未部署，只需确认验收域名和目标环境，不索取不存在的线上配置 |
+| 两站发布与数据库 | 新站运行基线 `7f618590`（modified）、Schema 110，无 P5 表；旧站线上镜像 `6d474521` 早于 P5 | 后续另行安排包含 P5 的版本及 schema 升级；本轮不更新。旧站库只读摘要需既有运维提供可行只读途径或脱敏结果 |
+| 站间身份与密钥标识 | 旧站 SITE/PEERS 未设置；金额 USD→USD、10→100、UTC 已冻结 | 待新站 origin 确定后给出 source/destination site ID、peer label、key ID 的具体配置草案，不把隔离测试 old/new/test 当正式值；只需用户指定配置负责人/安全注入位置，不提交密钥明文 |
+| Google 验收账号 | 旧站 Google provider 可见；新站无后台 Google 保存记录且公开入口关闭 | 用户指定可用于两站登录的专用验收账号及管理员安排；新站 Google 客户端配置位置由负责人提供，密码/secret 不发到会话 |
+| 源站同步依赖 | 独立 PostgreSQL 容器；group=outsea；worker 未配置禁用 | 由海外版继续核对数据库 schema、NewApiAccount 关联与队列实效，取得安全只读途径后再查；不要求用户重复提供 group 或 new-api token |
+| 开放与维护 | 当前未开放迁移；所有隔离专项已结束；本轮无配置写入 | 用户指定恢复/人工对账负责人、历史访问期限和拟上线窗口；真实 OAuth 与部署验收未完成前不开放 |
+
+用户当前最少只需补充三组信息：①新站正式/验收域名与已有部署位置（或明确尚未部署）；②专用 Google 验收账号/管理员安排及配置管理负责人；③恢复负责人和维护期限。其余非敏感站间字段可在入口确定后整理成具体草案；旧站只读查询障碍由海外版先沿既有运维途径解决，不转化成索取数据库密码或 API Token。
