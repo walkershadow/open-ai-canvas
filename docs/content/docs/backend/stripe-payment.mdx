@@ -5,7 +5,13 @@ description: Stripe Checkout 安装、支付渠道配置和测试验收
 
 # Stripe 支付插件
 
-FrameIsle 当前已部署 v1.8.7.2.2 / Stripe 1.2.0，固定地址为 `https://frameisle.xprismai.com/api/payments/notify/stripe`，接收配置已初始化；Stripe 端点及充值渠道仍关闭。公开无签名请求拒绝且账务无变化，详见 [正式发布与接线验收](./frameisle-release-1-8-7-2-2)。下方版本路径配置和本地补验保留为历史阶段记录，不代表还需随渠道保存修改 URL。
+## 生产验收发现的收银路径兼容问题
+
+真实 Stripe Checkout 返回了 `https://checkout.stripe.com/g/pay/<session>`；1.2.0 插件和固定回调宿主只允许 `/c/pay/<session>`，导致 Stripe 已创建未付款 Session 后本站下单失败。修复同时覆盖插件创建、查询、关闭与宿主固定回调 Session 绑定，仍严格限定 HTTPS、Stripe 域名、合法 Session ID 和当前订单身份。
+
+本地插件版本为 1.2.1；必须与修复后的宿主一同部署，不能仅更新插件或绕过验签入账。专项覆盖两种路径的创建/查单/关闭、恶意域名/路径拒绝，以及 `/g/pay/` 通知重复投递仅入账一次。真实付款尚未验收，管理员计划使用 USD 1，普通商品维持 USD 10 起。
+
+FrameIsle 当前已部署 v1.8.7.2.2 / Stripe 1.2.0，固定地址为 `https://frameisle.xprismai.com/api/payments/notify/stripe`，接收配置已初始化；Stripe 独立端点已启用，本站充值因上述兼容问题暂时关闭。公开无签名请求拒绝且账务无变化的先前验收见 [正式发布与接线验收](./frameisle-release-1-8-7-2-2)。下方版本路径配置和本地补验保留为历史阶段记录，不代表还需随渠道保存修改 URL。
 
 安装 `official-payment-stripe.yingce-plugin` 后，在后台支付渠道启用 Stripe。插件使用独立 RPC 可执行文件，不把支付密钥交给浏览器。支持一次性银行卡充值、查单、过期关单、签名回调；不支持订阅、自动退款和账单下载。
 

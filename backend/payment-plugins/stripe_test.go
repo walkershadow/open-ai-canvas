@@ -24,7 +24,14 @@ func stripeFixtureSession() stripeSession {
 }
 
 func TestStripeCreateQueryClose(t *testing.T) {
+	for _, prefix := range []string{"/c/pay/", "/g/pay/"} {
+		t.Run(prefix, func(t *testing.T) { testStripeCreateQueryClosePath(t, prefix) })
+	}
+}
+
+func testStripeCreateQueryClosePath(t *testing.T, prefix string) {
 	s := stripeFixtureSession()
+	s.URL = "https://checkout.stripe.com" + prefix + s.ID + "#opaque"
 	calls := 0
 	p := NewStripeProvider(&http.Client{Transport: stripeTestTransport(func(r *http.Request) (*http.Response, error) {
 		calls++
@@ -71,6 +78,23 @@ func TestStripeCreateQueryClose(t *testing.T) {
 	before := calls
 	if _, e = p.QueryOrder(context.Background(), c, QueryRequest{MerchantOrderNo: "order-1", CheckoutValue: "https://evil.example/c/pay/cs_test_fixture"}); e == nil || calls != before {
 		t.Fatal("unsafe URL made network request")
+	}
+}
+
+func TestStripeCheckoutRejectsUnsafeURLs(t *testing.T) {
+	for _, raw := range []string{
+		"http://checkout.stripe.com/g/pay/cs_live_fixture",
+		"https://checkout.stripe.com.evil.example/g/pay/cs_live_fixture",
+		"https://user@checkout.stripe.com/g/pay/cs_live_fixture",
+		"https://checkout.stripe.com:443/g/pay/cs_live_fixture",
+		"https://checkout.stripe.com/x/pay/cs_live_fixture",
+		"https://checkout.stripe.com/g/pay/cs_live_fixture/extra",
+		"https://checkout.stripe.com/g/pay/../cs_live_fixture",
+		"https://checkout.stripe.com/g/pay/not-a-session",
+	} {
+		if _, err := stripeCheckoutID(raw); err == nil {
+			t.Errorf("accepted unsafe URL %q", raw)
+		}
 	}
 }
 

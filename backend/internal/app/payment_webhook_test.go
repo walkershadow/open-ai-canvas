@@ -199,6 +199,38 @@ func TestStripeFixedWebhookRotationAndIdempotency(t *testing.T) {
 	}
 }
 
+func TestStripeFixedWebhookGPathAndSessionBinding(t *testing.T) {
+	s, db, admin := fixedStripeFixture(t)
+	if _, err := s.UpdateStripeWebhook(admin, UpdatePaymentWebhookRequest{Action: "initialize"}); err != nil {
+		t.Fatal(err)
+	}
+	h, body := stripeOwnershipEvent("frameisle", "old", "whsec_original", 500)
+	for _, checkout := range []string{
+		"https://checkout.stripe.com/g/pay/cs_test_other",
+		"https://evil.example/g/pay/cs_test_old",
+		"https://checkout.stripe.com/g/pay/cs_test_old/extra",
+	} {
+		if err := db.Model(&model.PaymentOrder{}).Where("id = ?", "old").Update("checkout_value", checkout).Error; err != nil {
+			t.Fatal(err)
+		}
+		if err := s.AcceptPaymentNotification(context.Background(), "stripe", "", h, body); err == nil {
+			t.Fatal("mismatched checkout accepted")
+		}
+	}
+	if err := db.Model(&model.PaymentOrder{}).Where("id = ?", "old").Update("checkout_value", "https://checkout.stripe.com/g/pay/cs_test_old#opaque").Error; err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := s.AcceptPaymentNotification(context.Background(), "stripe", "", h, body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	account, err := s.repo.CreditAccount("member")
+	if err != nil || account.AvailableMicrocredits != 1000000 {
+		t.Fatal("g-path notification did not credit exactly once", err)
+	}
+}
+
 func TestStripeWebhookAdminAndCompareSwap(t *testing.T) {
 	s, db, admin := fixedStripeFixture(t)
 	if _, err := s.UpdateStripeWebhook(&model.User{ID: "member"}, UpdatePaymentWebhookRequest{Action: "initialize"}); err == nil {

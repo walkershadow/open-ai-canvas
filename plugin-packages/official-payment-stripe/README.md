@@ -1,5 +1,7 @@
 # Stripe Checkout
 
+1.2.1 支持 Stripe 实际返回的 `/c/pay/` 与 `/g/pay/` 托管收银路径。仍只接受 HTTPS 的 `checkout.stripe.com` 和有效 Checkout Session ID，查单不请求收银地址中的主机。
+
 通过官方 `yingce.payment/v1` RPC 插件使用 Stripe 托管收银台。当前只启用银行卡支付，支持 USD/CNY 两位小数货币，金额使用整数分。密钥只保存在服务器。
 
 后台安装本插件后，在支付渠道配置 Secret Key、Webhook Signing Secret、服务器公网 HTTPS 地址和结算货币。测试环境使用 `sk_test_`，上线使用 `sk_live_`，签名密钥必须对应同一环境与回调端点。

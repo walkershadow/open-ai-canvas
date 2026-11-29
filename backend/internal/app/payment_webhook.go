@@ -215,7 +215,7 @@ func (s *Service) acceptStripeWebhook(ctx context.Context, legacyConfigID string
 	}
 	if order.CheckoutValue != "" {
 		checkout, err := url.Parse(order.CheckoutValue)
-		if err != nil || checkout.Scheme != "https" || checkout.Host != "checkout.stripe.com" || checkout.User != nil || checkout.Path != "/c/pay/"+checked.ProviderTradeNo {
+		if err != nil || checkout.Scheme != "https" || checkout.Host != "checkout.stripe.com" || checkout.User != nil || (checkout.Path != "/c/pay/"+checked.ProviderTradeNo && checkout.Path != "/g/pay/"+checked.ProviderTradeNo) {
 			return BadAuthRequest("支付通知 Session 与订单不匹配")
 		}
 	}

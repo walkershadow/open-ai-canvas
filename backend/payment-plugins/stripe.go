@@ -32,7 +32,7 @@ func NewStripeProvider(client *http.Client) *StripeProvider {
 }
 
 func (p *StripeProvider) Descriptor() Descriptor {
-	return Descriptor{ID: "stripe", PluginID: "official-payment-stripe", PluginVersion: "1.2.0", Name: "Stripe", CheckoutMode: "redirect", IdentityFields: []string{"secretKey", "siteId"}, NotificationSuccess: NotificationResponse{Status: 200, ContentType: "text/plain", Body: "ok"}, NotificationFailure: NotificationResponse{Status: 400, ContentType: "text/plain", Body: "invalid"}}
+	return Descriptor{ID: "stripe", PluginID: "official-payment-stripe", PluginVersion: "1.2.1", Name: "Stripe", CheckoutMode: "redirect", IdentityFields: []string{"secretKey", "siteId"}, NotificationSuccess: NotificationResponse{Status: 200, ContentType: "text/plain", Body: "ok"}, NotificationFailure: NotificationResponse{Status: 400, ContentType: "text/plain", Body: "invalid"}}
 }
 
 func (p *StripeProvider) ValidateConfig(c Config) error {
@@ -70,10 +70,17 @@ var stripeSiteID = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
 // session identifier is used to construct API requests, never the supplied host.
 func stripeCheckoutID(raw string) (string, error) {
 	u, e := url.Parse(raw)
-	if e != nil || u.Scheme != "https" || u.Host != "checkout.stripe.com" || u.User != nil || !strings.HasPrefix(u.Path, "/c/pay/") {
+	if e != nil || u.Scheme != "https" || u.Host != "checkout.stripe.com" || u.User != nil {
 		return "", errors.New("Stripe 收银地址无效，无法安全查单")
 	}
-	id := strings.TrimPrefix(u.Path, "/c/pay/")
+	var id string
+	if strings.HasPrefix(u.Path, "/c/pay/") {
+		id = strings.TrimPrefix(u.Path, "/c/pay/")
+	} else if strings.HasPrefix(u.Path, "/g/pay/") {
+		id = strings.TrimPrefix(u.Path, "/g/pay/")
+	} else {
+		return "", errors.New("Stripe 收银地址路径无效，无法安全查单")
+	}
 	if !stripeSessionID.MatchString(id) {
 		return "", errors.New("Stripe Checkout Session ID 无效")
 	}

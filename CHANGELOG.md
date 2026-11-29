@@ -1,6 +1,8 @@
 # CHANGELOG
 ## Unreleased
 
+- Stripe 收银兼容修复：插件 1.2.1 与固定回调宿主同时支持 Stripe 实际返回的 `/g/pay/`，保留 `/c/pay/`、HTTPS/域名/Session 绑定及唯一入账校验。该修复须宿主和插件一起升级，不能只安装插件后开放付款。
+
 ## v1.8.7.2.2
 
 - FrameIsle 自有补丁版本，官方基线仍为 v1.8.7.2 / `732b7c37100028300be9075cfc1e30c16333e18a`；本次没有合并官方 main，开发和发布来源仍为 dev。已发布并通过 Host Updater 升级 us1，登录、迁移和充值保持关闭。

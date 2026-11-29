@@ -21,7 +21,7 @@ RPC 的 `query_order`、`close_order` 请求增加可选 `CheckoutValue`，由�
   "apiVersion": "yingce.plugin/v1",
   "id": "official-payment-stripe",
   "name": "Stripe Checkout",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "Stripe",
   "description": "Stripe 托管银行卡收银台，支持签名通知、查单和过期关单。",
   "enabled": true,
