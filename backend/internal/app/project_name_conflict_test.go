@@ -2,12 +2,13 @@ package app
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"os"
+	"strings"
 	"testing"
-	"time"
+
+	"github.com/google/uuid"
 
 	"yingce/backend/internal/model"
 	"yingce/backend/internal/repository"
@@ -96,7 +97,8 @@ func newProjectNameConflictPostgresService(t *testing.T) (*Service, *gorm.DB) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = adminSQL.Close() })
-	schema := fmt.Sprintf("project_name_conflict_app_%d", time.Now().UnixNano())
+	// Parallel fixtures can observe the same wall-clock nanosecond.
+	schema := "project_name_conflict_app_" + strings.ReplaceAll(uuid.NewString(), "-", "")
 	if err := admin.Exec("CREATE SCHEMA " + schema).Error; err != nil {
 		t.Fatal(err)
 	}
