@@ -7,10 +7,10 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 ## FrameIsle 自有版本整合
 
-- 候选版本 `v1.8.7.2.1`，main 跟随官方，dev 负责自有开发、部署与发布；仅本次纳入官方 `732b7c37`，以后同步须明确授权。
+- 已发布版本 `v1.8.7.2.1`，提交 `563879ea`，并在 us1 受限部署；详见[发布与部署验收](../backend/frameisle-release-1-8-7-2-1)。main 跟随官方，dev 负责自有开发、部署与发布；官方 `732b7c37` 已在此前明确授权的整合中纳入，本轮发布没有再次合并 main，以后同步须明确授权。
 - 官方与本地迁移编号冲突已分离：官方 110/111 不变，本地灵感/API/来源账务/余额迁移为 112/113/114/115。历史隔离验收记录中的旧编号不代表正式发布编号；已有旧编号的本地测试数据库不得直接当作正式升级数据源。
 - 混合资金订单按 grant、已预留的能力池、普通余额结算；退款回原池，过期 grant 不进入可用余额，后置补差仍仅用普通余额。新增隔离专项验证，不创建每日赠送策略。
-- 真实 Google OAuth、正式 Stripe webhook、发布镜像/更新器双架构和生产配置仍需上线前验收；目前尚未部署，不触碰真实密钥、不做付费测试，Google 与迁移入口保持关闭。用户已授权验收后独立部署新站，具体前置条件见[us1 部署清单](../backend/frameisle-us1-launch)。
+- 正式发布镜像/更新器双架构、us1 schema、管理员初始化、关闭配置、服务重启和独立数据库备份恢复已通过；真实 Google OAuth、正式 Stripe webhook、模型/素材和双站迁移接线仍待验收。公网维持 503，Google 与迁移入口保持关闭，不启用每日赠送、不做付费测试。
 - 本地完整验收已通过：在干净提交 `29898d50` 上使用 Node 22.19.0、Bun 1.3.9 执行 `bun scripts/verify-before-push.mjs --base main --jobs 1`，结果为「共 13 项，失败 0 项，用时 486.3s（并行 1）」。前端 3775 项通过、0 失败；独立 Chrome 预演台 E2E 75 项通过、0 失败；四个 app 分片、其他后端包、Pi runtime、类型/lint/格式检查全部通过，部分未变化的后端测试复用缓存。模型模板 38 项互斥分组完整覆盖。
 - 此前不同 UI 子进程的总时限阻塞已在降低本机负载后解除，本次复验未再修改代码或放宽预算。通过后仅补充验收文档并整合本地 dev，原 dev `f0c4713f` 保留在 `codex/dev-before-official-732b7c37`；main 保持官方 `732b7c37`。本地验收通过不代表已发布或完成生产验收，未推送、创建 tag 或部署。
 - 上轮未覆盖 Docker 支付插件双架构产物、golangci-lint 和依赖 PostgreSQL/Redis 的路径；当时的“5 个”来自脚本固定文案，不是实际跳过统计。现改为读取 `go test -json` 的真实终态事件，分别列出父测试与子测试，按包和用例名列明 skip，并将摘要保存为各日志旁的 `.results.json`。
@@ -26,7 +26,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - macOS 自动跳过的 `TestRPCProviderClassifiesExecutableStartFailures` 已交叉编译并在无网络 Linux arm64 容器中补验，缺失文件/加载器、权限、Mach-O/PE/未知二进制 6 个子场景通过；日志 `.local/cache/payment-linux-errno.log`。它与双架构插件归档/启动 smoke 分别记录。
 - 双站三个入口分别启动独立 Go 测试进程，避免各自测试 CA 全局状态相互影响：`TestBalanceMigrationTwoSiteHTTP`（3 场景，包 74.112 秒）、`TestBalanceMigrationMultiProcessRecovery`（3 场景，33.460 秒）、`TestBalanceMigrationGatewayAndRotation`（6 场景，19.574 秒）均通过。网关使用真实 Nginx，实际产生 5 次 502、2 次 504；仅 new-api/上游结果使用替身。日志为 `.local/cache/TestBalanceMigration<入口后缀>-acceptance.jsonl`。整套测试中的 opt-in skip 不应掩盖这三项独立补验结果。
 - 未使用获授权的内部普通账号修改真实余额；该授权仅在未来受控迁移验收需要时使用，不代表本轮完成生产迁移。每日赠送、线上登录/迁移入口均未启用。
-- 已停止源站测试 harness、删除专属 PostgreSQL 容器及匿名卷（包括两站测试数据库），关闭专属 Redis；未触碰其他容器。保留本地忽略缓存日志及支付 smoke 镜像用于追溯。尚未推送/发布/部署；us1 仍需完整自有 Release、TLS 安装、基础设施和管理员初始化。
+- 已停止源站测试 harness、删除专属 PostgreSQL 容器及匿名卷（包括两站测试数据库），关闭专属 Redis；未触碰其他容器。保留本地忽略缓存日志及支付 smoke 镜像用于追溯。本节为发布前隔离补验；后续正式发布、TLS 安装和 us1 初始化结果见本页顶部发布记录。
 
 主回归实际记录 12 个 skip：三个 P5 顶层入口和一个 Linux 支付错误分类入口已在上述独立运行中通过；`TestBalanceMigrationProcessHost` 是被父测试启动后注入故障/终止的子进程服务入口，普通回归中跳过是设计行为，不能伪造为单独通过。剩余 7 个未覆盖项如下，**没有 PostgreSQL/Redis 缺失导致的 skip**：
 
@@ -64,10 +64,10 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 - [x] Workbench 真实 `refreshTasks → refundQuota` 五种事务竞争、每组六路重复退款通过，源站专项 `3f5bb5c`、记录 `c013019`。新站端到端冻结 500001 quota 后退款 100000，目标仍只入账 100000200 微积分，退款与赠送留旧，上游为 100900。该路径消费任务失败轮询结果，不是支付退款/webhook；未调用真实生成渠道。
 - [ ] 真实 OAuth 提供方登录单独验收：两站回调、Cookie、拒绝/过期/取消及目标账号确认，测试登录桥不替代。
 - [ ] 上线配置单独核对：独立密钥/白名单、生产 CDN/网关/证书、实际滚动更新与轮换窗口、恢复负责人/周期、历史访问期限；定时对账调度尚未实现。隔离短超时与轮换不代表已部署生产。线上迁移和每日赠送保持关闭，未做付费测试。
-- 收尾执行以[上线前最小清单](../backend/balance-migration#上线前最小清单)及[us1 部署清单](../backend/frameisle-us1-launch)为准：域名、服务器和 Google 项目入口已知，不再索取。用户已处理 Google 客户端及密钥，并授权指定内部普通账号用于必要的余额/迁移验收；该账号不是管理员，不扩大到其他用户。仍需安全配置注入、管理员初始化、Stripe/站间接线和运维对账安排。真实 OAuth/服务端通知/部署接线尚未验收，迁移保持关闭。
+- 收尾执行以[上线前最小清单](../backend/balance-migration#上线前最小清单)及[部署验收](../backend/frameisle-release-1-8-7-2-1)为准：域名、服务器和 Google 项目入口已知，不再索取。用户已处理 Google 客户端及密钥，并授权指定内部普通账号用于必要的余额/迁移验收；该账号不是管理员，不扩大到其他用户。新站独立首管理员已另行获授权初始化；仍需安全配置注入、Stripe/站间接线和运维对账安排。真实 OAuth/服务端通知/双站部署接线尚未验收，迁移保持关闭。
 - 历史部署只读核对见[最小配置表](../backend/balance-migration#现有部署只读核实与最小配置表)：当时新站本机为旧构建、Schema 110，不作为本轮干净测试库或正式升级源；正式域名 frameisle.xprismai.com、SSH us1 已由用户指定，服务器尚无 Docker/nginx/80/443。Google 品牌与客户端准备随后已推进，不再沿用早期“Auth Platform 未配置”的状态。旧站 SQL 已补齐 PostgreSQL 17.11/UTC、P5 表不存在、13 用户中 6 个关联 new-api/7 个未关联、6 条均有同步时间且无非空 lastError、队列 0。无独立 heartbeat，不能证明定时 worker 当前活跃；不得以空队列替代实效验收。
 - [x] 按同一业务双站共用 Stripe 实现新站 siteId 归属、站点创建幂等键、已验签他站通知无副作用忽略，以及独立配置版本 webhook；旧站 site=seedance-cheap 保留，新站使用 frameisle，两个钱包不合并。专项使用合成签名与隔离数据库，不读取真实密钥或支付。
-- [ ] 在获准配置后设置新站独立 Stripe webhook 和对应 signing secret，保留旧站端点；验收测试模式真实投递和两站同时收款隔离。本轮未部署、未操作 Stripe 后台。
+- [ ] 在获准配置后设置新站独立 Stripe webhook 和对应 signing secret，保留旧站端点；验收测试模式真实投递和两站同时收款隔离。新站已受限部署，本轮未操作 Stripe 后台。
 
 ## 海外外部 API：P4.2 模型、素材和充值 MCP
 
@@ -185,9 +185,10 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 ## Stripe 支付
 
-- [ ] 发布物阻塞已核实：最新 v1.8.7.2 与远端 main 均不含 P5/Stripe；旧版三类多架构镜像可查询、两个 Host Updater 哈希通过，但不能用于本轮上线。按 [us1 发布与 TLS 方案](../backend/frameisle-us1-launch)整合功能、完成推送前检查、发布新 tag 后重新核验全部产物。源站证书/反代只准备了命令与配置，未安装、签发或执行 Nginx 测试。
+- [x] 自有 v1.8.7.2.1 已包含 P5/Stripe 1.1.0；三类正式镜像双架构、OCI 提交/版本、两个 Host Updater 哈希与 Compose 均已核验。us1 源站证书、反代语法和 TLS 握手通过；不再以官方旧版缺少功能作为当前发布阻塞。
 
-- [ ] 按 [us1 部署方案](../backend/frameisle-us1-launch)在另行授权后准备正式环境：固定含 P5/Stripe 1.1.0 的 Release、源站 TLS、首管理员和备份；部署后完成 Google 关闭配置及 Stripe 最终配置版本 webhook 接线，再分别验收。此次只读核对 us1 资源与仓库脚本，未部署、未读取真实密钥、未做支付测试，Google 登录/迁移不开放。
+- [x] 按授权完成 us1 正式镜像受限部署、首管理员、初始备份恢复及重启验收；公网维护关闭，Google/注册/迁移关闭，每日赠送与支付渠道均未启用。未进行真实付费测试。
+- [ ] 由用户安全注入 Google/Stripe 配置，完成真实 OAuth 与最终版本 webhook 接线和独立验收；不因基础部署成功直接开放登录或充值。安装器首次部署内部令牌初始化顺序需另行补修和专项验证。
 
 - 已实现 Stripe RPC 支付插件：托管银行卡收银台、查单、关单、Webhook 原文签名校验与宿主幂等入账；配置使用 USD/CNY，沿用现有结算换算规则。暂不支持账单下载、订阅和退款。
 - [x] 1.1.0 双站归属专项通过：插件层三类事件及重复通知、跨站查单/关单拒绝；宿主验证同订单号他站事件零写入、本站重复通知唯一入账、金额冲突不重复增加余额；真实 Gin 路由与打包 RPC 验证独立端点和已忽略响应。`go test ./payment-plugins ./internal/payment ./payment-sdk` 与 `go test ./internal/app ./internal/handler -run '^TestStripe' -count=1` 通过，六个平台插件包重新构建。仅本机合成数据，未覆盖 Stripe 服务端真实投递、生产部署和真实付款。

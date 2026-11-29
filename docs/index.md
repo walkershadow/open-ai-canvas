@@ -4,7 +4,8 @@
 
 ## 部署与更新入口
 
-- [FrameIsle us1 部署与上线清单](content/docs/backend/frameisle-us1-launch.mdx)：待执行正式镜像方案、关闭状态初始化、Google/Stripe 接线、迁移阻塞与回退；不代表已部署。
+- [FrameIsle v1.8.7.2.1 发布与部署验收](content/docs/backend/frameisle-release-1-8-7-2-1.mdx)：自有 Release、双架构产物、us1 受限部署、初始化、备份恢复与开放边界。
+- [FrameIsle us1 部署与上线清单](content/docs/backend/frameisle-us1-launch.mdx)：保留部署前历史方案与后续 Google/Stripe、迁移接线步骤；当前实际状态以上述验收记录为准。
 
 用户要求部署服务器时，默认使用官方 Release 镜像、`docker-compose.deploy.yml` 和 Host Updater。本地 SQLite 构建与自定义 Compose 不属于后台在线更新管理范围。
 

@@ -5,7 +5,7 @@ description: 正式镜像部署、关闭状态初始化、Google 与 Stripe 接�
 
 # FrameIsle us1 部署与上线清单
 
-本文是部署方案，不是部署成功记录。用户已授权完成验收后在 us1 独立上线新站；当前优先补齐本地隔离验收，再核对自有 Release 和部署阻塞。旧站切换不公告、不影响现有用户；Google 登录、公开注册、Stripe 充值和余额迁移在完成对应接线验收前保持关闭，每日赠送不启用。不读取真实密钥、不做付费测试。用户已自行处理 Google 客户端及密钥，不需要重新创建。
+本文保留发布前方案及 Google、Stripe、迁移的后续接线步骤。**当前发布和部署状态以 [v1.8.7.2.1 部署验收记录](./frameisle-release-1-8-7-2-1)为准**：自有 Release 已发布并安装到 us1，公网维持维护关闭。下方“已知环境”“部署前必须收敛的阻塞”和“获授权后执行的部署顺序”均为执行前历史基线，其中“尚未发布/安装”等描述不代表当前状态。旧站切换不公告；Google 登录、公开注册、Stripe 充值和余额迁移保持关闭，每日赠送不启用。用户已自行处理 Google 客户端及密钥，不需要重新创建。
 
 ## 已知环境和部署选择
 
@@ -187,4 +187,4 @@ server {
 - 更新前记录 Release/digest 和 schema，检查 Host Updater 状态及备份实际结果；不能只因已安装更新器就宣称备份可恢复。回退先关闭新发起并保留已有单恢复所需路由/凭据。schema 不兼容时不能只降镜像，也不能用旧库覆盖已有新入账；先停写核对账务，选择兼容前滚或协调恢复。
 - 正式开放仍待：真实 OAuth、Stripe 环境接线与测试通知、政策页面、双站迁移接线与源站同步实效、运维接管/历史访问期限。尚无自动定时迁移对账，不按已有自动对账服务交接。
 
-依据：当前仓库 `docker-compose.deploy.yml`、`scripts/install-server-image.sh`、`scripts/install-host-updater.sh`、`nginx.conf`、`auth/google_settings.go`、`auth/auth.go`、`app/payment_providers.go` 和既有 P5 专项记录。此次不运行安装脚本、构建、业务测试或任何配置写入。
+依据：仓库 `docker-compose.deploy.yml`、`scripts/install-server-image.sh`、`scripts/install-host-updater.sh`、`nginx.conf`、`auth/google_settings.go`、`auth/auth.go`、`app/payment_providers.go` 和既有 P5 专项记录。本文初稿为只读准备；后来获授权执行的安装、证书转送及验收结果见上述部署记录，不将历史准备说明当作当前执行状态。
