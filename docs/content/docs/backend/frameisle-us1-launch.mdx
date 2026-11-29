@@ -196,7 +196,25 @@ ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCoun
 
 ### Google 配置状态
 
-此前配置准备时，真实管理 API 保存并回读回调 `https://frameisle.xprismai.com/api/auth/google/callback`，当时 `enabled=false`、Client ID 为空、`hasClientSecret=false`。这不是用户后续填写状态的最新证据；下一轮只读核对上述非敏感字段即可。v1.8.7.2.2 部署验收确认 Google 仍关闭，尚未运行真实 OAuth。
+部署后的只读核对已确认：`enabled=false`、Client ID 与控制台唯一 Web 客户端一致、加密 Secret 存在；回调 `https://frameisle.xprismai.com/api/auth/google/callback` 与 Google 控制台完全一致。只比较公开 Client ID、URL 和密钥存在布尔值，未读取或解密 Secret，尚未运行真实 OAuth。
+
+#### 控制台实查与内部验收隔离
+
+- 项目 `frameisle`，唯一客户端 `FrameIsle Web`，类型 Web application；该客户端的已授权重定向 URI 与上述地址一致。
+- Audience 为 External / Testing，测试用户名单为空（0 test users）；“Make internal”不可用。这里的内部验收账号是团队自有账号，不等于 Google Workspace 的 Internal 应用类型。
+- Publish app 不可用，页面提示需补全 Branding；本轮未修改品牌、发布状态、测试用户或客户端。
+- Data Access 的三组 scope 列表均为空；实际请求以 `backend/internal/auth/oidc.go` 为准，仅 `openid profile email`。列表为空不代表应用不会请求基础身份权限。
+- **Testing 不能作为邮箱白名单。** [Google 官方说明](https://support.google.com/cloud/answer/15549945?hl=en)明确基础姓名/邮箱/资料 scope 例外：用户无需在测试名单中也可能授权。新增测试用户只能登记验收范围，不能替代站点隔离。
+
+推荐严格内部验收方案（尚未实施）：
+
+1. 保留公开维护拦截、Stripe 精确回调例外及管理 SSH 通道；另安排受限的正式 HTTPS 浏览器访问。可采用经过验证的网关身份访问策略，只允许指定内部邮箱，并防止绕过网关直达 origin。不能直接信任客户端提交的邮箱或转发 IP 头。HTTP 的 `127.0.0.1:13000` 管理通道不能替代正式 HTTPS OAuth 回调验收。
+2. 网关限制访问人员，但不能保证验收者随后选择同一个 Google 账号。若要求严格“只有指定 Google 账号能登录”，当前后端需补最小的验收邮箱精确白名单，在验证 Google token/issuer/audience/nonce 后、创建用户或会话前检查 `email_verified` 和精确邮箱；同时覆盖新身份和已有身份。不得用 `@gmail.com` 域名范围代替精确名单。该能力当前不存在，本轮不改业务代码或部署。
+3. 建议沿用用户已指定的内部普通账号作为唯一验收身份；控制台管理员账号不自动加入验收名单。实际 OAuth 由用户在 Google 页面选择账号，不提供密码或密钥。若需要新增 Google 测试用户，届时单独操作，当前仍为空。
+4. 隔离和精确身份限制验收通过后，再授权短时启用 Google。首次身份创建受注册开关约束，需单独安排受限注册窗口；现有同邮箱账号不自动绑定。新账号保持普通用户，不授予管理员，不启用每日赠送、迁移或充值。
+5. 核验允许身份登录/退出/重登、非名单身份拒绝且不创建用户/会话、取消/错误或过期 state、重复回调、禁用用户和 Cookie HTTPS 属性。另用不具备验收访问资格的浏览器验证仍被网关拒绝。测试后关闭临时 Google/注册开关及验收通道，并核对公开入口仍关闭。
+
+只做“受限人员在隔离浏览器选择指定账号”的手工演示可不改业务代码，但其证据只能称受控登录，不能宣称已实现 Google 账号精确限制。以上实施、测试用户新增、真实登录及开关变更均不属于本轮只读准备结果。
 
 | 位置 | 可直接确定的内容 | 需要用户安全填写或后续核对 |
 | --- | --- | --- |
