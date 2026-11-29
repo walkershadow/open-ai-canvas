@@ -27,7 +27,7 @@ export function StripeWebhookSettings({ value, onChange }: { value: PaymentWebho
             <Typography.Paragraph copyable={{ text: value.url }}>{value.url}</Typography.Paragraph>
             <Typography.Paragraph>固定地址不随渠道版本变化。接收配置：{value.configured ? `已配置（修订 ${value.revision}）` : "尚未初始化"}。初始化及轮换不会启用充值。</Typography.Paragraph>
             {value.configured ? (
-                <Typography.Paragraph>Signing Secret 已配置；旧密钥过渡到期（UTC）：{overlapActive ? value.previousExpiresAt : "无有效过渡密钥"}。</Typography.Paragraph>
+                <Typography.Paragraph>Signing Secret 已配置；旧密钥过渡到期（UTC）：{overlapActive ? new Date(value.previousExpiresAt!).toISOString() : "无有效过渡密钥"}。</Typography.Paragraph>
             ) : (
                 <Typography.Paragraph>留空可由服务器导入现有渠道的签名密钥，无需复制或显示原值。请先保存完整的关闭渠道配置。</Typography.Paragraph>
             )}

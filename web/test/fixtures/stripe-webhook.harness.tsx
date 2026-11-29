@@ -70,7 +70,8 @@ test("导入不提交密钥，不改变 URL，清空密钥输入", async () => {
 
 test("活动过渡禁用连续轮换，可独立撤销", async () => {
     put = spyOn(http, "put").mockResolvedValue({ webhook: { ...base, configured: true, revision: 3 } } as never);
-    await mount({ ...base, configured: true, revision: 2, previousExpiresAt: new Date(Date.now() + 3600000).toISOString() });
+    await mount({ ...base, configured: true, revision: 2, previousExpiresAt: "2070-01-01T08:00:00+08:00" });
+    expect(host.textContent).toContain("2070-01-01T00:00:00.000Z");
     expect(button("保存新密钥").disabled).toBe(true);
     await act(async () => button("立即撤销过渡密钥").click());
     expect(put.mock.calls[0][1]).toMatchObject({ revision: 2, action: "revoke_previous" });
