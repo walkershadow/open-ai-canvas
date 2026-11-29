@@ -16,7 +16,7 @@ describe("index.html boot recovery", () => {
         const html = readFileSync(resolve(import.meta.dir, "../index.html"), "utf8");
         const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]).find((source) => source.includes("bootTimer"))!;
         const dom = new Window({ url: "https://canvas.example/" });
-        dom.document.body.innerHTML = '<div id="root"></div>';
+        dom.document.body.innerHTML = html.slice(html.indexOf('<div id="root">'), html.indexOf("<script>", html.indexOf('<div id="root">')));
         let recover: (() => void) | undefined;
         try {
             runInNewContext(script, {
@@ -24,6 +24,8 @@ describe("index.html boot recovery", () => {
                 performance,
                 URL,
                 navigator: { languages },
+                addEventListener: () => {},
+                removeEventListener: () => {},
                 localStorage: { getItem: () => JSON.stringify({ state: { locale } }) },
                 MutationObserver: dom.MutationObserver,
                 setTimeout: (callback: () => void) => {
@@ -71,6 +73,7 @@ describe("index.html boot recovery", () => {
                 AbortSignal,
                 DOMParser: dom.DOMParser,
                 navigator: dom.navigator,
+                localStorage: { getItem: () => JSON.stringify({ state: { locale: "zh-CN" } }) },
                 addEventListener: (name: string, listener: (event: { detail: { status?: number } }) => void) => listeners.set(name, listener),
                 removeEventListener: (name: string) => listeners.delete(name),
                 fetch: () => {

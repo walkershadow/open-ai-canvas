@@ -120,25 +120,25 @@
                 let slow = false;
                 let checkedVersion = false;
 
-            var bootLocale = "en-US";
-            try {
-                var bootSupported = ["zh-CN", "en-US", "fr-FR", "de-DE", "ja-JP", "ko-KR"];
-                var bootStored = JSON.parse(localStorage.getItem("yingce:locale") || "null");
-                var bootPreference = bootStored && bootStored.state && bootStored.state.locale;
-                if (bootSupported.indexOf(bootPreference) >= 0) bootLocale = bootPreference;
-                else {
-                    for (var bootLanguage of navigator.languages || []) {
-                        var bootMatch = bootSupported.find(function (candidate) {
-                            return candidate.toLowerCase().split("-")[0] === bootLanguage.toLowerCase().split(/[-_]/)[0];
-                        });
-                        if (bootMatch) {
-                            bootLocale = bootMatch;
-                            break;
+                var bootLocale = "en-US";
+                try {
+                    var bootSupported = ["zh-CN", "en-US", "fr-FR", "de-DE", "ja-JP", "ko-KR"];
+                    var bootStored = JSON.parse(localStorage.getItem("yingce:locale") || "null");
+                    var bootPreference = bootStored && bootStored.state && bootStored.state.locale;
+                    if (bootSupported.indexOf(bootPreference) >= 0) bootLocale = bootPreference;
+                    else {
+                        for (var bootLanguage of navigator.languages || []) {
+                            var bootMatch = bootSupported.find(function (candidate) {
+                                return candidate.toLowerCase().split("-")[0] === bootLanguage.toLowerCase().split(/[-_]/)[0];
+                            });
+                            if (bootMatch) {
+                                bootLocale = bootMatch;
+                                break;
+                            }
                         }
                     }
-                }
-            } catch (e) {}
-            document.title = bootLocale === "zh-CN" ? "正在加载" : "Loading";
+                } catch (e) {}
+                document.title = bootLocale === "zh-CN" ? "正在加载" : "Loading";
                 retry.textContent = bootLocale === "zh-CN" ? "重新加载" : "Reload";
                 function reload() {
                     var url = new URL(location.href);
@@ -148,7 +148,22 @@
 
                 function updateMessage() {
                     const offline = navigator.onLine === false;
-                    message.textContent = bootLocale !== "zh-CN" ? (offline ? "Connection lost. Check your network." : failed ? "Startup resources failed to load. Please retry." : slow ? "Loading is taking longer, still working…" : "Opening your workspace") : offline ? "网络连接中断，请检查连接。" : failed ? "启动资源加载失败，请重试。" : slow ? "加载较慢，仍在继续…" : "正在打开创作空间";
+                    message.textContent =
+                        bootLocale !== "zh-CN"
+                            ? offline
+                                ? "Connection lost. Check your network."
+                                : failed
+                                  ? "Startup resources failed to load. Please retry."
+                                  : slow
+                                    ? "Loading is taking longer, still working…"
+                                    : "Opening your workspace"
+                            : offline
+                              ? "网络连接中断，请检查连接。"
+                              : failed
+                                ? "启动资源加载失败，请重试。"
+                                : slow
+                                  ? "加载较慢，仍在继续…"
+                                  : "正在打开创作空间";
                     retry.hidden = !offline && !failed;
                 }
 

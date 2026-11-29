@@ -817,7 +817,13 @@ export function CreationAttachmentThumbnail({ item, onPreview, onRemove }: { ite
     return (
         <div className="creation-reference-card-content">
             {previewable ? (
-                <button type="button" className="creation-reference-card-preview" onClick={() => onPreview(kind === "video" ? "video" : "image", previewUrl, item.storageKey)} aria-label={translateStudio("studioCopy.sadef3d2b71a3", { p0: item.name })} disabled={!previewUrl}>
+                <button
+                    type="button"
+                    className="creation-reference-card-preview"
+                    onClick={() => onPreview(kind === "video" ? "video" : "image", previewUrl, item.storageKey)}
+                    aria-label={translateStudio("studioCopy.sadef3d2b71a3", { p0: item.name })}
+                    disabled={!previewUrl}
+                >
                     {content}
                     <span aria-hidden="true">
                         <Maximize2 />
