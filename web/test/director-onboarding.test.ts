@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { zhCN as canvasCZh } from "../src/i18n/messages/areas/canvasC/zh-CN";
-import { readFileSync } from "node:fs";
+import { readLocalizedSource as readFileSync } from "./helpers/localized-source";
 import { resolve } from "node:path";
 import localforage from "localforage";
 
@@ -21,7 +21,7 @@ import {
     type PrevisOnboardingProgress,
     type PrevisOnboardingStorage,
 } from "../src/lib/canvas/previs/previs-onboarding";
-import { moduleGroupSource } from "./helpers/module-group-source";
+import { localizedModuleGroupSource as moduleGroupSource } from "./helpers/localized-source";
 
 const ACTIVE: PrevisOnboardingProgress = previsOnboardingInitial;
 

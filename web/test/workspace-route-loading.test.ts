@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readLocalizedSource as readFileSync } from "./helpers/localized-source";
 import { resolve } from "node:path";
 import { createElement, Suspense } from "react";
 import { renderToString } from "react-dom/server";

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { zhCN as canvasPageZh } from "../src/i18n/messages/areas/canvasPage/zh-CN";
-import { readFileSync } from "node:fs";
+import { readLocalizedSource as readFileSync } from "./helpers/localized-source";
 import { resolve } from "node:path";
-import { moduleGroupSource } from "./helpers/module-group-source";
+import { localizedModuleGroupSource as moduleGroupSource } from "./helpers/localized-source";
 
 /**
  * 生产接线回归：模板与模式的领域函数正确，不代表真实入口用上了。

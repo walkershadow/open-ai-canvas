@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readLocalizedSource as readFileSync } from "./helpers/localized-source";
 import { resolve } from "node:path";
-import { moduleGroupSource } from "./helpers/module-group-source";
+import { localizedModuleGroupSource as moduleGroupSource } from "./helpers/localized-source";
 
 function source(path: string) {
     return readFileSync(resolve(import.meta.dir, path), "utf8");
@@ -120,7 +120,7 @@ describe("canvas resource mention editor", () => {
         expect(component).toContain("@[attachment:");
         expect(component).toContain("AgentImagePreview");
         expect(component).toContain("composerReferences");
-        expect(component).toContain("点击放大预览");
+        expect(component).toContain('title={item.url ? translateStudio("studioCopy.sce0319c73845", { p0: name }) : name}');
     });
 
     test("agent composer renders slash skill references as stable skill chips and consumes the typed slash query", () => {
@@ -151,7 +151,7 @@ describe("canvas resource mention editor", () => {
         expect(chat).toContain("agent-composer-resize-handle");
         expect(chat).toContain("Enter 或 ⌘/Ctrl+Enter 发送");
         // 运行中主按钮是「排队」：Enter 排队，⌘/Ctrl+Enter 直接插话。
-        expect(chat).toContain("`排队：本轮结束后依次发送 · Enter；${modifierEnter} 直接插话`");
+        expect(chat).toContain('translateStudio("studioCopy.sa2ca17140f92", { p0: modifierEnter })');
         expect(css).toContain(".agent-composer-prompt-scroll");
         expect(css).not.toContain(".agent-tool-row:hover");
     });

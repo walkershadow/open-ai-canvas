@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { App } from "antd";
 import { renderToStaticMarkup } from "react-dom/server";
+import { useLocaleStore } from "../src/stores/use-locale-store";
 
 import { normalizeChannelCategory, openChannelWorkspace, selectChannelWorkspace } from "../src/pages/admin/channels/channel-workspace-state";
 import { ChannelModelManager } from "../src/pages/admin/components/channel-model-manager";
@@ -67,6 +68,7 @@ test("selection uses refreshed channel data and can select a newly created chann
 });
 
 test("real model manager renders inline without a second page or back navigation", () => {
+    useLocaleStore.getState().setLocale("zh-CN");
     const html = renderToStaticMarkup(
         <App>
             <ChannelModelManager channel={channels[0]!} onChanged={() => {}} />
@@ -75,7 +77,7 @@ test("real model manager renders inline without a second page or back navigation
     expect(html).toContain("模型管理");
     expect(html).toContain("读取模型");
     expect(html).toContain("新增模型");
-    expect(html).toContain("自定义排序");
+    expect(html).toContain("模型排序");
     expect(html).toContain("正在加载表格");
     expect(html).not.toContain("admin-page-root");
     expect(html).not.toContain("返回系统渠道");

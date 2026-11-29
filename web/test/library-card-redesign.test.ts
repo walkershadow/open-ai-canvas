@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { zhCN as canvasBZh } from "../src/i18n/messages/areas/canvasB/zh-CN";
-import { readFileSync } from "node:fs";
+import { readLocalizedSource as readFileSync } from "./helpers/localized-source";
 
 import { formatAbsoluteDateTime, formatRelativeTime } from "../src/lib/relative-time";
 import { skillAccent, skillAccentNames, skillGlyph } from "../src/pages/skills/skill-catalog";

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { zhCN as canvasAZh } from "../src/i18n/messages/areas/canvasA/zh-CN";
-import { readFileSync } from "node:fs";
+import { readLocalizedSource as readFileSync } from "./helpers/localized-source";
 
 const component = readFileSync(new URL("../src/components/canvas/canvas-workspace-overlays.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../src/styles/globals.css", import.meta.url), "utf8");

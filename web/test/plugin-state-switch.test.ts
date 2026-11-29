@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readLocalizedSource as readFileSync } from "./helpers/localized-source";
 import { resolve } from "node:path";
 
 describe("plugin state switches", () => {
@@ -17,7 +17,7 @@ describe("plugin state switches", () => {
         const adminPage = readFileSync(resolve(import.meta.dir, "../src/pages/admin/plugins/plugins-page.tsx"), "utf8");
 
         expect(userPage).toContain('className="plugin-state-switch"');
-        expect(userPage).toContain('enabled ? "已启用" : "已停用"');
+        expect(userPage).toContain('enabled ? translateStudio("account.layout.oss.enabled") : "已停用"');
         expect(adminPage).toContain('className="plugin-state-switch"');
         expect(adminPage).toContain('label={available ? "已开放" : "已停用"}');
     });

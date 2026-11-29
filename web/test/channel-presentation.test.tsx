@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { App } from "antd";
 import { renderToStaticMarkup } from "react-dom/server";
+import { useLocaleStore } from "../src/stores/use-locale-store";
 
 import { systemChannelModelChannels } from "../src/lib/user-session";
 import { ChannelOrderDialog, moveOrderItem } from "../src/pages/admin/components/channel-order-dialog";
@@ -36,12 +37,13 @@ test("public channel order, alias and model order survive session normalization 
 });
 
 test("sorting exposes a simple settings entry and moves items without changing their data", () => {
+    useLocaleStore.getState().setLocale("zh-CN");
     const html = renderToStaticMarkup(
         <App>
             <ChannelOrderDialog onSaved={async () => {}} />
         </App>,
     );
-    expect(html).toContain("设置排序");
+    expect(html).toContain("调整渠道顺序");
     expect(html).not.toContain("spinbutton");
     const rows = [
         { id: "a", name: "A" },

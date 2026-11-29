@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readLocalizedSource as readFileSync } from "./helpers/localized-source";
 import { resolve } from "node:path";
-import { moduleGroupSource } from "./helpers/module-group-source";
+import { localizedModuleGroupSource as moduleGroupSource } from "./helpers/localized-source";
 
 /**
  * 生产接线回归：领域函数正确不代表用户能删到关键帧。
@@ -124,7 +124,7 @@ describe("时间轴关键帧入口可见、可选择、可键盘删除", () => {
     test("可编辑关键帧是真实 button，不是惰性 span", () => {
         expect(trackKeys).toContain('type="button"');
         expect(trackKeys).toContain("previs-sequencer-key is-actionable");
-        expect(trackKeys).toContain('aria-label={`选择 ${key.label ?? "关键帧"} ${key.time.toFixed(2)}s 的关键帧`}');
+        expect(trackKeys).toContain('aria-label={translateStudio("studioCopy.se2bdd07356f7", { p0: key.label ?? "关键帧", p1: key.time.toFixed(2) })}');
         expect(trackKeys).toContain("aria-pressed=");
     });
 
@@ -165,7 +165,7 @@ describe("三类轨道都有删除入口，概览轨保持只读", () => {
         expect(cameraCut).toContain("<TrackKeys duration={duration} keys={cameraKeys} />");
         expect(cameraCut).not.toContain("onDeleteKey");
 
-        const cameraRow = slice(sequencer, "{camera ? <SequencerRow label={camera.name}", "</SequencerRow> : null}");
+        const cameraRow = slice(sequencer, "label={camera.name}", "</SequencerRow>");
         expect(cameraRow).toContain("onDeleteKey={deleteTrackKey}");
     });
 
@@ -179,13 +179,15 @@ describe("三类轨道都有删除入口，概览轨保持只读", () => {
     });
 
     test("折叠状态下的对象汇总轨也可删除，否则收起后就删不掉", () => {
-        const summaryRow = slice(sequencer, "<SequencerRow label={object.name} icon={isExpanded", "</SequencerRow>");
+        const summaryRow = slice(sequencer, "label={object.name}", "</SequencerRow>");
+        expect(summaryRow).toContain("icon={isExpanded");
         expect(summaryRow).toContain("keys={[...transformKeys, ...boneTrackKeys]}");
         expect(summaryRow).toContain("onDeleteKey={deleteTrackKey}");
     });
 
     test("展开后的 Transform 子轨与骨骼子轨都可删除", () => {
-        const transformRow = slice(sequencer, 'label="Transform" icon="◇"', "</SequencerRow>");
+        const transformRow = slice(sequencer, 'label="Transform"', "</SequencerRow>");
+        expect(transformRow).toContain('icon="◇"');
         expect(transformRow).toContain("onDeleteKey={deleteTrackKey}");
         const boneRow = slice(sequencer, "label={previsBoneLabel(track.bone)}", "</SequencerRow>");
         expect(boneRow).toContain("onDeleteKey={deleteTrackKey}");
@@ -207,7 +209,7 @@ describe("三类轨道都有删除入口，概览轨保持只读", () => {
 
     test("切换摄影机或外部删帧后清除陈旧选择，顶部控件不能误改不可见轨道", () => {
         expect(sequencer).toContain("previsKeyframeTargetExists(selectedKey.target, camera, objects)");
-        expect(sequencer).toContain("setSelectedKey((current) => current?.target && !previsKeyframeTargetExists(current.target, camera, objects) ? null : current);");
+        expect(sequencer).toContain("setSelectedKey((current) => (current?.target && !previsKeyframeTargetExists(current.target, camera, objects) ? null : current));");
         expect(sequencer).toContain("camera?.id === target.cameraId && camera.keyframes.some");
         expect(sequencer).toContain("object.boneTracks?.some");
     });

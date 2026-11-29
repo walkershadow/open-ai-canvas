@@ -4,11 +4,11 @@ import { resolve } from "node:path";
 
 import { createGenerationTaskSubscriptionService, type GenerationTask } from "../src/services/api/task-center";
 import { removeCreationConversationSnapshot, updateCreationConversationSnapshot } from "../src/services/creation-conversation-store";
-import { moduleGroupSource } from "./helpers/module-group-source";
+import { localizedModuleGroupSource as moduleGroupSource } from "./helpers/localized-source";
 
 test("Create exposes one accessible copy action beside each displayed user prompt", async () => {
     const source = await Promise.resolve(moduleGroupSource("pages/create/creation-workspace.tsx"));
-    expect(source).toContain('aria-label="复制提示词"');
+    expect(source).toContain('aria-label={translateStudio("canvasA.artCritique.copyPrompt")}');
     expect(source).toContain('copyText(visiblePrompt, "提示词已复制")');
 });
 

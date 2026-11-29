@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { zhCN as createZh } from "../src/i18n/messages/areas/create/zh-CN";
 import { zhCN as libraryZh } from "../src/i18n/messages/areas/library/zh-CN";
-import { readFileSync } from "node:fs";
+import { readLocalizedSource as readFileSync } from "./helpers/localized-source";
 import { resolve } from "node:path";
 
 import { removeCreationAttachment } from "../src/pages/create/creation-assets";
-import { moduleGroupSource } from "./helpers/module-group-source";
+import { localizedModuleGroupSource as moduleGroupSource } from "./helpers/localized-source";
 
 function compactSource(source: string) {
     return source.replace(/\s+/g, " ").trim();
@@ -97,7 +97,7 @@ describe("creation library button", () => {
         expect(source).toContain('layout="position"');
         expect(source).toContain("isExpanded");
         expect(source).toContain("setReferencePanelExpanded");
-        expect(source).toContain("aria-label={`查看全部 ${props.attachments.length} 个参考内容`}");
+        expect(source).toContain('aria-label={translateStudio("studioCopy.s29ca211a1915", { p0: props.attachments.length })}');
         expect(source).toContain('aria-label="收起素材面板"');
         expect(source).toContain("清空全部素材");
         expect(source).toContain('role="group"');
