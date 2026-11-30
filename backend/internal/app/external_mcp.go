@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"gorm.io/gorm"
+	"yingce/backend/internal/assets"
 	"yingce/backend/internal/externalapi"
 	"yingce/backend/internal/model"
 )
@@ -21,6 +22,43 @@ func (s *Service) AuthenticateExternalAPI(ctx context.Context, header string) (*
 type ExternalMCPTask struct {
 	ExternalRequestStatus
 	Operation string `json:"operation"`
+}
+
+type ExternalMCPVideoResult struct {
+	*ExternalVideo
+	DownloadURL       string     `json:"download_url,omitempty"`
+	DownloadExpiresAt *time.Time `json:"download_expires_at,omitempty"`
+}
+
+func (s *Service) externalMCPVideoResult(ctx context.Context, p *ExternalAPIPrincipal, id string) (*ExternalMCPVideoResult, error) {
+	video, err := s.ExternalVideo(ctx, p, id)
+	if err != nil {
+		return nil, err
+	}
+	result := &ExternalMCPVideoResult{ExternalVideo: video}
+	if video.Status != "completed" {
+		return result, nil
+	}
+	task, err := s.repo.WithContext(ctx).TaskForUser(p.UserID, id)
+	if err != nil {
+		return nil, err
+	}
+	resource, err := s.externalVideoResource(p.UserID, task)
+	if err != nil {
+		return nil, err
+	}
+	// Reuse the existing expiring resource capability; never expose an upstream
+	// URL or turn private storage into a permanently public object.
+	expires := time.Now().UTC().Add(15 * time.Minute).Truncate(time.Second)
+	result.DownloadURL, err = s.signedResourceAccessURL(resource, assets.VariantOriginal, expires, true)
+	if err != nil {
+		return nil, err
+	}
+	// The signed URL already has a query; use the existing download disposition
+	// and private/no-store response policy rather than the inline media cache.
+	result.DownloadURL += "&download=1"
+	result.DownloadExpiresAt = &expires
+	return result, nil
 }
 
 func (s *Service) externalMCPTask(ctx context.Context, p *ExternalAPIPrincipal, id string) (*ExternalMCPTask, error) {
@@ -126,7 +164,7 @@ func (s *Service) CallExternalMCP(ctx context.Context, p *ExternalAPIPrincipal, 
 		case "image.create", "image.edit":
 			return s.ExternalImageResult(ctx, p, args.TaskID, "url")
 		case "video.create":
-			return s.ExternalVideo(ctx, p, args.TaskID)
+			return s.externalMCPVideoResult(ctx, p, args.TaskID)
 		case "text.create":
 			state, err := s.ReadExternalChat(ctx, p, args.TaskID, true)
 			if err != nil {

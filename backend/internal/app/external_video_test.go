@@ -3,11 +3,17 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"mime/multipart"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+	"yingce/backend/internal/assets"
 	"yingce/backend/internal/externalapi"
 	"yingce/backend/internal/model"
 )
@@ -105,12 +111,65 @@ func TestExternalVideoSubmitReplayAndOwnedResults(t *testing.T) {
 	if err != nil || status.Status != "completed" || status.ContentURL != "/v1/videos/"+first.ID+"/content" || status.CompletedAt == nil {
 		t.Fatalf("complete %+v %v", status, err)
 	}
+	t.Setenv("CANVAS_PUBLIC_BASE_URL", "https://frameisle.example")
+	mcpResult, err := s.CallExternalMCP(ctx, p, "get_result", json.RawMessage(`{"task_id":"`+first.ID+`"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	download := mcpResult.(*ExternalMCPVideoResult)
+	u, err := url.Parse(download.DownloadURL)
+	if err != nil || u.Host != "frameisle.example" || !strings.Contains(u.Path, "owned-video") || download.DownloadExpiresAt == nil {
+		t.Fatalf("invalid download: %+v %v", download, err)
+	}
+	q := u.Query()
+	if q.Get("download") != "1" {
+		t.Fatal("missing download disposition")
+	}
+	if err := s.verifyPublicResourceSignature("owned-video\noriginal", q.Get("expires"), q.Get("signature")); err != nil {
+		t.Fatal(err)
+	}
+	localDir := filepath.Join(s.dataDir, "resources", "users", "user", "video")
+	if err := os.MkdirAll(localDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(localDir, "fixture.mp4"), []byte("synthetic-video"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Model(&model.Resource{}).Where("id = ?", "owned-video").Updates(map[string]any{"object_key": "users/user/video/fixture.mp4", "mime_type": "video/mp4"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	delivery, err := s.PreparePublicResourceDelivery("owned-video", q.Get("expires"), q.Get("signature"), ResourceAccessOptions{Purpose: assets.PurposeDownload, Variant: assets.VariantOriginal}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bytes, err := io.ReadAll(delivery.Stream.Body)
+	_ = delivery.Stream.Body.Close()
+	if err != nil || string(bytes) != "synthetic-video" {
+		t.Fatalf("anonymous download failed: %v", err)
+	}
+	if ttl := time.Until(*download.DownloadExpiresAt); ttl <= 14*time.Minute || ttl > 15*time.Minute {
+		t.Fatalf("ttl %v", ttl)
+	}
+	if err := s.verifyPublicResourceSignature("other-video\noriginal", q.Get("expires"), q.Get("signature")); err == nil {
+		t.Fatal("cross-resource signature accepted")
+	}
+	past := strconv.FormatInt(time.Now().Add(-time.Minute).Unix(), 10)
+	expired, err := s.signPublicResource("owned-video\noriginal", past)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.verifyPublicResourceSignature("owned-video\noriginal", past, expired); err == nil {
+		t.Fatal("expired signature accepted")
+	}
 	// Same-account keys may query videos; recovery by idempotency remains same-key.
 	readKey, err := s.CreateExternalAPIKey(ctx, "user", CreateExternalAPIKeyRequest{Name: "reader", Scopes: []string{"tasks:read"}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	reader, _ := s.AuthorizeExternalAPI(ctx, "Bearer "+readKey.Secret, "tasks:read")
+	if _, err := s.CallExternalMCP(ctx, reader, "get_result", json.RawMessage(`{"task_id":"`+first.ID+`"}`)); err == nil {
+		t.Fatal("other key obtained MCP download")
+	}
 	if _, err = s.ExternalVideo(ctx, reader, first.ID); err != nil {
 		t.Fatal(err)
 	}

@@ -40,7 +40,7 @@ func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
 			case "get_task", "get_result":
 				properties["task_id"] = map[string]any{"type": "string", "minLength": 1}
 				required = []string{"task_id"}
-				description = "需要 tasks:read。仅查询原 API Key 的公开任务；get_result 对未完成任务返回状态，完成后返回自有资源 URL 或完整文本结果，不生成或扣费。"
+				description = "需要 tasks:read。仅查询原 API Key 的公开任务；get_result 对未完成任务返回状态，完成后返回自有资源 URL 或完整文本结果，不生成或扣费。视频 download_url 可直接下载，无需额外 Authorization；download_expires_at 标明 15 分钟到期时间，到期后重新 get_result。链接包含临时签名，请私密保存；content_url 仍需 API Key。"
 			case "recover_request":
 				properties["operation"] = map[string]any{"type": "string", "enum": []string{"video.create", "image.create", "image.edit", "text.create"}}
 				properties["idempotency_key"] = map[string]any{"type": "string", "minLength": 1}
