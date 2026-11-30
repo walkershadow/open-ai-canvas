@@ -21,6 +21,8 @@ import { workspacePagePath, workspaceTeamId } from "@/lib/workspace-routes";
 
 const AdminPage = preloadableLazy(() => import("@/pages/admin"));
 const LegalPage = lazy(() => import("@/pages/legal"));
+const ModelsPage = lazy(() => import("@/pages/discover/models-page"));
+const DocsPage = lazy(() => import("@/pages/discover/docs-page"));
 const EcommerceManagementPage = lazyAdminPage(() => import("@/pages/admin/ecommerce-management-page"));
 const EcommerceAgentConfigPage = lazyAdminPage(() => import("@/pages/admin/ecommerce-agent-config-page"));
 const AnalyticsPage = lazyAdminPage(() => import("@/pages/admin/admin-route-pages").then((module) => ({ default: module.AnalyticsPage })));
@@ -166,6 +168,9 @@ const routes: RouteObject[] = [
         children: [
             { path: "/", element: deferred(<CreatePage />) },
             { path: "/create", element: deferred(<CreatePage />) },
+            { path: "/models", element: deferred(<ModelsPage />) },
+            { path: "/docs", element: deferred(<DocsPage />) },
+            { path: "/docs/:section", element: deferred(<DocsPage />) },
             { path: "/ecommerce", element: <RequireAuth>{deferred(<EcommercePage />)}</RequireAuth> },
             {
                 path: "/toolbox/image",

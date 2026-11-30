@@ -82,6 +82,8 @@ function buildNav(features: FeatureAvailability, t: TFunction, canUseSkills: boo
                 ...(canUseSkills ? [{ ...toolItem("skills", "/skills", t), title: t("nav.sidebar.skills") }] : []),
                 ...(features.pluginCenterEnabled ? [{ ...toolItem("plugins", "/plugins", t), title: t("nav.sidebar.plugins") }] : []),
                 ...(features.taskCenterEnabled ? [{ id: "tasks", title: t("nav.sidebar.history"), icon: HistoryIcon, to: "/tasks" }] : []),
+                { id: "models", title: t("modelPicker.catalogTitle"), icon: ShoppingBag, to: "/models" },
+                { id: "docs", title: t("modelPicker.documentationTitle"), icon: FileText, to: "/docs" },
             ],
         },
     ];

@@ -1,5 +1,7 @@
 export const modelPickerMessages = {
     "zh-CN": {
+        catalogTitle: "模型广场",
+        documentationTitle: "文档",
         resolution: "分辨率：{{value}}",
         ratios: "比例：{{value}}",
         duration: "时长：{{value}} 秒",
@@ -36,6 +38,8 @@ export const modelPickerMessages = {
         empty: "暂无可排序条目",
     },
     "en-US": {
+        catalogTitle: "Model marketplace",
+        documentationTitle: "Documentation",
         resolution: "Resolution: {{value}}",
         ratios: "Ratios: {{value}}",
         duration: "Duration: {{value}} s",

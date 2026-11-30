@@ -1,0 +1,69 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router";
+import ReactMarkdown from "react-markdown";
+import { useLocaleStore } from "@/stores/use-locale-store";
+import { docSections, docTitles, docContent, mcpConfig, agentSetup, type DocSection } from "./docs-content";
+import "./discover.css";
+
+export default function DocsPage() {
+    const { section: selected } = useParams();
+    const zh = useLocaleStore((s) => s.locale === "zh-CN");
+    const setLocale = useLocaleStore((s) => s.setLocale);
+    const [copyStatus, setCopyStatus] = useState("");
+    const section = docSections.includes(selected as DocSection) ? (selected as DocSection) : "start";
+    const titles = docTitles[zh ? "zh" : "en"];
+    const origin = window.location.origin;
+    const copy = async (value: string) => {
+        try {
+            await navigator.clipboard.writeText(value);
+            setCopyStatus(zh ? "已复制" : "Copied");
+        } catch {
+            setCopyStatus(zh ? "复制失败，请手动选择文本" : "Copy failed. Please select the text manually.");
+        }
+    };
+    return (
+        <main className="discover-page">
+            <header>
+                <h1>{zh ? "开发者文档" : "Developer documentation"}</h1>
+                <div className="discover-filters">
+                    <button type="button" aria-pressed={zh} onClick={() => setLocale("zh-CN")}>
+                        中文
+                    </button>
+                    <button type="button" aria-pressed={!zh} onClick={() => setLocale("en-US")}>
+                        English
+                    </button>
+                    <Link to="/models">{zh ? "模型广场" : "Model marketplace"}</Link>
+                </div>
+            </header>
+            <div className="discover-docs">
+                <nav aria-label={zh ? "文档目录" : "Documentation sections"}>
+                    {docSections.map((key) => (
+                        <Link key={key} to={`/docs/${key}`} aria-current={section === key ? "page" : undefined}>
+                            {titles[key]}
+                        </Link>
+                    ))}
+                </nav>
+                <article>
+                    <h2>{titles[section]}</h2>
+                    <ReactMarkdown>{docContent(section, zh, origin)}</ReactMarkdown>
+                    {section === "mcp" && (
+                        <>
+                            <h3>{zh ? "Agent 快速配置" : "Agent quick setup"}</h3>
+                            <button type="button" onClick={() => void copy(agentSetup(origin, zh))}>
+                                {zh ? "复制 Agent 安装指令" : "Copy Agent setup instructions"}
+                            </button>
+                            <pre>{agentSetup(origin, zh)}</pre>
+                            <button type="button" onClick={() => void copy(mcpConfig(origin))}>
+                                {zh ? "复制连接配置" : "Copy connection configuration"}
+                            </button>
+                            <pre>
+                                <code>{mcpConfig(origin)}</code>
+                            </pre>
+                            <p role="status">{copyStatus}</p>
+                        </>
+                    )}
+                </article>
+            </div>
+        </main>
+    );
+}
