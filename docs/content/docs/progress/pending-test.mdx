@@ -5,6 +5,10 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 # 待测试
 
+## FrameIsle 模型广场与文档
+
+新增 `/models` 和中英文 `/docs`，积分策略显示具体模型名、排序主标题使用 modelKey；本轮尚未发布新前端。需验收匿名及登录后目录、分类内推荐优先、账号切换价格、文档语言与 MCP 安装指令复制。us1 已修复 realtime 外层 Upgrade 转发，源站 HTTPS 握手 101 通过；外部浏览器与实际问题视频尾帧提取仍待验证，不以 WebSocket 成功替代抽帧成功。详见[实施与验收边界](../backend/frameisle-discovery-and-realtime)。迁移、每日赠送保持关闭。
+
 ## FrameIsle 公开政策与登录修复
 
 v1.8.7.2.4 已升级 us1，匿名政策、首页链接、英文品牌、Google 默认入口及小文字 Password 切换通过真实浏览器验收；现有管理员密码登录成功。注册总开关开启、密码注册关闭已保存回读；Google Branding 已补齐，Audience 为 In production。Google 邮箱验证和密码设置已通过隔离数据库专项；真实旧账号重新登录后的 Verified 修复、无协议后置报错，以及用户自行设置初始密码仍待反馈，不把页面检查当作 OAuth 闭环通过。迁移和每日赠送不启用。详见[发布验收](../backend/frameisle-release-1-8-7-2-4)。下方早期部署记录为历史证据，当前状态以最新发布验收为准。

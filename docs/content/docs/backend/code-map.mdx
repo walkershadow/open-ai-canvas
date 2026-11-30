@@ -5,6 +5,10 @@ description: 从产品功能快速定位主要代码入口
 
 # 代码功能地图
 
+## 模型广场与开发者文档
+
+`web/src/pages/discover/catalog.ts` 对既有脱敏目录做推荐分组排序，`models-page.tsx` 展示在线模型与价格；`docs-content.ts` 维护中英文 API/MCP 内容和安全配置模板，`docs-page.tsx` 提供目录、语言切换和复制。路由 `/models`、`/docs/:section` 复用工作区壳与匿名白名单，数据继续通过 `services/api/logical-models.ts` 读取。`lib/channel-model-label.ts` 保证积分策略选项同时显示分类和具体模型名。
+
 ## Stripe 固定回调
 
 `handler/payment.go` 注册固定 POST 和管理员接收配置接口；`app/payment_webhook.go` 负责管理员初始化/轮换、验签后历史订单复核；`repository/payment_webhook.go` 以修订号 CAS 与脱敏审计同事务持久化。`model/models_payment_webhook.go` 对应自有 schema 5。Stripe 1.2.0 的 `payment-plugins/stripe.go` 支持无需 API Key 的接收配置验签；入账继续走原通知 inbox/钱包事务。
