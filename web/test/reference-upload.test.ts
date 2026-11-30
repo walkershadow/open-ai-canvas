@@ -4,6 +4,24 @@ import { apiClient } from "@/services/api/request";
 import { uploadReferenceFile } from "@/services/reference-upload";
 import { getActiveUserScope, setActiveUserScope } from "@/lib/user-scope";
 
+test("a concurrent upload winning the reservation is recovered after 409", async () => {
+    const adapter = apiClient.defaults.adapter;
+    let uploads = 0;
+    try {
+        apiClient.defaults.adapter = async (config) => {
+            if (config.method === "post") {
+                uploads++;
+                throw new axios.AxiosError("Conflict", "ERR_BAD_REQUEST", config, undefined, { data: { code: 409, msg: "Upload in progress" }, status: 409, statusText: "Conflict", headers: {}, config });
+            }
+            return { config, status: 200, statusText: "OK", headers: {}, data: { code: 0, data: { resource: uploads ? { id: "concurrent-winner", status: "ready" } : null } } };
+        };
+        expect((await uploadReferenceFile(new File(["concurrent"], "reference.png"), "image")).id).toBe("concurrent-winner");
+        expect(uploads).toBe(1);
+    } finally {
+        apiClient.defaults.adapter = adapter;
+    }
+});
+
 test("pending uploads are polled without another write", async () => {
     const adapter = apiClient.defaults.adapter;
     let reads = 0;

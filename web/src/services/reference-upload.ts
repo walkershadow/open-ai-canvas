@@ -32,7 +32,9 @@ export async function uploadReferenceFile(file: File, kind: "image" | "video" | 
                 return uploaded;
             } catch (error) {
                 if (error instanceof DOMException && error.name === "AbortError") throw error;
-                if (error instanceof ResourceUploadError && error.permanent) throw error;
+                // A competing upload can reserve the same identity after our
+                // lookup. Its 409 must recover that record, not fail permanently.
+                if (error instanceof ResourceUploadError && error.permanent && error.status !== 409) throw error;
                 lastError = error;
             }
         } else if (resource?.status === "failed" || (!resource && attempted)) {
