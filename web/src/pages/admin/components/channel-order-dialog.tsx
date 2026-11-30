@@ -156,19 +156,19 @@ export function ChannelOrderDialog({ channelId, onSaved, renderTrigger }: { chan
                                     <GripVertical aria-hidden className="size-4 shrink-0 cursor-grab text-foreground/40" />
                                     <span className="shrink-0 text-xs tabular-nums text-foreground/50">{index + 1}</span>
                                     <span className="min-w-0 flex-1 break-words">
-                                        {item.name}
-                                        {item.modelKey && <span className="block text-xs text-foreground/60">{item.modelKey}</span>}
+                                        {item.modelKey || item.name}
+                                        {item.modelKey && item.name !== item.modelKey && <span className="block text-xs text-foreground/60">{item.name}</span>}
                                         {!item.enabled && <span className="ml-2 text-xs text-foreground/45">{t("modelPicker.disabled")}</span>}
                                     </span>
                                     <Button
-                                        aria-label={`${t("modelPicker.up")} ${item.name}`}
+                                        aria-label={`${t("modelPicker.up")} ${item.modelKey || item.name}`}
                                         title={t("modelPicker.up")}
                                         icon={<ArrowUp className="size-4" />}
                                         disabled={saving || index === 0}
                                         onClick={() => setItems((current) => moveOrderItem(current, item.id, index - 1))}
                                     />
                                     <Button
-                                        aria-label={`${t("modelPicker.down")} ${item.name}`}
+                                        aria-label={`${t("modelPicker.down")} ${item.modelKey || item.name}`}
                                         title={t("modelPicker.down")}
                                         icon={<ArrowDown className="size-4" />}
                                         disabled={saving || index === items.length - 1}

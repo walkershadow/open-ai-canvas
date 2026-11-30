@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { App, Button, Form, InputNumber } from "antd";
 import { useUserStore } from "@/stores/use-user-store";
 import { Select } from "@/components/ui/base/select";
+import { channelModelLabel } from "@/lib/channel-model-label";
 import { getAdminDailyGrantPolicy, updateAdminDailyGrantPolicy, listAdminAllChannelModels, type DailyGrantPolicy, type AdminChannelModelListItem } from "@/services/api/wallet";
 
 export function DailyGrantPolicyPanel() {
@@ -81,7 +82,7 @@ function PolicyForm() {
                     />
                 </Form.Item>
                 <Form.Item name="modelIds" label="指定渠道模型" extra="能力与模型同时设置时取交集；只设置一项时按该项限制。两项留空表示不允许使用，模型标识使用本站渠道模型 ID。">
-                    <Select mode="multiple" showSearch optionFilterProp="label" options={models.map((model) => ({ value: model.id, label: `${model.channelName} / ${model.displayName || model.modelKey} (${model.id})` }))} />
+                    <Select mode="multiple" showSearch optionFilterProp="label" options={models.map((model) => ({ value: model.id, label: `${model.channelName} / ${channelModelLabel(model)} (${model.id})` }))} />
                 </Form.Item>
                 <p className="mb-2 text-xs text-foreground/60">{policy ? `版本 ${policy.version} · UTC · 保存后生成新版本，生效边界为次日 00:00 UTC（仍为关闭状态）` : "尚未读取配置，不能保存"}</p>
                 <Button htmlType="submit" type="primary" disabled={!policy} loading={saving}>
