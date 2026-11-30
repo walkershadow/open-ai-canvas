@@ -59,3 +59,5 @@ Stripe 新端点使用固定 URL，旧站端点未修改。升级完成后按用
 本次覆盖真实付款、已验签通知处理及数据库唯一入账；没有主动制造重复 Stripe 投递，不能把一条实际通知表述为线上重放演练。重复通知的幂等保护仍以已有专项测试为依据。
 
 最新只读确认 Google 登录、公开注册、余额迁移及每日赠送均为 false；Stripe 渠道保持用户已授权的启用状态，固定 URL 和接收修订不变。旧站端点未动，不公告旧站切换。
+
+本次付款验收仅更新两份文档，已 fetch/rebase 自有 dev，`git diff --check` 通过；推送前脚本以 `origin/dev` 为基准确认「没有需要运行的检查」。发布记录与付款记录已推送。后续 CI 尚未启动：针对已推送提交查询得到 0 条 run/check，手动调度现有工作流返回 HTTP 422 `Actions has been disabled for this repository`；仓库 Actions permissions 只读查询却仍为 `enabled=true`。未确定是否存在账号或平台级限制，未修改 Actions 设置，也未把上一版成功 CI 算作本次文档提交的结果。该阻塞不改变已核实的生产订单、通知和唯一入账结果。
