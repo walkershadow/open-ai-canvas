@@ -1856,6 +1856,14 @@ export default function CreatePage() {
                         </section>
                     </div>
                 )}
+                <nav className="flex shrink-0 justify-center gap-4 py-2 text-xs text-muted-foreground" aria-label="Legal">
+                    <a href="/privacy" className="underline">
+                        Privacy Policy
+                    </a>
+                    <a href="/terms" className="underline">
+                        Terms of Service
+                    </a>
+                </nav>
             </div>
             <CreationHistoryDrawer
                 open={historyOpen}
