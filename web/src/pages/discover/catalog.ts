@@ -1,9 +1,9 @@
 import type { PublicChannelCatalog, PublicChannelModel } from "@/services/api/logical-models";
 import { modelCapabilityConfigFor, type ModelCapabilityConfig } from "@/lib/model-capabilities";
-import { modelConfigDescriptionParts } from "@/lib/model-config-description";
+import { modelConfigDescriptionParts, modelConfigPriceParts } from "@/lib/model-config-description";
 import type { ModelChannel } from "@/stores/use-config-store";
 
-export function catalogModelDescription(model: PublicChannelModel) {
+function catalogModelCost(model: PublicChannelModel) {
     const cost: NonNullable<ModelChannel["modelCosts"]>[number] = {
         model: model.modelKey,
         capability: model.capability as NonNullable<ModelChannel["modelCosts"]>[number]["capability"],
@@ -14,8 +14,16 @@ export function catalogModelDescription(model: PublicChannelModel) {
         logicalPriceTiers: model.priceTiers.map((tier) => ({ ...tier, selector: tier.selector || {}, billingMode: tier.billingMode as NonNullable<ModelChannel["modelCosts"]>[number]["billingMode"] })),
         referenceVideoBilling: model.referenceVideoBilling,
     };
-    const profile = modelCapabilityConfigFor({ channels: [{ id: "catalog", models: [model.modelKey], modelCosts: [cost] }] }, model.modelKey);
-    return modelConfigDescriptionParts(profile, model.capability, model.priceTiers.length ? cost : undefined);
+    return cost;
+}
+
+export function catalogModelDescription(model: PublicChannelModel) {
+    const profile = modelCapabilityConfigFor({ channels: [{ id: "catalog", models: [model.modelKey], modelCosts: [catalogModelCost(model)] }] }, model.modelKey);
+    return modelConfigDescriptionParts(profile, model.capability);
+}
+
+export function catalogModelPrices(model: PublicChannelModel) {
+    return modelConfigPriceParts(model.priceTiers.length ? catalogModelCost(model) : undefined);
 }
 
 export function recommendedModels(groups: ReturnType<typeof catalogGroups>) {

@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { getModelCatalog, type PublicChannelModel } from "@/services/api/logical-models";
 import { useUserStore } from "@/stores/use-user-store";
 import { useLocaleStore } from "@/stores/use-locale-store";
-import { catalogGroups, isRecommended, catalogModelDescription, recommendedModels } from "./catalog";
+import { catalogGroups, isRecommended, catalogModelDescription, catalogModelPrices, recommendedModels } from "./catalog";
 import "./discover.css";
 
 export default function ModelsPage() {
@@ -100,6 +100,14 @@ function ModelCard({ model, zh }: { model: PublicChannelModel; zh: boolean }) {
                     <li key={index}>{part}</li>
                 ))}
             </ul>
+            {catalogModelPrices(model).length > 0 && (
+                <section aria-label={zh ? "本站价格" : "Platform pricing"}>
+                    <h4>{zh ? "本站价格" : "Platform pricing"}</h4>
+                    {catalogModelPrices(model).map((price, index) => (
+                        <p key={index}>{price}</p>
+                    ))}
+                </section>
+            )}
         </article>
     );
 }

@@ -396,7 +396,12 @@ export function ChannelModelEditor({
                                             />
                                         ) : null}
                                         <ChannelModelTagsEditor />
-                                        <Form.Item name="description" label="模型描述" extra="在创作端二级渠道选项中常驻显示，可说明适用场景、渠道差异和注意事项。" rules={[{ max: 500, message: "模型描述不能超过 500 字" }]}>
+                                        <Form.Item
+                                            name="description"
+                                            label="模型描述"
+                                            extra="创作端和模型广场的能力说明由本站参数配置自动生成，不使用此处的上游文案。请勿填写金额，价格以本站计费配置为准。"
+                                            rules={[{ max: 500, message: "模型描述不能超过 500 字" }]}
+                                        >
                                             <Input.TextArea rows={3} maxLength={500} showCount placeholder="填写此渠道模型的使用说明" />
                                         </Form.Item>
                                     </section>
