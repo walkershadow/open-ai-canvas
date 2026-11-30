@@ -377,9 +377,9 @@ export function AuthLoginForm({ settings, settingsFailed, onReloadSettings, next
             ) : null}
 
             {socialOnly ? (
-                <Button block onClick={() => setShowPassword(true)}>
+                <button type="button" className="auth-form-link self-center text-xs" onClick={() => setShowPassword(true)}>
                     {t("auth.login.password")}
-                </Button>
+                </button>
             ) : showPassword && (showGoogle || showWechat) ? (
                 <Button block onClick={() => setShowPassword(false)}>
                     {t("common.back", { defaultValue: "Back" })}
