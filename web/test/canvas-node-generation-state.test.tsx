@@ -7,6 +7,7 @@ import { CanvasNode } from "../src/components/canvas/canvas-node";
 import { canvasNodeCanResyncTask } from "../src/lib/canvas/canvas-task-state";
 import { subscribeTaskTicker } from "../src/lib/canvas/task-ticker";
 import { CanvasNodeType, type CanvasNodeData } from "../src/types/canvas";
+import { useLocaleStore } from "../src/stores/use-locale-store";
 
 const noop = () => {};
 const createdAt = () => new Date(Date.now() - 103_000).toISOString();
@@ -43,6 +44,20 @@ function renderNode(metadata: CanvasNodeData["metadata"], type: CanvasNodeData["
 const occurrences = (markup: string, text: string) => markup.split(text).length - 1;
 
 describe("画布节点生成中", () => {
+    test("英文静态渲染的阶段与耗时使用同一语言", () => {
+        const original = useLocaleStore.getState().locale;
+        try {
+            useLocaleStore.getState().setLocale("en-US");
+            const markup = renderNode({ status: "loading", taskId: "english-task", taskStatus: "running", taskStage: "作品已生成，正在保存", taskMediaStage: "upload", taskCreatedAt: createdAt() });
+            expect(markup).toContain("Saving image");
+            expect(markup).toContain("Elapsed time 1m");
+            expect(markup).not.toContain("已用时");
+            expect(markup).not.toContain("1分");
+        } finally {
+            useLocaleStore.getState().setLocale(original);
+        }
+    });
+
     test("分镜自定义标题栏已有任务状态时不叠加外层徽章，缺少渲染器时仍显示通用状态", () => {
         for (const status of ["loading", "error"] as const) {
             const markup = renderNode({ status }, CanvasNodeType.Script, () => <div>分镜脚本任务状态</div>);
