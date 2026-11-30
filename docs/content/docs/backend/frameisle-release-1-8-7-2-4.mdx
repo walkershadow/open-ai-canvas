@@ -41,6 +41,8 @@ us1 Host Updater 完成升级，operation 为 `succeeded`、无错误，健康�
 
 Google Branding 已保存正式首页、隐私政策及服务条款地址，授权域名保持 xprismai.com。随后 Audience 已执行 Publish，实际页面显示 **In production**。本轮没有修改 OAuth 客户端、密钥或请求 scope，没有上传 logo；Production 状态不等于品牌已获得 Google 验证。
 
+补充真实登录反馈：用户在其独立浏览器中完成 Google 登录后，管理 API 只读核对唯一匹配的内部账号为 `user / active`，`emailVerifiedAt=2026-11-30T04:21:51.267457Z`、`lastLoginAt=2026-11-30T04:23:17.532693Z`。由此确认旧账号已具备邮箱验证状态、登录时间已更新；未读取用户会话或凭据，未提升权限。用户未单独确认协议提示是否消失，也未确认设置初始密码，所以这两项不记为生产实测通过。前一验收文档提交的 [CI 46352117637](https://github.com/walkershadow/open-ai-canvas/actions/runs/46352117637)全部成功。
+
 ## 升级与品牌配置边界
 
 生产目标：Google 登录开启、注册总开关开启、密码注册子开关关闭；已有密码账号继续登录。迁移和每日赠送关闭，不改支付配置和旧站端点。使用 Host Updater，核对同一版本镜像、更新器和 SHA256SUMS 后升级。
