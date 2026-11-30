@@ -115,12 +115,15 @@ func (s *Service) callExternalMCPCommerce(ctx context.Context, p *ExternalAPIPri
 			}
 			data = payload.data
 		} else {
-			if len(args.Base64) > base64.StdEncoding.EncodedLen(512<<10) {
-				return nil, BadAuthRequest("base64 asset exceeds 512 KiB")
+			if len(args.Base64) > base64.StdEncoding.EncodedLen(5<<20) {
+				return nil, BadAuthRequest("base64 asset exceeds 5 MiB")
 			}
 			data, err = base64.StdEncoding.DecodeString(args.Base64)
 			if err != nil {
 				return nil, BadAuthRequest("invalid base64")
+			}
+			if len(data) > 5<<20 {
+				return nil, BadAuthRequest("base64 asset exceeds 5 MiB")
 			}
 		}
 		if len(data) == 0 {

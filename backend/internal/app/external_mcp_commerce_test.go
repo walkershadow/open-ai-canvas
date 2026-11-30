@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -64,6 +65,19 @@ func TestExternalMCPCommerce(t *testing.T) {
 	}
 	if asset["kind"] != "image" {
 		t.Fatalf("asset %+v", asset)
+	}
+	// A valid PNG with trailing padding exercises the decoded byte boundary.
+	large := make([]byte, 5<<20)
+	copy(large, editPNG(t, 4, 20))
+	largeAsset := call("import_asset", map[string]any{"base64": base64.StdEncoding.EncodeToString(large)}).(map[string]any)
+	if largeAsset["bytes"] != int64(len(large)) {
+		t.Fatal("5 MiB image was not accepted intact")
+	}
+	for _, size := range []int{(5 << 20) + 1, (5 << 20) + 3} {
+		raw, _ := json.Marshal(map[string]any{"base64": base64.StdEncoding.EncodeToString(make([]byte, size))})
+		if _, err := s.CallExternalMCP(ctx, p, "import_asset", raw); err == nil || !strings.Contains(err.Error(), "5 MiB") {
+			t.Fatalf("oversized decoded asset accepted: size=%d err=%v", size, err)
+		}
 	}
 	t.Setenv("CANVAS_ALLOWED_PRIVATE_UPSTREAM_HOSTS", "127.0.0.1")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(editPNG(t, 4, 20)) }))

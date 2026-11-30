@@ -53,7 +53,7 @@ func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
 				description = "需要 models:read。查询当前用户可见模型、能力和价格；使用 id 提交生成。目录不保证每个模型适用每个公开协议，生成时仍校验能力。"
 			case "import_asset":
 				properties["url"] = map[string]any{"type": "string", "description": "可公开访问的媒体 URL，最多 16 MiB，服从出站安全限制"}
-				properties["base64"] = map[string]any{"type": "string", "description": "纯 Base64，解码后最多 512 KiB；与 url 二选一"}
+				properties["base64"] = map[string]any{"type": "string", "description": "纯 Base64，解码后最多 5 MiB；与 url 二选一"}
 				description = "需要 assets:write。导入图片、视频或音频，按内容去重，消耗现有存储配额；返回 resource_id 和 resource: 引用。不读取本机路径。"
 			case "list_payment_options":
 				description = "需要 payments:read。列出现有商品、币种、金额及可用支付渠道/方式；金额单位沿用商品合同。"
@@ -82,7 +82,8 @@ func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
 			return externalMCPResult(value, err), nil
 		})
 	}
-	transport := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
+	const maxRequestBytes = 50 << 20
+	transport := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: maxRequestBytes})
 	r.Any("/mcp", func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
 		if origins := c.Request.Header.Values("Origin"); len(origins) > 0 {
@@ -120,7 +121,7 @@ func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
 			failExternal(c, service.RateLimited("MCP request rate limit reached"))
 			return
 		}
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxRequestBytes)
 		transport.ServeHTTP(c.Writer, c.Request.WithContext(ctx))
 	})
 }

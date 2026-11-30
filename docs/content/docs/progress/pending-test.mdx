@@ -78,7 +78,7 @@ v1.8.7.2.4 已升级 us1，匿名政策、首页链接、英文品牌、Google �
 ## 海外外部 API：P4.2 模型、素材和充值 MCP
 
 - 已实现 list_models、import_asset、list_payment_options、create_payment_order、get_payment_order；总计十二个工具。逐次验证 models:read/assets:write/payments:read/payments:write；生成任务仍限原 Key，订单沿用当前用户归属。
-- 模型沿用分组目录和价格；素材 URL 导入最大 16 MiB、小文件 Base64 最大 512 KiB，复用出站限制、内容探测、存储配额和内容去重。资源引用可用于视频和文本多模态，图片编辑仍走 REST multipart。
+- 模型沿用分组目录和价格；素材 URL 导入最大 16 MiB，Base64 解码后最大 5 MiB，完整 MCP 请求最大 50 MiB，复用出站限制、内容探测、存储配额和内容去重。资源引用可用于视频和文本多模态，图片编辑仍走 REST multipart。
 - 充值使用原商品/渠道、PaymentOrder、收银台和账本；Key+幂等键摘要进入原订单字段，查询只读本地状态。并发唯一键命中后的共享订单路径也验证商品/渠道/方式冲突。无新增 Schema，不改 Workbench、不启用每日赠送、不做付费测试。
 - 专项使用临时 SQLite、合成 PNG 和内存支付替身；覆盖目录过滤、缺失 scope、素材重复导入/非法 URL/非法内容、订单重放/冲突、收银台交付、跨用户隔离、Key 到期。模拟支付证据用于核验原入账逻辑，不代表真实签名回调或支付渠道验收。
 - `go test -p 1 ./internal/app ./internal/handler ./cmd/server -run '^TestExternalMCP' -count=1 -timeout=240s` 通过（18.384 / 12.294 / 3.563 秒），覆盖 URL/Base64 同内容去重、多余参数忽略、待支付余额不变及两次模拟成功通知只加一次余额。原 repository 支付入账/恢复候选专项通过（12.375 秒）。首轮测试替身遗漏插件 enabled 状态，修正测试配置后通过，未放宽生产权限。OpenAPI YAML、gofmt 和 diff 检查通过；未运行全量测试或推送。

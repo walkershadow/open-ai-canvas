@@ -286,7 +286,7 @@ export async function uploadResourceFile(file: Blob, kind: "image" | "video" | "
         if (meta?.height) formData.append("height", String(Math.round(meta.height)));
         if (meta?.durationMs) formData.append("durationMs", String(Math.round(meta.durationMs)));
         const data = await http.post<{ resource: RemoteResource }>("/resources", formData, {
-            ...scopedUploadConfig(meta, uploadRequestConfig(meta?.idempotencyKey, file.size)),
+            ...scopedUploadConfig(meta, uploadRequestConfig(meta?.idempotencyKey)),
             onUploadProgress: onProgress
                 ? ({ loaded, total }) => {
                       if (total && total > 0) onProgress(Math.min(file.size, (file.size * loaded) / total), file.size);
@@ -332,14 +332,14 @@ async function runChunkedUpload(file: Blob, name: string, kind: "image" | "video
         // raw 二进制直传，与后端按裸 body 逐片落盘对齐。
         await http.put<{ index: number }>(`/resources/uploads/${encodeURIComponent(session.uploadId)}/chunks/${index}`, blob, {
             ...scopedUploadConfig(meta),
-            timeout: uploadTimeoutMs(blob.size),
+            timeout: uploadTimeoutMs(),
             headers: { ...scopedUploadConfig(meta).headers, "Content-Type": "application/octet-stream" },
             onUploadProgress: onProgress ? ({ loaded }) => onProgress(start + Math.min(loaded, blob.size), file.size) : undefined,
         });
         onProgress?.(Math.min(end, file.size), file.size);
     }
     // 合并时后端要把整份文件写入存储（对象存储为同步上传），超时按整份大小计算。
-    const complete = await http.post<{ resource: RemoteResource }>(`/resources/uploads/${encodeURIComponent(session.uploadId)}/complete`, undefined, { ...scopedUploadConfig(meta), timeout: uploadTimeoutMs(file.size) });
+    const complete = await http.post<{ resource: RemoteResource }>(`/resources/uploads/${encodeURIComponent(session.uploadId)}/complete`, undefined, { ...scopedUploadConfig(meta), timeout: uploadTimeoutMs() });
     return complete.resource;
 }
 
@@ -370,20 +370,13 @@ export async function importResourceFromUrl(url: string, kind: "image" | "video"
     return data.resource;
 }
 
-const UPLOAD_TIMEOUT_FLOOR_MS = 60_000;
-const UPLOAD_TIMEOUT_CEIL_MS = 15 * 60_000;
-// 按 64KB/s（约 0.5Mbps）的保守上行带宽估算传输时间，再加一分钟留给服务端保存；50MB 约 14 分钟，仍在 15 分钟上限内。
-// 固定 60s 会让慢网下的大文件必然超时，退回本机后在同步时再完整重传一遍。
-const UPLOAD_MIN_BYTES_PER_SECOND = 64 * 1024;
-
-export function uploadTimeoutMs(bytes = 0) {
-    const transferMs = Math.ceil(Math.max(0, bytes) / UPLOAD_MIN_BYTES_PER_SECOND) * 1000;
-    return Math.min(UPLOAD_TIMEOUT_CEIL_MS, UPLOAD_TIMEOUT_FLOOR_MS + transferMs);
+export function uploadTimeoutMs() {
+    return 600_000;
 }
 
-function uploadRequestConfig(idempotencyKey?: string, bytes?: number) {
+function uploadRequestConfig(idempotencyKey?: string) {
     const value = idempotencyKey?.trim();
-    return { timeout: uploadTimeoutMs(bytes), ...(value ? { headers: { "X-Idempotency-Key": value } } : {}) };
+    return { timeout: uploadTimeoutMs(), ...(value ? { headers: { "X-Idempotency-Key": value } } : {}) };
 }
 
 function scopedUploadConfig(meta?: ResourceUploadMeta, config?: ReturnType<typeof uploadRequestConfig>) {

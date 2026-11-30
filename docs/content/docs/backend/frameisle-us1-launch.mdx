@@ -161,14 +161,14 @@ server {
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header Connection "";
     proxy_connect_timeout 10s;
-    proxy_read_timeout 60s;
-    proxy_send_timeout 60s;
+    proxy_read_timeout 600s;
+    proxy_send_timeout 600s;
     proxy_next_upstream off;
     proxy_cache off;
-    # Only resource uploads get a longer response budget; retries reuse upload identity.
+    # Resource uploads share the 600s default; retries reuse upload identity.
     location ~ ^/api/(?:teams/[^/]+/workspace/)?resources(?:/uploads/[^/]+/complete)?$ {
         proxy_pass http://127.0.0.1:3000;
-        proxy_read_timeout 110s;
+        proxy_read_timeout 600s;
     }
     location / {
         proxy_pass http://127.0.0.1:3000;

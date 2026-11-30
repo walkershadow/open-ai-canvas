@@ -96,7 +96,7 @@ description: 信封、错误码与 OpenAPI
 
 接入新工具时，在现有 Key 管理页签发包含相应 scopes 的 Key；旧 Key 不自动扩权。支付渠道和商品继续通过原后台配置，未启用或未配置时不凭空提供可用支付入口。
 
-素材 URL 导入最多 16 MiB，且受现有上传大小、存储及出站安全限制；Base64 必须为纯编码，解码后最多 512 KiB，完整 MCP 请求仍限 1 MiB。不接受本机路径、任意文件类型或跨用户资源。素材按同用户内容 SHA-256 去重，返回 `resource:<id>`，可用于视频参考及文本多模态消息；图片编辑继续使用既有 REST multipart 接口。重试 URL 导入会重新下载检查内容，URL 内容变化会产生新资源。每用户导入 20 次/分钟，不新建素材账本。
+素材 URL 导入最多 16 MiB，且受现有上传大小、存储及出站安全限制；Base64 必须为纯编码，解码后最多 5 MiB（原始文件大小，编码后约 6.67 MiB），完整 MCP 请求最多 50 MiB。HTTP 层和 MCP SDK 同时执行 50 MiB 上限，单个素材仍受 5 MiB 限制。不接受本机路径、任意文件类型或跨用户资源。素材按同用户内容 SHA-256 去重，返回 `resource:<id>`，可用于视频参考及文本多模态消息；图片编辑继续使用既有 REST multipart 接口。重试 URL 导入会重新下载检查内容，URL 内容变化会产生新资源。每用户导入 20 次/分钟，不新建素材账本。
 
 充值商品的 amountFen/chargeAmountFen 表示各自币种最小单位（USD 美分、CNY 分），creditsMicrocredits 为现有微积分单位。不要把商品金额当作 points。创建订单的幂等键限制与生成相同，内部按 API Key 加键摘要进入原 PaymentOrder 幂等字段，独立于生成请求命名空间；同 Key 重试复用订单，换商品/渠道/明确支付方式报冲突。创建每用户 20 次/小时，另受原待支付订单和商品库存/限购约束。
 
@@ -118,7 +118,7 @@ description: 信封、错误码与 OpenAPI
 
 生成必须提供 1–128 字节的可打印非空白 ASCII 幂等键。MCP 与 REST 共用 Key、operation、幂等键及有效参数摘要；相同请求跨入口重放只产生一份任务/预留，修改有效参数返回冲突。operation 为 video.create、image.create、image.edit 或 text.create。查询和恢复仅允许原 Key，不能用同用户另一个 Key 读取；撤销或到期后已有客户端连接也立即失效。
 
-工具成功与业务错误同时提供 JSON 文本和 structuredContent，业务错误设置 isError，错误对象含 status/code/message；认证失败发生在 HTTP 层。每个 HTTP 请求重新鉴权，工具调用再检查权限；不缓存会话授权。请求体上限 1 MiB，每用户 HTTP 120 次/分钟、生成 60 次/分钟，受理请求预算 100 秒；Nginx `/mcp` 为 120 秒。任务执行继续沿用 worker 预算，客户端断开不取消已受理任务；没收到 ID 时先按原键恢复，不换键重下单。
+工具成功与业务错误同时提供 JSON 文本和 structuredContent，业务错误设置 isError，错误对象含 status/code/message；认证失败发生在 HTTP 层。每个 HTTP 请求重新鉴权，工具调用再检查权限；不缓存会话授权。请求体上限 50 MiB，每用户 HTTP 120 次/分钟、生成 60 次/分钟，受理请求预算 100 秒；容器 Nginx `/mcp` 为 120 秒。任务执行继续沿用 worker 预算，客户端断开不取消已受理任务；没收到 ID 时先按原键恢复，不换键重下单。
 
 浏览器 Origin 必须精确命中 CANVAS_CORS_ORIGINS，原生客户端可不带 Origin；不允许通配符放行。带 tasks:write 的 Key 可按当前模型价格消费钱包，工具提示不会替代实际扣费授权。当前共十二个工具，未开放独立报价、取消或任意代码执行工具；真实客户端和 HTTPS 代理验收见待测试。
 

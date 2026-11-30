@@ -137,6 +137,22 @@ func TestExternalMCPStreamableSDKAndHTTPBoundaries(t *testing.T) {
 		}
 	}
 	var orders int64
+	for _, size := range []int{50 << 20, (50 << 20) + 1} {
+		payload := `{"jsonrpc":"2.0","id":99,"method":"tools/list"}`
+		req := httptest.NewRequest("POST", "/mcp", strings.NewReader(strings.Repeat(" ", size-len(payload))+payload))
+		req.Header.Set("Authorization", "Bearer "+key.Secret)
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json, text/event-stream")
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		want := http.StatusOK
+		if size > 50<<20 {
+			want = http.StatusRequestEntityTooLarge
+		}
+		if rec.Code != want {
+			t.Fatalf("MCP body size=%d: status=%d want=%d", size, rec.Code, want)
+		}
+	}
 	db.Model(&model.BillingOrder{}).Where("task_id = ?", id).Count(&orders)
 	if orders != 1 {
 		t.Fatalf("orders %d", orders)
