@@ -182,6 +182,32 @@ function KeyManager({ userId }: { userId: string }) {
                 >
                     {t("externalKeys.copy")}
                 </Button>
+                <Button
+                    className="mt-3 ml-2"
+                    onClick={() => {
+                        if (!secret || !isCurrent()) return;
+                        let url: string | undefined;
+                        const link = document.createElement("a");
+                        try {
+                            url = URL.createObjectURL(new Blob([secret], { type: "text/plain;charset=utf-8" }));
+                            link.href = url;
+                            link.download = "frameisle_api_key.txt";
+                            document.body.append(link);
+                            link.click();
+                        } catch {
+                            message.error(t("externalKeys.downloadFailed"));
+                        } finally {
+                            link.remove();
+                            if (url) {
+                                const downloadUrl = url;
+                                setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+                            }
+                        }
+                    }}
+                >
+                    {t("externalKeys.download")}
+                </Button>
+                <p className="mt-3">{t("externalKeys.downloadHint")}</p>
             </AppModal>
             <AppModal
                 open={!!revoke}

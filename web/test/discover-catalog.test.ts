@@ -61,3 +61,14 @@ test("public docs have both languages and safe remote MCP setup, without embeddi
     for (const path of ["/models", "/docs", "/docs/mcp"]) expect(isGuestWorkspacePath(path)).toBe(true);
     expect(isGuestWorkspacePath("/admin")).toBe(false);
 });
+
+test("Agent setup requires an explicit readable local key file before configuration", () => {
+    for (const zh of [true, false]) {
+        const prompt = agentSetup("https://example.test", zh);
+        expect(prompt).toContain("${frameisle_api_key.txt}");
+        for (const value of ["initialize", "tools/list", "list_models", "get_balance", "recover_request", "idempotency_key"]) expect(prompt).toContain(value);
+        expect(docContent("start", zh, "https://example.test")).toContain("frameisle_api_key.txt");
+    }
+    expect(agentSetup("https://example.test", true)).toContain("只有文件可用后才进行连接配置");
+    expect(agentSetup("https://example.test", false)).toContain("ask me for the correct local API key file path before configuring");
+});

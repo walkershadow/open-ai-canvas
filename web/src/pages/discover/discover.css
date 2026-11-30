@@ -93,6 +93,13 @@
 .discover-model-card h3 {
     font-weight: 600;
 }
+.discover-model-card .discover-copy-model {
+    margin-inline-start: 8px;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+}
 .discover-model-card li {
     margin: 8px 0;
 }

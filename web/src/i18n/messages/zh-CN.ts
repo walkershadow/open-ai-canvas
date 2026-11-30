@@ -46,6 +46,9 @@ export const zhCN = {
         copied: "已复制",
         copyFailed: "复制失败，请手动选择并复制",
         copy: "复制密钥",
+        download: "下载密钥",
+        downloadFailed: "下载失败，请复制密钥并安全保存",
+        downloadHint: "下载文件 frameisle_api_key.txt 包含完整密钥，请私密保存，不要上传到聊天或仓库。关闭此窗口后无法再次下载。",
         revokeWarning: "撤销「{{name}}」后，该密钥的新请求将立即被拒绝。此操作无法撤销。",
         scopes: {
             "models:read": "查看模型",

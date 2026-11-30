@@ -45,6 +45,9 @@ export const deDE: Messages = {
         copied: "Copied",
         copyFailed: "Copy failed. Select and copy the key manually.",
         copy: "Copy key",
+        download: "Download key",
+        downloadFailed: "Download failed. Copy and store the key safely.",
+        downloadHint: "frameisle_api_key.txt contains the full key. Keep it private; never upload it to chat or a repository. It cannot be downloaded again after closing this dialog.",
         revokeWarning: "Revoking “{{name}}” immediately rejects new requests using this key. This cannot be undone.",
         scopes: {
             "models:read": "Read models",

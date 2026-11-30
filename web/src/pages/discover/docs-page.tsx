@@ -56,10 +56,15 @@ export default function DocsPage() {
                     {section === "mcp" && (
                         <>
                             <h3>{zh ? "Agent 快速配置" : "Agent quick setup"}</h3>
+                            <p>
+                                {zh
+                                    ? "先在 API Key 创建成功窗口下载 frameisle_api_key.txt，再将下方指令中的 ${frameisle_api_key.txt} 替换为该文件在 Agent 所在电脑上的完整绝对路径。找不到文件时，Agent 会先请你提供正确路径；不要把密钥内容粘贴到聊天中。"
+                                    : "Download frameisle_api_key.txt when creating your API key, then replace ${frameisle_api_key.txt} below with its full absolute path on the Agent's computer. If the file is unavailable, the Agent must ask for the correct path first. Do not paste the key into chat."}
+                            </p>
                             <button type="button" onClick={() => void copy(agentSetup(origin, zh))}>
                                 {zh ? "复制 Agent 安装指令" : "Copy Agent setup instructions"}
                             </button>
-                            <pre>{agentSetup(origin, zh)}</pre>
+                            <pre className="whitespace-pre-wrap break-words">{agentSetup(origin, zh)}</pre>
                             <button type="button" onClick={() => void copy(mcpConfig(origin))}>
                                 {zh ? "复制连接配置" : "Copy connection configuration"}
                             </button>

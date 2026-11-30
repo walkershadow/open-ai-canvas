@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CopyOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { getModelCatalog, type PublicChannelModel } from "@/services/api/logical-models";
@@ -85,12 +86,32 @@ export default function ModelsPage() {
 }
 
 function ModelCard({ model, zh }: { model: PublicChannelModel; zh: boolean }) {
+    const [copyStatus, setCopyStatus] = useState("");
     return (
         <article className="discover-model-card">
             <header>
-                <h3>{model.modelKey}</h3>
+                <h3>
+                    {model.modelKey}
+                    <button
+                        type="button"
+                        className="discover-copy-model"
+                        aria-label={zh ? `复制模型名称 ${model.modelKey}` : `Copy model name ${model.modelKey}`}
+                        title={zh ? "复制模型名称" : "Copy model name"}
+                        onClick={async () => {
+                            try {
+                                await navigator.clipboard.writeText(model.modelKey);
+                                setCopyStatus(zh ? "已复制" : "Copied");
+                            } catch {
+                                setCopyStatus(zh ? "复制失败，请手动选择模型名称复制" : "Copy failed. Select and copy the model name manually.");
+                            }
+                        }}
+                    >
+                        <CopyOutlined />
+                    </button>
+                </h3>
                 {isRecommended(model) && <span className="discover-recommended">{zh ? "推荐" : "Recommended"}</span>}
             </header>
+            {copyStatus && <p role="status">{copyStatus}</p>}
             <p>{model.displayName}</p>
             <p>
                 API ID: <code>{model.id}</code>

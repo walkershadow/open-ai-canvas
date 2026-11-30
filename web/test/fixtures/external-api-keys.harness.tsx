@@ -155,6 +155,37 @@ test("account switching discards a delayed create response", async () => {
     expect(document.querySelector("textarea")?.value).not.toBe(secret);
     expect(client.getQueryData(["external-api-keys", "user-b"])).toEqual([]);
 });
+test("one-time download contains only the key and removes its temporary link and URL", async () => {
+    let blob: Blob | undefined;
+    const objectUrl = spyOn(URL, "createObjectURL").mockImplementation((value) => {
+        blob = value as Blob;
+        return "blob:test-key-download";
+    });
+    const revokeUrl = spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const downloads: string[] = [];
+    const anchorClick = spyOn(dom.HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+        downloads.push(this.download);
+        expect(this.href).toBe("blob:test-key-download");
+    });
+    try {
+        await render();
+        await create();
+        await click("下载密钥");
+        expect(downloads).toEqual(["frameisle_api_key.txt"]);
+        expect(await blob!.text()).toBe(secret);
+        expect(blob!.type).toBe("text/plain;charset=utf-8");
+        expect(document.querySelector('a[download="frameisle_api_key.txt"]')).toBeNull();
+        expect(post).toHaveBeenCalledTimes(1);
+        await new Promise((resolve) => setTimeout(resolve, 1100));
+        expect(revokeUrl).toHaveBeenCalledWith("blob:test-key-download");
+        await click("关闭");
+        expect([...document.querySelectorAll("button")].some((button) => button.textContent?.includes("下载密钥"))).toBe(false);
+    } finally {
+        objectUrl.mockRestore();
+        revokeUrl.mockRestore();
+        anchorClick.mockRestore();
+    }
+});
 test("revoke requires confirmation and failures remain visible", async () => {
     get.mockResolvedValue([item]);
     remove.mockImplementationOnce(async () => {
@@ -200,5 +231,35 @@ test("scope labels preserve resource names despite colon namespace syntax in bot
         await act(async () => {
             await i18n.changeLanguage(previous);
         });
+    }
+});
+
+test("marketplace recommendation and family cards copy the exact model key and report failures", async () => {
+    const { default: ModelsPage } = await import("../../src/pages/discover/models-page");
+    const { MemoryRouter } = await import("react-router");
+    get.mockResolvedValue({ channels: [{ id: "channel", models: [{ id: "MODEL_example", modelKey: "wb-seedance-2-fast", displayName: "Seedance", capability: "video", available: true, tags: [{ text: "Recommended" }], priceTiers: [] }] }] });
+    const write = spyOn(dom.navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    try {
+        await act(async () =>
+            root.render(
+                <QueryClientProvider client={client}>
+                    <MemoryRouter>
+                        <ModelsPage />
+                    </MemoryRouter>
+                </QueryClientProvider>,
+            ),
+        );
+        await settle();
+        const buttons = [...host.querySelectorAll<HTMLButtonElement>("button")].filter((button) => button.getAttribute("aria-label")?.includes("wb-seedance-2-fast"));
+        expect(buttons).toHaveLength(2);
+        await act(async () => buttons[0].click());
+        expect(write).toHaveBeenCalledWith("wb-seedance-2-fast");
+        expect(host.querySelector('[role="status"]')?.textContent).toMatch(/已复制|Copied/);
+        write.mockRejectedValueOnce(new Error("clipboard unavailable"));
+        await act(async () => buttons[1].click());
+        expect(host.textContent).toMatch(/复制失败|Copy failed/);
+        expect(post).not.toHaveBeenCalled();
+    } finally {
+        write.mockRestore();
     }
 });
