@@ -109,7 +109,7 @@ export function ChannelOrderDialog({ channelId, onSaved, renderTrigger }: { chan
                         showSearch={{ optionFilterProp: "label" }}
                         value={targetId}
                         disabled={loading || saving || !items.length}
-                        options={items.map((item, index) => ({ value: item.id, label: `${index + 1}. ${item.name}${item.enabled ? "" : ` (${t("modelPicker.disabled")})`}` }))}
+                        options={items.map((item, index) => ({ value: item.id, label: `${index + 1}. ${item.name}${item.modelKey ? ` · ${item.modelKey}` : ""}${item.enabled ? "" : ` (${t("modelPicker.disabled")})`}` }))}
                         onChange={(id: string) => {
                             setTargetId(id);
                             setTargetPosition(items.findIndex((item) => item.id === id) + 1);
@@ -122,7 +122,7 @@ export function ChannelOrderDialog({ channelId, onSaved, renderTrigger }: { chan
                             if (targetId && targetPosition !== null) setItems((current) => moveOrderItem(current, targetId, targetPosition - 1));
                         }}
                     >
-                        {t("modelPicker.move")}到此位置
+                        {t("modelPicker.move")}
                     </Button>
                 </div>
                 <Spin spinning={loading}>
@@ -157,6 +157,7 @@ export function ChannelOrderDialog({ channelId, onSaved, renderTrigger }: { chan
                                     <span className="shrink-0 text-xs tabular-nums text-foreground/50">{index + 1}</span>
                                     <span className="min-w-0 flex-1 break-words">
                                         {item.name}
+                                        {item.modelKey && <span className="block text-xs text-foreground/60">{item.modelKey}</span>}
                                         {!item.enabled && <span className="ml-2 text-xs text-foreground/45">{t("modelPicker.disabled")}</span>}
                                     </span>
                                     <Button

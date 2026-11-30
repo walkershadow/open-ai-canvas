@@ -8,9 +8,10 @@ import (
 )
 
 type ChannelOrderItem struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Enabled bool   `json:"enabled"`
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Enabled  bool   `json:"enabled"`
+	ModelKey string `json:"modelKey,omitempty"`
 }
 type ChannelOrderRequest struct {
 	IDs         []string `json:"ids"`
@@ -28,7 +29,7 @@ func (s *Service) AdminChannelOrder(actor *model.User, channelID string) ([]Chan
 			return nil, err
 		}
 		for _, row := range rows {
-			result = append(result, ChannelOrderItem{row.ID, row.Name, row.Enabled})
+			result = append(result, ChannelOrderItem{ID: row.ID, Name: row.Name, Enabled: row.Enabled})
 		}
 	} else {
 		if _, err := s.repo.AdminSystemChannel(channelID); err != nil {
@@ -39,7 +40,7 @@ func (s *Service) AdminChannelOrder(actor *model.User, channelID string) ([]Chan
 			return nil, err
 		}
 		for _, row := range rows {
-			result = append(result, ChannelOrderItem{row.ID, firstNonEmpty(row.DisplayName, row.ModelKey), row.Enabled})
+			result = append(result, ChannelOrderItem{ID: row.ID, Name: firstNonEmpty(row.DisplayName, row.ModelKey), Enabled: row.Enabled, ModelKey: row.ModelKey})
 		}
 	}
 	return result, nil

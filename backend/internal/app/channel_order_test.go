@@ -40,11 +40,14 @@ func TestVisualChannelOrderAtomicSnapshotAndPermissions(t *testing.T) {
 		t.Fatal("failed save changed order")
 	}
 	for _, id := range []string{"m1", "m2"} {
-		if err := db.Create(&model.ChannelModel{ID: id, ChannelID: "a", ModelKey: id, Enabled: true, PriceVersion: 7, CapabilityVersion: 4, UnitPriceMicrocredits: 123}).Error; err != nil {
+		if err := db.Create(&model.ChannelModel{ID: id, ChannelID: "a", ModelKey: id, DisplayName: "Seedance", Enabled: true, PriceVersion: 7, CapabilityVersion: 4, UnitPriceMicrocredits: 123}).Error; err != nil {
 			t.Fatal(err)
 		}
 	}
 	models, _ := svc.AdminChannelOrder(admin, "a")
+	if models[0].Name != models[1].Name || models[0].ModelKey == models[1].ModelKey || models[0].ModelKey == "" {
+		t.Fatal("identical display names must retain distinguishable model keys")
+	}
 	expected := []string{models[0].ID, models[1].ID}
 	if err := svc.SaveAdminChannelOrder(admin, "a", ChannelOrderRequest{IDs: []string{expected[1], expected[0]}, ExpectedIDs: expected}); err != nil {
 		t.Fatal(err)
