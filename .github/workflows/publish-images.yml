@@ -45,6 +45,9 @@ jobs:
     name: Quality checks
     needs: reuse
     if: ${{ needs.reuse.outputs.verified != 'true' }}
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/quality.yml
 
   prepare:

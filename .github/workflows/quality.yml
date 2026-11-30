@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # 同一个 PR 连续推送时取消旧的检查，只保留最新提交；被发布流程调用（workflow_call）时
 # 每次运行使用独立分组，绝不互相取消，避免中间提交的镜像发布被跳过。
@@ -14,8 +15,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  scope:
+    name: Determine affected checks
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.scope.outputs.web }}
+      web_logic: ${{ steps.scope.outputs.web_logic }}
+      previs: ${{ steps.scope.outputs.previs }}
+      backend: ${{ steps.scope.outputs.backend }}
+      agent: ${{ steps.scope.outputs.agent }}
+      payment: ${{ steps.scope.outputs.payment }}
+      base: ${{ steps.scope.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify scope rules
+        run: node --test .github/scripts/quality-scope.test.mjs
+      - id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/quality-scope.mjs
+
   agent-lint:
     name: Agent architecture and static checks
+    needs: scope
+    if: needs.scope.outputs.agent == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -41,6 +68,8 @@ jobs:
   # 这里把它按用例名轮转分成 4 片，其余包作为第 5 片，5 个 Runner 并行；汇总由 Backend checks 完成。
   backend-tests:
     name: Backend tests (${{ matrix.shard }})
+    needs: scope
+    if: needs.scope.outputs.backend == 'true'
     # 固定测试环境，避免 ubuntu-latest 滚动升级改变 Redis 软件源与运行时。
     runs-on: ubuntu-24.04
     # go test 自身有 20 分钟超时；这里兜底防止依赖服务卡死时占用 Runner 数小时。
@@ -147,8 +176,8 @@ jobs:
   # 汇总分片结果，保留原有的 Backend checks 检查名，仓库必需检查不用改。
   backend:
     name: Backend checks
-    needs: backend-tests
-    if: ${{ !cancelled() }}
+    needs: [scope, backend-tests]
+    if: ${{ !cancelled() && needs.scope.outputs.backend == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -186,6 +215,8 @@ jobs:
 
   payment-plugins:
     name: Payment plugin artifacts
+    needs: scope
+    if: needs.scope.outputs.payment == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -212,6 +243,8 @@ jobs:
 
   web:
     name: Web checks
+    needs: scope
+    if: needs.scope.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -242,17 +275,56 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Check formatting
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ needs.scope.outputs.base }}
         run: bun scripts/check-changed-formatting.mjs
       - name: Typecheck
+        if: needs.scope.outputs.web_logic == 'true'
         run: bun run typecheck
       - name: Lint retired Ant Design APIs
+        if: needs.scope.outputs.web_logic == 'true'
         run: bun run lint
       - name: Run tests
+        if: needs.scope.outputs.web_logic == 'true'
         run: bun run test
+      - name: Build frontend
+        # CSS-only changes still have to compile; do not run unrelated TS tests.
+        run: bun x --no-install vite build
       # ubuntu-latest 预装 google-chrome；脚本的解析顺序已覆盖该路径，
       # 因此不引入第三方 setup action，也不需要任何 secret。
       - name: Previs P0 Chrome E2E
+        if: needs.scope.outputs.previs == 'true'
         run: |
           google-chrome --version || chromium --version
           bun run test:previs:e2e
+
+  gate:
+    name: Required checks passed
+    needs: [scope, agent-lint, backend-tests, backend, payment-plugins, web]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject failed, cancelled or unexpectedly skipped checks
+        env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          AGENT_REQUIRED: ${{ needs.scope.outputs.agent }}
+          AGENT_RESULT: ${{ needs.agent-lint.result }}
+          BACKEND_REQUIRED: ${{ needs.scope.outputs.backend }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+          SHARDS_RESULT: ${{ needs.backend-tests.result }}
+          PAYMENT_REQUIRED: ${{ needs.scope.outputs.payment }}
+          PAYMENT_RESULT: ${{ needs.payment-plugins.result }}
+          WEB_REQUIRED: ${{ needs.scope.outputs.web }}
+          WEB_RESULT: ${{ needs.web.result }}
+        run: |
+          test "$SCOPE_RESULT" = success
+          check() {
+            case "$1:$2" in
+              true:success|false:skipped) return 0 ;;
+              *) echo "::error::Required=$1 result=$2"; return 1 ;;
+            esac
+          }
+          check "$AGENT_REQUIRED" "$AGENT_RESULT"
+          check "$BACKEND_REQUIRED" "$BACKEND_RESULT"
+          check "$BACKEND_REQUIRED" "$SHARDS_RESULT"
+          check "$PAYMENT_REQUIRED" "$PAYMENT_RESULT"
+          check "$WEB_REQUIRED" "$WEB_RESULT"
