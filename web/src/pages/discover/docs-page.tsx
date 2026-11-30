@@ -25,6 +25,12 @@ export default function DocsPage() {
         <main className="discover-page">
             <header>
                 <h1>{zh ? "开发者文档" : "Developer documentation"}</h1>
+                <p>
+                    {zh ? "本站接入地址（自动使用当前域名，无需另行配置）" : "API origin (automatically uses this website; no extra configuration needed)"}: <code>{origin}</code>
+                </p>
+                <p>
+                    {zh ? "OpenAI 客户端 Base URL" : "OpenAI client Base URL"}: <code>{origin}/v1</code> · MCP: <code>{origin}/mcp</code>
+                </p>
                 <div className="discover-filters">
                     <button type="button" aria-pressed={zh} onClick={() => setLocale("zh-CN")}>
                         中文

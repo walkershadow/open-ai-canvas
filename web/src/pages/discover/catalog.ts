@@ -1,4 +1,26 @@
 import type { PublicChannelCatalog, PublicChannelModel } from "@/services/api/logical-models";
+import { modelCapabilityConfigFor, type ModelCapabilityConfig } from "@/lib/model-capabilities";
+import { modelConfigDescriptionParts } from "@/lib/model-config-description";
+import type { ModelChannel } from "@/stores/use-config-store";
+
+export function catalogModelDescription(model: PublicChannelModel) {
+    const cost: NonNullable<ModelChannel["modelCosts"]>[number] = {
+        model: model.modelKey,
+        capability: model.capability as NonNullable<ModelChannel["modelCosts"]>[number]["capability"],
+        protocol: model.protocol as ModelChannel["interfaceType"],
+        capabilityConfig: model.capabilityConfig as ModelCapabilityConfig | undefined,
+        billingMode: "fixed_request",
+        unitPriceMicrocredits: 0,
+        logicalPriceTiers: model.priceTiers.map((tier) => ({ ...tier, selector: tier.selector || {}, billingMode: tier.billingMode as NonNullable<ModelChannel["modelCosts"]>[number]["billingMode"] })),
+        referenceVideoBilling: model.referenceVideoBilling,
+    };
+    const profile = modelCapabilityConfigFor({ channels: [{ id: "catalog", models: [model.modelKey], modelCosts: [cost] }] }, model.modelKey);
+    return modelConfigDescriptionParts(profile, model.capability, model.priceTiers.length ? cost : undefined);
+}
+
+export function recommendedModels(groups: ReturnType<typeof catalogGroups>) {
+    return groups.flatMap((group) => group.models.filter(isRecommended));
+}
 
 export function isRecommended(model: PublicChannelModel) {
     return model.tags?.some((tag) => /^(recommended|推荐)$/i.test(tag.text.trim())) ?? false;

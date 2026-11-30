@@ -62,6 +62,36 @@
     border-radius: var(--card-radius);
     overflow: hidden;
 }
+.discover-model-group[open] {
+    grid-column: 1 / -1;
+}
+.discover-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 12px;
+    padding: 12px;
+}
+.discover-recommendations {
+    margin-bottom: 24px;
+}
+.discover-model-card {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    overflow-wrap: anywhere;
+}
+.discover-model-card header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.discover-model-card h3 {
+    font-weight: 600;
+}
+.discover-model-card li {
+    margin: 8px 0;
+}
 .discover-model-group summary {
     padding: 20px;
     cursor: pointer;
@@ -71,10 +101,6 @@
     display: block;
     margin-top: 6px;
     overflow-wrap: anywhere;
-}
-.discover-model-group article {
-    padding: 20px;
-    border-top: 1px solid var(--border);
 }
 .discover-recommended {
     display: inline-block;

@@ -1,12 +1,16 @@
 import { translate as t } from "@/i18n";
-import { modelCapabilityConfigFor } from "@/lib/model-capabilities";
-import { modelOptionName, resolveModelChannel, type AiConfig, type ModelCapability } from "@/stores/use-config-store";
+import { modelCapabilityConfigFor, type ModelCapabilityConfig } from "@/lib/model-capabilities";
+import { modelOptionName, resolveModelChannel, type AiConfig, type ModelCapability, type ModelChannel } from "@/stores/use-config-store";
 
 /** User-facing facts come from the effective profile and selling prices, never upstream prose. */
 export function modelConfigDescription(config: AiConfig, model: string, capability?: ModelCapability): string {
     const cost = resolveModelChannel(config, model).modelCosts?.find((item) => item.model === modelOptionName(model));
     const kind = capability || cost?.capability;
     const profile = modelCapabilityConfigFor(config, model);
+    return modelConfigDescriptionParts(profile, kind, cost).join(" · ");
+}
+
+export function modelConfigDescriptionParts(profile: ModelCapabilityConfig, kind?: string, cost?: NonNullable<ModelChannel["modelCosts"]>[number]): string[] {
     const parts: string[] = [];
     const video = kind === "video" ? profile.video : undefined;
     const image = kind === "image" ? profile.image : undefined;
@@ -52,5 +56,5 @@ export function modelConfigDescription(config: AiConfig, model: string, capabili
         parts.push(...new Set(prices));
         parts.push(t("modelPicker.configured"));
     }
-    return parts.join(" · ");
+    return parts;
 }
