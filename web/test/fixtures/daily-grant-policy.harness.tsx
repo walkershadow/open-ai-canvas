@@ -117,3 +117,21 @@ test("save failure never advances policy version", async () => {
     expect(host.textContent).toContain("版本 0");
     expect(document.body.textContent).toContain("配置已更新");
 });
+test("catalog failure is distinct from policy failure and cannot overwrite model restrictions", async () => {
+    get.mockImplementation(async (path) => {
+        if (path === "/admin/daily-grant-policy") return { policy };
+        throw new Error("catalog unavailable");
+    });
+    await render();
+    expect(host.textContent).toContain("模型目录读取失败：catalog unavailable");
+    expect(host.textContent).toContain("版本 0");
+    await submit();
+    expect(patch).not.toHaveBeenCalled();
+});
+test("selected model shows its exact key while saving its stable ID", async () => {
+    get.mockImplementation(async (path) => (path === "/admin/daily-grant-policy" ? { policy: { ...policy, modelIds: ["MODEL_1"] } } : { models: [{ id: "MODEL_1", modelKey: "mb-seedance2.5-count", displayName: "Seedance 2.5", channelName: "outsea" }] }));
+    await render();
+    expect(host.textContent).toContain("mb-seedance2.5-count · Seedance 2.5");
+    await submit();
+    expect(patch.mock.calls[0][1]).toMatchObject({ modelIds: ["MODEL_1"], enabled: false });
+});

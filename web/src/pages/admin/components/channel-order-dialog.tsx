@@ -156,8 +156,14 @@ export function ChannelOrderDialog({ channelId, onSaved, renderTrigger }: { chan
                                     <GripVertical aria-hidden className="size-4 shrink-0 cursor-grab text-foreground/40" />
                                     <span className="shrink-0 text-xs tabular-nums text-foreground/50">{index + 1}</span>
                                     <span className="min-w-0 flex-1 break-words">
-                                        {item.modelKey || item.name}
-                                        {item.modelKey && item.name !== item.modelKey && <span className="block text-xs text-foreground/60">{item.name}</span>}
+                                        <span className="block break-all" title={item.modelKey || item.name}>
+                                            {item.modelKey || item.name}
+                                        </span>
+                                        {channelId && (
+                                            <span className="block break-all text-xs text-foreground/60">
+                                                {item.name} · {item.id}
+                                            </span>
+                                        )}
                                         {!item.enabled && <span className="ml-2 text-xs text-foreground/45">{t("modelPicker.disabled")}</span>}
                                     </span>
                                     <Button

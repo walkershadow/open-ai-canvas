@@ -48,8 +48,8 @@ test("all documentation URLs follow the deployed origin", () => {
     for (const section of docSections) expect(docContent(section, false, "https://frameisle.xprismai.com")).not.toContain("localhost");
 });
 test("grant selection always distinguishes models sharing a family label", () => {
-    expect(channelModelLabel(model("a", "Seedance"))).toBe("Seedance · upstream-a");
-    expect(channelModelLabel(model("b", "Seedance"))).toBe("Seedance · upstream-b");
+    expect(channelModelLabel(model("a", "Seedance"))).toBe("upstream-a · Seedance");
+    expect(channelModelLabel(model("b", "Seedance"))).toBe("upstream-b · Seedance");
     expect(channelModelLabel({ modelKey: "gpt", displayName: "gpt" })).toBe("gpt");
 });
 test("public docs have both languages and safe remote MCP setup, without embedding credentials", () => {

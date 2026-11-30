@@ -15,6 +15,8 @@ function PolicyForm() {
     const [policy, setPolicy] = useState<DailyGrantPolicy>();
     const [models, setModels] = useState<AdminChannelModelListItem[]>([]);
     const [error, setError] = useState("");
+    const [modelError, setModelError] = useState("");
+    const [modelsLoaded, setModelsLoaded] = useState(false);
     const [reload, setReload] = useState(0);
     const [saving, setSaving] = useState(false);
     const [form] = Form.useForm<{ amount: number; capabilities: string[]; modelIds: string[] }>();
@@ -22,16 +24,25 @@ function PolicyForm() {
         let active = true;
         setPolicy(undefined);
         setError("");
-        Promise.all([getAdminDailyGrantPolicy(), listAdminAllChannelModels()])
-            .then(([result, catalog]) => {
-                if (!active) return;
-                setPolicy(result.policy);
-                setModels(catalog.models);
-                form.setFieldsValue({ amount: result.policy.amountMicrocredits / 1_000_000, capabilities: result.policy.capabilities, modelIds: result.policy.modelIds });
-            })
-            .catch((error) => {
-                if (active) setError(error instanceof Error ? error.message : "读取受限额度配置失败");
-            });
+        setModelError("");
+        setModelsLoaded(false);
+        setModels([]);
+        Promise.allSettled([getAdminDailyGrantPolicy(), listAdminAllChannelModels()]).then(([policyResult, catalogResult]) => {
+            if (!active) return;
+            if (policyResult.status === "fulfilled") {
+                const { policy } = policyResult.value;
+                setPolicy(policy);
+                form.setFieldsValue({ amount: policy.amountMicrocredits / 1_000_000, capabilities: policy.capabilities, modelIds: policy.modelIds });
+            } else {
+                setError(`受限额度配置读取失败：${policyResult.reason instanceof Error ? policyResult.reason.message : "请重试"}`);
+            }
+            if (catalogResult.status === "fulfilled") {
+                setModels(catalogResult.value.models);
+                setModelsLoaded(true);
+            } else {
+                setModelError(`模型目录读取失败：${catalogResult.reason instanceof Error ? catalogResult.reason.message : "请重试"}`);
+            }
+        });
         return () => {
             active = false;
         };
@@ -49,7 +60,7 @@ function PolicyForm() {
                 layout="vertical"
                 disabled={!policy || saving}
                 onFinish={async (values) => {
-                    if (!policy || saving) return;
+                    if (!policy || !modelsLoaded || saving) return;
                     const amountMicrocredits = Math.round(values.amount * 1_000_000);
                     if (!Number.isSafeInteger(amountMicrocredits)) {
                         message.error("额度格式无效");
@@ -82,10 +93,17 @@ function PolicyForm() {
                     />
                 </Form.Item>
                 <Form.Item name="modelIds" label="指定渠道模型" extra="能力与模型同时设置时取交集；只设置一项时按该项限制。两项留空表示不允许使用，模型标识使用本站渠道模型 ID。">
-                    <Select mode="multiple" showSearch optionFilterProp="label" options={models.map((model) => ({ value: model.id, label: `${model.channelName} / ${channelModelLabel(model)} (${model.id})` }))} />
+                    <Select
+                        mode="multiple"
+                        showSearch
+                        optionFilterProp="label"
+                        placeholder="搜索具体模型名称，例如 mb-seedance2.5-count"
+                        options={models.map((model) => ({ value: model.id, label: `${channelModelLabel(model)} · ${model.channelName} (${model.id})` }))}
+                    />
                 </Form.Item>
+                {modelError && <p role="alert">{modelError}</p>}
                 <p className="mb-2 text-xs text-foreground/60">{policy ? `版本 ${policy.version} · UTC · 保存后生成新版本，生效边界为次日 00:00 UTC（仍为关闭状态）` : "尚未读取配置，不能保存"}</p>
-                <Button htmlType="submit" type="primary" disabled={!policy} loading={saving}>
+                <Button htmlType="submit" type="primary" disabled={!policy || !modelsLoaded} loading={saving}>
                     保存关闭状态的配置
                 </Button>
             </Form>
