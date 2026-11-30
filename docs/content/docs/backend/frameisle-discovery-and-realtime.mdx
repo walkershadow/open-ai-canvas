@@ -9,7 +9,9 @@ description: 具体模型标识、公开模型目录、中英文 API/MCP 文档�
 
 工作区路由外层固定高度并使用 overflow:hidden；发现页仅设置 overflow:auto 而不约束高度时，内容撑高后被外层裁剪。发现页现使用 height:100%、min-height:0 和 border-box，将滚动限制在可见工作区，模型广场及文档页共用修复。
 
-真实本地浏览器验证：模型列表 clientHeight=664、scrollHeight=3557，PageDown 后 scrollTop=349，到底部为 2893；文档页 clientHeight=664、scrollHeight=1065，滚动后 scrollTop=401。未改全局 body、接口或业务开关；此滚动修复尚未部署到 v1.8.7.2.6。
+真实本地浏览器验证：模型列表 clientHeight=664、scrollHeight=3557，PageDown 后 scrollTop=349，到底部为 2893；文档页 clientHeight=664、scrollHeight=1065，滚动后 scrollTop=401。未改全局 body、接口或业务开关。
+
+滚动修复已随 v1.8.7.2.7（`440c184e84d1093f772043337de72749b0cc7d03`）发布并通过 Host Updater 升级 us1。dev CI `46405778550`、Release CI `46405790076` 成功；本轮复用上述浏览器验证，没有重新运行本地全量测试。镜像版本和提交、更新器 SHA256 与 Compose 核对通过。升级后 ready=true，数据库/runtime/schema 正常；迁移及每日赠送仍 false。实际部署静态文件 `discover-DJpf36zH.css` 包含 height:100%、min-height:0 和 border-box。
 
 积分受限策略选择器显示“具体 modelKey · 分类 · 渠道（本站模型 ID）”，具体名称前置，选择值仍为本站模型 ID，不修改原策略语义或启用每日赠送。Model order 主标题显示具体 modelKey，分类与本站模型 ID 作为副标题，允许长名称换行；拖动、上下箭头和目标位置仍复用既有排序写入。
 
