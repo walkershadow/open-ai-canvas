@@ -7,7 +7,7 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 ## FrameIsle 公开政策与登录修复
 
-本地政策匿名页面、英文品牌、Google 默认入口及密码切换已验收；Google 邮箱验证和密码设置通过隔离数据库专项。升级后仍需真实 Google 登录确认旧账号邮箱状态修复、用户自行设置初始密码、现有密码账号可登录、新密码注册被拒绝。后台目标为注册总开关开启、密码注册子开关关闭；微信只在配置有效时开启。随后验证公网政策链接并推进 Google Branding / Publish。迁移和每日赠送不启用。详见[专项记录](../backend/frameisle-legal-auth-acceptance)。
+v1.8.7.2.4 已升级 us1，匿名政策、首页链接、英文品牌、Google 默认入口及小文字 Password 切换通过真实浏览器验收；现有管理员密码登录成功。注册总开关开启、密码注册关闭已保存回读；Google Branding 已补齐，Audience 为 In production。Google 邮箱验证和密码设置已通过隔离数据库专项；真实旧账号重新登录后的 Verified 修复、无协议后置报错，以及用户自行设置初始密码仍待反馈，不把页面检查当作 OAuth 闭环通过。迁移和每日赠送不启用。详见[发布验收](../backend/frameisle-release-1-8-7-2-4)。下方早期部署记录为历史证据，当前状态以最新发布验收为准。
 
 ## FrameIsle 自有版本整合
 
