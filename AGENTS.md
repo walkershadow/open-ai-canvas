@@ -164,19 +164,19 @@ cd web && bun run dev
 
 同类失败连续三次时停止盲试，记录现象、已排除项和新假设，再切换路径或请求用户决策。
 
-### 推送前验证（必须）
+### 推送前验证（按改动范围）
 
-推送到 `main` 或任何会触发 CI 的分支前，必须在本地通过 CI「Quality checks」中与改动相关的检查；未通过不得推送，也不要推送后再看 CI 修。
+FrameIsle 已完成过完整验证。后续按用户要求，只验证本次修改涉及的功能及必要关联边界，不因推送或发布机械重复全量回归，也不要求每次覆盖不使用或未改动的模块。相关检查未通过不得推送。
 
 1. `git fetch` 后把本地提交 rebase 到最新的远端分支，再验证要推送的那组提交；工作区应干净（未提交改动会混进验证结果）。
-2. 在仓库根目录运行 `bun scripts/verify-before-push.mjs`。脚本按相对 `origin/main` 的改动挑选检查并行运行：
+2. 默认运行受影响功能的专项测试，必要时补类型、格式或真实页面验证。只有用户明确要求，或跨全局基础设施改动无法用专项充分验证时，才扩大范围。以下 `bun scripts/verify-before-push.mjs --base origin/dev` 是可选全范围工具，不是每次推送的强制步骤：
    - Web：改动文件格式（`check-changed-formatting.mjs`，与 CI 同口径）、`typecheck`、`lint`、`bun run test`（含 `pretest`）；改动路径含 `previs` 时加跑预演台 Chrome E2E。
    - 后端：`gofmt -l`、非 `internal/app` 包测试、`internal/app` 按 CI 方式分 4 片并行；装有 `golangci-lint` 时加跑 Agent 静态检查。
-   - 每项输出写入 `.local/cache/verify/`，失败时打印末尾。`--jobs <n>` 控制并行数（默认 CPU 核数），`--all` 跑全部（含 E2E），`--only web|backend` 只用于迭代，推送前最后一次用默认范围。
+   - 每项输出写入 `.local/cache/verify/`，失败时打印末尾。`--jobs <n>` 控制并行数（默认 CPU 核数），`--all` 跑全部（含 E2E），`--only web|backend` 可限制验证范围。
 3. 新增或修改的 `web/` 文件按 Prettier 格式化（`cd web && ./node_modules/.bin/prettier --write <文件>`）。只格式化本次改动的文件，不要对整个目录运行 `bun run format`。
-4. 交付说明里列出脚本的总结行，以及「本地未覆盖」的项（支付插件双架构、缺少 PostgreSQL/Redis 时跳过的用例）；这些由 CI 兜底，推送后要确认 CI 结果。
+4. 交付说明列出实际运行的专项及结果、跳过和未覆盖项，不把未执行的用例算作通过。既有 CI 若自动运行，确认其结果；不为缩短等待而擅自关闭发布工作流保护。
 
-迭代修改期间不必每次跑全量：只跑受影响的专项测试，最后推送前跑一次脚本。多个 Agent 同时工作时，各自在独立工作区或互不重叠的路径上验证，不要在同一工作区同时运行两份脚本。
+迭代和推送前均按影响范围验证。多个 Agent 同时工作时，各自在独立工作区或互不重叠的路径上验证，避免重复运行占用资源。
 
 ## 9. 文档与交付
 
