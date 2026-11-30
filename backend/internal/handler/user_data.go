@@ -263,6 +263,19 @@ func registerAccountResourceExtras(r *gin.RouterGroup, svc *service.Service) {
 }
 
 func registerWorkspaceResourceFiles(r *gin.RouterGroup, svc *service.Service) {
+	r.GET("/resources/upload-status", func(c *gin.Context) {
+		ownerKey, err := currentContentKey(c, svc)
+		if err != nil {
+			failService(c, err)
+			return
+		}
+		resource, err := svc.ResourceUploadStatus(ownerKey, c.GetHeader("X-Idempotency-Key"))
+		if err != nil {
+			failService(c, err)
+			return
+		}
+		ok(c, gin.H{"resource": resource})
+	})
 	r.POST("/resources", func(c *gin.Context) {
 		ownerKey, err := currentContentKey(c, svc)
 		if err != nil {

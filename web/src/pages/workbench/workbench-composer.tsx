@@ -135,7 +135,7 @@ function roleLabel(role: WorkbenchReference["role"]) {
     return role === "first_frame" ? translateStudio("studioCopy.s0eee51419641") : role === "last_frame" ? translateStudio("studioCopy.s8a07f2e0a84c") : translateStudio("studioCopy.sc6f305e9b180");
 }
 
-function ReferenceThumb({ reference, kind, onRemove, onRoleChange }: { reference: WorkbenchReference; kind: WorkbenchKind; onRemove: () => void; onRoleChange: (role: WorkbenchReference["role"]) => void }) {
+function ReferenceThumb({ reference, kind, onRemove, onRetry, onRoleChange }: { reference: WorkbenchReference; kind: WorkbenchKind; onRemove: () => void; onRetry?: () => void; onRoleChange: (role: WorkbenchReference["role"]) => void }) {
     const canChooseRole = kind === "video" && reference.kind === "image";
     return (
         <div className={cn("wb-ref", reference.error && "is-error")} title={reference.error || reference.name}>
@@ -158,7 +158,11 @@ function ReferenceThumb({ reference, kind, onRemove, onRoleChange }: { reference
                         <Progress type="circle" percent={Math.round(reference.progress)} size={30} strokeWidth={10} showInfo={false} />
                     </span>
                 ) : null}
-                {reference.error ? <span className="wb-ref-error">{translateStudio("studioCopy.s219481a6dde7")}</span> : null}
+                {reference.error ? (
+                    <button type="button" className="wb-ref-error" onClick={onRetry} disabled={!onRetry || reference.uploading} aria-label={`${translateStudio("common.retry")}: ${reference.name}`}>
+                        {translateStudio("common.retry")} ↻
+                    </button>
+                ) : null}
             </span>
             <button type="button" className="wb-ref-remove" data-icon-only aria-label={translateStudio("studioCopy.s0d508490efdc", { p0: reference.name })} onClick={onRemove}>
                 <X />
@@ -202,6 +206,7 @@ function ReferenceGroup({
     onDrop,
     onOpenLibrary,
     onRemove,
+    onRetry,
     onRoleChange,
 }: {
     kind: WorkbenchKind;
@@ -213,6 +218,7 @@ function ReferenceGroup({
     onDrop: (files: File[]) => void;
     onOpenLibrary: () => void;
     onRemove: (reference: WorkbenchReference) => void;
+    onRetry?: (reference: WorkbenchReference) => void;
     onRoleChange: (reference: WorkbenchReference, role: WorkbenchReference["role"]) => void;
 }) {
     const [dragging, setDragging] = useState(false);
@@ -236,7 +242,7 @@ function ReferenceGroup({
             }}
         >
             {items.map((reference) => (
-                <ReferenceThumb key={reference.id} reference={reference} kind={kind} onRemove={() => onRemove(reference)} onRoleChange={(role) => onRoleChange(reference, role)} />
+                <ReferenceThumb key={reference.id} reference={reference} kind={kind} onRemove={() => onRemove(reference)} onRetry={onRetry ? () => onRetry(reference) : undefined} onRoleChange={(role) => onRoleChange(reference, role)} />
             ))}
             {full ? null : items.length ? (
                 <Tooltip title={label}>
@@ -279,6 +285,7 @@ export function ReferenceSection({
     onDropFiles,
     onOpenLibrary,
     onRemove,
+    onRetry,
     onRoleChange,
     onClear,
 }: {
@@ -290,6 +297,7 @@ export function ReferenceSection({
     onDropFiles: (files: File[], slotKey?: string) => void;
     onOpenLibrary: (slotKey?: string) => void;
     onRemove: (reference: WorkbenchReference) => void;
+    onRetry?: (reference: WorkbenchReference) => void;
     onRoleChange: (reference: WorkbenchReference, role: WorkbenchReference["role"]) => void;
     onClear: () => void;
 }) {
@@ -311,6 +319,7 @@ export function ReferenceSection({
             onDrop={(files) => onDropFiles(files, options.slotKey)}
             onOpenLibrary={() => onOpenLibrary(options.slotKey)}
             onRemove={onRemove}
+            onRetry={onRetry}
             onRoleChange={onRoleChange}
         />
     );

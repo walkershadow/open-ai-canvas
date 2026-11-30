@@ -26,7 +26,8 @@ import { creationVideoConfig } from "@/pages/create/creation-generation-config";
 import { resolveBrowserMediaDownloadHref, startBrowserDownload } from "@/services/browser-download";
 import { prepareBackendGenerationTask } from "@/services/api/generation-task";
 import { quoteModel } from "@/services/api/logical-models";
-import { resourceStorageKey, uploadResourceFile } from "@/services/api/resources";
+import { resourceStorageKey } from "@/services/api/resources";
+import { uploadReferenceFile } from "@/services/reference-upload";
 import { cancelGenerationTask, createGenerationTask, queryGenerationTask, retryGenerationTask, type GenerationTask } from "@/services/api/task-center";
 import { capabilitySupportedModes, createWorkbenchTask, listWorkbenchTasks, listWorkbenchTools, resolveWorkbenchResourceURL, type WorkbenchKind, type WorkbenchPromptPreset, type WorkbenchReferenceSlot, type WorkbenchTool } from "@/services/api/workbench";
 import { useCreationPreferencesStore } from "@/stores/use-creation-preferences-store";
@@ -172,6 +173,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const [prompt, setPrompt] = useState("");
     const [references, setReferencesState] = useState<WorkbenchReference[]>([]);
     const referencesRef = useRef<WorkbenchReference[]>([]);
+    const referenceFiles = useRef(new Map<string, File>());
     const setReferences = useCallback((update: WorkbenchReference[] | ((current: WorkbenchReference[]) => WorkbenchReference[])) => {
         const next = typeof update === "function" ? update(referencesRef.current) : update;
         referencesRef.current = next;
@@ -810,6 +812,20 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         return accepted;
     };
 
+    const uploadReference = async (reference: WorkbenchReference, file: File) => {
+        referenceFiles.current.set(reference.id, file);
+        setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, uploading: true, error: undefined } : item)));
+        try {
+            const resource = await uploadReferenceFile(file, reference.kind, (uploaded, total) => {
+                setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, progress: total ? (uploaded / total) * 100 : 0 } : item)));
+            });
+            referenceFiles.current.delete(reference.id);
+            setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, resourceId: resource.id, uploading: false, progress: 100 } : item)));
+        } catch (error) {
+            setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, uploading: false, error: errorMessage(error, translateStudio("studioCopy.s219481a6dde7")) } : item)));
+        }
+    };
+
     const addFiles = async (files: FileList | File[], preferredSlotKey?: string) => {
         const list = Array.from(files);
         const allowed = kind === "image" ? ["image"] : ["image", "video", "audio"];
@@ -822,19 +838,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
             typed.map(({ file, mediaKind }) => ({ kind: mediaKind, name: mediaKind === "audio" ? audioUploadTitleFromFileName(file.name) : file.name, previewUrl: URL.createObjectURL(file), file })),
             preferredSlotKey,
         );
-        await Promise.all(
-            accepted.map(async ({ reference, file }) => {
-                if (!file) return;
-                try {
-                    const resource = await uploadResourceFile(file, reference.kind, { fileName: file.name }, (uploaded, total) => {
-                        setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, progress: total ? (uploaded / total) * 100 : 0 } : item)));
-                    });
-                    setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, resourceId: resource.id, uploading: false, progress: 100 } : item)));
-                } catch (error) {
-                    setReferences((current) => current.map((item) => (item.id === reference.id ? { ...item, uploading: false, error: errorMessage(error, translateStudio("studioCopy.s219481a6dde7")) } : item)));
-                }
-            }),
-        );
+        await Promise.all(accepted.map(({ reference, file }) => (file ? uploadReference(reference, file) : undefined)));
     };
 
     /** 已在服务端的资源直接作为参考；换不到展示地址通常是资源已删除或不属于当前账号，不放进面板。 */
@@ -846,11 +850,13 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     };
 
     const removeReference = (reference: WorkbenchReference) => {
+        referenceFiles.current.delete(reference.id);
         revokeReferencePreview(reference);
         setReferences((current) => current.filter((item) => item.id !== reference.id));
     };
 
     const clearReferences = () => {
+        referenceFiles.current.clear();
         referencesRef.current.forEach(revokeReferencePreview);
         setReferences([]);
     };
@@ -1537,6 +1543,10 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                             onDropFiles={(files, slotKey) => void addFiles(files, slotKey)}
                             onOpenLibrary={(slotKey) => setAssetPicker({ slotKey })}
                             onRemove={removeReference}
+                            onRetry={(reference) => {
+                                const file = referenceFiles.current.get(reference.id);
+                                if (file && !reference.uploading) void uploadReference(reference, file);
+                            }}
                             onRoleChange={(reference, role) => setReferences((current) => withUniqueFrameRole(current, reference.id, role))}
                             onClear={clearReferences}
                         />

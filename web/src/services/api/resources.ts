@@ -300,6 +300,10 @@ export async function uploadResourceFile(file: Blob, kind: "image" | "video" | "
     }
 }
 
+export function getResourceUploadStatus(meta: ResourceUploadMeta & { idempotencyKey: string }) {
+    return http.get<{ resource: RemoteResource | null }>("/resources/upload-status", scopedUploadConfig(meta, uploadRequestConfig(meta.idempotencyKey)));
+}
+
 // 分片上传：POST 开始会话 → 逐片 PUT 原始二进制（每片 8MB）→ POST 合并落库。
 // 单请求体积小、可断点续传/失败重试；单文件不再受 50MB 限制（仅日/总量配额约束）。
 async function uploadFileInChunks(file: Blob, name: string, kind: "image" | "video" | "audio" | "file", meta: ResourceUploadMeta | undefined, onProgress?: (uploadedBytes: number, totalBytes: number) => void) {

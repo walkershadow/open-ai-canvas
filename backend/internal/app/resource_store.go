@@ -222,6 +222,15 @@ func normalizedResourceUploadKey(values []string) *string {
 	return &value
 }
 
+// ResourceUploadStatus reuses the upload identity scoped to the authenticated
+// workspace owner. A timed-out response does not imply that storage failed.
+func (s *Service) ResourceUploadStatus(ownerKey, key string) (*model.Resource, error) {
+	if strings.TrimSpace(ownerKey) == "" || strings.TrimSpace(key) == "" || len(key) > 256 {
+		return nil, BadAuthRequest("上传身份无效")
+	}
+	return s.resourceForUploadKey(ownerKey, normalizedResourceUploadKey([]string{key}))
+}
+
 func (s *Service) resourceForUploadKey(userID string, uploadKey *string) (*model.Resource, error) {
 	if uploadKey == nil {
 		return nil, nil

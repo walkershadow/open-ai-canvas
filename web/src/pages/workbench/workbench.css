@@ -565,10 +565,16 @@
     bottom: 0;
     left: 0;
     padding: 2px 4px;
+    border: 0;
+    cursor: pointer;
     background: var(--status-error);
     color: var(--wb-on-media);
     font-size: var(--fs-label);
     text-align: center;
+}
+.wb-ref-error:focus-visible {
+    outline: 2px solid var(--wb-on-media);
+    outline-offset: -2px;
 }
 .wb-ref-remove,
 .wb-ref-role {

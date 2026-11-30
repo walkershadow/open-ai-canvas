@@ -51,9 +51,11 @@ func TestChunkAdmissionReservesBeforeBody(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	router := gin.New()
 	RegisterChunkedUploadRoutes(router.Group("/api"), svc)
+	registerWorkspaceResourceFiles(router.Group("/api"), svc)
 	call := func(method, path, body string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(method, path, strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Idempotency-Key", "chunk-recovery-key")
 		req.AddCookie(&http.Cookie{Name: service.SessionCookieName, Value: "chunk-session.test-token"})
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, req)
@@ -76,6 +78,9 @@ func TestChunkAdmissionReservesBeforeBody(t *testing.T) {
 		t.Fatal(err)
 	}
 	id := response.Data.UploadID
+	if sess := takeChunkSession(id); sess == nil || sess.IdempotencyKey != "chunk-recovery-key" {
+		t.Fatal("chunk admission discarded the upload identity header")
+	}
 	t.Cleanup(func() {
 		if sess := takeChunkSession(id); sess != nil {
 			sess.mu.Lock()
@@ -97,6 +102,17 @@ func TestChunkAdmissionReservesBeforeBody(t *testing.T) {
 	w = call("POST", fmt.Sprintf("/api/resources/uploads/%s/complete", id), "")
 	if w.Code != 200 || !bytes.Contains(w.Body.Bytes(), []byte(`"resource"`)) {
 		t.Fatalf("complete status=%d body=%s", w.Code, w.Body.String())
+	}
+	w = call("GET", "/api/resources/upload-status", "")
+	if w.Code != 200 || !bytes.Contains(w.Body.Bytes(), []byte(`"status":"ready"`)) {
+		t.Fatalf("completed upload is not recoverable: status=%d body=%s", w.Code, w.Body.String())
+	}
+	anonymous := httptest.NewRequest("GET", "/api/resources/upload-status", nil)
+	anonymous.Header.Set("X-Idempotency-Key", "chunk-recovery-key")
+	denied := httptest.NewRecorder()
+	router.ServeHTTP(denied, anonymous)
+	if denied.Code != http.StatusUnauthorized {
+		t.Fatalf("anonymous recovery status=%d", denied.Code)
 	}
 	if err := db.Model(&model.UploadReservation{}).Count(&count).Error; err != nil || count != 0 {
 		t.Fatalf("remaining reservations=%d err=%v", count, err)

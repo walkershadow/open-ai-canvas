@@ -177,6 +177,9 @@ func RegisterChunkedUploadRoutes(r *gin.RouterGroup, svc *service.Service) {
 			failService(c, err)
 			return
 		}
+		if key := c.GetHeader("X-Idempotency-Key"); key != "" {
+			req.IdempotencyKey = key
+		}
 		session := &chunkedUploadSession{
 			ID:             id,
 			release:        release,
