@@ -39,6 +39,7 @@ export default function DocsPage() {
                         English
                     </button>
                     <Link to="/models">{zh ? "模型广场" : "Model marketplace"}</Link>
+                    <Link to="/settings?section=api-keys">{zh ? "API Key 设置" : "API key settings"}</Link>
                 </div>
             </header>
             <div className="discover-docs">

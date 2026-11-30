@@ -125,7 +125,7 @@ function KeyManager({ userId }: { userId: string }) {
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {key.scopes.map((scope) => (
-                                        <Tag key={scope}>{t(`externalKeys.scopes.${scope}`)}</Tag>
+                                        <Tag key={scope}>{t(`externalKeys.scopes.${scope}`, { nsSeparator: false, defaultValue: scope })}</Tag>
                                     ))}
                                 </div>
                                 <p className="text-sm text-muted-foreground">
@@ -155,7 +155,7 @@ function KeyManager({ userId }: { userId: string }) {
                         <Input maxLength={80} autoComplete="off" />
                     </Form.Item>
                     <Form.Item name="scopes" label={t("externalKeys.permissions")} rules={[{ required: true, type: "array", min: 1, message: t("externalKeys.scopesRequired") }]}>
-                        <Checkbox.Group options={externalAPIKeyScopes.map((scope) => ({ value: scope, label: t(`externalKeys.scopes.${scope}`) }))} />
+                        <Checkbox.Group className="grid gap-2" options={externalAPIKeyScopes.map((scope) => ({ value: scope, label: t(`externalKeys.scopes.${scope}`, { nsSeparator: false, defaultValue: scope }) }))} />
                     </Form.Item>
                     <Form.Item name="days" label={t("externalKeys.expiresAt")}>
                         <Select options={[7, 30, 90, 0].map((days) => ({ value: days, label: days ? t("externalKeys.days", { count: days }) : t("externalKeys.never") }))} />

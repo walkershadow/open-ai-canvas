@@ -40,6 +40,7 @@ const { ExternalAPIKeysPane } = await import("../../src/pages/settings/external-
 const { http } = await import("../../src/services/api/request");
 const { useUserStore } = await import("../../src/stores/use-user-store");
 const { setActiveUserScope } = await import("../../src/lib/user-scope");
+const { i18n } = await import("../../src/i18n");
 const secret = "yc_" + "a".repeat(64);
 const item = { id: "key-a", name: "Agent", prefix: "yc_aaaaaaaa", scopes: ["tasks:read"], createdAt: "2026-01-01T00:00:00Z", expiresAt: null, revokedAt: null, lastUsedAt: null };
 let root: ReturnType<typeof createRoot>;
@@ -177,4 +178,27 @@ test("loading failures offer retry instead of an empty success state", async () 
     get.mockResolvedValue([]);
     await click("重试", host);
     expect(host.textContent).toContain("尚未创建密钥");
+});
+
+test("scope labels preserve resource names despite colon namespace syntax in both languages", async () => {
+    const previous = i18n.language;
+    try {
+        await i18n.changeLanguage("zh-CN");
+        await render();
+        await click("创建密钥", host);
+        for (const label of ["查看模型", "查询任务", "发起生成", "上传素材", "查询余额", "查询充值订单", "创建充值订单"]) expect(document.body.textContent).toContain(label);
+        await act(async () => {
+            await i18n.changeLanguage("en-US");
+        });
+        const labels = [...document.querySelectorAll(".ant-checkbox-wrapper")].map((node) => node.textContent?.trim());
+        expect(labels).toHaveLength(7);
+        expect(new Set(labels).size).toBe(7);
+        expect(labels).not.toContain("read");
+        expect(labels).not.toContain("write");
+        expect(post).not.toHaveBeenCalled();
+    } finally {
+        await act(async () => {
+            await i18n.changeLanguage(previous);
+        });
+    }
 });
