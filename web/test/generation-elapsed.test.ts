@@ -5,6 +5,13 @@ import { formatTaskElapsed } from "@/lib/canvas/task-ticker";
 const createdAt = "2026-10-19T10:00:00.000Z";
 const startMs = Date.parse(createdAt);
 
+test("英文耗时使用英文单位，终态仍冻结", () => {
+    expect(formatTaskElapsed(undefined, startMs, undefined, "en-US")).toBe("Just now");
+    expect(formatTaskElapsed(createdAt, startMs + 22_000, undefined, "en-US")).toBe("22s");
+    expect(formatTaskElapsed(createdAt, startMs + 90_000, undefined, "en-US")).toBe("1m 30s");
+    expect(formatTaskElapsed(createdAt, startMs + 600 * 60_000, new Date(startMs + 68 * 60_000).toISOString(), "en-US")).toBe("1h 8m");
+});
+
 test("运行中按实时 now 递增", () => {
     expect(formatTaskElapsed(createdAt, startMs + 30_000)).toBe("30秒");
     expect(formatTaskElapsed(createdAt, startMs + 90_000)).toBe("1分30秒");
