@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { localizedBrandName } from "@/lib/brand-locale";
+import { useLocaleStore } from "@/stores/use-locale-store";
 import { DEFAULT_CANVAS_APPEARANCE } from "@/lib/canvas/agent-appearance";
 import { DEFAULT_UPDATE_ANNOUNCEMENT, normalizeUpdateAnnouncement } from "@/lib/update-announcement";
 
@@ -71,7 +73,7 @@ export function normalizePublicAppearance(value?: Partial<PublicAppearance> | nu
     const customVideo = Boolean(value?.authVideoConfigured);
     const logoUrl = safeAppearanceURL(value?.logoUrl, DEFAULT_PUBLIC_APPEARANCE.logoUrl);
     const darkLogoUrl = safeAppearanceURL(value?.darkLogoUrl, logoUrl);
-    const resolvedBrandName = brandName || DEFAULT_PUBLIC_APPEARANCE.brandName;
+    const resolvedBrandName = localizedBrandName(brandName || DEFAULT_PUBLIC_APPEARANCE.brandName, brandSlug, useLocaleStore.getState().locale);
     const seoTitle = normalizeAppearanceCopy(value?.seoTitle, resolvedBrandName);
     const seoDescription = normalizeAppearanceCopy(value?.seoDescription, `${resolvedBrandName}，面向 AI 影视与短剧创作的工作台。`, true);
     const seoKeywords = normalizeAppearanceCopy(value?.seoKeywords, "", true);
