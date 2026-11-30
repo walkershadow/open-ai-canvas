@@ -16,7 +16,7 @@ import { DEFAULT_USER_AVATARS } from "@/lib/default-user-avatars";
 import { cropProfileAvatar } from "@/services/profile-avatar";
 import { loadProfileSession } from "@/services/profile-session";
 import { applyUserSession } from "@/lib/user-session";
-import { invalidateAuthSessionCache, type LocalUser } from "@/services/api/auth";
+import { googleLoginURL, invalidateAuthSessionCache, type LocalUser } from "@/services/api/auth";
 import { changeProfileEmail, changeProfilePassword, profileLinuxDOReauthURL, requestProfileEmailCode, selectDefaultProfileAvatar, uploadProfileAvatar, type UserProfile } from "@/services/api/profile";
 import { ApiError } from "@/services/api/request";
 import { profileWechatURL } from "@/services/api/wechat";
@@ -353,7 +353,11 @@ export function ProfilePane() {
                             title={t("account.settings.profile.verifyTitle")}
                             icon={ShieldCheck}
                             action={
-                                profile.wechatEnabled && profile.wechatBound ? (
+                                profile.googleEnabled && profile.googleBound ? (
+                                    <Button disabled={!!pending} href={googleLoginURL("/settings?section=profile", false)}>
+                                        {t("auth.login.google")}
+                                    </Button>
+                                ) : profile.wechatEnabled && profile.wechatBound ? (
                                     <Button disabled={!!pending} onClick={() => window.location.assign(profileWechatURL("reauth"))}>
                                         {t("auth.wechat.verify")}
                                     </Button>
@@ -366,7 +370,7 @@ export function ProfilePane() {
                         >
                             {reauthReady
                                 ? t("account.settings.profile.verified", { seconds: profileSecondsRemaining(Date.parse(profile.reauthenticatedUntil!), now) })
-                                : (profile.wechatEnabled && profile.wechatBound) || (profile.linuxdoEnabled && profile.linuxdoBound)
+                                : (profile.googleEnabled && profile.googleBound) || (profile.wechatEnabled && profile.wechatBound) || (profile.linuxdoEnabled && profile.linuxdoBound)
                                   ? t("auth.wechat.verifyHint")
                                   : t("account.settings.profile.verifyUnavailable")}
                             {reauthResult === "error" && !reauthReady ? (

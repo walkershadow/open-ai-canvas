@@ -22,6 +22,8 @@ type UserProfile struct {
 	LinuxDOBound         bool       `json:"linuxdoBound"`
 	WechatEnabled        bool       `json:"wechatEnabled"`
 	WechatBound          bool       `json:"wechatBound"`
+	GoogleEnabled        bool       `json:"googleEnabled"`
+	GoogleBound          bool       `json:"googleBound"`
 	ReauthenticatedUntil *time.Time `json:"reauthenticatedUntil,omitempty"`
 }
 type ProfilePasswordRequest struct {
@@ -112,7 +114,8 @@ func (s *Service) UserProfile(actor *model.User, cookie string) (*UserProfile, e
 		return nil, err
 	}
 	result := &UserProfile{User: public, HasPassword: user.PasswordHash != "", EmailEnabled: emailEnabled, LinuxDOEnabled: linuxdo.Enabled}
-	for _, provider := range []string{"linuxdo", "wechat"} {
+	result.GoogleEnabled = s.GoogleEnabled()
+	for _, provider := range []string{"linuxdo", "wechat", googleProvider} {
 		identity, err := s.repo.UserIdentityForUser(user.ID, provider)
 		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, err
@@ -122,6 +125,9 @@ func (s *Service) UserProfile(actor *model.User, cookie string) (*UserProfile, e
 		}
 		if provider == "wechat" {
 			result.WechatBound = identity != nil
+		}
+		if provider == googleProvider {
+			result.GoogleBound = identity != nil
 		}
 	}
 	result.WechatEnabled = s.WechatEnabled()

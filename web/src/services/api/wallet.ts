@@ -259,6 +259,7 @@ export type LinuxDOSetting = {
 
 export type RegistrationSetting = {
     enabled: boolean;
+    passwordRegistrationEnabled?: boolean;
     agreementTitle?: string;
     agreementContent?: string;
     /** 旧服务端未返回时按弹窗处理。 */
@@ -425,7 +426,9 @@ export function getAdminRegistrationSetting() {
     return http.get<{ setting: RegistrationSetting }>("/admin/settings/registration");
 }
 
-export function updateAdminRegistrationSetting(input: { enabled: boolean; agreementTitle?: string; agreementContent?: string; loginMode?: AuthLoginMode; emailRequired?: boolean; emailVerificationRequired?: boolean } | boolean) {
+export function updateAdminRegistrationSetting(
+    input: { enabled: boolean; passwordRegistrationEnabled?: boolean; agreementTitle?: string; agreementContent?: string; loginMode?: AuthLoginMode; emailRequired?: boolean; emailVerificationRequired?: boolean } | boolean,
+) {
     const payload = typeof input === "boolean" ? { enabled: input } : input;
     return http.patch<{ setting: RegistrationSetting }>("/admin/settings/registration", payload);
 }

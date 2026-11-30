@@ -5,6 +5,12 @@ description: 影策后端核心持久化表与状态边界
 
 # 后端数据库
 
+## 密码注册与 Google 身份状态
+
+`system_settings` 的 `registration` JSON 增加可选 `passwordRegistrationEnabled`；未保存时沿用原行为（允许），显式 false 仅关闭邮箱 / 用户名密码注册。注册总开关仍控制新账号，Google / 微信渠道开关独立控制对应入口。局部 PATCH 不清除子开关，无新增表或迁移编号。
+
+Google / OIDC 已验证邮箱写入已有 `users.email_verified_at`；已有身份再次授权只修复同账号、同邮箱的未验证状态，不按邮箱合并账号、不覆盖改绑邮箱。新完成的 Google 登录在新 `auth_sessions` 写入已有 `reauthenticated_at`，用于五分钟内无密码账号设置初始密码；旧会话不会自动获得证明。设置密码仍复用事务授权检查并撤销全部会话。
+
 ## 双站余额迁移（Schema 115）
 
 新增 `balance_migrations` 和 `balance_migration_eligibilities`，不改历史余额或生成账单，不发放每日额度。迁移记录以 ID 为主键，保存来源/目标身份、授权版本、不可变快照摘要、USD quota 字符串、目标微积分、原流水 ID、资金状态与独立上游同步状态；授权 state 只存哈希，短期源站票据加密保存且不通过 JSON 输出，入账/取消清除。

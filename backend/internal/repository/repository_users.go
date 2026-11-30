@@ -33,6 +33,11 @@ func (r *Repository) UpdateUserLoginTime(userID string, now time.Time) error {
 		Updates(map[string]any{"last_login_at": now, "updated_at": now}).Error
 }
 
+func (r *Repository) VerifyIdentityEmail(userID, email string, now time.Time) error {
+	return r.db.Model(&model.User{}).Where("id = ? AND email = ? AND email_verified_at IS NULL", userID, email).
+		Updates(map[string]any{"email_verified_at": now, "updated_at": now}).Error
+}
+
 func (r *Repository) UserByAccount(account string) (*model.User, error) {
 	var user model.User
 	if err := r.db.Where("lower(username) = lower(?) OR lower(email) = lower(?)", account, account).First(&user).Error; err != nil {

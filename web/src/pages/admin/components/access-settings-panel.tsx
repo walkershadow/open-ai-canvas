@@ -58,7 +58,7 @@ export default function AccessSettingsPanel() {
     const [savingRegistration, setSavingRegistration] = useState(false);
     const [savingAgreement, setSavingAgreement] = useState(false);
     const [savingLoginMode, setSavingLoginMode] = useState(false);
-    const [savingEmailPolicy, setSavingEmailPolicy] = useState<"" | "emailRequired" | "emailVerificationRequired">("");
+    const [savingEmailPolicy, setSavingEmailPolicy] = useState<"" | "emailRequired" | "emailVerificationRequired" | "passwordRegistrationEnabled">("");
     const [dirty, setDirty] = useState(false);
     const [draftLinuxDOEnabled, setDraftLinuxDOEnabled] = useState(false);
     const [agreementTitle, setAgreementTitle] = useState("");
@@ -241,14 +241,14 @@ export default function AccessSettingsPanel() {
     };
 
     // 邮箱要求与注册开关同属 registration 配置：只提交本次切换的字段，其余由服务端保留。
-    const changeEmailPolicy = async (field: "emailRequired" | "emailVerificationRequired", value: boolean) => {
+    const changeEmailPolicy = async (field: "emailRequired" | "emailVerificationRequired" | "passwordRegistrationEnabled", value: boolean) => {
         if (!registration || savingEmailPolicy) return;
         setSavingEmailPolicy(field);
         try {
             const data = await updateAdminRegistrationSetting({ enabled: registration.enabled, [field]: value });
             setRegistration(data.setting);
             void useAuthSettingsStore.getState().load({ maxAgeMs: 0 });
-            message.success(field === "emailRequired" ? (value ? "注册时必须填写邮箱" : "注册时邮箱改为选填") : value ? "注册需先通过验证码" : "注册不再要求验证码");
+            message.success(field === "passwordRegistrationEnabled" ? (value ? "密码注册已开启" : "密码仅允许登录") : field === "emailRequired" ? (value ? "注册时必须填写邮箱" : "注册时邮箱改为选填") : value ? "注册需先通过验证码" : "注册不再要求验证码");
         } catch (error) {
             message.error(error instanceof Error ? error.message : "更新邮箱要求失败");
         } finally {
@@ -424,6 +424,19 @@ export default function AccessSettingsPanel() {
                             disabled={loading || refreshing || Boolean(savingEmailPolicy)}
                             onChange={(value) => void changeEmailPolicy("emailRequired", value)}
                             aria-label="注册必须填写邮箱，切换后立即生效"
+                        />
+                    </div>
+                    <div className="admin-access-registration-policy">
+                        <div className="admin-access-policy-copy">
+                            <strong>允许邮箱 / 用户名密码注册</strong>
+                            <p>关闭后密码表单只允许已有账号登录；Google 和微信注册仍由注册总开关及各自渠道开关控制。</p>
+                        </div>
+                        <Switch
+                            checked={registration.passwordRegistrationEnabled !== false}
+                            loading={savingEmailPolicy === "passwordRegistrationEnabled"}
+                            disabled={loading || refreshing || Boolean(savingEmailPolicy)}
+                            onChange={(value) => void changeEmailPolicy("passwordRegistrationEnabled", value)}
+                            aria-label="允许邮箱用户名密码注册"
                         />
                     </div>
                     <div className="admin-access-registration-policy">

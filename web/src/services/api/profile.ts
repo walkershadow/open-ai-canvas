@@ -9,6 +9,8 @@ export type UserProfile = {
     linuxdoBound?: boolean;
     wechatEnabled?: boolean;
     wechatBound?: boolean;
+    googleEnabled?: boolean;
+    googleBound?: boolean;
     reauthenticatedUntil?: string;
 };
 

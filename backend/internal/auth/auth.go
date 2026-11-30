@@ -62,16 +62,17 @@ type LoginRequest struct {
 
 type PublicAuthSettings struct {
 	VerificationPolicy
-	SMSBindingAvailable   bool `json:"smsBindingAvailable"`
-	EmailBindingAvailable bool `json:"emailBindingAvailable"`
-	FirstUser             bool `json:"firstUser"`
-	RegistrationEnabled   bool `json:"registrationEnabled"`
-	LinuxDOEnabled        bool `json:"linuxdoEnabled"`
-	WechatEnabled         bool `json:"wechatEnabled"`
-	OIDCEnabled           bool `json:"oidcEnabled"`
-	GoogleEnabled         bool `json:"googleEnabled"`
-	EmailEnabled          bool `json:"emailEnabled"`
-	EmailCodeRequired     bool `json:"emailCodeRequired"`
+	SMSBindingAvailable         bool `json:"smsBindingAvailable"`
+	EmailBindingAvailable       bool `json:"emailBindingAvailable"`
+	FirstUser                   bool `json:"firstUser"`
+	RegistrationEnabled         bool `json:"registrationEnabled"`
+	PasswordRegistrationEnabled bool `json:"passwordRegistrationEnabled"`
+	LinuxDOEnabled              bool `json:"linuxdoEnabled"`
+	WechatEnabled               bool `json:"wechatEnabled"`
+	OIDCEnabled                 bool `json:"oidcEnabled"`
+	GoogleEnabled               bool `json:"googleEnabled"`
+	EmailEnabled                bool `json:"emailEnabled"`
+	EmailCodeRequired           bool `json:"emailCodeRequired"`
 	// EmailRequired：注册必须填写邮箱；EmailVerificationRequired：注册必须先通过验证码。
 	EmailRequired             bool   `json:"emailRequired"`
 	EmailVerificationRequired bool   `json:"emailVerificationRequired"`
@@ -147,24 +148,25 @@ func (s *Service) PublicAuthSettings() (*PublicAuthSettings, error) {
 	p.SMSAndEmailRegistration = p.SMSAndEmailRegistration && smsRegister && emailEnabled
 	agreementTitle, agreementContent := s.RegistrationAgreement()
 	return &PublicAuthSettings{
-		VerificationPolicy:        p,
-		SMSBindingAvailable:       smsBind,
-		EmailBindingAvailable:     emailEnabled,
-		FirstUser:                 false,
-		RegistrationEnabled:       registration.Enabled,
-		LinuxDOEnabled:            s.LinuxDOEnabled(),
-		WechatEnabled:             s.WechatEnabled(),
-		OIDCEnabled:               readOIDCConfig().enabled(),
-		GoogleEnabled:             s.GoogleEnabled(),
-		EmailEnabled:              emailEnabled,
-		EmailCodeRequired:         registration.verificationRequired() && (p.EmailRegistration || p.SMSAndEmailRegistration),
-		EmailRequired:             registration.emailRequired(),
-		EmailVerificationRequired: registration.verificationRequired(),
-		AgreementTitle:            agreementTitle,
-		AgreementContent:          agreementContent,
-		LoginMode:                 normalizeLoginMode(registration.LoginMode),
-		TurnstileEnabled:          turnstile.Enabled,
-		TurnstileSiteKey:          turnstile.SiteKey,
+		VerificationPolicy:          p,
+		SMSBindingAvailable:         smsBind,
+		EmailBindingAvailable:       emailEnabled,
+		FirstUser:                   false,
+		RegistrationEnabled:         registration.Enabled,
+		PasswordRegistrationEnabled: registration.Enabled && registration.passwordRegistrationEnabled(),
+		LinuxDOEnabled:              s.LinuxDOEnabled(),
+		WechatEnabled:               s.WechatEnabled(),
+		OIDCEnabled:                 readOIDCConfig().enabled(),
+		GoogleEnabled:               s.GoogleEnabled(),
+		EmailEnabled:                emailEnabled,
+		EmailCodeRequired:           registration.verificationRequired() && (p.EmailRegistration || p.SMSAndEmailRegistration),
+		EmailRequired:               registration.emailRequired(),
+		EmailVerificationRequired:   registration.verificationRequired(),
+		AgreementTitle:              agreementTitle,
+		AgreementContent:            agreementContent,
+		LoginMode:                   normalizeLoginMode(registration.LoginMode),
+		TurnstileEnabled:            turnstile.Enabled,
+		TurnstileSiteKey:            turnstile.SiteKey,
 	}, nil
 }
 
@@ -210,6 +212,9 @@ func (s *Service) Register(req RegisterRequest) (*AuthSessionResult, error) {
 		}
 		if !registration.Enabled {
 			return nil, kernel.Forbidden("管理员未开放新用户注册")
+		}
+		if !registration.passwordRegistrationEnabled() {
+			return nil, kernel.Forbidden("管理员未开放密码注册，请使用已启用的第三方登录")
 		}
 		if registration.emailRequired() && email == "" {
 			return nil, kernel.BadAuthRequest("请输入邮箱")
@@ -416,7 +421,7 @@ func (s *Service) accountNotRegistered(account string) error {
 		return err
 	}
 	if count > 0 {
-		enabled, err := s.RegistrationEnabled()
+		enabled, err := s.passwordRegistrationEnabled()
 		if err != nil {
 			return err
 		}
@@ -544,7 +549,7 @@ func (s *Service) PublicAuthUser(user *model.User) (AuthUser, error) {
 	return result, nil
 }
 
-func (s *Service) createAuthSession(user *model.User, event *model.LoginLog) (*AuthSessionResult, error) {
+func (s *Service) createAuthSession(user *model.User, event *model.LoginLog, verifiedIdentity ...bool) (*AuthSessionResult, error) {
 	loginLogUser(event, user)
 	publicUser, err := s.PublicAuthUser(user)
 	if err != nil {
@@ -561,6 +566,11 @@ func (s *Service) createAuthSession(user *model.User, event *model.LoginLog) (*A
 		UpdatedAt: now,
 	}
 	event.SessionRef = HashToken(session.ID)
+	// A newly completed Google exchange proves the identity of this new session.
+	// Existing sessions gain no privilege; the normal short reauthentication TTL applies.
+	if len(verifiedIdentity) > 0 && verifiedIdentity[0] {
+		session.ReauthenticatedAt = &now
+	}
 	event.CreatedAt = now.UTC()
 	if err := s.repo.CreateAuthSessionForUser(user, &session, event); err != nil {
 		return nil, profileWriteError(err)

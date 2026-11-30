@@ -1,5 +1,6 @@
+import { LegalNotice } from "./legal-notice";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { App, Button, Checkbox, Divider, Input } from "antd";
+import { App, Button, Divider, Input } from "antd";
 import { Info, TriangleAlert, MessageCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -10,7 +11,7 @@ import { getAuthSession, googleLoginURL, invalidateAuthSessionCache, linuxDOLogi
 import { ApiError } from "@/services/api/request";
 import { wechatLoginURL } from "@/services/api/wechat";
 import { emptyVerification, loginVerification, registrationVerificationRequired, verificationMethods, type VerificationMethod } from "@/services/api/verification";
-import { AuthAgreementDialog, AuthNotice, AuthTabs, LinuxDOIcon, authTabId, authTabPanelId, useAuthAgreement } from "./auth-form-parts";
+import { AuthNotice, AuthTabs, LinuxDOIcon, authTabId, authTabPanelId } from "./auth-form-parts";
 
 type LoginMethod = "password" | VerificationMethod;
 
@@ -46,24 +47,23 @@ export function AuthLoginForm({ settings, settingsFailed, onReloadSettings, next
     const [createdAccount, setCreatedAccount] = useState<{ userId: string; successText: string } | null>(null);
     const submissionRef = useRef(false);
     const recoveryNoticeRef = useRef<HTMLSpanElement>(null);
-    const [agreementAccepted, setAgreementAccepted] = useState(false);
-    const [agreementOpen, setAgreementOpen] = useState(false);
+    const agreementAccepted = true;
+    const [showPassword, setShowPassword] = useState(false);
     const [retryCountdown, setRetryCountdown] = useState(0);
     const [turnstileToken, setTurnstileToken] = useState("");
     const [turnstileResetKey, setTurnstileResetKey] = useState(0);
     // 推广码由登录路由从 ?ref= 写入会话缓存；弹窗与独立页面都从这里读取。
     const [referralCode] = useState(readReferralCode);
-    const agreement = useAuthAgreement(settings);
 
     // 验证码登录排在密码登录之前；配置读取失败时只保留密码登录。
     const methods: LoginMethod[] = [...(settings ? verificationMethods(settings, "login") : []), "password"];
     const method = pending ? "password" : chosenMethod && methods.includes(chosenMethod) ? chosenMethod : methods[0];
-    const canRegister = Boolean(settings && (settings.firstUser || settings.registrationEnabled));
+    const canRegister = Boolean(settings && (settings.firstUser || (settings.registrationEnabled && settings.passwordRegistrationEnabled !== false)));
     const showLinuxDO = Boolean(settings?.linuxdoEnabled && !settings.smsAndEmailRegistration && !pending);
     const showOIDC = Boolean(settings?.oidcEnabled && !pending);
     const showGoogle = Boolean(settings?.googleEnabled && !pending);
     const showWechat = Boolean(settings?.wechatEnabled && !pending);
-    const showAgreement = Boolean(settings && (pending || canRegister || showOIDC || showGoogle));
+    const socialOnly = !pending && !showPassword && !settings?.firstUser && (showGoogle || showWechat);
     const verificationRequired = Boolean(settings && registrationVerificationRequired(settings));
     const registerMethods = settings && verificationRequired ? verificationMethods(settings, "register") : [];
     const registerMethod = chosenRegisterMethod && registerMethods.includes(chosenRegisterMethod) ? chosenRegisterMethod : registerMethods[0];
@@ -141,10 +141,6 @@ export function AuthLoginForm({ settings, settingsFailed, onReloadSettings, next
     };
 
     const submitRegistration = async (current: PendingRegistration) => {
-        if (!agreementAccepted) {
-            message.warning(t("auth.register.agreeFirst", { title: agreement.title }));
-            return;
-        }
         if (turnstileRequired && !turnstileToken) throw new Error("请完成安全验证");
         if (password !== confirmPassword) throw new Error(t("auth.register.mismatch"));
         if (verificationRequired && !registerVerification.ticket) throw new Error(t("auth.register.needCode"));
@@ -252,121 +248,118 @@ export function AuthLoginForm({ settings, settingsFailed, onReloadSettings, next
                 </AuthNotice>
             ) : null}
             {verificationUnavailable ? <AuthNotice icon={<TriangleAlert className="size-3.5" />}>{t("auth.register.noMethod")}</AuthNotice> : null}
-            {!pending && methods.length > 1 ? (
-                <AuthTabs
-                    id={tabsId}
-                    label={t("auth.login.method")}
-                    items={methods.map((value) => ({ value, label: methodLabel(value) }))}
-                    value={method}
-                    disabled={submitting}
-                    onChange={(value) => {
-                        setChosenMethod(value);
-                        setVerification({ ...emptyVerification });
-                    }}
-                />
-            ) : null}
-            <div {...(!pending && methods.length > 1 ? { role: "tabpanel", id: authTabPanelId(tabsId), "aria-labelledby": authTabId(tabsId, method) } : {})} className="auth-form-fields">
-                {method === "password" ? (
-                    <>
-                        <Input
-                            size="large"
-                            value={username}
-                            onChange={(event) => setUsername(event.target.value)}
-                            aria-label={t("auth.login.account")}
-                            placeholder={t("auth.login.accountPlaceholder")}
-                            autoComplete="username"
-                            required
-                            // 进入补充注册后账号锁定，改账号需要点「修改账号」回到登录。
-                            readOnly={Boolean(pending)}
+            <LegalNotice />
+            {!socialOnly ? (
+                <>
+                    {!pending && methods.length > 1 ? (
+                        <AuthTabs
+                            id={tabsId}
+                            label={t("auth.login.method")}
+                            items={methods.map((value) => ({ value, label: methodLabel(value) }))}
+                            value={method}
+                            disabled={submitting}
+                            onChange={(value) => {
+                                setChosenMethod(value);
+                                setVerification({ ...emptyVerification });
+                            }}
                         />
-                        <Input.Password
-                            size="large"
-                            value={password}
-                            onChange={(event) => setPassword(event.target.value)}
-                            aria-label={t("auth.login.passwordLabel")}
-                            placeholder={pending ? t("auth.register.passwordPlaceholder") : t("auth.login.passwordPlaceholder")}
-                            autoComplete={pending ? "new-password" : "current-password"}
-                            required
-                        />
-                        {pending ? (
+                    ) : null}
+                    <div {...(!pending && methods.length > 1 ? { role: "tabpanel", id: authTabPanelId(tabsId), "aria-labelledby": authTabId(tabsId, method) } : {})} className="auth-form-fields">
+                        {method === "password" ? (
                             <>
+                                <Input
+                                    size="large"
+                                    value={username}
+                                    onChange={(event) => setUsername(event.target.value)}
+                                    aria-label={t("auth.login.account")}
+                                    placeholder={t("auth.login.accountPlaceholder")}
+                                    autoComplete="username"
+                                    required
+                                    // 进入补充注册后账号锁定，改账号需要点「修改账号」回到登录。
+                                    readOnly={Boolean(pending)}
+                                />
                                 <Input.Password
                                     size="large"
-                                    value={confirmPassword}
-                                    onChange={(event) => setConfirmPassword(event.target.value)}
-                                    aria-label={t("auth.register.confirmPassword")}
-                                    placeholder={t("auth.register.confirmPlaceholder")}
-                                    autoComplete="new-password"
+                                    value={password}
+                                    onChange={(event) => setPassword(event.target.value)}
+                                    aria-label={t("auth.login.passwordLabel")}
+                                    placeholder={pending ? t("auth.register.passwordPlaceholder") : t("auth.login.passwordPlaceholder")}
+                                    autoComplete={pending ? "new-password" : "current-password"}
                                     required
-                                    autoFocus
                                 />
-                                {showEmailField ? (
-                                    <Input
-                                        size="large"
-                                        type="email"
-                                        value={email}
-                                        onChange={(event) => setEmail(event.target.value)}
-                                        aria-label={emailRequired ? t("auth.verification.email") : t("auth.register.emailOptional")}
-                                        placeholder={emailRequired ? t("auth.login.emailRequiredPlaceholder") : t("auth.register.emailPlaceholder")}
-                                        autoComplete="email"
-                                        required={emailRequired}
-                                    />
-                                ) : null}
-                                {registerMethods.length > 1 ? (
-                                    <AuthTabs
-                                        id={`${tabsId}-register`}
-                                        label={t("auth.register.method")}
-                                        items={registerMethods.map((value) => ({ value, label: value === "sms" ? t("auth.register.smsTab") : t("auth.register.emailTab") }))}
-                                        value={registerMethod}
-                                        disabled={submitting}
-                                        onChange={(value) => {
-                                            setChosenRegisterMethod(value);
-                                            setRegisterVerification({ ...emptyVerification, email: pending.accountKind === "email" ? username.trim() : "" });
-                                        }}
-                                    />
-                                ) : null}
-                                {registerMethod ? <VerificationFields key={registerMethod} purpose="register" method={registerMethod} value={registerVerification} onChange={setRegisterVerification} disabled={submitting} /> : null}
+                                {pending ? (
+                                    <>
+                                        <Input.Password
+                                            size="large"
+                                            value={confirmPassword}
+                                            onChange={(event) => setConfirmPassword(event.target.value)}
+                                            aria-label={t("auth.register.confirmPassword")}
+                                            placeholder={t("auth.register.confirmPlaceholder")}
+                                            autoComplete="new-password"
+                                            required
+                                            autoFocus
+                                        />
+                                        {showEmailField ? (
+                                            <Input
+                                                size="large"
+                                                type="email"
+                                                value={email}
+                                                onChange={(event) => setEmail(event.target.value)}
+                                                aria-label={emailRequired ? t("auth.verification.email") : t("auth.register.emailOptional")}
+                                                placeholder={emailRequired ? t("auth.login.emailRequiredPlaceholder") : t("auth.register.emailPlaceholder")}
+                                                autoComplete="email"
+                                                required={emailRequired}
+                                            />
+                                        ) : null}
+                                        {registerMethods.length > 1 ? (
+                                            <AuthTabs
+                                                id={`${tabsId}-register`}
+                                                label={t("auth.register.method")}
+                                                items={registerMethods.map((value) => ({ value, label: value === "sms" ? t("auth.register.smsTab") : t("auth.register.emailTab") }))}
+                                                value={registerMethod}
+                                                disabled={submitting}
+                                                onChange={(value) => {
+                                                    setChosenRegisterMethod(value);
+                                                    setRegisterVerification({ ...emptyVerification, email: pending.accountKind === "email" ? username.trim() : "" });
+                                                }}
+                                            />
+                                        ) : null}
+                                        {registerMethod ? <VerificationFields key={registerMethod} purpose="register" method={registerMethod} value={registerVerification} onChange={setRegisterVerification} disabled={submitting} /> : null}
+                                    </>
+                                ) : (
+                                    <div className="auth-form-aside">
+                                        <button type="button" className="auth-form-link" onClick={() => onViewChange("recovery")}>
+                                            {t("auth.login.forgot")}
+                                        </button>
+                                    </div>
+                                )}
                             </>
                         ) : (
-                            <div className="auth-form-aside">
-                                <button type="button" className="auth-form-link" onClick={() => onViewChange("recovery")}>
-                                    {t("auth.login.forgot")}
-                                </button>
-                            </div>
+                            <VerificationFields key={method} purpose="login" method={method} value={verification} onChange={setVerification} disabled={submitting} />
                         )}
-                    </>
-                ) : (
-                    <VerificationFields key={method} purpose="login" method={method} value={verification} onChange={setVerification} disabled={submitting} />
-                )}
-            </div>
-            {turnstileRequired ? <TurnstileWidget siteKey={settings?.turnstileSiteKey ?? ""} resetKey={turnstileResetKey} onToken={setTurnstileToken} /> : null}
-            {showAgreement ? (
-                <div className="auth-agreement-row" data-accepted={agreementAccepted ? "true" : "false"}>
-                    <Checkbox checked={agreementAccepted} onChange={(event) => setAgreementAccepted(event.target.checked)}>
-                        <span className="auth-agreement-label">{pending ? t("auth.register.agree") : t("auth.login.agreeForSignup")}</span>
-                    </Checkbox>
-                    <button type="button" className="auth-agreement-link" onClick={() => setAgreementOpen(true)}>
-                        《{agreement.title}》
-                    </button>
-                </div>
+                    </div>
+                    {turnstileRequired ? <TurnstileWidget siteKey={settings?.turnstileSiteKey ?? ""} resetKey={turnstileResetKey} onToken={setTurnstileToken} /> : null}
+                    <Button type="primary" htmlType="submit" size="large" block loading={submitting} disabled={registrationBlocked || retryCountdown > 0 || (Boolean(pending) && !agreementAccepted) || (turnstileRequired && !turnstileToken)}>
+                        {retryCountdown > 0 ? t("auth.register.retryIn", { seconds: retryCountdown }) : pending ? t("auth.login.createAndLogin") : canRegister && method === "password" ? t("auth.login.submitOrRegister") : t("auth.login.submit")}
+                    </Button>
+                    {!pending && canRegister && method === "password" ? <p className="auth-form-switch">{t("auth.login.autoRegisterHint")}</p> : null}
+                </>
             ) : null}
-            <Button type="primary" htmlType="submit" size="large" block loading={submitting} disabled={registrationBlocked || retryCountdown > 0 || (Boolean(pending) && !agreementAccepted) || (turnstileRequired && !turnstileToken)}>
-                {retryCountdown > 0 ? t("auth.register.retryIn", { seconds: retryCountdown }) : pending ? t("auth.login.createAndLogin") : canRegister && method === "password" ? t("auth.login.submitOrRegister") : t("auth.login.submit")}
-            </Button>
-            {!pending && canRegister && method === "password" ? <p className="auth-form-switch">{t("auth.login.autoRegisterHint")}</p> : null}
             {showLinuxDO || showOIDC || showGoogle || showWechat ? (
                 <>
-                    <Divider plain className="auth-scene-divider auth-form-divider">
-                        {t("common.or")}
-                    </Divider>
-                    {/* 新 Linux.do 账号同样需要同意协议：勾选后才携带同意标志，否则只能登录已绑定账号。 */}
+                    {!socialOnly ? (
+                        <Divider plain className="auth-scene-divider auth-form-divider">
+                            {t("common.or")}
+                        </Divider>
+                    ) : null}
+                    {/* Display the notice before leaving for the identity provider. */}
                     {showLinuxDO ? (
                         <Button size="large" block icon={<LinuxDOIcon />} href={linuxDOLoginURL(next, agreementAccepted || undefined)}>
                             {t("auth.login.linuxdo")}
                         </Button>
                     ) : null}
                     {showGoogle ? (
-                        <Button size="large" block href={googleLoginURL(next, agreementAccepted)}>
+                        <Button type={socialOnly ? "primary" : "default"} size="large" block href={googleLoginURL(next, agreementAccepted)}>
                             {t("auth.login.google")}
                         </Button>
                     ) : null}
@@ -382,15 +375,16 @@ export function AuthLoginForm({ settings, settingsFailed, onReloadSettings, next
                     ) : null}
                 </>
             ) : null}
-            {settings && !showAgreement ? (
-                <p className="auth-form-legal">
-                    {t("auth.login.agreementPrefix")}
-                    <button type="button" className="auth-form-link is-strong" onClick={() => setAgreementOpen(true)}>
-                        《{agreement.title}》
-                    </button>
-                </p>
+
+            {socialOnly ? (
+                <Button block onClick={() => setShowPassword(true)}>
+                    {t("auth.login.password")}
+                </Button>
+            ) : showPassword && (showGoogle || showWechat) ? (
+                <Button block onClick={() => setShowPassword(false)}>
+                    {t("common.back", { defaultValue: "Back" })}
+                </Button>
             ) : null}
-            <AuthAgreementDialog open={agreementOpen} title={agreement.title} paragraphs={agreement.paragraphs} onClose={() => setAgreementOpen(false)} />
         </form>
     );
 }

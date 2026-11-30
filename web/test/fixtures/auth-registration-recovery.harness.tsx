@@ -139,9 +139,10 @@ async function showLogin(overrides: Partial<AuthSettings> = {}) {
             </antd.ConfigProvider>,
         );
     });
-    await input("用户名 / 邮箱", "new-user");
-    await input("密码", "local-test-only-password");
-    await act(async () => document.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+    if (!overrides.googleEnabled && !overrides.wechatEnabled) {
+        await input("用户名 / 邮箱", "new-user");
+        await input("密码", "local-test-only-password");
+    }
 }
 async function completeChallenge(token: string) {
     const callback = challenges.at(-1)?.callback as (token: string) => void;
@@ -157,13 +158,21 @@ async function beginRegistration(overrides: Partial<AuthSettings> = {}) {
 }
 
 test("Google 入口随配置显示并传递协议同意状态", async () => {
-    await showLogin({ googleEnabled: true, oidcEnabled: true });
+    await showLogin({ googleEnabled: true, oidcEnabled: true, passwordRegistrationEnabled: false });
     const link = document.querySelector<HTMLAnchorElement>('a[href*="/auth/google/start"]');
     expect(link?.textContent).toContain("使用 Google 登录");
     expect(new URL(link!.href).searchParams.get("acceptedTerms")).toBe("true");
     expect(document.querySelector('a[href*="/auth/oidc/start"]')).not.toBeNull();
-    await act(async () => document.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
-    expect(new URL(link!.href).searchParams.get("acceptedTerms")).toBe("false");
+    expect(document.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(document.querySelector('input[autocomplete="username"]')).toBeNull();
+    expect(document.querySelector('a[href="/privacy"]')).not.toBeNull();
+    expect(document.querySelector('a[href="/terms"]')).not.toBeNull();
+    const passwordSwitch = [...document.querySelectorAll("button")].find((button) => button.textContent === "密码登录");
+    expect(passwordSwitch).toBeTruthy();
+    await act(async () => passwordSwitch!.click());
+    expect(document.querySelector('input[autocomplete="username"]')).not.toBeNull();
+    expect(document.querySelector('button[type="submit"]')?.textContent?.replace(/\s/g, "")).toBe("登录");
+    expect(document.body.textContent).not.toContain("新账号确认密码后即可创建");
 });
 
 test("未配置 Google 不显示授权入口", async () => {

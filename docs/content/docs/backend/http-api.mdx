@@ -5,6 +5,13 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 登录注册方式与身份验证
+
+- `PATCH /api/admin/settings/registration` 增加可选 `passwordRegistrationEnabled`；必须是管理员，省略保留当前值。false 时已有账号仍可密码登录，`POST /api/auth/register` 拒绝创建本地账号，自动注册查询不再返回注册补充流程。
+- `GET /api/auth/settings` 返回 `passwordRegistrationEnabled`（同时受注册总开关约束）。首管理员初始化仍走既有首次注册流程；Google / 微信注册仍受总开关和提供方校验，不受密码注册子开关影响。
+- 公开 `/privacy`、`/terms` 页面无需会话。登录及微信补充注册按钮前展示协议告知和公开链接；点击时传递 `acceptedTerms=true`，服务端仍拒绝未同意的新账号创建，不能由后端无条件补 true。
+- 账号 profile 增加 `googleEnabled`、`googleBound`。Google 登录确认后，新会话沿用五分钟身份验证窗口；过期后可重新 Google 登录返回账号设置。选择另一 Google 账号会登录该账号，不会修改先前账号。已有密码用户修改密码仍要求当前密码；没有邮件服务时仍不能发送更换邮箱验证码。
+
 ## Stripe 固定回调与接收配置
 
 - POST `/api/payments/notify/stripe`：无需登录 Cookie，必须原文签名；正文最多 1 MiB。先验证签名、五分钟时间窗口、站点与环境，再定位订单、复核历史配置及保存的 Checkout Session；复用通知收件箱和幂等入账。成功/合法他站忽略返回 `200 ok`，拒绝返回 `400 invalid`。未初始化固定入口拒绝；关闭新充值不阻断历史通知。

@@ -24,20 +24,22 @@ const (
 // RegistrationSettingRequest 的协议字段和打开方式用指针区分「未提交」和「明确修改」：
 // 注册开关单独切换时不带这些字段，必须保留已保存的协议正文与打开方式。
 type RegistrationSettingRequest struct {
-	Enabled          bool    `json:"enabled"`
-	AgreementTitle   *string `json:"agreementTitle"`
-	AgreementContent *string `json:"agreementContent"`
-	LoginMode        *string `json:"loginMode"`
+	Enabled                     bool    `json:"enabled"`
+	PasswordRegistrationEnabled *bool   `json:"passwordRegistrationEnabled"`
+	AgreementTitle              *string `json:"agreementTitle"`
+	AgreementContent            *string `json:"agreementContent"`
+	LoginMode                   *string `json:"loginMode"`
 	// EmailRequired / EmailVerificationRequired 同样是可选指针：不提交表示保留已保存值。
 	EmailRequired             *bool `json:"emailRequired"`
 	EmailVerificationRequired *bool `json:"emailVerificationRequired"`
 }
 
 type PublicRegistrationSetting struct {
-	Enabled          bool   `json:"enabled"`
-	AgreementTitle   string `json:"agreementTitle"`
-	AgreementContent string `json:"agreementContent"`
-	LoginMode        string `json:"loginMode"`
+	Enabled                     bool   `json:"enabled"`
+	PasswordRegistrationEnabled bool   `json:"passwordRegistrationEnabled"`
+	AgreementTitle              string `json:"agreementTitle"`
+	AgreementContent            string `json:"agreementContent"`
+	LoginMode                   string `json:"loginMode"`
 	// EmailRequired：注册时必须填写邮箱。EmailVerificationRequired：注册必须先通过验证码（按登录注册策略，默认邮箱）。
 	EmailRequired             bool      `json:"emailRequired"`
 	EmailVerificationRequired bool      `json:"emailVerificationRequired"`
@@ -47,9 +49,10 @@ type PublicRegistrationSetting struct {
 }
 
 type registrationSettingValue struct {
-	Enabled          bool   `json:"enabled"`
-	AgreementTitle   string `json:"agreementTitle"`
-	AgreementContent string `json:"agreementContent"`
+	PasswordRegistrationEnabled *bool  `json:"passwordRegistrationEnabled,omitempty"`
+	Enabled                     bool   `json:"enabled"`
+	AgreementTitle              string `json:"agreementTitle"`
+	AgreementContent            string `json:"agreementContent"`
 	// 旧记录没有该字段，读取时按 modal 处理。
 	LoginMode string `json:"loginMode,omitempty"`
 	// 旧记录没有这两个字段：邮箱按选填、验证按必须处理，保持升级前的注册校验强度。
@@ -59,6 +62,10 @@ type registrationSettingValue struct {
 
 func (v registrationSettingValue) emailRequired() bool {
 	return v.EmailRequired != nil && *v.EmailRequired
+}
+
+func (v registrationSettingValue) passwordRegistrationEnabled() bool {
+	return v.PasswordRegistrationEnabled == nil || *v.PasswordRegistrationEnabled
 }
 
 func (v registrationSettingValue) verificationRequired() bool {
@@ -85,12 +92,16 @@ func (s *Service) UpdateRegistrationSetting(actor *model.User, req RegistrationS
 		return nil, err
 	}
 	nextValue := registrationSettingValue{
-		Enabled:                   req.Enabled,
-		AgreementTitle:            currentValue.AgreementTitle,
-		AgreementContent:          currentValue.AgreementContent,
-		LoginMode:                 normalizeLoginMode(currentValue.LoginMode),
-		EmailRequired:             boolPtr(currentValue.emailRequired()),
-		EmailVerificationRequired: boolPtr(currentValue.verificationRequired()),
+		PasswordRegistrationEnabled: boolPtr(currentValue.passwordRegistrationEnabled()),
+		Enabled:                     req.Enabled,
+		AgreementTitle:              currentValue.AgreementTitle,
+		AgreementContent:            currentValue.AgreementContent,
+		LoginMode:                   normalizeLoginMode(currentValue.LoginMode),
+		EmailRequired:               boolPtr(currentValue.emailRequired()),
+		EmailVerificationRequired:   boolPtr(currentValue.verificationRequired()),
+	}
+	if req.PasswordRegistrationEnabled != nil {
+		nextValue.PasswordRegistrationEnabled = boolPtr(*req.PasswordRegistrationEnabled)
 	}
 	if req.EmailRequired != nil {
 		nextValue.EmailRequired = boolPtr(*req.EmailRequired)
@@ -138,6 +149,11 @@ func (s *Service) UpdateRegistrationSetting(actor *model.User, req RegistrationS
 func (s *Service) RegistrationEnabled() (bool, error) {
 	_, value, err := s.readRegistrationSetting()
 	return value.Enabled, err
+}
+
+func (s *Service) passwordRegistrationEnabled() (bool, error) {
+	_, value, err := s.readRegistrationSetting()
+	return value.Enabled && value.passwordRegistrationEnabled(), err
 }
 
 // AgreementTitleForMessage 只用于错误提示。协议读取失败时不再返回品牌名兜底标题，
@@ -199,12 +215,13 @@ func normalizeLoginMode(value string) string {
 
 func publicRegistrationSetting(setting *model.SystemSetting, value registrationSettingValue) *PublicRegistrationSetting {
 	result := &PublicRegistrationSetting{
-		Enabled:                   value.Enabled,
-		AgreementTitle:            value.AgreementTitle,
-		AgreementContent:          value.AgreementContent,
-		LoginMode:                 normalizeLoginMode(value.LoginMode),
-		EmailRequired:             value.emailRequired(),
-		EmailVerificationRequired: value.verificationRequired(),
+		PasswordRegistrationEnabled: value.passwordRegistrationEnabled(),
+		Enabled:                     value.Enabled,
+		AgreementTitle:              value.AgreementTitle,
+		AgreementContent:            value.AgreementContent,
+		LoginMode:                   normalizeLoginMode(value.LoginMode),
+		EmailRequired:               value.emailRequired(),
+		EmailVerificationRequired:   value.verificationRequired(),
 	}
 	if setting != nil {
 		result.UpdatedBy = setting.UpdatedBy

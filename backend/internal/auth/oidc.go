@@ -229,6 +229,6 @@ func (s *Service) completeOIDCLogin(ctx context.Context, stateValue, code string
 	subject := HashToken(cfg.issuer + "\x00" + idToken.Subject)
 	return s.finishOAuthLogin(state, event, oauthProfile{
 		provider: identityProvider, subject: subject, username: kernel.TruncateRunes(claims.PreferredUsername, 160),
-		name: kernel.FirstNonEmpty(claims.Name, claims.PreferredUsername, "OIDC 用户"), email: email,
+		name: kernel.FirstNonEmpty(claims.Name, claims.PreferredUsername, "OIDC 用户"), email: email, emailVerified: claims.EmailVerified,
 	}, cfg.allowedGroup != "")
 }

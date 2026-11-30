@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Button, Checkbox, Input, Skeleton } from "antd";
+import { Button, Input, Skeleton } from "antd";
 import { Info, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -10,12 +10,12 @@ import { cancelWechatRegistration, completeWechatRegistration, getWechatRegistra
 import { emptyVerification, registrationVerificationRequired, verificationMethods, type VerificationMethod } from "@/services/api/verification";
 import { VerificationFields } from "./verification-fields";
 import { TurnstileWidget } from "./turnstile-widget";
-import { AuthAgreementDialog, AuthNotice, AuthTabs, useAuthAgreement } from "./auth-form-parts";
+import { AuthNotice, AuthTabs } from "./auth-form-parts";
+import { LegalNotice } from "./legal-notice";
 
 export function WechatRegistrationForm({ settings, settingsFailed, onReloadSettings, next }: { settings: AuthSettings | null; settingsFailed: boolean; onReloadSettings: () => void; next: string }) {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const agreement = useAuthAgreement(settings);
     const [info, setInfo] = useState<WechatRegistrationInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -26,8 +26,7 @@ export function WechatRegistrationForm({ settings, settingsFailed, onReloadSetti
     const [verification, setVerification] = useState({ ...emptyVerification });
     const [chosenMethod, setChosenMethod] = useState<VerificationMethod | null>(null);
     const [email, setEmail] = useState("");
-    const [accepted, setAccepted] = useState(false);
-    const [agreementOpen, setAgreementOpen] = useState(false);
+    const accepted = true;
     const [turnstileToken, setTurnstileToken] = useState("");
     const [turnstileResetKey, setTurnstileResetKey] = useState(0);
     const required = settings ? registrationVerificationRequired(settings) : true;
@@ -44,7 +43,6 @@ export function WechatRegistrationForm({ settings, settingsFailed, onReloadSetti
             .then((value) => {
                 if (!controller.signal.aborted) {
                     setInfo(value);
-                    setAccepted(value.acceptedTerms);
                 }
             })
             .catch((cause) => {
@@ -172,23 +170,13 @@ export function WechatRegistrationForm({ settings, settingsFailed, onReloadSetti
                 />
             ) : null}
             {turnstileRequired ? <TurnstileWidget siteKey={settings?.turnstileSiteKey ?? ""} resetKey={turnstileResetKey} onToken={setTurnstileToken} /> : null}
-            {settings && !settingsFailed ? (
-                <div className="auth-agreement-row" data-accepted={accepted ? "true" : "false"}>
-                    <Checkbox checked={accepted} onChange={(event) => setAccepted(event.target.checked)}>
-                        {t("auth.register.agree")}
-                    </Checkbox>
-                    <button type="button" className="auth-agreement-link" onClick={() => setAgreementOpen(true)}>
-                        《{agreement.title}》
-                    </button>
-                </div>
-            ) : null}
+            <LegalNotice />
             <Button type="primary" htmlType="submit" size="large" block loading={submitting} disabled={blocked || !info || !accepted || (required && !verification.ticket) || (turnstileRequired && !turnstileToken)}>
                 {t("auth.wechat.submit", { defaultValue: "完成注册并登录" })}
             </Button>
             <Button size="large" block disabled={submitting} onClick={() => void cancel()}>
                 {t("auth.wechat.existingAccount", { defaultValue: "使用已有账号登录" })}
             </Button>
-            <AuthAgreementDialog open={agreementOpen} title={agreement.title} paragraphs={agreement.paragraphs} onClose={() => setAgreementOpen(false)} />
         </form>
     );
 }

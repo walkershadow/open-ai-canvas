@@ -293,6 +293,7 @@ func (s *Service) CompleteLinuxDOLogin(stateValue string, code string, cookieVal
 
 type oauthProfile struct {
 	provider, subject, username, name, email, avatarURL string
+	emailVerified                                       bool
 }
 
 func (s *Service) finishOAuthLogin(state *model.OAuthState, event *model.LoginLog, profile oauthProfile, allowPrivateSignup bool) (*OAuthCallbackResult, error) {
@@ -349,12 +350,20 @@ func (s *Service) finishOAuthLogin(state *model.OAuthState, event *model.LoginLo
 		return nil, kernel.Forbidden("该账号已被禁用")
 	}
 	now := time.Now()
+	// Only a verified claim for this bound identity's unchanged email can repair
+	// older accounts. Never link another account or overwrite a changed email.
+	if profile.emailVerified && user.Email != "" && NormalizeEmail(profile.email) == NormalizeEmail(user.Email) && user.EmailVerifiedAt == nil {
+		if err := s.repo.VerifyIdentityEmail(user.ID, user.Email, now); err != nil {
+			return nil, err
+		}
+		user.EmailVerifiedAt = &now
+	}
 	user.LastLoginAt = &now
 	user.UpdatedAt = now
 	if err := s.repo.UpdateUserLoginTime(user.ID, now); err != nil {
 		return nil, err
 	}
-	session, err := s.createAuthSession(user, event)
+	session, err := s.createAuthSession(user, event, profile.provider == googleProvider)
 	if err != nil {
 		return nil, err
 	}
@@ -388,6 +397,10 @@ func (s *Service) newOAuthUser(profile oauthProfile) (*model.User, *model.UserId
 		}
 	}
 	user := &model.User{ID: kernel.NewID(), Username: username, Email: email, DisplayName: NormalizeDisplayName(profile.name, username), Role: model.UserRoleUser, Status: model.UserStatusActive}
+	if email != "" && profile.emailVerified {
+		now := time.Now()
+		user.EmailVerifiedAt = &now
+	}
 	identity := &model.UserIdentity{ID: kernel.NewID(), UserID: user.ID, Provider: profile.provider, Subject: profile.subject, ProviderUsername: profile.username, AvatarURL: profile.avatarURL}
 	return user, identity, nil
 }

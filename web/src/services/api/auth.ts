@@ -481,6 +481,7 @@ export type AuthLoginMode = "modal" | "page";
 export type AuthSettings = VerificationPolicy & {
     firstUser: boolean;
     registrationEnabled: boolean;
+    passwordRegistrationEnabled?: boolean;
     linuxdoEnabled: boolean;
     wechatEnabled?: boolean;
     oidcEnabled?: boolean;
