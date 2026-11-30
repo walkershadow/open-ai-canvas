@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, App, Button, Checkbox, Form, Input, Select, Tag } from "antd";
+import { Alert, App, Button, Checkbox, Form, Input, Select } from "antd";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { subscribeUserSessionInvalidation } from "@/lib/user-scope";
 import { useUserStore } from "@/stores/use-user-store";
-import { createExternalAPIKey, externalAPIKeyScopes, listExternalAPIKeys, revokeExternalAPIKey, type ExternalAPIKey, type ExternalAPIKeyScope } from "@/services/api/external-api-keys";
+import { createExternalAPIKey, externalAPIKeyScopes, listExternalAPIKeys, revokeExternalAPIKey, updateExternalAPIKeyScopes, type ExternalAPIKey, type ExternalAPIKeyScope } from "@/services/api/external-api-keys";
 
 export function ExternalAPIKeysPane() {
     const userId = useUserStore((state) => state.user?.id);
@@ -22,6 +22,8 @@ function KeyManager({ userId }: { userId: string }) {
     const [busy, setBusy] = useState(false);
     const [secret, setSecret] = useState<string | null>(null);
     const [revoke, setRevoke] = useState<ExternalAPIKey | null>(null);
+    const [editing, setEditing] = useState<ExternalAPIKey | null>(null);
+    const [editForm] = Form.useForm<{ scopes: ExternalAPIKeyScope[] }>();
     const [error, setError] = useState<string | null>(null);
     const [form] = Form.useForm<{ name: string; scopes: ExternalAPIKeyScope[]; days: number }>();
     const active = useRef(true);
@@ -32,6 +34,7 @@ function KeyManager({ userId }: { userId: string }) {
             setSecret(null);
             setCreating(false);
             setRevoke(null);
+            setEditing(null);
         });
         return () => {
             active.current = false;
@@ -110,8 +113,18 @@ function KeyManager({ userId }: { userId: string }) {
                             <section key={key.id} className="settings-section space-y-2" aria-label={key.name}>
                                 <div className="flex flex-wrap items-center gap-3">
                                     <h3 className="font-medium break-all">{key.name}</h3>
-                                    <Tag>{t(`externalKeys.${status}`)}</Tag>
+                                    <span className="inline-flex rounded-md border border-border bg-muted px-2 py-1 text-sm text-foreground">{t(`externalKeys.${status}`)}</span>
                                     <code>{key.prefix}…</code>
+                                    <Button
+                                        disabled={!!key.revokedAt}
+                                        onClick={() => {
+                                            setError(null);
+                                            editForm.setFieldsValue({ scopes: [...key.scopes] });
+                                            setEditing(key);
+                                        }}
+                                    >
+                                        {t("externalKeys.editPermissions")}
+                                    </Button>
                                     <Button
                                         danger
                                         disabled={!!key.revokedAt}
@@ -125,7 +138,9 @@ function KeyManager({ userId }: { userId: string }) {
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {key.scopes.map((scope) => (
-                                        <Tag key={scope}>{t(`externalKeys.scopes.${scope}`, { nsSeparator: false, defaultValue: scope })}</Tag>
+                                        <span key={scope} className="inline-flex rounded-md border border-border bg-muted px-2 py-1 text-sm text-foreground">
+                                            {t(`externalKeys.scopes.${scope}`, { nsSeparator: false, defaultValue: scope })}
+                                        </span>
                                     ))}
                                 </div>
                                 <p className="text-sm text-muted-foreground">
@@ -136,6 +151,47 @@ function KeyManager({ userId }: { userId: string }) {
                     })}
                 </div>
             )}
+            <AppModal
+                open={!!editing}
+                title={t("externalKeys.editPermissions")}
+                onCancel={() => {
+                    if (!busy) setEditing(null);
+                }}
+                footer={null}
+                closable={!busy}
+                mask={{ closable: !busy }}
+                keyboard={!busy}
+            >
+                <p className="mb-3">{t("externalKeys.editPermissionsHint")}</p>
+                <Form
+                    form={editForm}
+                    layout="vertical"
+                    onFinish={async ({ scopes }) => {
+                        if (!editing || busy || !isCurrent()) return;
+                        setBusy(true);
+                        setError(null);
+                        try {
+                            await updateExternalAPIKeyScopes(editing.id, scopes);
+                            if (!isCurrent()) return;
+                            setEditing(null);
+                            refresh();
+                            message.success(t("externalKeys.permissionsSaved"));
+                        } catch (cause) {
+                            if (isCurrent()) setError(cause instanceof Error ? cause.message : t("externalKeys.failed"));
+                        } finally {
+                            if (isCurrent()) setBusy(false);
+                        }
+                    }}
+                >
+                    <Form.Item name="scopes" label={t("externalKeys.permissions")} rules={[{ required: true, type: "array", min: 1, message: t("externalKeys.scopesRequired") }]}>
+                        <Checkbox.Group className="grid gap-2" options={externalAPIKeyScopes.map((scope) => ({ value: scope, label: t(`externalKeys.scopes.${scope}`, { nsSeparator: false, defaultValue: scope }) }))} />
+                    </Form.Item>
+                    {error && <Alert type="error" title={error} className="mb-3" />}
+                    <Button type="primary" htmlType="submit" loading={busy}>
+                        {t("common.save")}
+                    </Button>
+                </Form>
+            </AppModal>
             <AppModal
                 open={creating}
                 title={t("externalKeys.create")}

@@ -101,6 +101,10 @@ func (s *Service) RevokeExternalAPIKey(ctx context.Context, userID, id string) e
 	return externalapi.New(s.repo.WithContext(ctx)).Revoke(userID, id)
 }
 
+func (s *Service) UpdateExternalAPIKeyScopes(ctx context.Context, userID, id string, scopes []string) error {
+	return externalapi.New(s.repo.WithContext(ctx)).UpdateScopes(userID, id, scopes)
+}
+
 func (s *Service) AuthorizeExternalAPI(ctx context.Context, header, scope string) (*ExternalAPIPrincipal, error) {
 	return externalapi.New(s.repo.WithContext(ctx)).Authorize(header, scope)
 }

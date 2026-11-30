@@ -77,6 +77,26 @@ func RegisterExternalAPIKeyRoutes(r *gin.RouterGroup, svc *service.Service) {
 		}
 		ok(c, result)
 	})
+	keys.PATCH("/:id", func(c *gin.Context) {
+		user, err := currentUser(c, svc)
+		if err != nil {
+			failService(c, err)
+			return
+		}
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16<<10)
+		var req struct {
+			Scopes []string `json:"scopes"`
+		}
+		if err := c.ShouldBindJSON(&req); err != nil {
+			fail(c, http.StatusBadRequest, errors.New("无效的权限参数"))
+			return
+		}
+		if err := svc.UpdateExternalAPIKeyScopes(c.Request.Context(), user.ID, c.Param("id"), req.Scopes); err != nil {
+			failService(c, err)
+			return
+		}
+		ok(c, gin.H{"updated": true})
+	})
 	keys.DELETE("/:id", func(c *gin.Context) {
 		user, err := currentUser(c, svc)
 		if err != nil {

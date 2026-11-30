@@ -47,6 +47,19 @@ func (r *Repository) RevokeExternalAPIKey(userID, id string, now time.Time) erro
 	return nil
 }
 
+func (r *Repository) UpdateExternalAPIKeyScopes(userID, id string, scopes []string) error {
+	result := r.db.Model(&model.ExternalAPIKey{}).
+		Where("id = ? AND user_id = ? AND revoked_at IS NULL", id, userID).
+		Select("Scopes", "UpdatedAt").Updates(&model.ExternalAPIKey{Scopes: scopes, UpdatedAt: time.Now().UTC()})
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
+}
+
 func (r *Repository) TouchExternalAPIKey(id string, now time.Time) error {
 	return r.db.Model(&model.ExternalAPIKey{}).
 		Where("id = ? AND revoked_at IS NULL AND (last_used_at IS NULL OR last_used_at < ?)", id, now.Add(-time.Minute)).

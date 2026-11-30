@@ -103,6 +103,32 @@
 .discover-model-card li {
     margin: 8px 0;
 }
+.discover-pricing {
+    padding: 16px;
+    margin-block: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    background: var(--muted);
+    color: var(--foreground);
+}
+.discover-price-tier {
+    margin-top: 12px;
+}
+.discover-billing-mode {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.discover-pricing .discover-price-value {
+    margin-block: 6px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.discover-pricing .discover-price-note {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+}
 .discover-model-group summary {
     padding: 20px;
     cursor: pointer;

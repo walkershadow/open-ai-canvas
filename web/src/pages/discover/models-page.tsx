@@ -116,19 +116,39 @@ function ModelCard({ model, zh }: { model: PublicChannelModel; zh: boolean }) {
             <p>
                 API ID: <code>{model.id}</code>
             </p>
+            {model.priceTiers.length > 0 && (
+                <section className="discover-pricing" aria-label={zh ? "本站价格" : "Platform pricing"}>
+                    <h4>{zh ? "本站价格（积分）" : "Platform pricing (credits)"}</h4>
+                    {model.priceTiers.map((tier, index) => (
+                        <div key={index} className="discover-price-tier">
+                            <span className="discover-billing-mode">
+                                {tier.billingMode === "per_second"
+                                    ? zh
+                                        ? "按生成秒数计费"
+                                        : "Per generated second"
+                                    : tier.billingMode === "token"
+                                      ? zh
+                                          ? "按 Token 用量计费"
+                                          : "Per token usage"
+                                      : tier.billingMode === "image_usage"
+                                        ? zh
+                                            ? "按图片用量计费"
+                                            : "Per image usage"
+                                        : zh
+                                          ? "按次计费"
+                                          : "Per request"}
+                            </span>
+                            <p className="discover-price-value">{catalogModelPrices({ ...model, priceTiers: [tier] })[0]}</p>
+                        </div>
+                    ))}
+                    <p className="discover-price-note">{zh ? "按所选规格匹配价格档，最终以系统报价为准。" : "The selected parameters determine the price tier; the final quote is authoritative."}</p>
+                </section>
+            )}
             <ul>
                 {catalogModelDescription(model).map((part, index) => (
                     <li key={index}>{part}</li>
                 ))}
             </ul>
-            {catalogModelPrices(model).length > 0 && (
-                <section aria-label={zh ? "本站价格" : "Platform pricing"}>
-                    <h4>{zh ? "本站价格" : "Platform pricing"}</h4>
-                    {catalogModelPrices(model).map((price, index) => (
-                        <p key={index}>{price}</p>
-                    ))}
-                </section>
-            )}
         </article>
     );
 }

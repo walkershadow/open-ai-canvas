@@ -65,17 +65,10 @@ func (s *Service) Create(userID string, req CreateKeyRequest) (*CreatedKey, erro
 	if req.Name == "" || utf8.RuneCountInString(req.Name) > 80 {
 		return nil, kernel.BadAuthRequest("密钥名称须为 1–80 个字符")
 	}
-	if len(req.Scopes) == 0 || len(req.Scopes) > len(validScopes) {
-		return nil, kernel.BadAuthRequest("请选择有效的密钥权限")
+	scopes, err := normalizeScopes(req.Scopes)
+	if err != nil {
+		return nil, err
 	}
-	scopes := slices.Clone(req.Scopes)
-	for _, scope := range scopes {
-		if !slices.Contains(validScopes, scope) {
-			return nil, kernel.BadAuthRequest("不支持的密钥权限")
-		}
-	}
-	slices.Sort(scopes)
-	scopes = slices.Compact(scopes)
 	now := time.Now().UTC()
 	if req.ExpiresAt != nil && !req.ExpiresAt.After(now) {
 		return nil, kernel.BadAuthRequest("有效期必须晚于当前时间")
@@ -91,6 +84,35 @@ func (s *Service) Create(userID string, req CreateKeyRequest) (*CreatedKey, erro
 		return nil, err
 	}
 	return &CreatedKey{Key: key, Secret: secret}, nil
+}
+
+func normalizeScopes(input []string) ([]string, error) {
+	if len(input) == 0 || len(input) > len(validScopes) {
+		return nil, kernel.BadAuthRequest("请选择有效的密钥权限")
+	}
+	scopes := slices.Clone(input)
+	for _, scope := range scopes {
+		if !slices.Contains(validScopes, scope) {
+			return nil, kernel.BadAuthRequest("不支持的密钥权限")
+		}
+	}
+	slices.Sort(scopes)
+	return slices.Compact(scopes), nil
+}
+
+func (s *Service) UpdateScopes(userID, id string, input []string) error {
+	if err := s.activeUser(userID); err != nil {
+		return err
+	}
+	scopes, err := normalizeScopes(input)
+	if err != nil {
+		return err
+	}
+	err = s.repo.UpdateExternalAPIKeyScopes(userID, id, scopes)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return kernel.NotFound("密钥不存在或已撤销")
+	}
+	return err
 }
 
 func (s *Service) List(userID string) ([]model.ExternalAPIKey, error) {

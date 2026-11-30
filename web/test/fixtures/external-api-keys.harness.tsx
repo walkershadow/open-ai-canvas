@@ -49,6 +49,7 @@ let host: HTMLDivElement;
 let get: ReturnType<typeof spyOn>;
 let post: ReturnType<typeof spyOn>;
 let remove: ReturnType<typeof spyOn>;
+let patch: ReturnType<typeof spyOn>;
 function account(id: string) {
     setActiveUserScope(id);
     useUserStore.getState().setUser({ id, username: id, displayName: id, role: "user", status: "active" });
@@ -62,6 +63,7 @@ beforeEach(() => {
     get = spyOn(http, "get").mockResolvedValue([]);
     post = spyOn(http, "post").mockResolvedValue({ key: item, secret });
     remove = spyOn(http, "delete").mockResolvedValue({ revoked: true });
+    patch = spyOn(http, "patch").mockResolvedValue({ updated: true });
 });
 afterEach(async () => {
     await act(async () => root.unmount());
@@ -70,6 +72,7 @@ afterEach(async () => {
     get.mockRestore();
     post.mockRestore();
     remove.mockRestore();
+    patch.mockRestore();
 });
 afterAll(() => {
     dom.happyDOM.abort();
@@ -211,6 +214,20 @@ test("loading failures offer retry instead of an empty success state", async () 
     expect(host.textContent).toContain("尚未创建密钥");
 });
 
+test("edit permissions updates the existing key without creating or revealing a secret", async () => {
+    get.mockResolvedValue([item]);
+    await render();
+    expect(host.querySelector(".ant-tag")).toBeNull();
+    await click("编辑权限", host);
+    const option = [...document.querySelectorAll<HTMLElement>(".ant-checkbox-wrapper")].find((node) => node.textContent?.includes("查询余额"))!;
+    await act(async () => option.click());
+    await act(async () => document.querySelector("form")!.dispatchEvent(new dom.Event("submit", { bubbles: true, cancelable: true })));
+    await settle();
+    expect(patch).toHaveBeenCalledWith("/external-api-keys/key-a", { scopes: ["tasks:read", "balance:read"] });
+    expect(post).not.toHaveBeenCalled();
+    expect(document.querySelector("textarea")).toBeNull();
+});
+
 test("scope labels preserve resource names despite colon namespace syntax in both languages", async () => {
     const previous = i18n.language;
     try {
@@ -237,7 +254,27 @@ test("scope labels preserve resource names despite colon namespace syntax in bot
 test("marketplace recommendation and family cards copy the exact model key and report failures", async () => {
     const { default: ModelsPage } = await import("../../src/pages/discover/models-page");
     const { MemoryRouter } = await import("react-router");
-    get.mockResolvedValue({ channels: [{ id: "channel", models: [{ id: "MODEL_example", modelKey: "wb-seedance-2-fast", displayName: "Seedance", capability: "video", available: true, tags: [{ text: "Recommended" }], priceTiers: [] }] }] });
+    get.mockResolvedValue({
+        channels: [
+            {
+                id: "channel",
+                models: [
+                    {
+                        id: "MODEL_example",
+                        modelKey: "wb-seedance-2-fast",
+                        displayName: "Seedance",
+                        capability: "video",
+                        available: true,
+                        tags: [{ text: "Recommended" }],
+                        priceTiers: [
+                            { billingMode: "fixed_request", unitPriceMicrocredits: 50000000 },
+                            { billingMode: "per_second", unitPriceMicrocredits: 4500000 },
+                        ],
+                    },
+                ],
+            },
+        ],
+    });
     const write = spyOn(dom.navigator.clipboard, "writeText").mockResolvedValue(undefined);
     try {
         await act(async () =>
@@ -252,6 +289,10 @@ test("marketplace recommendation and family cards copy the exact model key and r
         await settle();
         const buttons = [...host.querySelectorAll<HTMLButtonElement>("button")].filter((button) => button.getAttribute("aria-label")?.includes("wb-seedance-2-fast"));
         expect(buttons).toHaveLength(2);
+        expect(host.textContent).toMatch(/按次计费|Per request/);
+        expect(host.textContent).toMatch(/按生成秒数计费|Per generated second/);
+        expect(host.querySelector(".discover-price-value")?.textContent).toContain("50");
+        expect(host.querySelectorAll(".discover-price-value")[1]?.textContent).toContain("4.5");
         await act(async () => buttons[0].click());
         expect(write).toHaveBeenCalledWith("wb-seedance-2-fast");
         expect(host.querySelector('[role="status"]')?.textContent).toMatch(/已复制|Copied/);

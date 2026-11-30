@@ -241,10 +241,38 @@ func TestExternalAPIKeyHTTPAuthBoundaries(t *testing.T) {
 			}
 		}
 	})
+	t.Run("edit scopes keeps the credential and enforces ownership", func(t *testing.T) {
+		path := "/api/external-api-keys/" + id
+		for _, auth := range []struct{ cookie, token string }{{"", ""}, {"", secret}} {
+			if rec := request("PATCH", path, `{"scopes":["tasks:write"]}`, auth.cookie, auth.token); rec.Code != 401 {
+				t.Fatalf("non-session edit: %d", rec.Code)
+			}
+		}
+		if rec := request("PATCH", path, `{"scopes":["tasks:write"]}`, "other-session.other", ""); rec.Code != 404 {
+			t.Fatalf("other edit: %d", rec.Code)
+		}
+		for _, body := range []string{`{}`, `{"scopes":[]}`, `{"scopes":["admin:write"]}`} {
+			if rec := request("PATCH", path, body, cookie, ""); rec.Code != 400 {
+				t.Fatalf("invalid edit: %d", rec.Code)
+			}
+		}
+		if rec := request("PATCH", path, `{"scopes":["tasks:write"]}`, cookie, ""); rec.Code != 200 || strings.Contains(rec.Body.String(), secret) {
+			t.Fatalf("edit: %d", rec.Code)
+		}
+		if rec := request("GET", "/write", "", "", secret); rec.Code != 200 {
+			t.Fatal("same credential lost new permission")
+		}
+		if rec := request("GET", "/protected", "", "", secret); rec.Code != 403 {
+			t.Fatal("removed permission still works")
+		}
+	})
 	if rec := request("DELETE", "/api/external-api-keys/"+id, "", cookie, ""); rec.Code != 200 {
 		t.Fatalf("revoke: %s", rec.Body.String())
 	}
 	if rec := request("GET", "/protected", "", "", secret); rec.Code != 401 {
 		t.Fatal("revoked key accepted")
+	}
+	if rec := request("PATCH", "/api/external-api-keys/"+id, `{"scopes":["tasks:read"]}`, cookie, ""); rec.Code != 404 {
+		t.Fatal("revoked key edited")
 	}
 }

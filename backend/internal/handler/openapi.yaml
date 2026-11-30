@@ -680,6 +680,33 @@ paths:
         '401': { description: 未登录或用户已禁用 }
         '429': { description: 每用户每小时最多创建 20 次 }
   /external-api-keys/{id}:
+    patch:
+      tags: [auth]
+      summary: 编辑自己的平台 API Key 权限，保留原密钥和历史任务
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scopes]
+              properties:
+                scopes:
+                  type: array
+                  minItems: 1
+                  maxItems: 7
+                  items: { type: string, enum: ['models:read', 'tasks:read', 'tasks:write', 'assets:write', 'balance:read', 'payments:read', 'payments:write'] }
+      responses:
+        '200': { description: data.updated 为 true；后续请求立即按新权限校验，不返回完整密钥 }
+        '400': { description: 缺少权限、空权限或未知权限 }
+        '401': { description: 需要网页登录态，API Key 不可管理自身权限 }
+        '404': { description: 不存在、不属于当前用户或已撤销 }
     delete:
       tags: [auth]
       summary: 撤销自己的平台 API Key，不取消已受理任务
