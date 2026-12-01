@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.walkershadow/frameisle",
+  "title": "FrameIsle",
+  "description": "AI canvas workbench: discover models, generate video, images and text, and retrieve task results.",
+  "version": "1.0.0",
+  "websiteUrl": "https://frameisle.xprismai.com/docs/mcp",
+  "repository": {
+    "url": "https://github.com/walkershadow/open-ai-canvas",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://frameisle.xprismai.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer followed by your FrameIsle platform API key. Create a key in account settings.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
