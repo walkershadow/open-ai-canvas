@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReactMarkdown from "react-markdown";
 import type { Plugin } from "vite";
-import { docContent, mcpConfig } from "../src/pages/discover/docs-content";
+import { agentSetup, docContent, mcpConfig } from "../src/pages/discover/docs-content";
 
 const origin = "https://frameisle.xprismai.com";
 // Update only when the public content changes, never on each build or crawl.
@@ -32,7 +32,7 @@ export const publicPages = [
         file: "public-pages/mcp.html",
         title: "FrameIsle MCP — Connect AI Agents",
         description: "Connect agents to FrameIsle over Streamable HTTP with a Bearer API key. Discover MCP tools for models, media generation, task recovery and results.",
-        body: `<h1>Connect your agent to FrameIsle</h1>${markdown(docContent("start", false, origin))}<h2>Remote MCP connection</h2>${markdown(docContent("mcp", false, origin))}<h2>Client configuration</h2><pre><code>${escape(mcpConfig(origin))}</code></pre><p>Replace the placeholder using your client's private credential settings. Verify with initialize, tools/list, list_models and get_balance before generating paid content.</p><h2>Recover safely</h2>${markdown(docContent("recovery", false, origin))}`,
+        body: `<h1>Connect your agent to FrameIsle</h1><p><a href="/settings?section=api-keys">Open API key settings</a></p>${markdown(docContent("start", false, origin))}<h2>Remote MCP connection</h2>${markdown(docContent("mcp", false, origin))}<h2>Agent setup instructions</h2><p>${escape(agentSetup(origin, false))}</p><h2>Client configuration</h2><pre><code>${escape(mcpConfig(origin))}</code></pre><p>Replace the placeholder using your client's private credential settings. Verify with initialize, tools/list, list_models and get_balance before generating paid content.</p><h2>Recover safely</h2>${markdown(docContent("recovery", false, origin))}`,
     },
     {
         path: "/models",
