@@ -51,13 +51,11 @@ func (s *Service) CreateExternalImage(ctx context.Context, p *ExternalAPIPrincip
 	if json.Unmarshal(req.Fields["model"], &modelID) != nil || json.Unmarshal(req.Fields["prompt"], &prompt) != nil || strings.TrimSpace(modelID) == "" || strings.TrimSpace(prompt) == "" {
 		return nil, "", BadAuthRequest("model and prompt are required")
 	}
-	cm, err := s.repo.ChannelModel(modelID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, "", BadAuthRequest("unknown model ID")
-	}
+	cm, err := s.resolveExternalModel(ctx, p.UserID, modelID, "image")
 	if err != nil {
 		return nil, "", err
 	}
+	modelID = cm.ID
 	profile, err := normalizedChannelModelCapability(cm, s.protocolRegistry())
 	if err != nil {
 		return nil, "", err

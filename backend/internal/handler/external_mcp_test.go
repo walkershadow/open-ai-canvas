@@ -84,7 +84,7 @@ func TestExternalMCPStreamableSDKAndHTTPBoundaries(t *testing.T) {
 	if out := call("get_balance", map[string]any{}); out.IsError {
 		t.Fatalf("balance %+v", out)
 	}
-	args := map[string]any{"idempotency_key": "sdk-text", "request": map[string]any{"model": "cm", "messages": []any{map[string]any{"role": "user", "content": "hello"}}, "extra": "ignored"}}
+	args := map[string]any{"idempotency_key": "sdk-text", "request": map[string]any{"model": "text-test", "messages": []any{map[string]any{"role": "user", "content": "hello"}}, "extra": "ignored"}}
 	out := call("generate_text", args)
 	if out.IsError {
 		t.Fatalf("generate %+v", out)

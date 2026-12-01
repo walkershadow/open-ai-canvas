@@ -32,6 +32,12 @@ func TestExternalVideoSubmitReplayAndOwnedResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := context.Background()
+	if err := db.Model(&model.ChannelModel{}).Where("id = ?", "video-cm").Update("provider_model_key", "upstream-model").Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Model(&model.ChannelModelPriceTier{}).Where("channel_model_id = ?", "video-cm").Update("provider_model_key", "upstream-tier").Error; err != nil {
+		t.Fatal(err)
+	}
 	key, err := s.CreateExternalAPIKey(ctx, "user", CreateExternalAPIKeyRequest{Name: "video", Scopes: []string{"tasks:write", "tasks:read"}})
 	if err != nil {
 		t.Fatal(err)
@@ -40,7 +46,7 @@ func TestExternalVideoSubmitReplayAndOwnedResults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	req := externalVideoTestRequest(`{"model":"video-cm","prompt":"A sunrise","seconds":"6","ignored":{"apiKey":"must-not-persist"}}`)
+	req := externalVideoTestRequest(`{"model":"seedance-test","prompt":"A sunrise","seconds":"6","ignored":{"apiKey":"must-not-persist"}}`)
 	idem := "video-test"
 	first, err := s.CreateExternalVideo(ctx, p, &idem, req)
 	if err != nil {
@@ -70,6 +76,15 @@ func TestExternalVideoSubmitReplayAndOwnedResults(t *testing.T) {
 	}
 	if strings.Contains(task.InputJSON, "must-not-persist") || strings.Contains(task.InputJSON, "ignored") {
 		t.Fatal("unknown parameters persisted")
+	}
+	var persisted struct {
+		Config map[string]any `json:"config"`
+	}
+	if err := json.Unmarshal([]byte(task.InputJSON), &persisted); err != nil {
+		t.Fatal(err)
+	}
+	if persisted.Config["model"] != "seedance-test" || persisted.Config["providerModelKey"] != "upstream-tier" {
+		t.Fatalf("product and upstream parameters mixed: %+v", persisted.Config)
 	}
 	order, err := s.repo.BillingOrder(task.BillingOrderID)
 	if err != nil {
@@ -251,14 +266,14 @@ func TestExternalVideoNormalizationAndReferenceAdmission(t *testing.T) {
 	if err := db.Create(&model.ChannelModel{ID: "sora-cm", ChannelID: "channel", ModelKey: "sora-2", Capability: "video", Protocol: model.ChannelInterfaceNewAPIVideo, CapabilityConfigJSON: mustEncodeModelCapabilityConfig(t, soraProfile), Enabled: true}).Error; err != nil {
 		t.Fatal(err)
 	}
-	sora, err := s.normalizeExternalVideo(externalVideoTestRequest(`{"model":"sora-cm","prompt":"test","size":"720x1280","seconds":"8"}`))
+	sora, err := s.normalizeExternalVideo(context.Background(), "user", externalVideoTestRequest(`{"model":"sora-cm","prompt":"test","size":"720x1280","seconds":"8"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if sora.spec.Size != "720x1280" || sora.input["config"].(map[string]any)["size"] != "720x1280" {
 		t.Fatalf("Sora pixel size changed: %+v", sora)
 	}
-	normalized, err := s.normalizeExternalVideo(externalVideoTestRequest(base))
+	normalized, err := s.normalizeExternalVideo(context.Background(), "user", externalVideoTestRequest(base))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -266,7 +281,7 @@ func TestExternalVideoNormalizationAndReferenceAdmission(t *testing.T) {
 	withSize := externalVideoTestRequest(base)
 	withSize.Fields["size"], _ = json.Marshal(normalized.spec.Size)
 	withSize.Fields["ratio"] = json.RawMessage(`false`)
-	other, err := s.normalizeExternalVideo(withSize)
+	other, err := s.normalizeExternalVideo(context.Background(), "user", withSize)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -275,7 +290,7 @@ func TestExternalVideoNormalizationAndReferenceAdmission(t *testing.T) {
 		t.Fatal("equivalent size fingerprint changed")
 	}
 	for _, bad := range []string{`{"model":"video-cm","prompt":"x","seconds":null,"duration":6}`, `{"model":"video-cm","prompt":"x","seconds":" "}`, `{"model":"video-cm","prompt":"x","size":"9x9"}`, `{"model":"video-cm","prompt":""}`, `{"model":"cm","prompt":"text model"}`} {
-		if _, err = s.normalizeExternalVideo(externalVideoTestRequest(bad)); err == nil {
+		if _, err = s.normalizeExternalVideo(context.Background(), "user", externalVideoTestRequest(bad)); err == nil {
 			t.Fatalf("accepted %s", bad)
 		}
 	}

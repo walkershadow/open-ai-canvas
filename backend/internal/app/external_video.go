@@ -51,7 +51,7 @@ func (s *Service) CreateExternalVideo(ctx context.Context, p *ExternalAPIPrincip
 	if err := externalapi.ValidateIdempotencyKey(idem, false); err != nil {
 		return nil, err
 	}
-	normalized, err := s.normalizeExternalVideo(req)
+	normalized, err := s.normalizeExternalVideo(ctx, p.UserID, req)
 	if err != nil {
 		return nil, err
 	}

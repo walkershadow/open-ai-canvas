@@ -50,7 +50,7 @@ func TestExternalImageAdmissionReplayAndStoredDelivery(t *testing.T) {
 	s, db, p := externalImageFixture(t)
 	ctx := context.Background()
 	idem := "image-test"
-	req := imageRequest(`{"model":"image-cm","prompt":"A sunrise","n":1,"unknown":{"apiKey":"do-not-store"}}`)
+	req := imageRequest(`{"model":"gpt-image-1","prompt":"A sunrise","n":1,"unknown":{"apiKey":"do-not-store"}}`)
 	receipt, format, err := s.CreateExternalImage(ctx, p, &idem, req)
 	if err != nil {
 		t.Fatal(err)
@@ -88,6 +88,7 @@ func TestExternalImageAdmissionReplayAndStoredDelivery(t *testing.T) {
 	if before.AvailableMicrocredits != after.AvailableMicrocredits || before.ReservedMicrocredits != after.ReservedMicrocredits {
 		t.Fatal("wait changed reservation")
 	}
+	req.Fields["model"] = json.RawMessage(`"image-cm"`)
 	req.Fields["response_format"] = json.RawMessage(`"b64_json"`)
 	replay, format, err := s.CreateExternalImage(ctx, p, &idem, req)
 	if err != nil || replay.TaskID != task.ID || format != "b64_json" {

@@ -5,6 +5,11 @@ description: 当前项目已实现功能的手工验证清单与未确认边界
 
 # 待测试
 
+## 外部 API / MCP 产品模型标识
+
+- 已实现：model / request.model 接受本站 modelKey 或 API ID；同类型可见启用模型重名返回 ambiguous_model，上游标识保持内部处理。
+- [ ] 发布后通过真实客户端确认目录与文档字段对应；本地专项覆盖重名、权限和幂等，未用真实付费生成作验收。
+
 ## FrameIsle SEO/GEO
 
 - 已实现英文静态公开页、独立元数据与结构化数据、robots/sitemap/llms、Logo favicon、应用 noindex 和未知路由真实 404，见[公开页面专题](../backend/frameisle-public-seo)。

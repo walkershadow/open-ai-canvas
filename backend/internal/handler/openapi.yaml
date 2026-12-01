@@ -154,7 +154,7 @@ paths:
     post:
       tags: [integration]
       summary: OpenAI Chat Completions 文本与工具调用
-      description: tasks:write；model 为本站 Chat Completions/Responses/Claude/Gemini 文本模型 ID。先持久化任务及预留，再以 JSON 或 SSE 交付。仅 n=1，支持文本及图片 messages、模型声明的视频扩展、function tools、thinking 和 JSON 输出；不执行客户端工具或自动重试。未知扩展字段忽略，模型或协议不能表达的已知语义明确拒绝。1 MiB JSON，每账号每分钟 60 次；同步/受理预算 100 秒，流交付总预算 8 分钟，正文首包 100 秒、空闲 120 秒，15 秒心跳；断线不取消任务或退款。后三种上游以非流式调用取得完整结果后交付。
+      description: tasks:write；model 为本站 Chat Completions/Responses/Claude/Gemini 文本模型的 API ID 或产品模型标识 modelKey（重名返回 ambiguous_model）。先持久化任务及预留，再以 JSON 或 SSE 交付。仅 n=1，支持文本及图片 messages、模型声明的视频扩展、function tools、thinking 和 JSON 输出；不执行客户端工具或自动重试。未知扩展字段忽略，模型或协议不能表达的已知语义明确拒绝。1 MiB JSON，每账号每分钟 60 次；同步/受理预算 100 秒，流交付总预算 8 分钟，正文首包 100 秒、空闲 120 秒，15 秒心跳；断线不取消任务或退款。后三种上游以非流式调用取得完整结果后交付。
       security: [{ externalBearer: [] }]
       parameters:
         - name: Idempotency-Key
@@ -280,7 +280,7 @@ paths:
               type: object
               required: [model, prompt]
               properties:
-                model: { type: string, description: 本站渠道模型公开 ID }
+                model: { type: string, description: 本站渠道模型 API ID 或产品模型标识 modelKey（重名返回 ambiguous_model） }
                 prompt: { type: string, minLength: 1 }
                 n: { type: integer, minimum: 1, maximum: 10, default: 1 }
                 size: { type: string, description: 取值以模型已启用的尺寸参数为准 }
@@ -386,7 +386,7 @@ paths:
     post:
       tags: [integration]
       summary: 创建外部视频任务（Sora/OpenAI Videos 风格）
-      description: 平台 Bearer tasks:write；model 使用本站渠道模型公开 ID。仅受理并预留费用，不同步等待生成。未知字段/未知文件字段忽略；必需字段及有效模型能力强校验。每账号每分钟最多 60 次，正文最多 32 MiB。复用 video.create 公共幂等，所有兼容路径共享同一命名空间。
+      description: 平台 Bearer tasks:write；model 使用本站渠道模型 API ID 或产品模型标识 modelKey（重名返回 ambiguous_model）。仅受理并预留费用，不同步等待生成。未知字段/未知文件字段忽略；必需字段及有效模型能力强校验。每账号每分钟最多 60 次，正文最多 32 MiB。复用 video.create 公共幂等，所有兼容路径共享同一命名空间。
       security: [{ externalBearer: [] }]
       parameters:
         - name: Idempotency-Key
@@ -5839,7 +5839,7 @@ components:
         id: { type: string, description: chatcmpl- 加平台持久任务 ID }
         object: { type: string, enum: [chat.completion] }
         created: { type: integer, format: int64 }
-        model: { type: string, description: 本站公开模型 ID }
+        model: { type: string, description: 本站 API ID 或产品模型标识 modelKey；重名返回 ambiguous_model，不匹配上游 providerModelKey 或 displayName }
         choices:
           type: array
           items:
@@ -5879,7 +5879,7 @@ components:
       type: object
       required: [model, prompt]
       properties:
-        model: { type: string, description: 本站渠道模型的公开 ID；不映射旧模型名 }
+        model: { type: string, description: 本站渠道模型 API ID 或产品模型标识 modelKey；重名返回 ambiguous_model，不匹配上游 providerModelKey 或 displayName }
         prompt: { type: string, minLength: 1 }
         seconds: { oneOf: [{ type: string }, { type: integer, minimum: 1 }], description: 优先于 duration；缺省使用模型默认值，存在但非法不回退 }
         duration: { oneOf: [{ type: string }, { type: integer, minimum: 1 }] }

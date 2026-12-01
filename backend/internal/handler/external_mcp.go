@@ -24,7 +24,7 @@ func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
 		description := ""
 		if write {
 			properties["idempotency_key"] = map[string]any{"type": "string", "minLength": 1, "maxLength": 128}
-			fields := map[string]any{"model": map[string]any{"type": "string", "description": "本站公开模型 ID"}}
+			fields := map[string]any{"model": map[string]any{"type": "string", "description": "本站 API ID 或产品模型标识 modelKey。产品标识按当前媒体类型和账号可见的启用模型精确匹配；重名返回 ambiguous_model，请改传 id。不是上游 providerModelKey 或展示名称。"}}
 			need := []string{"model", "prompt"}
 			fields["prompt"] = map[string]any{"type": "string"}
 			if name == "generate_text" {
@@ -50,7 +50,7 @@ func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
 				description = "需要 balance:read。查询当前普通余额、受限额度及冻结额；不领取赠送、不充值。"
 			case "list_models":
 				properties["capability"] = map[string]any{"type": "string", "enum": []string{"video", "image", "text"}}
-				description = "需要 models:read。查询当前用户可见模型、能力和价格；使用 id 提交生成。目录不保证每个模型适用每个公开协议，生成时仍校验能力。"
+				description = "需要 models:read。查询当前用户可见模型、能力和价格；model 可传 id 或唯一匹配的产品标识 modelKey，重名时使用 id。不是上游模型 ID。目录不保证每个模型适用每个公开协议，生成时仍校验能力。"
 			case "import_asset":
 				properties["url"] = map[string]any{"type": "string", "description": "可公开访问的媒体 URL，最多 16 MiB，服从出站安全限制"}
 				properties["base64"] = map[string]any{"type": "string", "description": "纯 Base64，解码后最多 5 MiB；与 url 二选一"}
@@ -153,6 +153,9 @@ func externalMCPResult(value any, err error) *mcp.CallToolResult {
 				code = "upstream_error"
 			case 504:
 				code = "timeout"
+			}
+			if appErr.Reason == kernel.ReasonAmbiguousModel {
+				code = string(appErr.Reason)
 			}
 		}
 		if errors.Is(err, context.DeadlineExceeded) {

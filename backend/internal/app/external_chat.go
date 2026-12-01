@@ -61,13 +61,11 @@ func (s *Service) CreateExternalChat(ctx context.Context, p *ExternalAPIPrincipa
 	if json.Unmarshal(req.Fields["model"], &modelID) != nil || strings.TrimSpace(modelID) == "" {
 		return nil, false, false, BadAuthRequest("model is required")
 	}
-	cm, err := s.repo.ChannelModel(modelID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, false, false, BadAuthRequest("unknown model ID")
-	}
+	cm, err := s.resolveExternalModel(ctx, p.UserID, modelID, "text")
 	if err != nil {
 		return nil, false, false, err
 	}
+	modelID = cm.ID
 	if cm.Capability != "text" || externalChatWire(string(cm.Protocol)) == "" {
 		return nil, false, false, BadAuthRequest("this endpoint requires a supported text model protocol")
 	}

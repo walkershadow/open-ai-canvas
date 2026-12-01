@@ -86,7 +86,7 @@ func TestExternalChatAdmissionReplayRecoveryAndIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	req := chatRequest(`{"model":"cm","messages":[{"role":"system","content":"Be concise"},{"role":"user","content":"Hello","ignored":"secret-marker"}],"max_tokens":20,"unknown":{"apiKey":"secret-marker"}}`)
+	req := chatRequest(`{"model":"text-test","messages":[{"role":"system","content":"Be concise"},{"role":"user","content":"Hello","ignored":"secret-marker"}],"max_tokens":20,"unknown":{"apiKey":"secret-marker"}}`)
 	idem := "chat-test"
 	receipt, stream, usage, err := s.CreateExternalChat(ctx, p, &idem, req)
 	if err != nil {
@@ -102,6 +102,7 @@ func TestExternalChatAdmissionReplayRecoveryAndIsolation(t *testing.T) {
 	if task.Type != "canvas_text" || task.BillingOrderID == "" || strings.Contains(task.InputJSON, "secret-marker") {
 		t.Fatalf("task %+v", task)
 	}
+	req.Fields["model"] = json.RawMessage(`"cm"`)
 	req.Fields["stream"] = json.RawMessage(`true`)
 	req.Fields["stream_options"] = json.RawMessage(`{"include_usage":true}`)
 	delete(req.Fields, "max_tokens")

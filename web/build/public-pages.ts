@@ -39,7 +39,7 @@ export const publicPages = [
         file: "public-pages/models.html",
         title: "FrameIsle Models — Video, Image and Text Catalog",
         description: "Explore video, image and text model families on FrameIsle. Use the live marketplace or MCP list_models for account availability, model IDs and pricing.",
-        body: `<h1>Models for your creative workflow</h1><p class="lead">Explore video, image and text model families available through FrameIsle.</p><p>This public catalog was reviewed on ${lastmod}. Model names below are platform catalog labels. Availability and pricing depend on your account and can change. <a href="/app/models">Open the live model marketplace</a> or use MCP <code>list_models</code> for current model IDs before submitting a task.</p>${Object.entries(
+        body: `<h1>Models for your creative workflow</h1><p class="lead">Explore video, image and text model families available through FrameIsle.</p><p>This public catalog was reviewed on ${lastmod}. Model names below are platform catalog labels. Availability and pricing depend on your account and can change. <a href="/app/models">Open the live model marketplace</a> or use MCP <code>list_models</code> for current product identifiers and API IDs before submitting a task. Pass the product identifier as <code>model</code> (MCP: <code>request.model</code>); if it matches multiple enabled models of the same type visible to your account, use an API ID.</p>${Object.entries(
             catalog,
         )
             .map(([kind, models]) => `<section><h2>${kind} models</h2><ul class="grid">${models.map((name) => `<li>${escape(name)}</li>`).join("")}</ul></section>`)

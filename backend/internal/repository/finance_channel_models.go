@@ -117,6 +117,14 @@ func (r *Repository) ChannelModelByKey(channelID string, modelKey string) (*mode
 	return &item, nil
 }
 
+func (r *Repository) SystemChannelModelsByProductKey(key, capability string) ([]model.ChannelModel, error) {
+	var items []model.ChannelModel
+	channels := r.db.Model(&model.ModelChannel{}).Select("id").Where("scope = ? AND enabled = ?", model.ChannelScopeSystem, true)
+	err := r.db.Select("id", "channel_id").Where("model_key = ? AND capability = ? AND enabled = ?", key, capability, true).
+		Where("channel_id IN (?)", channels).Find(&items).Error
+	return items, err
+}
+
 func (r *Repository) ChannelModelByKeyIncludingDisabled(channelID string, modelKey string) (*model.ChannelModel, error) {
 	var item model.ChannelModel
 	if err := r.db.First(&item, "channel_id = ? AND model_key = ?", channelID, modelKey).Error; err != nil {

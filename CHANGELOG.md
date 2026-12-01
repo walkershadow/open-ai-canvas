@@ -1,6 +1,13 @@
 # CHANGELOG
 ## Unreleased
 
+## v1.8.7.2.11
+
+- 官方基线：v1.8.7.2 / 732b7c37100028300be9075cfc1e30c16333e18a；未合并 main。
+- 外部 API 的 model 与 MCP 的 request.model 支持本站产品模型标识 modelKey，保留 API ID 精确选择；同类型可见启用模型重名返回 ambiguous_model。
+- 产品标识解析为同一模型记录后计算幂等指纹；上游 providerModelKey 继续由服务端选择。
+- 同步模型广场提示、中英文接入文档、OpenAPI、静态 MCP 页面与 llms.txt。
+
 ## v1.8.7.2.10
 
 - 官方基线：v1.8.7.2 / 732b7c37100028300be9075cfc1e30c16333e18a；未合并 main。

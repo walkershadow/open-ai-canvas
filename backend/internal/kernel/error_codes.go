@@ -27,6 +27,9 @@ const (
 // ErrorReason 是稳定机器可读原因，前端应判断 reason 而不是解析 msg。
 type ErrorReason string
 
+// External API / MCP product keys must resolve to one visible channel model.
+const ReasonAmbiguousModel ErrorReason = "ambiguous_model"
+
 const (
 	ReasonInvalidArgument              ErrorReason = "invalid_argument"
 	ReasonUnauthorized                 ErrorReason = "unauthorized"

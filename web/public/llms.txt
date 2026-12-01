@@ -7,7 +7,7 @@ FrameIsle is the upgraded successor to AI Creator. Public pages are English. Mod
 ## Public pages
 - [FrameIsle](https://frameisle.xprismai.com/): Product overview and workspace entry.
 - [MCP documentation](https://frameisle.xprismai.com/docs/mcp): Authentication, tool list, results and recovery.
-- [Models](https://frameisle.xprismai.com/models): Video, image and text model families; use list_models for current IDs.
+- [Models](https://frameisle.xprismai.com/models): Video, image and text model families; use list_models for current product identifiers (modelKey) and API IDs (id).
 - [Pricing](https://frameisle.xprismai.com/pricing): Usage billing and account pricing.
 
 ## Agent connection
@@ -15,6 +15,7 @@ Endpoint: https://frameisle.xprismai.com/mcp
 Transport: Streamable HTTP. Authentication: Authorization: Bearer <FRAMEISLE_API_KEY>.
 Create a platform API key in account settings. Keep it private; never put it in URLs or public text.
 Tools: list_models, get_balance, generate_video, generate_image, generate_text, get_task, get_result, recover_request, import_asset, list_payment_options, create_payment_order, get_payment_order.
+REST model / MCP request.model accepts the catalog modelKey (platform product identifier) or id (API ID). Product identifiers must uniquely match an enabled system model visible to the account for the requested media type; multiple matches return ambiguous_model. Use an API ID to disambiguate. Do not use displayName or upstream providerModelKey.
 Generation consumes credits. Use a stable idempotency_key; recover unknown outcomes before resubmitting. Payment tools create pending orders for the user to pay.
 
 ## Related sites

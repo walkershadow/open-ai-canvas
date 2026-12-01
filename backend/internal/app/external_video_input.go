@@ -1,12 +1,11 @@
 package app
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"gorm.io/gorm"
 	"io"
 	"mime/multipart"
 	"strconv"
@@ -25,7 +24,7 @@ type normalizedExternalVideo struct {
 	refs      []externalVideoReference
 }
 
-func (s *Service) normalizeExternalVideo(req ExternalVideoRequest) (*normalizedExternalVideo, error) {
+func (s *Service) normalizeExternalVideo(ctx context.Context, userID string, req ExternalVideoRequest) (*normalizedExternalVideo, error) {
 	modelID, _, err := externalScalar(req.Fields, "model")
 	if err != nil {
 		return nil, err
@@ -35,13 +34,11 @@ func (s *Service) normalizeExternalVideo(req ExternalVideoRequest) (*normalizedE
 		return nil, BadAuthRequest("model and prompt are required")
 	}
 	prompt = strings.TrimSpace(prompt)
-	cm, err := s.repo.ChannelModel(modelID)
+	cm, err := s.resolveExternalModel(ctx, userID, modelID, "video")
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, BadAuthRequest("unknown model ID")
-		}
 		return nil, err
 	}
+	modelID = cm.ID
 	if cm.Capability != "video" {
 		return nil, BadAuthRequest("model must support video generation")
 	}

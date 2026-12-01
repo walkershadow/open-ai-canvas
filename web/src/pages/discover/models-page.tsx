@@ -23,6 +23,11 @@ export default function ModelsPage() {
             <header>
                 <h1>{zh ? "模型广场" : "Model marketplace"}</h1>
                 <p>{zh ? "在线模型与当前账号价格。推荐分类及分类内的具体推荐模型优先。" : "Live models and account pricing. Recommended families and individual models appear first."}</p>
+                <p>
+                    {zh
+                        ? "API 的 model / MCP 的 request.model 可传卡片上的产品模型标识；同类型、账号可见的启用模型重名时，请传 API ID。"
+                        : "Pass the card’s product identifier as API model / MCP request.model. If enabled models of the same type visible to your account share it, use the API ID."}
+                </p>
                 <Link to="/docs">{zh ? "API 与 MCP 文档" : "API & MCP documentation"}</Link>
             </header>
             <nav className="discover-filters" aria-label={zh ? "模型类型" : "Model types"}>
@@ -95,14 +100,14 @@ function ModelCard({ model, zh }: { model: PublicChannelModel; zh: boolean }) {
                     <button
                         type="button"
                         className="discover-copy-model"
-                        aria-label={zh ? `复制模型名称 ${model.modelKey}` : `Copy model name ${model.modelKey}`}
-                        title={zh ? "复制模型名称" : "Copy model name"}
+                        aria-label={zh ? `复制产品模型标识 ${model.modelKey}` : `Copy product model identifier ${model.modelKey}`}
+                        title={zh ? "复制产品模型标识" : "Copy product model identifier"}
                         onClick={async () => {
                             try {
                                 await navigator.clipboard.writeText(model.modelKey);
                                 setCopyStatus(zh ? "已复制" : "Copied");
                             } catch {
-                                setCopyStatus(zh ? "复制失败，请手动选择模型名称复制" : "Copy failed. Select and copy the model name manually.");
+                                setCopyStatus(zh ? "复制失败，请手动选择产品模型标识复制" : "Copy failed. Select and copy the product identifier manually.");
                             }
                         }}
                     >

@@ -5,6 +5,12 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 外部 API / MCP 产品模型标识
+
+REST 请求字段为 `model`，MCP 生成工具为 `request.model`，均可传本站目录的产品模型标识 `modelKey` 或 API ID `id`。产品标识对应后台“产品模型标识”，不匹配上游 `providerModelKey` 或展示名 `displayName`。按当前媒体类型，在启用且当前账号分组可见的系统渠道及模型中精确匹配；多个匹配返回 `ambiguous_model`（REST HTTP 400；MCP 工具错误），请改传具体 API ID。不按价格、推荐或渠道顺序自动选择。API ID 优先精确匹配，仍执行原有权限、能力与价格校验。
+
+解析后按同一记录 ID 计算幂等指纹；产品标识与对应 API ID 使用相同幂等键及有效参数，只产生同一任务与账单。若目录改名、重名或映射变化，先查询原任务或 recover_request，不换键重复消费。上游模型参数仍由服务端按价格档 providerModelKey、模型 providerModelKey、modelKey 的原有优先级确定。
+
 ## 登录注册方式与身份验证
 
 - `PATCH /api/admin/settings/registration` 增加可选 `passwordRegistrationEnabled`；必须是管理员，省略保留当前值。false 时已有账号仍可密码登录，`POST /api/auth/register` 拒绝创建本地账号，自动注册查询不再返回注册补充流程。
@@ -37,7 +43,7 @@ description: 信封、错误码与 OpenAPI
 | POST/GET `/api/v1/videos[/:id]` | 旧原生核心适配：seconds 为数字，完成时额外提供 video_url |
 | POST/GET `/api/openai/v1/videos[/:id]` | 同标准视频 DTO；两条兼容路径均提供对应 content 地址，但统一 content_url 指向标准路径 |
 
-必需 `model`、非空 `prompt`。model 为本站渠道模型目录的公开 ID（不是自行指定渠道或上游 modelKey），仍按现有用户分组、模型启停、能力、SKU 价格及存储准入校验，不做旧站模型映射。`seconds`（整数或整数字符串）优先于 `duration`，`size` 优先于 `ratio/aspect_ratio` 和 `resolution`；缺省采用本站模型能力配置。支持声明的像素规格及比例/分辨率组合，不给所有模型硬编码 Sora 档位；Sora 渠道须配置上游实际接受的像素规格。标准字段存在但非法不退回别名。
+必需 `model`、非空 `prompt`。model 可传本站目录的 API ID（id）或产品模型标识（modelKey），不是上游 providerModelKey 或展示名 displayName，仍按现有用户分组、模型启停、能力、SKU 价格及存储准入校验，不做旧站模型映射。`seconds`（整数或整数字符串）优先于 `duration`，`size` 优先于 `ratio/aspect_ratio` 和 `resolution`；缺省采用本站模型能力配置。支持声明的像素规格及比例/分辨率组合，不给所有模型硬编码 Sora 档位；Sora 渠道须配置上游实际接受的像素规格。标准字段存在但非法不退回别名。
 
 `input_reference` 接受图片 URL、`resource:当前用户资源ID` 或 multipart 图片文件；`images/videos/audios` 是 URL/资源引用数组扩展，multipart 使用 JSON 数组文本。多参考按模型的 reference_to_video 能力校验；本阶段不实现首尾帧 role 对象协议。参考素材先走既有资源导入、类型/大小/归属及出站校验，再预留任务费用；导入成功但后续准入失败的素材仍属于用户资源，不自动删除。`generate_audio`、`watermark` 仅在模型声明支持时读取。没有对应能力的可选媒体/选项忽略；其他未知 JSON 字段和未知文件字段忽略，不转发、不计入指纹。
 
@@ -111,7 +117,7 @@ description: 信封、错误码与 OpenAPI
   "name": "generate_text",
   "arguments": {
     "idempotency_key": "agent-turn-001",
-    "request": { "model": "YOUR_MODEL_ID", "messages": [{ "role": "user", "content": "写一句场景描述" }] }
+    "request": { "model": "PRODUCT_MODEL_KEY_OR_API_ID", "messages": [{ "role": "user", "content": "写一句场景描述" }] }
   }
 }
 ```
@@ -184,7 +190,7 @@ curl "$API_BASE/v1/images/edits" \
 
 ## 外部 Chat Completions（P3.3）
 
-`POST /v1/chat/completions` 使用平台 API Key 的 `tasks:write` 权限。`/api/v1/chat/completions` 与 `/api/openai/v1/chat/completions` 为同合同别名。支持 `chat-completion`、`openai-response`、`claude-api`、`gemini-generate-content` 文本渠道模型；`model` 是本站公开模型 ID，不接收供应商密钥，不执行客户端工具，不自动把强制工具选择降级为 auto 后再次调用。
+`POST /v1/chat/completions` 使用平台 API Key 的 `tasks:write` 权限。`/api/v1/chat/completions` 与 `/api/openai/v1/chat/completions` 为同合同别名。支持 `chat-completion`、`openai-response`、`claude-api`、`gemini-generate-content` 文本渠道模型；`model` 是本站 API ID 或产品模型标识 modelKey，不接收供应商密钥，不执行客户端工具，不自动把强制工具选择降级为 auto 后再次调用。
 
 ```json
 {"model":"本站文本模型ID","messages":[{"role":"user","content":"用一句话介绍这项服务"}],"max_completion_tokens":512,"stream":true,"stream_options":{"include_usage":true}}
