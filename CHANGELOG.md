@@ -1,6 +1,8 @@
 # CHANGELOG
 ## Unreleased
 
+- 公开页和浏览器标签改用官方 Logo C：浅色圆角纸面底上的深色 F 与琥珀色圆点。不再把旧渐变 F 用作 favicon、Apple Touch 或社交预览图。
+
 ## v1.8.7.2.10
 
 - 官方基线：v1.8.7.2 / 732b7c37100028300be9075cfc1e30c16333e18a；未合并 main。

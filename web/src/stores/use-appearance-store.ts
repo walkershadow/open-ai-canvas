@@ -144,13 +144,17 @@ export function applyAppearanceMetadata(appearance: PublicAppearance, targetDocu
     setMeta(targetDocument, "name", "twitter:description", appearance.seoDescription);
     const mode = targetDocument.documentElement.classList.contains("dark") ? "dark" : "light";
     setMeta(targetDocument, "name", "theme-color", appearance.activeSkin.tokens[mode].canvas);
-    let favicon = targetDocument.querySelector<HTMLLinkElement>('link[rel~="icon"]');
-    if (!favicon) {
-        favicon = targetDocument.createElement("link");
+    // The tab icon stays the shipped FrameIsle mark. Appearance logos remain the in-app brand image.
+    const icons = [...targetDocument.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')];
+    const favicon = icons[0] ?? targetDocument.createElement("link");
+    if (!icons.length) {
         favicon.rel = "icon";
         targetDocument.head.appendChild(favicon);
     }
-    favicon.href = appearanceLogoURL(appearance, targetDocument.documentElement.classList.contains("dark") ? "dark" : "light");
+    for (const extra of icons.slice(1)) extra.remove();
+    favicon.type = "image/svg+xml";
+    favicon.removeAttribute("sizes");
+    favicon.href = "/favicon.svg";
 
     const location = targetDocument.defaultView?.location;
     if (location && (location.protocol === "http:" || location.protocol === "https:")) {

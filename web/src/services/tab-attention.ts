@@ -1,5 +1,5 @@
 import { translate } from "@/i18n";
-import { appearanceLogoURL, applyAppearanceMetadata, useAppearanceStore } from "@/stores/use-appearance-store";
+import { applyAppearanceMetadata, useAppearanceStore } from "@/stores/use-appearance-store";
 import { useDocumentTitleStore } from "@/stores/use-document-title-store";
 
 let unseenCount = 0;
@@ -37,15 +37,14 @@ function ensureVisibilityListener() {
 
 async function applyFaviconBadge() {
     const request = ++badgeRequest;
-    const appearance = useAppearanceStore.getState().appearance;
-    const source = appearanceLogoURL(appearance, document.documentElement.classList.contains("dark") ? "dark" : "light");
     try {
-        const href = await faviconWithBadge(source, badgeColor());
-        const favicon = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
+        const href = await faviconWithBadge("/icon-192.png", badgeColor());
+        const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
         if (request !== badgeRequest || !unseenCount || !favicon) return;
+        favicon.type = "image/png";
         favicon.href = href;
     } catch {
-        // 跨域 Logo 没有 CORS 时画布会被污染，只保留标题提醒。
+        // 画布不可用时只保留标题提醒。
     }
 }
 
