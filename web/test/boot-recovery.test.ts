@@ -16,6 +16,7 @@ describe("index.html boot recovery", () => {
         const html = readFileSync(resolve(import.meta.dir, "../index.html"), "utf8");
         const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]).find((source) => source.includes("bootTimer"))!;
         const dom = new Window({ url: "https://canvas.example/" });
+        dom.document.title = "FrameIsle — AI Canvas Workbench with MCP for Agents";
         dom.document.body.innerHTML = html.slice(html.indexOf('<div id="root">'), html.indexOf("<script>", html.indexOf('<div id="root">')));
         let recover: (() => void) | undefined;
         try {
@@ -35,7 +36,7 @@ describe("index.html boot recovery", () => {
                 clearTimeout: () => {},
                 location: dom.location,
             });
-            expect(dom.document.title).toBe(title);
+            expect(dom.document.title).toBe("FrameIsle — AI Canvas Workbench with MCP for Agents");
             recover!();
             const notice = dom.document.getElementById("boot-recovery")!.textContent!;
             if (title === "Loading") expect(notice).not.toMatch(/\p{Script=Han}/u);

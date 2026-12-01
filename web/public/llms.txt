@@ -1,0 +1,22 @@
+# FrameIsle
+
+> FrameIsle is an AI canvas workbench for video, image and text creation, with API and MCP access for agents.
+
+FrameIsle is the upgraded successor to AI Creator. Public pages are English. Model availability and pricing depend on the current account; the submission quote is authoritative.
+
+## Public pages
+- [FrameIsle](https://frameisle.xprismai.com/): Product overview and workspace entry.
+- [MCP documentation](https://frameisle.xprismai.com/docs/mcp): Authentication, tool list, results and recovery.
+- [Models](https://frameisle.xprismai.com/models): Video, image and text model families; use list_models for current IDs.
+- [Pricing](https://frameisle.xprismai.com/pricing): Usage billing and account pricing.
+
+## Agent connection
+Endpoint: https://frameisle.xprismai.com/mcp
+Transport: Streamable HTTP. Authentication: Authorization: Bearer <FRAMEISLE_API_KEY>.
+Create a platform API key in account settings. Keep it private; never put it in URLs or public text.
+Tools: list_models, get_balance, generate_video, generate_image, generate_text, get_task, get_result, recover_request, import_asset, list_payment_options, create_payment_order, get_payment_order.
+Generation consumes credits. Use a stable idempotency_key; recover unknown outcomes before resubmitting. Payment tools create pending orders for the user to pay.
+
+## Related sites
+- [FrameIsle at XPrismAI](https://xprismai.com/frameisle)
+- [AI Creator](https://ai-creator.xprismai.com): Predecessor product.

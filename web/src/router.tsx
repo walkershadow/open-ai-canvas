@@ -169,6 +169,7 @@ const routes: RouteObject[] = [
             { path: "/", element: deferred(<CreatePage />) },
             { path: "/create", element: deferred(<CreatePage />) },
             { path: "/models", element: deferred(<ModelsPage />) },
+            { path: "/app/models", element: deferred(<ModelsPage />) },
             { path: "/docs", element: deferred(<DocsPage />) },
             { path: "/docs/:section", element: deferred(<DocsPage />) },
             { path: "/ecommerce", element: <RequireAuth>{deferred(<EcommercePage />)}</RequireAuth> },

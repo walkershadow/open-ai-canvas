@@ -1,6 +1,14 @@
 # CHANGELOG
 ## Unreleased
 
+## v1.8.7.2.10
+
+- 官方基线：v1.8.7.2 / 732b7c37100028300be9075cfc1e30c16333e18a；未合并 main。
+- FrameIsle 新增英文静态首页、MCP 接入、模型目录与计费说明，独立元数据、结构化数据、Logo favicon 及 AI Creator 继任链接。
+- 新增 robots.txt、sitemap.xml 与 llms.txt；Nginx 仅为已知应用路由提供 SPA，应用 noindex，未知地址返回真实 404。
+- 已有 API Key 可编辑权限；模型广场突出价格和计费单位，不改变报价逻辑。
+- MCP 视频结果返回 15 分钟有效的免 Key 下载链接，继续校验 Key 权限、任务归属和自有资源。
+
 ## v1.8.7.2.9
 
 - API Key 创建成功窗口支持下载 frameisle_api_key.txt，关闭后不能再次下载。

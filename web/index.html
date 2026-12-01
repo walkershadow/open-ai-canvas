@@ -1,13 +1,12 @@
 <!doctype html>
-<html lang="zh-CN" class="font-sans">
+<html lang="en" class="font-sans">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="description" content="AI 影视与短剧创作工作台" />
-        <!-- 不写内置品牌资源：首屏必须品牌中性，favicon 由 use-appearance-store 解析出外观后写入。
-             空 data URL 只是为了不让浏览器去请求 /favicon.ico（那会是一条 404）。 -->
-        <link rel="icon" href="data:," />
-        <title>Loading</title>
+        <meta name="description" content="FrameIsle is an AI canvas workbench for video, image and text creation, with API and MCP access for agents." />
+        <meta name="robots" content="noindex" />
+        <link rel="icon" type="image/png" href="/frameisle-logo.png" />
+        <title>FrameIsle — AI Canvas Workbench with MCP for Agents</title>
         <style>
             /* Fix layer order before production chunks can register utilities ahead of base. */
             @layer theme, base, components, utilities;
@@ -104,8 +103,8 @@
     <body class="bg-background text-foreground antialiased">
         <div id="root"></div>
         <section id="boot-recovery" role="status" aria-live="polite">
-            <p>正在打开创作空间</p>
-            <button type="button" hidden>重新加载</button>
+            <p>Opening your workspace</p>
+            <button type="button" hidden>Reload</button>
         </section>
         <script>
             // 放在 #root 之后：外链样式加载完、首帧绘制前才执行，启动信号从这一刻对齐 performance.now()。
@@ -138,7 +137,6 @@
                         }
                     }
                 } catch (e) {}
-                document.title = bootLocale === "zh-CN" ? "正在加载" : "Loading";
                 retry.textContent = bootLocale === "zh-CN" ? "重新加载" : "Reload";
                 function reload() {
                     var url = new URL(location.href);
