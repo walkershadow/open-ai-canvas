@@ -359,7 +359,7 @@ export function AuthLoginForm({ settings, settingsFailed, onReloadSettings, next
                         </Button>
                     ) : null}
                     {showGoogle ? (
-                        <Button type={socialOnly ? "primary" : "default"} size="large" block href={googleLoginURL(next, agreementAccepted)}>
+                        <Button type={socialOnly ? "primary" : "default"} size="large" block href={googleLoginURL(next, agreementAccepted, referralCode)}>
                             {t("auth.login.google")}
                         </Button>
                     ) : null}

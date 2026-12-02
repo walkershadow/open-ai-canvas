@@ -518,9 +518,10 @@ export function oidcLoginURL(next: string, acceptedTerms: boolean) {
     return `${base}/auth/oidc/start?${query}`;
 }
 
-export function googleLoginURL(next: string, acceptedTerms: boolean) {
+export function googleLoginURL(next: string, acceptedTerms: boolean, referralCode = "") {
     const base = String(apiBaseURL).replace(/\/$/, "");
     const query = new URLSearchParams({ next, acceptedTerms: String(acceptedTerms) });
+    if (referralCode) query.set("referralCode", referralCode);
     return `${base}/auth/google/start?${query}`;
 }
 

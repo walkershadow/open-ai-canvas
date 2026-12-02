@@ -30,12 +30,12 @@ func readGoogleConfig() oidcConfig {
 	return oidcConfig{issuer: "https://accounts.google.com", clientID: strings.TrimSpace(os.Getenv("CANVAS_GOOGLE_CLIENT_ID")), clientSecret: os.Getenv("CANVAS_GOOGLE_CLIENT_SECRET"), redirectURL: strings.TrimSpace(os.Getenv("CANVAS_GOOGLE_REDIRECT_URL"))}
 }
 
-func (s *Service) BeginGoogleLogin(ctx context.Context, next string, acceptedTerms bool) (string, string, error) {
+func (s *Service) BeginGoogleLogin(ctx context.Context, next string, acceptedTerms bool, referralCode string) (string, string, error) {
 	cfg, err := s.googleConfig()
 	if err != nil {
 		return "", "", err
 	}
-	return s.beginOIDCLogin(ctx, next, acceptedTerms, googleProvider, cfg)
+	return s.beginOIDCLogin(ctx, next, acceptedTerms, googleProvider, cfg, referralCode)
 }
 
 func (s *Service) CompleteGoogleLogin(ctx context.Context, state, code string, login LoginContext) (*OAuthCallbackResult, error) {
@@ -126,7 +126,7 @@ func (s *Service) BeginOIDCLogin(ctx context.Context, next string, acceptedTerms
 	return s.beginOIDCLogin(ctx, next, acceptedTerms, oidcProvider, readOIDCConfig())
 }
 
-func (s *Service) beginOIDCLogin(ctx context.Context, next string, acceptedTerms bool, identityProvider string, cfg oidcConfig) (target, state string, err error) {
+func (s *Service) beginOIDCLogin(ctx context.Context, next string, acceptedTerms bool, identityProvider string, cfg oidcConfig, referralCodes ...string) (target, state string, err error) {
 	count, err := s.repo.UserCount()
 	if err != nil {
 		return "", "", err
@@ -148,10 +148,23 @@ func (s *Service) beginOIDCLogin(ctx context.Context, next string, acceptedTerms
 		ID: kernel.NewID(), Provider: identityProvider, StateHash: HashToken(state), CodeVerifier: verifier,
 		NextPath: safeOAuthNext(next), AcceptedTerms: acceptedTerms, ExpiresAt: time.Now().Add(10 * time.Minute),
 	}
+	// Keep invitation data in the single-use, provider-scoped server state,
+	// never in the callback query or a redirect destination.
+	if identityProvider == googleProvider && len(referralCodes) > 0 {
+		code := strings.TrimSpace(referralCodes[0])
+		if len(code) == 8 {
+			metadata, _ := json.Marshal(googleSignupMetadata{ReferralCode: code})
+			record.ProfileJSON = string(metadata)
+		}
+	}
 	if err := s.repo.CreateOAuthState(&record); err != nil {
 		return "", "", err
 	}
 	return oauth.AuthCodeURL(state, oauth2.S256ChallengeOption(verifier), oidc.Nonce(oidcNonce(verifier))), state, nil
+}
+
+type googleSignupMetadata struct {
+	ReferralCode string `json:"referralCode"`
 }
 
 // 单次 PKCE verifier 用不同用途的哈希派生 nonce，无需增加状态表字段。

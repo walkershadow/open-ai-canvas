@@ -5205,10 +5205,11 @@ paths:
       tags: [auth]
       security: []
       summary: 发起 Google 登录或首次注册
-      description: 由 googleEnabled 控制入口；首次注册须开放注册并同意协议，使用独立 Google state 与安全 Cookie。
+      description: 由 googleEnabled 控制入口；首次注册须开放注册并同意协议，使用独立 Google state 与安全 Cookie。referralCode 保存于服务端单次 state，仅新建账号按推广策略绑定，已有账号不重绑。
       parameters:
         - { name: next, in: query, schema: { type: string } }
         - { name: acceptedTerms, in: query, schema: { type: boolean } }
+        - { name: referralCode, in: query, description: 可选邀请码，仅首次注册使用, schema: { type: string, maxLength: 8 } }
       responses:
         "302": { description: 跳转 Google 授权页 }
         "403": { $ref: "#/components/responses/Error" }

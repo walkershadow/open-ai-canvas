@@ -342,6 +342,12 @@ func (s *Service) finishOAuthLogin(state *model.OAuthState, event *model.LoginLo
 		if err := s.host.EnsureSignupBonus(user.ID); err != nil {
 			return nil, err
 		}
+		if profile.provider == googleProvider {
+			var metadata googleSignupMetadata
+			if json.Unmarshal([]byte(state.ProfileJSON), &metadata) == nil {
+				s.host.BindReferral(user.ID, metadata.ReferralCode)
+			}
+		}
 	} else {
 		return nil, err
 	}

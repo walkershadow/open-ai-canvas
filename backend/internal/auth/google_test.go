@@ -10,6 +10,49 @@ import (
 	"yingce/backend/internal/repository"
 )
 
+type googleReferralSpyHost struct {
+	nopHost
+	users []string
+	codes []string
+}
+
+func (h *googleReferralSpyHost) BindReferral(userID, code string) {
+	h.users = append(h.users, userID)
+	h.codes = append(h.codes, code)
+}
+
+func TestGoogleReferralOnlyBindsNewIdentity(t *testing.T) {
+	s, db := newRegistrationTestService(t)
+	host := &googleReferralSpyHost{}
+	s.host = host
+	admin := &model.User{ID: "ref-admin", Username: "ref-admin", Role: model.UserRoleAdmin, Status: model.UserStatusActive}
+	if err := db.Create(admin).Error; err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.UpdateRegistrationSetting(admin, RegistrationSettingRequest{Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	profile := oauthProfile{provider: googleProvider, subject: "ref-sub", email: "ref@example.com", emailVerified: true}
+	state := &model.OAuthState{AcceptedTerms: true, ProfileJSON: `{"referralCode":"ABCD1234"}`}
+	if _, err := s.finishOAuthLogin(state, NewLoginLog(googleProvider, "login", LoginContext{}), profile, false); err != nil {
+		t.Fatal(err)
+	}
+	var identity model.UserIdentity
+	if err := db.Where("provider = ? AND subject = ?", googleProvider, profile.subject).First(&identity).Error; err != nil {
+		t.Fatal(err)
+	}
+	if len(host.users) != 1 || host.users[0] != identity.UserID || host.codes[0] != "ABCD1234" {
+		t.Fatalf("binding mismatch: %+v", host)
+	}
+	state.ProfileJSON = `{"referralCode":"OTHER123"}`
+	if _, err := s.finishOAuthLogin(state, NewLoginLog(googleProvider, "login", LoginContext{}), profile, false); err != nil {
+		t.Fatal(err)
+	}
+	if len(host.users) != 1 {
+		t.Fatal("existing identity rebound")
+	}
+}
+
 func TestGoogleConfigurationIsSeparateAndHTTPSOnly(t *testing.T) {
 	t.Setenv("CANVAS_OIDC_ISSUER", "https://other.example")
 	t.Setenv("CANVAS_OIDC_CLIENT_ID", "other")

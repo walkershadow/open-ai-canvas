@@ -250,8 +250,8 @@ func (s *Service) BeginOIDCLogin(ctx context.Context, next string, acceptedTerms
 	return s.authDomain().BeginOIDCLogin(ctx, next, acceptedTerms)
 }
 
-func (s *Service) BeginGoogleLogin(ctx context.Context, next string, acceptedTerms bool) (string, string, error) {
-	return s.authDomain().BeginGoogleLogin(ctx, next, acceptedTerms)
+func (s *Service) BeginGoogleLogin(ctx context.Context, next string, acceptedTerms bool, referralCode string) (string, string, error) {
+	return s.authDomain().BeginGoogleLogin(ctx, next, acceptedTerms, referralCode)
 }
 
 func (s *Service) CompleteGoogleLogin(ctx context.Context, state, code string, login LoginContext) (*auth.OAuthCallbackResult, error) {

@@ -21,6 +21,8 @@ Google / OIDC 已验证邮箱写入已有 `users.email_verified_at`；已有身�
 
 ## 受限额度配置管理（P1.5，无 Schema 变更）
 
+Google 邀请注册复用 `oauth_states.profile_json` 保存登录发起时的 `{referralCode}`，不增加字段。单次 state 消费后仅新账号走现有邀请绑定；其他提供商该字段的既有用途保持不变。
+
 复用 `daily_grant_policies`，不新增设置表或钱包。管理员每次保存追加 version=当前版本+1 的不可变记录，唯一版本阻止并发覆盖；`admin_audit_events` 与策略同事务。服务端产生 ID、created_at 和即时 effective_from；未配置时返回关闭默认值。管理员可启停每日受限赠送，个人余额读取或模型预留时在账户锁内按 UTC 日期创建 `credit_grants`，复用 `(user_id, kind, business_day)` 唯一约束；同日修改策略或重新开启不补发，已发 scope_snapshot 不变，不修改累计签到策略。关闭后停止新增，已发额度保留至原到期时间。
 
 钱包复用 `Repository.CreditBalance` 的账户锁与 UTC 到期逻辑，仅将过期可用额转为 expired，冻结额保留。业务信封新增 balance 精确字符串 DTO；旧 account/账单记录仍由原钱包提供。

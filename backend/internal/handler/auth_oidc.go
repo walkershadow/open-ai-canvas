@@ -25,7 +25,7 @@ func registerOIDCProviderRoutes(r *gin.RouterGroup, svc *service.Service, provid
 	begin, complete := svc.BeginOIDCLogin, svc.CompleteOIDCLogin
 	if provider == "google" {
 		cookieName = "__Host-yingce-google-state"
-		begin, complete = svc.BeginGoogleLogin, svc.CompleteGoogleLogin
+		complete = svc.CompleteGoogleLogin
 	}
 	r.GET("/auth/"+provider+"/start", func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")
@@ -37,7 +37,13 @@ func registerOIDCProviderRoutes(r *gin.RouterGroup, svc *service.Service, provid
 		if !enforceRateLimit(c, provider+"-start:"+c.ClientIP(), 20, 10*time.Minute) {
 			return
 		}
-		target, state, err := begin(c.Request.Context(), c.Query("next"), c.Query("acceptedTerms") == "true")
+		var target, state string
+		var err error
+		if provider == "google" {
+			target, state, err = svc.BeginGoogleLogin(c.Request.Context(), c.Query("next"), c.Query("acceptedTerms") == "true", c.Query("referralCode"))
+		} else {
+			target, state, err = begin(c.Request.Context(), c.Query("next"), c.Query("acceptedTerms") == "true")
+		}
 		if err != nil {
 			failService(c, err)
 			return
