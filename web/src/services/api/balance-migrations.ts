@@ -1,5 +1,8 @@
 import { http } from "./request";
 
+export const previewMigrationHandoff = (intent: string) => http.post<{ migrationId: string; sourceLabel: string; sourceUserId: string; destinationUserId: string; expiresAt: string }>("/wallet/migration-handoff/preview", { intent });
+export const confirmMigrationHandoff = (intent: string) => http.post<{ migrationId: string; code: string; expiresAt: string }>("/wallet/migration-handoff/confirm", { intent });
+
 export interface BalanceMigration {
     id: string;
     status: string;

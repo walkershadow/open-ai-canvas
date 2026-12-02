@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { App, Button, Input, Alert } from "antd";
+import { App, Button, Alert } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useUserStore } from "@/stores/use-user-store";
 import { formatMicrocreditsExact } from "@/lib/credit-balance";
-import { actOnBalanceMigration, beginBalanceMigration, getBalanceMigrations } from "@/services/api/balance-migrations";
+import { actOnBalanceMigration, getBalanceMigrations } from "@/services/api/balance-migrations";
 import { migrationUSD } from "@/lib/balance-migration";
 
 export function BalanceMigrationPanel({ onChanged }: { onChanged: () => Promise<void> }) {
@@ -13,8 +13,6 @@ export function BalanceMigrationPanel({ onChanged }: { onChanged: () => Promise<
     const zh = i18n.language.startsWith("zh");
     const { message } = App.useApp();
     const query = useQuery({ queryKey: ["balance-migrations", userId], queryFn: getBalanceMigrations, enabled: !!userId });
-    const [handoff, setHandoff] = useState<Awaited<ReturnType<typeof beginBalanceMigration>> | null>(null);
-    const [code, setCode] = useState("");
     const [busy, setBusy] = useState(false);
     const run = async (fn: () => Promise<unknown>) => {
         setBusy(true);
@@ -30,9 +28,8 @@ export function BalanceMigrationPanel({ onChanged }: { onChanged: () => Promise<
     };
     if (query.isError) return <Alert type="error" title={zh ? "无法读取余额迁移状态" : "Could not load migration status"} action={<Button onClick={() => void query.refetch()}>Retry</Button>} />;
     if (!query.data) return null;
-    const { enabled, eligibility, migrations } = query.data;
+    const { enabled, migrations } = query.data;
     if (!enabled && migrations.length === 0) return null;
-    const allowed = eligibility.authorizationVersion > eligibility.consumedVersion && !eligibility.activeMigrationId;
     const status = (value: string) =>
         ({
             awaiting_authorization: zh ? "等待旧站授权" : "Awaiting source authorization",
@@ -50,37 +47,11 @@ export function BalanceMigrationPanel({ onChanged }: { onChanged: () => Promise<
                     ? "仅迁移旧站 USD 剩余付费额度（含管理员调整），赠送权益留旧。旧站 10 points/USD → 新站 100 points/USD。默认成功一次，再次迁移请联系管理员。"
                     : "Move your remaining USD paid balance, including admin adjustments. Gifts stay on the old site. 10 legacy points/USD → 100 new points/USD. One successful transfer by default; contact an admin for another."}
             </p>
-            <Button
-                disabled={!enabled || !allowed || busy}
-                onClick={() =>
-                    void run(async () => {
-                        setHandoff(await beginBalanceMigration());
-                        setCode("");
-                    })
-                }
-            >
-                {zh ? "自主发起迁移" : "Start balance migration"}
-            </Button>
-            {handoff && migrations.some((m) => m.id === handoff.migration.id && m.status === "awaiting_authorization") ? (
-                <div className="space-y-2">
-                    <a href={handoff.authorizationUrl} target="_blank" rel="noreferrer">
-                        {zh ? "前往旧站登录并确认目标账户" : "Sign in on the old site and confirm the destination account"}
-                    </a>
-                    <Input.Password value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" placeholder={zh ? "旧站一次性授权码" : "One-time code from the old site"} />
-                    <Button
-                        disabled={!code || busy}
-                        onClick={() =>
-                            void run(async () => {
-                                await actOnBalanceMigration(handoff.migration.id, "authorize", { state: handoff.state, code });
-                                setCode("");
-                                setHandoff(null);
-                            })
-                        }
-                    >
-                        {zh ? "确认迁移剩余额度" : "Confirm remaining balance transfer"}
-                    </Button>
-                </div>
-            ) : null}
+            <p>
+                {zh
+                    ? "请从旧站钱包发起迁移，随后在新站确认收款账号，将取得的授权码填回旧站。这里可查看或恢复已有记录。"
+                    : "Start in the old site's wallet, confirm your receiving account here, then paste the code back on the old site. Existing transfers can be reviewed or recovered below."}
+            </p>
             {migrations.map((m) => (
                 <div key={m.id} className="space-y-1">
                     <p>

@@ -22,6 +22,7 @@ import { workspacePagePath, workspaceTeamId } from "@/lib/workspace-routes";
 const AdminPage = preloadableLazy(() => import("@/pages/admin"));
 const LegalPage = lazy(() => import("@/pages/legal"));
 const ModelsPage = lazy(() => import("@/pages/discover/models-page"));
+const ReceiveMigrationPage = lazy(() => import("@/pages/migrations/receive-page"));
 const DocsPage = lazy(() => import("@/pages/discover/docs-page"));
 const EcommerceManagementPage = lazyAdminPage(() => import("@/pages/admin/ecommerce-management-page"));
 const EcommerceAgentConfigPage = lazyAdminPage(() => import("@/pages/admin/ecommerce-agent-config-page"));
@@ -157,6 +158,7 @@ const routes: RouteObject[] = [
         ],
     },
     { path: "/privacy", element: fullScreenDeferred(<LegalPage />), errorElement: <RouteErrorPage /> },
+    { path: "/migrations/receive", element: <RequireAuth>{fullScreenDeferred(<ReceiveMigrationPage />)}</RequireAuth>, errorElement: <RouteErrorPage /> },
     { path: "/terms", element: fullScreenDeferred(<LegalPage />), errorElement: <RouteErrorPage /> },
     { path: "/share/canvas/:token", element: fullScreenDeferred(<SharedCanvasPage />), errorElement: <RouteErrorPage /> },
     // H5 真人认证回跳页：多在未登录的手机上打开，不进入工作区登录守卫。
