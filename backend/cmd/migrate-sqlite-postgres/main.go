@@ -424,6 +424,8 @@ func migrations() []tableMigration {
 		migrateTable[model.BillingFundingAllocation]("billing_funding_allocations"),
 		migrateTable[model.BalanceMigration]("balance_migrations"),
 		migrateTable[model.BalanceMigrationEligibility]("balance_migration_eligibilities"),
+		migrateTable[model.BalanceMigrationHandoff]("balance_migration_handoffs"),
+		migrateTable[model.BalanceMigrationPeerNonce]("balance_migration_peer_nonces"),
 		migrateTable[model.ReferralProfile]("referral_profiles"),
 		migrateTable[model.ReferralBinding]("referral_bindings"),
 		migrateTable[model.ReferralCommission]("referral_commissions"),
