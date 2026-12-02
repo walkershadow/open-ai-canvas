@@ -32,7 +32,7 @@ func TestBalanceMigrationSchemaPreservesWallet(t *testing.T) {
 	if got.AvailableMicrocredits != account.AvailableMicrocredits || got.ReservedMicrocredits != account.ReservedMicrocredits {
 		t.Fatal("migration changed existing funds")
 	}
-	for _, row := range []any{&model.BalanceMigration{}, &model.BalanceMigrationEligibility{}} {
+	for _, row := range []any{&model.BalanceMigration{}, &model.BalanceMigrationEligibility{}, &model.BalanceMigrationHandoff{}, &model.BalanceMigrationPeerNonce{}} {
 		if !db.Migrator().HasTable(row) {
 			t.Fatal("missing migration table")
 		}

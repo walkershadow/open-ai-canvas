@@ -69,7 +69,7 @@ func (r *Repository) BeginBalanceMigration(row *model.BalanceMigration) error {
 	})
 }
 
-func (r *Repository) AuthorizeBalanceMigration(userID, id, stateHash, sourceUser, binding, ticket string) error {
+func (r *Repository) AuthorizeBalanceMigration(userID, id, stateHash, sourceUser, binding, ticket string, redeemedHandoff ...bool) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		e, err := migrationEligibility(tx, userID)
 		if err != nil {
@@ -79,7 +79,15 @@ func (r *Repository) AuthorizeBalanceMigration(userID, id, stateHash, sourceUser
 		if err := tx.First(&row, "id = ? AND user_id = ?", id, userID).Error; err != nil {
 			return err
 		}
-		if row.Status != "awaiting_authorization" || row.StateHash != stateHash || !row.AuthorizationExpiresAt.After(time.Now()) {
+		allowExpired := false
+		if len(redeemedHandoff) > 0 && redeemedHandoff[0] {
+			var h model.BalanceMigrationHandoff
+			if err := tx.First(&h, "id = ? AND user_id = ? AND source_user_id = ? AND status = ?", id, userID, sourceUser, "redeemed").Error; err != nil {
+				return err
+			}
+			allowExpired = h.StateHash == stateHash
+		}
+		if row.Status != "awaiting_authorization" || row.StateHash != stateHash || (!allowExpired && !row.AuthorizationExpiresAt.After(time.Now())) {
 			return ErrMigrationConflict
 		}
 		identity := balancemigration.Digest([]byte(row.SourceSite + "\x00" + sourceUser))

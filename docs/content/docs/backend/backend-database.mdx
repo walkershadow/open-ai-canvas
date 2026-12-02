@@ -21,6 +21,12 @@ Google / OIDC 已验证邮箱写入已有 `users.email_verified_at`；已有身�
 
 ## 受限额度配置管理（P1.5，无 Schema 变更）
 
+### 旧站发起的授权交接（Schema 116）
+
+新增 `balance_migration_handoffs`：迁移 ID 主键、双站及源用户身份、state 摘要、唯一 intent 摘要与加密副本、目标用户、用户授权码摘要与加密副本、prepared/confirmed/redeemed/cancelled 状态及有效期。确认时与原迁移创建在同一事务，复用目标资格锁和一次成功限制。该表不存余额或新账单。
+
+新增 `balance_migration_peer_nonces`：来源站点、key ID、nonce 的组合摘要主键及到期时间；请求先验签再持久记录，重复拒绝。保留时间大于签名时间窗口，过期记录在后续站间请求时清理。详见[旧站发起合同](./balance-migration-source-entry)。
+
 Google 邀请注册复用 `oauth_states.profile_json` 保存登录发起时的 `{referralCode}`，不增加字段。单次 state 消费后仅新账号走现有邀请绑定；其他提供商该字段的既有用途保持不变。
 
 复用 `daily_grant_policies`，不新增设置表或钱包。管理员每次保存追加 version=当前版本+1 的不可变记录，唯一版本阻止并发覆盖；`admin_audit_events` 与策略同事务。服务端产生 ID、created_at 和即时 effective_from；未配置时返回关闭默认值。管理员可启停每日受限赠送，个人余额读取或模型预留时在账户锁内按 UTC 日期创建 `credit_grants`，复用 `(user_id, kind, business_day)` 唯一约束；同日修改策略或重新开启不补发，已发 scope_snapshot 不变，不修改累计签到策略。关闭后停止新增，已发额度保留至原到期时间。

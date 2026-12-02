@@ -1,0 +1,50 @@
+---
+title: 旧站发起的余额迁移
+description: 定向开放、收款授权与既有资金协调器的接线合同
+---
+
+## 实施边界
+
+旧站钱包发起，新站登录确认收款账号并显示一次性授权码，用户回旧站填写。原余额快照、USD 折算、hold/reserve、唯一入账、commit/release、管理员再次授权均复用既有实现，不新增资金账本。
+
+新站钱包不再提供新的反向发起按钮，保留历史记录查询、恢复及取消。已有迁移接口继续服务历史在途。新功能默认关闭，本地代码及专项通过不代表线上已发布或已开放。
+
+## 站间接口
+
+全部为 POST `/api/internal/migrations/{action}`。复用 v1 HMAC 原始请求体协议，签名 path **包含 `/api`**，sender 为旧站、receiver 为新站。请求时间偏差最多 300 秒；随机 nonce 持久防重放，重试使用新 nonce 但不改变迁移 ID。鉴权后的成功或错误响应均用本次 key ID 对应密钥签名，不自动跟随跳转。不读取或返回真实密钥。
+
+公共入参：`migration_id`（非空，最多 36 字节）、`source_user_id`（非空，最多 160 字节）、`state`（源站随机 32 字节的 64 位 hex）。请求体最多 16 KiB。
+
+| action | 额外入参 | 行为 |
+| --- | --- | --- |
+| prepare | source_label（可选，最多160字节） | 创建不含金额的交接记录；同身份、同 state 幂等，不锁款 |
+| redeem | code（新站显示给用户的随机授权码） | 持久确认目标账号；首次需启用且未过期，同码恢复不受后续关闭及过期影响 |
+| execute | code（旧站内部生成并加密持久化的原转出授权码） | 仅 redeemed 记录允许；调用原 exchange/reserve/入账/commit 协调器 |
+| status | 无 | 只读状态，不隐式执行 |
+| cancel | 无 | 未确认直接取消；已确认走原目标取消与源 release；不存在ID写取消墓碑阻止迟到 prepare |
+
+`prepare` 返回 `migration_id/status/confirmation_path/expires_at`；路径为 `/migrations/receive?intent=...`，仅由旧站已配置的目标 HTTPS origin 拼接。`expires_at` 是 UTC RFC3339 字符串，初始有效期15分钟，重复请求不延期。intent 只用于确认页面定位，不是转款授权；必须登录及显式确认。页面不缓存、不被索引、不发送 Referer，Nginx 不记录该路径访问日志。目标入口前置代理也应避免记录完整查询串。
+
+`redeem` 返回 `migration_id/status=redeemed/destination_user_id/authorization_version`。新站只信服务端登录账号，旧站只信签名响应，均不接受浏览器指定目标 ID 或金额。用户码只存摘要与服务器加密副本，用于重复确认时恢复同一码。
+
+已有目标资金记录时，`status/execute/cancel` 返回：`migration_id/status/destination_user_id/authorization_version/snapshot_hash/paid_quota/target_microcredits/sync_status`。`target_microcredits` 是十进制字符串。状态沿用 `awaiting_authorization/authorized/destination_credited/completed/cancelled/released`。尚无目标账号时返回 `migration_id/status=prepared|cancelled`。
+
+响应未确认时必须按原 ID 恢复，不能用新 ID 重复提交。用户码在首次 redeem 后过期不阻断已授权恢复；旧站内部授权码也必须通过已持久化 handoff 的身份与码摘要校验允许恢复，而不是对所有旧授权放宽有效期。
+
+## 浏览器接口
+
+- POST `/api/wallet/migration-handoff/preview`，JSON `{intent}`：登录态、同一目标账号边界、开关和有效期校验后展示来源账号与当前收款账号。
+- POST `/api/wallet/migration-handoff/confirm`，JSON `{intent}`：显式确认，原子创建既有迁移记录并绑定账号，返回 `{migrationId,code,expiresAt}`。重复同账号确认返回原码，其他账号拒绝。
+- 登录过程中用现有站内 `next` 保留确认页，不传授权码；未登录不展示旧账号信息。
+
+## 旧站运营与兼容边界
+
+旧站分别配置迁移资格和公告范围：关闭、指定稳定用户 ID、全部正常用户，默认关闭。公告不能授予迁移权限，资格检查只约束新增迁移，不进入原登录、充值、生成或普通 API 中间件。原旧站签码入口也必须受资格控制，防止绕过钱包入口。
+
+撤销资格后禁止新增，但已持久受理的同一授权必须允许恢复，不能卡住待转出。普通用户无资格且无历史记录时保持原钱包页面，未启用公告时不增加提示。通过指定内部账号先验收，迁移资格与公告分别开放。
+
+## 验证范围
+
+隔离专项覆盖准备幂等、重复确认、目标账号不可替换、来源不匹配、错误码、签名及 nonce 防重放、过期与关闭后的恢复、commit 响应失败后原记录恢复、唯一入账、入账后拒绝取消及提前取消墓碑。Schema 116 只新增授权及 nonce 表，迁移重复执行不改变已有钱包余额。
+
+未发起真实付款或生成。生产部署、真实双站浏览器登录及定向公告的用户确认是后续上线验收项，不能用本地模拟结果替代。

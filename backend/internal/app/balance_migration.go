@@ -158,6 +158,10 @@ func migrationError(err error) error {
 }
 
 func (s *Service) AuthorizeBalanceMigration(ctx context.Context, actor *model.User, id, state, code string) (*model.BalanceMigration, error) {
+	return s.authorizeBalanceMigration(ctx, actor, id, state, code, "")
+}
+
+func (s *Service) authorizeBalanceMigration(ctx context.Context, actor *model.User, id, state, code, handoffSource string) (*model.BalanceMigration, error) {
 	if actor == nil || actor.Status != model.UserStatusActive {
 		return nil, Unauthorized("请先登录")
 	}
@@ -168,7 +172,7 @@ func (s *Service) AuthorizeBalanceMigration(ctx context.Context, actor *model.Us
 	if row.Status != "awaiting_authorization" {
 		return s.ResumeBalanceMigration(ctx, actor, id)
 	}
-	if code == "" || len(code) > 4096 || !row.AuthorizationExpiresAt.After(time.Now()) || !hmac.Equal([]byte(row.StateHash), []byte(balancemigration.Digest([]byte(state)))) {
+	if code == "" || len(code) > 4096 || (handoffSource == "" && !row.AuthorizationExpiresAt.After(time.Now())) || !hmac.Equal([]byte(row.StateHash), []byte(balancemigration.Digest([]byte(state)))) {
 		return nil, BadAuthRequest("迁移授权已失效")
 	}
 	c, err := balanceMigrationConfig()
@@ -185,11 +189,14 @@ func (s *Service) AuthorizeBalanceMigration(ctx context.Context, actor *model.Us
 	if response.SourceUserID == "" || len(response.SourceUserID) > 160 || response.BindingID == "" || len(response.BindingID) > 160 || response.Ticket == "" || len(response.Ticket) > 8192 {
 		return nil, NewAppError(502, "旧站授权响应无效")
 	}
+	if handoffSource != "" && response.SourceUserID != handoffSource {
+		return nil, NewAppError(409, "旧站授权账号不匹配")
+	}
 	ticket, err := s.encryptSettingSecret(response.Ticket)
 	if err != nil {
 		return nil, err
 	}
-	if err = s.repo.AuthorizeBalanceMigration(actor.ID, id, row.StateHash, response.SourceUserID, response.BindingID, ticket); err != nil {
+	if err = s.repo.AuthorizeBalanceMigration(actor.ID, id, row.StateHash, response.SourceUserID, response.BindingID, ticket, handoffSource != ""); err != nil {
 		return nil, migrationError(err)
 	}
 	return s.ResumeBalanceMigration(ctx, actor, id)

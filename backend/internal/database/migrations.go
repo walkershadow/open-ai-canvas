@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-const CurrentSchemaVersion int64 = 115
+const CurrentSchemaVersion int64 = 116
 
 const baselineSchemaChecksum = "sha256:open-ai-canvas-schema-v1-20260830"
 const schemaMigrationAppliedAtIndexChecksum = "sha256:schema-migrations-applied-at-index-v2-20260830"
@@ -416,6 +416,9 @@ var schemaMigrations = []migration{
 	{version: 114, name: "billing_funding_version", checksum: "sha256:billing-funding-version-v114", apply: migrateBillingFundingVersion},
 	{version: 115, name: "balance_migration", checksum: "sha256:balance-migration-v115", apply: func(tx *gorm.DB) error {
 		return tx.AutoMigrate(&model.BalanceMigration{}, &model.BalanceMigrationEligibility{})
+	}},
+	{version: 116, name: "balance_migration_handoff", checksum: "sha256:balance-migration-handoff-v116", apply: func(tx *gorm.DB) error {
+		return tx.AutoMigrate(&model.BalanceMigrationHandoff{}, &model.BalanceMigrationPeerNonce{})
 	}},
 }
 

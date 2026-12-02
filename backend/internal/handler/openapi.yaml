@@ -47,6 +47,58 @@ tags:
   - name: pose-library
     description: 站点姿势库：浏览、选用，管理员导入与图片同步
 paths:
+  /internal/migrations/{action}:
+    post:
+      tags: [wallet]
+      summary: 旧站发起的迁移控制接口
+      description: 仅配置的旧站服务器可调用。v1 HMAC签名覆盖原始请求体和含/api的路径；持久nonce防重放，响应使用同key签名。资金复用原迁移协调器。详见旧站发起合同。
+      security: [{ MigrationSignature: [] }]
+      parameters:
+        - { name: action, in: path, required: true, schema: { type: string, enum: [prepare, redeem, execute, status, cancel] } }
+        - { name: X-Migration-Key-ID, in: header, required: true, schema: { type: string } }
+        - { name: X-Migration-Timestamp, in: header, required: true, schema: { type: string } }
+        - { name: X-Migration-Nonce, in: header, required: true, schema: { type: string } }
+        - { name: X-Migration-Sender, in: header, required: true, schema: { type: string } }
+        - { name: X-Migration-Receiver, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [migration_id, source_user_id, state]
+              properties:
+                migration_id: { type: string, maxLength: 36 }
+                source_user_id: { type: string, maxLength: 160 }
+                source_label: { type: string, maxLength: 160 }
+                state: { type: string, pattern: '^[0-9a-fA-F]{64}$' }
+                code: { type: string, maxLength: 4096, description: redeem使用新站用户码，execute使用旧站内部码 }
+      responses:
+        "200": { description: 已签名的裸JSON响应，非业务信封；金额使用字符串 }
+        "401": { description: 签名或时间窗口无效 }
+        "403": { description: 未开放或身份不匹配 }
+        "409": { description: 状态冲突或nonce重放 }
+        "502": { description: 上游结果未确认，恢复原迁移 }
+  /wallet/migration-handoff/{action}:
+    post:
+      tags: [wallet]
+      summary: 登录用户预览或确认收款账号
+      parameters:
+        - { name: action, in: path, required: true, schema: { type: string, enum: [preview, confirm] } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [intent]
+              properties:
+                intent: { type: string, minLength: 64, maxLength: 64 }
+      responses:
+        "200": { description: preview返回双端账号展示；confirm返回一次性code及expiresAt，不转出资金 }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
   /wallet/migrations:
     get:
       tags: [auth]
@@ -5832,6 +5884,11 @@ components:
       schema:
         type: string
   securitySchemes:
+    MigrationSignature:
+      type: apiKey
+      in: header
+      name: X-Migration-Signature
+      description: 仅站间服务器持有的HMAC认证，不是用户API Key
     externalBearer:
       type: http
       scheme: bearer
