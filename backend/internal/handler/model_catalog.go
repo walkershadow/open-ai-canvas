@@ -11,6 +11,15 @@ import (
 
 // RegisterModelCatalogRoutes 注册统一模型目录路由
 func RegisterModelCatalogRoutes(r *gin.RouterGroup, svc *service.Service) {
+	// Explicit public projection ignores stale cookies and never exposes a user's pricing.
+	r.GET("/public/model-catalog", func(c *gin.Context) {
+		catalog, err := svc.ModelCatalogForGuest()
+		if err != nil {
+			failService(c, err)
+			return
+		}
+		ok(c, catalog)
+	})
 	r.POST("/model-catalog/quote", func(c *gin.Context) {
 		user, err := currentUser(c, svc)
 		if err != nil {

@@ -210,6 +210,14 @@ func TestChannelCostHTTPAuthorizationAndPublicProjection(t *testing.T) {
 	if staleGuestResponse.Code != http.StatusUnauthorized {
 		t.Fatalf("invalid session with guest expected identity must not become guest: %d %s", staleGuestResponse.Code, staleGuestResponse.Body.String())
 	}
+	publicRequest := httptest.NewRequest(http.MethodGet, "/api/public/model-catalog", nil)
+	publicRequest.AddCookie(&http.Cookie{Name: service.SessionCookieName, Value: "expired-session.test-token"})
+	publicRequest.Header.Set("X-Canvas-Expected-User", "guest")
+	publicResponse := httptest.NewRecorder()
+	router.ServeHTTP(publicResponse, publicRequest)
+	if publicResponse.Code != http.StatusOK || !strings.Contains(publicResponse.Body.String(), `"modelKey":"text-model"`) {
+		t.Fatalf("public catalog with stale cookie: %d", publicResponse.Code)
+	}
 	r := httptest.NewRequest(http.MethodGet, "/api/model-catalog", nil)
 	r.Header.Set("X-Canvas-Expected-User", "user")
 	w := httptest.NewRecorder()

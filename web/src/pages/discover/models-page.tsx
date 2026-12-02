@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CopyOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { getModelCatalog, type PublicChannelModel } from "@/services/api/logical-models";
+import { getModelCatalog, getGuestModelCatalog, type PublicChannelModel } from "@/services/api/logical-models";
 import { useUserStore } from "@/stores/use-user-store";
 import { useLocaleStore } from "@/stores/use-locale-store";
 import { catalogGroups, isRecommended, catalogModelDescription, catalogModelPrices, recommendedModels } from "./catalog";
@@ -14,7 +14,7 @@ export default function ModelsPage() {
     const [capability, setCapability] = useState("all");
     const [search, setSearch] = useState("");
     const [expanded, setExpanded] = useState(false);
-    const catalog = useQuery({ queryKey: ["model-marketplace", userId || "guest"], queryFn: getModelCatalog });
+    const catalog = useQuery({ queryKey: ["model-marketplace", userId || "guest"], queryFn: userId ? getModelCatalog : getGuestModelCatalog });
     const groups = catalogGroups(catalog.data?.channels || [], capability, search);
     const recommended = recommendedModels(groups);
     const labels: Record<string, string> = zh ? { all: "全部", video: "视频", image: "图片", text: "文本", audio: "音频" } : { all: "All", video: "Video", image: "Images", text: "Text", audio: "Audio" };

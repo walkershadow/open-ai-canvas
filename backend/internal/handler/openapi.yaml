@@ -524,8 +524,8 @@ paths:
         "403": { description: 非管理员 }
     patch:
       tags: [integration]
-      summary: 管理员保存关闭状态的新版本配置
-      description: 最多 32 KiB；version 为读取到的版本。只保存配置和审计，不发放额度，不修改签到奖励。effectiveFrom 由服务器设为下一个 UTC 零点，仍保持关闭。忽略额外字段及客户端 id/effectiveFrom。
+      summary: 管理员开启或关闭每日受限额度并保存新版本
+      description: 最多 32 KiB；version 为读取到的版本。保存配置和审计后立即生效；正常个人账号当天首次查余额或预留模型费用时幂等发放，UTC 午夜到期，不补发离线日期。已发额度不重发或撤回；不修改签到奖励。effectiveFrom 由服务器设置。忽略额外字段及客户端 id/effectiveFrom。
       requestBody:
         required: true
         content:
@@ -533,7 +533,7 @@ paths:
             schema: { $ref: "#/components/schemas/DailyGrantPolicyDraft" }
       responses:
         "200": { description: 业务信封 data.policy 返回新版本 }
-        "400": { description: 开启请求、非 UTC、非法金额或范围 }
+        "400": { description: 非 UTC、非法金额或范围；启用时额度必须为正且范围非空 }
         "401": { description: 未登录 }
         "403": { description: 非管理员 }
         "409": { description: 版本冲突，重新读取后保存 }
@@ -2637,6 +2637,14 @@ paths:
       responses:
         "200": { description: 标准信封 data 为完整工具和收藏状态 }
         "404": { description: 工具不存在或不可见 }
+  /public/model-catalog:
+    get:
+      tags: [models]
+      summary: 游客公开模型目录，不依赖登录 Cookie
+      description: 始终返回游客默认组可见模型和售价；忽略失效登录 Cookie，不返回用户专属分组、渠道凭据或内部成本。
+      security: []
+      responses:
+        '200': { description: 业务信封中的公开目录，结构同 /model-catalog }
   /model-catalog:
     get:
       tags: [models]
@@ -5948,7 +5956,7 @@ components:
       properties:
         id: { type: string, readOnly: true }
         version: { type: integer, minimum: 0, description: 保存请求携带当前版本，响应为新版本 }
-        enabled: { type: boolean, enum: [false], default: false }
+        enabled: { type: boolean, default: false }
         timezone: { type: string, enum: [UTC] }
         amountMicrocredits: { type: integer, minimum: 0, maximum: 100000000000 }
         capabilities: { type: array, maxItems: 4, uniqueItems: true, items: { type: string, enum: [video, image, text, audio] } }

@@ -253,6 +253,9 @@ export type ModelCatalogResponse = {
 export function getModelCatalog() {
     return http.get<ModelCatalogResponse>("/model-catalog");
 }
+export function getGuestModelCatalog() {
+    return http.get<ModelCatalogResponse>("/public/model-catalog");
+}
 
 export function quoteLogicalModel(id: string, intent: ModelRequestIntent, signal?: AbortSignal) {
     return http.post<{ quote: LogicalModelQuote }>(`/models/${encodeURIComponent(id)}/quote`, intent, { signal });
