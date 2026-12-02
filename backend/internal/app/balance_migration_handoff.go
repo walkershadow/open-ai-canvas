@@ -92,6 +92,9 @@ func (s *Service) sourceMigrationAction(ctx context.Context, c migrationConfig, 
 		if err != nil {
 			return nil, migrationError(err)
 		}
+		if h.Status == "cancelled" {
+			return nil, NewAppError(409, "迁移意向已取消")
+		}
 		token, err = s.decryptSettingSecret(h.IntentCipher)
 		if err != nil {
 			return nil, err
