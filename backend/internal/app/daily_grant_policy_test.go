@@ -7,7 +7,7 @@ import (
 	"yingce/backend/internal/repository"
 )
 
-func TestDailyGrantPolicyDraftOnlyVersionAndAudit(t *testing.T) {
+func TestDailyGrantPolicySwitchVersionAndAudit(t *testing.T) {
 	db := newBulkUserTestDB(t)
 	if err := db.AutoMigrate(&model.DailyGrantPolicy{}, &model.ChannelModel{}, &model.CreditGrant{}); err != nil {
 		t.Fatal(err)
@@ -38,14 +38,14 @@ func TestDailyGrantPolicyDraftOnlyVersionAndAudit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if saved.Enabled || saved.Version != 1 || saved.EffectiveFrom.Hour() != 0 || saved.EffectiveFrom.Location() != time.UTC || !saved.EffectiveFrom.After(time.Now()) {
+	if saved.Enabled || saved.Version != 1 || saved.EffectiveFrom.Location() != time.UTC || saved.EffectiveFrom.After(time.Now()) {
 		t.Fatalf("saved: %+v", saved)
 	}
 	if _, err := svc.UpdateDailyGrantPolicy(admin, *draft); err == nil {
 		t.Fatal("stale version accepted")
 	}
 	for _, change := range []func(*model.DailyGrantPolicy){
-		func(p *model.DailyGrantPolicy) { p.Enabled = true },
+		func(p *model.DailyGrantPolicy) { p.Enabled = true; p.AmountMicrocredits = 0 },
 		func(p *model.DailyGrantPolicy) { p.Timezone = "Asia/Shanghai" },
 		func(p *model.DailyGrantPolicy) { p.AmountMicrocredits = -1 },
 		func(p *model.DailyGrantPolicy) { p.Capabilities = []string{"unknown"} },
@@ -66,6 +66,16 @@ func TestDailyGrantPolicyDraftOnlyVersionAndAudit(t *testing.T) {
 	if policies != 1 || audits != 1 || grants != 0 {
 		t.Fatalf("policies/audits/grants: %d/%d/%d", policies, audits, grants)
 	}
+	saved.Enabled = true
+	saved, err = svc.UpdateDailyGrantPolicy(admin, *saved)
+	if err != nil || !saved.Enabled {
+		t.Fatalf("enable: %v", err)
+	}
+	saved.Enabled = false
+	saved, err = svc.UpdateDailyGrantPolicy(admin, *saved)
+	if err != nil || saved.Enabled {
+		t.Fatalf("disable: %v", err)
+	}
 	// An audit write failure must roll back the new version.
 	if err := db.Migrator().DropTable(&model.AdminAuditEvent{}); err != nil {
 		t.Fatal(err)
@@ -74,7 +84,7 @@ func TestDailyGrantPolicyDraftOnlyVersionAndAudit(t *testing.T) {
 		t.Fatal("audit failure ignored")
 	}
 	latest, err := svc.AdminDailyGrantPolicy(admin)
-	if err != nil || latest.Version != 1 {
+	if err != nil || latest.Version != 3 {
 		t.Fatalf("failed write persisted: %+v %v", latest, err)
 	}
 }

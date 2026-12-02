@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { App, Button, Form, InputNumber } from "antd";
+import { App, Button, Form, InputNumber, Switch } from "antd";
 import { useUserStore } from "@/stores/use-user-store";
 import { Select } from "@/components/ui/base/select";
 import { channelModelLabel } from "@/lib/channel-model-label";
@@ -19,7 +19,7 @@ function PolicyForm() {
     const [modelsLoaded, setModelsLoaded] = useState(false);
     const [reload, setReload] = useState(0);
     const [saving, setSaving] = useState(false);
-    const [form] = Form.useForm<{ amount: number; capabilities: string[]; modelIds: string[] }>();
+    const [form] = Form.useForm<{ enabled: boolean; amount: number; capabilities: string[]; modelIds: string[] }>();
     useEffect(() => {
         let active = true;
         setPolicy(undefined);
@@ -32,7 +32,7 @@ function PolicyForm() {
             if (policyResult.status === "fulfilled") {
                 const { policy } = policyResult.value;
                 setPolicy(policy);
-                form.setFieldsValue({ amount: policy.amountMicrocredits / 1_000_000, capabilities: policy.capabilities, modelIds: policy.modelIds });
+                form.setFieldsValue({ enabled: policy.enabled, amount: policy.amountMicrocredits / 1_000_000, capabilities: policy.capabilities, modelIds: policy.modelIds });
             } else {
                 setError(`受限额度配置读取失败：${policyResult.reason instanceof Error ? policyResult.reason.message : "请重试"}`);
             }
@@ -49,8 +49,8 @@ function PolicyForm() {
     }, [reload, form]);
     return (
         <section className="mb-3 border border-border p-3" aria-label="受限额度策略">
-            <h2 className="text-sm font-semibold">受限额度策略 · 未启用</h2>
-            <p className="my-2 text-sm text-foreground/60">每日发放尚未开放，本期只能保存关闭状态的配置。UTC 日界线到期；未来启用需另行发布。不会改变现有注册、签到奖励或已发额度。</p>
+            <h2 className="text-sm font-semibold">受限额度策略 · {policy?.enabled ? "已启用" : "未启用"}</h2>
+            <p className="my-2 text-sm text-foreground/60">保存后生效。正常账号当天首次查询余额或使用模型时发放一次，UTC 午夜到期、不累积、不补发离线日期。关闭后停止新发放，已发额度仍可使用至到期；修改策略不会重发当天额度。与注册、签到奖励独立。</p>
             {error ? <p role="alert">{error}</p> : null}
             <Button disabled={saving} onClick={() => setReload((value) => value + 1)}>
                 重新读取配置
@@ -68,9 +68,9 @@ function PolicyForm() {
                     }
                     setSaving(true);
                     try {
-                        const result = await updateAdminDailyGrantPolicy({ ...policy, enabled: false, timezone: "UTC", amountMicrocredits, capabilities: values.capabilities, modelIds: values.modelIds });
+                        const result = await updateAdminDailyGrantPolicy({ ...policy, enabled: values.enabled, timezone: "UTC", amountMicrocredits, capabilities: values.capabilities || [], modelIds: values.modelIds || [] });
                         setPolicy(result.policy);
-                        message.success("配置已保存，每日赠送保持关闭");
+                        message.success(result.policy.enabled ? "每日赠送已启用" : "每日赠送已关闭");
                     } catch (error) {
                         message.error(error instanceof Error ? error.message : "保存失败");
                     } finally {
@@ -78,6 +78,9 @@ function PolicyForm() {
                     }
                 }}
             >
+                <Form.Item name="enabled" label="启用每日赠送" valuePropName="checked">
+                    <Switch />
+                </Form.Item>
                 <Form.Item name="amount" label="每日额度（积分）" rules={[{ required: true }]}>
                     <InputNumber min={0} max={100000} precision={6} />
                 </Form.Item>
@@ -102,9 +105,9 @@ function PolicyForm() {
                     />
                 </Form.Item>
                 {modelError && <p role="alert">{modelError}</p>}
-                <p className="mb-2 text-xs text-foreground/60">{policy ? `版本 ${policy.version} · UTC · 保存后生成新版本，生效边界为次日 00:00 UTC（仍为关闭状态）` : "尚未读取配置，不能保存"}</p>
+                <p className="mb-2 text-xs text-foreground/60">{policy ? `版本 ${policy.version} · UTC · 保存后生成新版本，已发额度保持原策略快照` : "尚未读取配置，不能保存"}</p>
                 <Button htmlType="submit" type="primary" disabled={!policy || !modelsLoaded} loading={saving}>
-                    保存关闭状态的配置
+                    保存每日赠送配置
                 </Button>
             </Form>
         </section>

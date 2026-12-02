@@ -89,7 +89,13 @@ test("saves a disabled UTC draft with loaded version and exact amount", async ()
     expect(patch).toHaveBeenCalledTimes(1);
     expect(patch.mock.calls[0][1]).toMatchObject({ enabled: false, timezone: "UTC", version: 0, amountMicrocredits: 1234567, capabilities: ["video"] });
     expect(host.textContent).toContain("版本 1");
-    expect(document.querySelector('[role="switch"]')).toBeNull();
+    expect(document.querySelector('[role="switch"]')).not.toBeNull();
+});
+test("administrator can enable daily grants using the same policy form", async () => {
+    await render();
+    await act(async () => host.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
+    await submit();
+    expect(patch.mock.calls[0][1]).toMatchObject({ enabled: true, timezone: "UTC", amountMicrocredits: 1234567 });
 });
 test("load failure prevents save and retry restores form", async () => {
     get.mockImplementationOnce(async () => {

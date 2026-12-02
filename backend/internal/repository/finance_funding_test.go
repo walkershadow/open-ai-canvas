@@ -23,7 +23,7 @@ func fundingTestRepo(t *testing.T) (*Repository, *gorm.DB) {
 	}
 	sqlDB, _ := db.DB()
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db.AutoMigrate(&model.CreditAccount{}, &model.BillingOrder{}, &model.CreditLedgerEntry{}, &model.CreditGrant{}, &model.BillingFundingAllocation{}, &model.ApiCallLog{}); err != nil {
+	if err := db.AutoMigrate(&model.CreditAccount{}, &model.BillingOrder{}, &model.CreditLedgerEntry{}, &model.DailyGrantPolicy{}, &model.CreditGrant{}, &model.BillingFundingAllocation{}, &model.ApiCallLog{}); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.Create(&model.CreditAccount{UserID: "u", AvailableMicrocredits: 1000}).Error; err != nil {
@@ -388,7 +388,7 @@ func TestFundingConcurrentSettlementRefundConservesSources(t *testing.T) {
 
 func TestFundingPostgresConcurrentReservation(t *testing.T) {
 	db := newBillingTerminalDB(t, "postgres")
-	if err := db.AutoMigrate(&model.CreditGrant{}, &model.BillingFundingAllocation{}); err != nil {
+	if err := db.AutoMigrate(&model.DailyGrantPolicy{}, &model.CreditGrant{}, &model.BillingFundingAllocation{}); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.Create(&model.CreditAccount{UserID: "u", AvailableMicrocredits: 1000}).Error; err != nil {

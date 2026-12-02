@@ -47,7 +47,7 @@ func RegisterExternalMCPRoutes(r *gin.Engine, svc *service.Service) {
 				required = []string{"operation", "idempotency_key"}
 				description = "需要 tasks:read。用原幂等键找回受理记录；用于客户端未收到任务 ID 的恢复，不重复生成。"
 			case "get_balance":
-				description = "需要 balance:read。查询当前普通余额、受限额度及冻结额；不领取赠送、不充值。"
+				description = "需要 balance:read。查询普通余额、受限额度及冻结额；管理员启用每日额度时按 UTC 日幂等发放当天额度，不充值或触发付费任务。"
 			case "list_models":
 				properties["capability"] = map[string]any{"type": "string", "enum": []string{"video", "image", "text"}}
 				description = "需要 models:read。查询当前用户可见模型、能力和价格；model 可传 id 或唯一匹配的产品标识 modelKey，重名时使用 id。不是上游模型 ID。目录不保证每个模型适用每个公开协议，生成时仍校验能力。"

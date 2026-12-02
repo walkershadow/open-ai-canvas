@@ -21,7 +21,7 @@ Google / OIDC 已验证邮箱写入已有 `users.email_verified_at`；已有身�
 
 ## 受限额度配置管理（P1.5，无 Schema 变更）
 
-复用 `daily_grant_policies`，不新增设置表或钱包。管理员每次保存追加 version=当前版本+1 的不可变记录，唯一版本阻止并发覆盖；`admin_audit_events` 与策略同事务。服务端产生 ID、created_at 和下个 UTC 零点 effective_from，忽略客户端这些字段；未配置时只返回关闭默认值，不初始化记录。当前拒绝 enabled=true，不写 `credit_grants`，不修改已有 scope_snapshot 或累计签到策略。
+复用 `daily_grant_policies`，不新增设置表或钱包。管理员每次保存追加 version=当前版本+1 的不可变记录，唯一版本阻止并发覆盖；`admin_audit_events` 与策略同事务。服务端产生 ID、created_at 和即时 effective_from；未配置时返回关闭默认值。管理员可启停每日受限赠送，个人余额读取或模型预留时在账户锁内按 UTC 日期创建 `credit_grants`，复用 `(user_id, kind, business_day)` 唯一约束；同日修改策略或重新开启不补发，已发 scope_snapshot 不变，不修改累计签到策略。关闭后停止新增，已发额度保留至原到期时间。
 
 钱包复用 `Repository.CreditBalance` 的账户锁与 UTC 到期逻辑，仅将过期可用额转为 expired，冻结额保留。业务信封新增 balance 精确字符串 DTO；旧 account/账单记录仍由原钱包提供。
 
@@ -35,7 +35,7 @@ Google / OIDC 已验证邮箱写入已有 `users.email_verified_at`；已有身�
 
 到期使用 UTC 时间点，生效区间为 `[period_start, period_end)`；余额读取、预留和结算/退款按账号锁刷新过期可用额，无需开启发放任务。到期只将 available 移到 expired，reserved 保留。退款或差额释放回原 grant：尚未到期恢复 available，已到期增加 expired，绝不进入普通余额。守恒关系始终为 granted = available + reserved + consumed + expired。
 
-受限订单不允许沿用旧的普通余额逻辑自动换模型/重定价，也不允许已退款后因迟到结果自动改扣普通余额；前者原子拒绝并回滚切线，后者保留人工核对。需退回原来源再重新提交，不能跨过模型限制。无 grant 的历史订单与现有团队流程保持原行为。每日发放、后台策略启用与钱包 UI 仍分阶段实施。
+受限订单不允许沿用旧的普通余额逻辑自动换模型/重定价，也不允许已退款后因迟到结果自动改扣普通余额；前者原子拒绝并回滚切线，后者保留人工核对。需退回原来源再重新提交，不能跨过模型限制。无 grant 的历史订单与现有团队流程保持原行为。每日发放及管理员开关见[积分赠送](./credit-rewards)。
 
 ## 外部请求审计与恢复（P1.3）
 

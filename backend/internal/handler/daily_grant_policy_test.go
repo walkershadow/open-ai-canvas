@@ -87,8 +87,12 @@ func TestDailyGrantPolicyAndWalletHTTP(t *testing.T) {
 	if rec := request("PATCH", "/api/admin/daily-grant-policy", payload, adminCookie, ""); rec.Code != 409 {
 		t.Fatalf("stale: %d %s", rec.Code, rec.Body.String())
 	}
-	if rec := request("PATCH", "/api/admin/daily-grant-policy", strings.Replace(payload, `"enabled":false`, `"enabled":true`, 1), adminCookie, ""); rec.Code != 400 {
+	enable := strings.Replace(strings.Replace(payload, `"enabled":false`, `"enabled":true`, 1), `"version":0`, `"version":1`, 1)
+	if rec := request("PATCH", "/api/admin/daily-grant-policy", enable, adminCookie, ""); rec.Code != 200 {
 		t.Fatalf("enabled: %d", rec.Code)
+	}
+	if rec := request("PATCH", "/api/admin/daily-grant-policy", strings.Replace(payload, `"version":0`, `"version":2`, 1), adminCookie, ""); rec.Code != 200 {
+		t.Fatalf("disable: %d", rec.Code)
 	}
 	if err := db.Create(&model.CreditAccount{UserID: "external-user", AvailableMicrocredits: 9007199254740993}).Error; err != nil {
 		t.Fatal(err)

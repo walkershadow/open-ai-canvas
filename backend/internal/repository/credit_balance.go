@@ -57,6 +57,9 @@ func (r *Repository) CreditBalance(userID string, now time.Time) (*CreditBalance
 			now = time.Now().UTC()
 		}
 		out.AsOf = now.UTC()
+		if err := issueDailyGrant(tx, userID, now); err != nil {
+			return err
+		}
 		if err := billingAccountQuery(tx, order).First(&account).Error; err != nil {
 			return err
 		}

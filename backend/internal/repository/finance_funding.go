@@ -76,6 +76,9 @@ func reserveGrantFunding(tx *gorm.DB, order *model.BillingOrder) (int64, error) 
 	}
 	// A wait for the account lock may cross midnight.
 	now := time.Now().UTC()
+	if err := issueDailyGrant(tx, order.UserID, now); err != nil {
+		return 0, err
+	}
 	grants, err := expireCreditGrants(tx, order.UserID, now)
 	if err != nil {
 		return 0, err
