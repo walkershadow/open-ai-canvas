@@ -131,7 +131,7 @@ function retryAfterMilliseconds(headers: unknown) {
 
 export type HttpRequestConfig = Omit<AxiosRequestConfig, "method" | "url" | "data" | "baseURL"> & {
     allowNotModified?: boolean;
-    /** 仅登录、注册和会话恢复等公开认证接口使用；账户业务接口始终绑定当前身份。 */
+    /** 公开认证及不含账户数据的公开目录使用；账户业务接口始终绑定当前身份。 */
     session?: "public";
 };
 

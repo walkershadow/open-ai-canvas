@@ -254,7 +254,7 @@ export function getModelCatalog() {
     return http.get<ModelCatalogResponse>("/model-catalog");
 }
 export function getGuestModelCatalog() {
-    return http.get<ModelCatalogResponse>("/public/model-catalog");
+    return http.get<ModelCatalogResponse>("/public/model-catalog", { session: "public" });
 }
 
 export function quoteLogicalModel(id: string, intent: ModelRequestIntent, signal?: AbortSignal) {
