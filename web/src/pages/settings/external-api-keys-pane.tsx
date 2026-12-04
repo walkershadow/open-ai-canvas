@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, App, Button, Checkbox, Form, Input, Select } from "antd";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { KeyRound, Plus, RefreshCw, ShieldCheck } from "lucide-react";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { subscribeUserSessionInvalidation } from "@/lib/user-scope";
 import { useUserStore } from "@/stores/use-user-store";
 import { createExternalAPIKey, externalAPIKeyScopes, listExternalAPIKeys, revokeExternalAPIKey, updateExternalAPIKeyScopes, type ExternalAPIKey, type ExternalAPIKeyScope } from "@/services/api/external-api-keys";
+import "./external-api-keys-pane.css";
 
 export function ExternalAPIKeysPane() {
     const userId = useUserStore((state) => state.user?.id);
@@ -79,73 +81,107 @@ function KeyManager({ userId }: { userId: string }) {
         }
     }
     return (
-        <div className="space-y-4">
-            <div className="settings-pane-header">
+        <div className="external-keys-pane">
+            <div className="external-keys-header">
                 <div>
                     <h2>{t("externalKeys.title")}</h2>
                     <p>{t("externalKeys.description")}</p>
                 </div>
-                <Button
-                    type="primary"
-                    onClick={() => {
-                        setError(null);
-                        setCreating(true);
-                    }}
-                >
-                    {t("externalKeys.create")}
-                </Button>
+                <div className="external-keys-actions">
+                    <Button onClick={refresh} loading={query.isFetching} icon={<RefreshCw size={16} aria-hidden />}>
+                        {t("common.refresh")}
+                    </Button>
+                    <Button
+                        type="primary"
+                        icon={<Plus size={16} aria-hidden />}
+                        onClick={() => {
+                            setError(null);
+                            setCreating(true);
+                        }}
+                    >
+                        {t("externalKeys.create")}
+                    </Button>
+                </div>
             </div>
-            <Alert type="info" title={t("externalKeys.availability")} />
-            <Button onClick={refresh} loading={query.isFetching}>
-                {t("common.refresh")}
-            </Button>
+            <div className="external-keys-notice">
+                <ShieldCheck size={18} aria-hidden />
+                <p>{t("externalKeys.availability")}</p>
+            </div>
             {query.isError ? (
                 <Alert type="error" title={t("externalKeys.loadFailed")} action={<Button onClick={refresh}>{t("common.retry")}</Button>} />
             ) : query.isPending ? (
-                <p role="status">{t("externalKeys.loading")}</p>
+                <p className="external-keys-empty" role="status">
+                    {t("externalKeys.loading")}
+                </p>
             ) : !query.data?.length ? (
-                <p>{t("externalKeys.empty")}</p>
+                <div className="external-keys-empty">
+                    <KeyRound size={28} aria-hidden />
+                    <p>{t("externalKeys.empty")}</p>
+                </div>
             ) : (
-                <div className="space-y-3">
+                <div className="external-keys-list">
                     {query.data.map((key) => {
                         const status = key.revokedAt ? "revoked" : key.expiresAt && Date.parse(key.expiresAt) <= Date.now() ? "expired" : "active";
                         return (
-                            <section key={key.id} className="settings-section space-y-2" aria-label={key.name}>
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <h3 className="font-medium break-all">{key.name}</h3>
-                                    <span className="inline-flex rounded-md border border-border bg-muted px-2 py-1 text-sm text-foreground">{t(`externalKeys.${status}`)}</span>
-                                    <code>{key.prefix}…</code>
-                                    <Button
-                                        disabled={!!key.revokedAt}
-                                        onClick={() => {
-                                            setError(null);
-                                            editForm.setFieldsValue({ scopes: [...key.scopes] });
-                                            setEditing(key);
-                                        }}
-                                    >
-                                        {t("externalKeys.editPermissions")}
-                                    </Button>
-                                    <Button
-                                        danger
-                                        disabled={!!key.revokedAt}
-                                        onClick={() => {
-                                            setError(null);
-                                            setRevoke(key);
-                                        }}
-                                    >
-                                        {t("externalKeys.revoke")}
-                                    </Button>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                    {key.scopes.map((scope) => (
-                                        <span key={scope} className="inline-flex rounded-md border border-border bg-muted px-2 py-1 text-sm text-foreground">
-                                            {t(`externalKeys.scopes.${scope}`, { nsSeparator: false, defaultValue: scope })}
+                            <section key={key.id} className="external-key-card" aria-label={key.name}>
+                                <div className="external-key-header">
+                                    <div className="external-key-identity">
+                                        <span className="external-key-icon">
+                                            <KeyRound size={20} aria-hidden />
                                         </span>
-                                    ))}
+                                        <div className="external-key-title">
+                                            <div>
+                                                <h3>{key.name}</h3>
+                                                <span className={`external-key-status is-${status}`}>{t(`externalKeys.${status}`)}</span>
+                                            </div>
+                                            <code>{key.prefix}…</code>
+                                        </div>
+                                    </div>
+                                    <div className="external-keys-actions">
+                                        <Button
+                                            disabled={!!key.revokedAt}
+                                            onClick={() => {
+                                                setError(null);
+                                                editForm.setFieldsValue({ scopes: [...key.scopes] });
+                                                setEditing(key);
+                                            }}
+                                        >
+                                            {t("externalKeys.editPermissions")}
+                                        </Button>
+                                        <Button
+                                            danger
+                                            disabled={!!key.revokedAt}
+                                            onClick={() => {
+                                                setError(null);
+                                                setRevoke(key);
+                                            }}
+                                        >
+                                            {t("externalKeys.revoke")}
+                                        </Button>
+                                    </div>
                                 </div>
-                                <p className="text-sm text-muted-foreground">
-                                    {t("externalKeys.createdAt")}: {date(key.createdAt)} · {t("externalKeys.expiresAt")}: {key.expiresAt ? date(key.expiresAt) : t("externalKeys.never")} · {t("externalKeys.lastUsedAt")}: {date(key.lastUsedAt)}
-                                </p>
+                                <div className="external-key-permissions">
+                                    <span className="external-key-label">{t("externalKeys.permissions")}</span>
+                                    <div className="external-key-scopes">
+                                        {key.scopes.map((scope) => (
+                                            <span key={scope}>{t(`externalKeys.scopes.${scope}`, { nsSeparator: false, defaultValue: scope })}</span>
+                                        ))}
+                                    </div>
+                                </div>
+                                <dl className="external-key-dates">
+                                    <div>
+                                        <dt>{t("externalKeys.createdAt")}</dt>
+                                        <dd>{date(key.createdAt)}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>{t("externalKeys.expiresAt")}</dt>
+                                        <dd>{key.expiresAt ? date(key.expiresAt) : t("externalKeys.never")}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>{t("externalKeys.lastUsedAt")}</dt>
+                                        <dd>{date(key.lastUsedAt)}</dd>
+                                    </div>
+                                </dl>
                             </section>
                         );
                     })}

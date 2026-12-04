@@ -165,7 +165,7 @@ function WorkspaceSwitcher({ collapsed, onNavigate, onExpand, onCollapse }: { co
             {user && teamsEnabled ? (
                 <TeamSpaceSwitcher collapsed={collapsed} onNavigate={onNavigate} />
             ) : (
-                <Link to="/" onClick={onNavigate} className="app-workspace-sidebar-brand-button group" aria-label={t("shell.brandHome", { brand: appearance.brandName })}>
+                <Link to="/?conversation=new" onClick={onNavigate} className="app-workspace-sidebar-brand-button group" aria-label={t("shell.brandHome", { brand: appearance.brandName })}>
                     {mark}
                     {!collapsed ? <span className="app-workspace-brand-wordmark truncate">{appearance.brandName}</span> : null}
                 </Link>
@@ -261,7 +261,7 @@ function NavItem({
     };
 
     // 局部 const：闭包内 TS 保留窄化，供 preload 回调使用。
-    const linkTo = item.to;
+    const linkTo = item.id === "home" ? "/?conversation=new" : item.to;
 
     return (
         <div className="flex w-full flex-col">
