@@ -14,6 +14,8 @@ We process the prompts, reference images, videos, audio, project content and oth
 
 We use technical information, such as request and error records, network information and session information, to operate and secure the service. Necessary cookies and browser storage support sign-in, preferences and local workspace caching. Some project data may remain in your browser until you clear it.
 
+To understand which promotion channels bring users to FrameIsle, we use a first-party visitor cookie lasting up to 30 days. We record validated campaign identifiers or the referring domain, and associate eligible new registrations with their first and most recent pre-registration source within a 30-day window. Administrators can view aggregated visits, registrations and credited top-up purchases by source. This collection does not store full referring URLs, migration authorization codes, prompts or payment credentials. It respects browser Do Not Track and Global Privacy Control signals. Attribution records are retained for up to 365 calendar days; inactive visitor identifiers are removed after 30 days. Balance transfers are reported separately from new purchases.
+
 ## How information is used and shared
 
 We use this information to authenticate accounts, provide generation and storage services, process payments, maintain balances, provide support, investigate failures or abuse, and meet applicable legal obligations.

@@ -125,6 +125,7 @@ func registerWechatRoutes(r *gin.RouterGroup, svc *service.Service) {
 		}
 		if result.Session != nil {
 			setSessionCookie(c, result.Session.Session, result.Session.MaxAgeSecs)
+			bindPromotionSession(c, svc, result.Session.Session)
 		}
 		if result.RegistrationToken != "" {
 			setWechatCookie(c, wechatRegistrationCookie, result.RegistrationToken, 600)
@@ -178,6 +179,7 @@ func registerWechatRoutes(r *gin.RouterGroup, svc *service.Service) {
 		}
 		setWechatCookie(c, wechatRegistrationCookie, "", -1)
 		setSessionCookie(c, result.Session, result.MaxAgeSecs)
+		bindPromotionSession(c, svc, result.Session)
 		ok(c, gin.H{"user": result.User, "next": info.Next})
 	})
 }

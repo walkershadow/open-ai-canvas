@@ -51,6 +51,7 @@ func RegisterAuthRoutes(r *gin.RouterGroup, svc *service.Service) {
 			return
 		}
 		setSessionCookie(c, result.Session, result.MaxAgeSecs)
+		bindPromotionSession(c, svc, result.Session)
 		ok(c, gin.H{"user": result.User})
 	})
 	r.POST("/auth/email-code", func(c *gin.Context) {
@@ -145,6 +146,7 @@ func RegisterAuthRoutes(r *gin.RouterGroup, svc *service.Service) {
 			return
 		}
 		setSessionCookie(c, result.Session, result.MaxAgeSecs)
+		bindPromotionSession(c, svc, result.Session)
 		ok(c, gin.H{"user": result.User})
 	})
 	r.GET("/auth/linuxdo/start", func(c *gin.Context) {
@@ -251,6 +253,7 @@ func linuxDOCallbackHandler(svc *service.Service) gin.HandlerFunc {
 		}
 		if !result.Reauthenticated {
 			setSessionCookie(c, result.Session.Session, result.Session.MaxAgeSecs)
+			bindPromotionSession(c, svc, result.Session.Session)
 		}
 		c.Redirect(http.StatusFound, result.Next)
 	}

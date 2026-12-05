@@ -5,6 +5,16 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 推广渠道与来源统计（待发布）
+
+- `POST /api/promotion/visits`：匿名同源采集，JSON 最多2 KiB，接受 code、source、medium、campaign、content、referrerHost。code 指向启用的后台链接时由服务器读取维度；否则可接受规范 UTM 标识或纯来源域名。不得传完整 URL、intent、授权码或用户 ID。响应 `{recorded:true}`，访客随机标识只通过 HttpOnly / SameSite=Lax / 生产 Secure Cookie 设置。校验明确 Origin/CORS，按固定散列桶限流，DNT/GPC 拒绝采集。
+- `GET /api/admin/promotions`：管理员链接列表。
+- `POST /api/admin/promotions`：管理员创建 `{code,name,source,medium,campaign,content,landing,enabled}`；code 唯一，维度标识限80字符，落地页仅允许明确站内页面，拒绝任意跳转。
+- `PATCH /api/admin/promotions/:code`：管理员修改 `{name,enabled}`；维度不可修改，避免污染历史归因。
+- `GET /api/admin/promotions/overview?from=YYYY-MM-DD&to=YYYY-MM-DD&attribution=signup|first`：管理员查询，日期按北京时间，含结束日，每次最多31天，查询范围限最近365个自然日。返回 rows（到访、访客、注册、充值人数/订单、分币种金额）、migrations（来源站点实际迁入用户/单数/积分）及 asOf。金额为字符串形式的货币最小单位；迁入积分为字符串 microcredits，避免 int64 精度丢失。
+
+所有接口复用业务信封，管理权限在 service 校验。统计失败不得阻断登录或业务写入，失败写固定分类日志；充值和迁移统计从账务记录读取，不接受浏览器上报转化。
+
 ## 外部 API / MCP 产品模型标识
 
 REST 请求字段为 `model`，MCP 生成工具为 `request.model`，均可传本站目录的产品模型标识 `modelKey` 或 API ID `id`。产品标识对应后台“产品模型标识”，不匹配上游 `providerModelKey` 或展示名 `displayName`。按当前媒体类型，在启用且当前账号分组可见的系统渠道及模型中精确匹配；多个匹配返回 `ambiguous_model`（REST HTTP 400；MCP 工具错误），请改传具体 API ID。不按价格、推荐或渠道顺序自动选择。API ID 优先精确匹配，仍执行原有权限、能力与价格校验。

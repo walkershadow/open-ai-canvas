@@ -76,6 +76,7 @@ func registerOIDCProviderRoutes(r *gin.RouterGroup, svc *service.Service, provid
 			return
 		}
 		setSessionCookie(c, result.Session.Session, result.Session.MaxAgeSecs)
+		bindPromotionSession(c, svc, result.Session.Session)
 		c.Redirect(http.StatusFound, result.Next)
 	})
 }

@@ -5,7 +5,7 @@ import { publicPages, renderPublicPage } from "../build/public-pages";
 describe("crawlable public pages", () => {
     for (const page of publicPages) {
         test(`${page.path} contains usable content without JavaScript`, async () => {
-            const dom = new Window();
+            const dom = new Window({ settings: { disableJavaScriptFileLoading: true } });
             try {
                 dom.document.write(renderPublicPage(page));
                 const doc = dom.document;
@@ -17,7 +17,10 @@ describe("crawlable public pages", () => {
                 expect(doc.querySelector('meta[name="twitter:card"]')).not.toBeNull();
                 const schema = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
                 expect(schema["@graph"].map((entry: { "@type": string }) => entry["@type"])).toEqual(["Organization", "SoftwareApplication"]);
-                expect(doc.querySelectorAll('script:not([type="application/ld+json"])').length).toBe(0);
+                const scripts = doc.querySelectorAll('script:not([type="application/ld+json"])');
+                expect(scripts.length).toBe(1);
+                expect(scripts[0].getAttribute("src")).toBe("/src/promotion.ts");
+                expect(scripts[0].getAttribute("type")).toBe("module");
                 expect(doc.querySelector('a[href="https://ai-creator.xprismai.com"]')).not.toBeNull();
             } finally {
                 await dom.happyDOM.abort();

@@ -28,6 +28,7 @@ const EcommerceManagementPage = lazyAdminPage(() => import("@/pages/admin/ecomme
 const EcommerceAgentConfigPage = lazyAdminPage(() => import("@/pages/admin/ecommerce-agent-config-page"));
 const AnalyticsPage = lazyAdminPage(() => import("@/pages/admin/admin-route-pages").then((module) => ({ default: module.AnalyticsPage })));
 const TrafficPage = lazyAdminPage(() => import("@/pages/admin/traffic/traffic-page"));
+const PromotionsPage = lazyAdminPage(() => import("@/pages/admin/traffic/promotions-page"));
 const AnnouncementsPage = lazyAdminPage(() => import("@/pages/admin/admin-route-pages").then((module) => ({ default: module.AnnouncementsPage })));
 const BannerAnnouncementsPage = lazyAdminPage(() => import("@/pages/admin/admin-route-pages").then((module) => ({ default: module.BannerAnnouncementsPage })));
 const StorageResourcesPage = lazyAdminPage(() => import("@/pages/admin/admin-route-pages").then((module) => ({ default: module.StorageResourcesPage })));
@@ -298,6 +299,7 @@ const routes: RouteObject[] = [
                 children: [
                     { index: true, element: <AnalyticsPage /> },
                     { path: "traffic", element: <TrafficPage /> },
+                    { path: "promotions", element: <PromotionsPage /> },
                     { path: "users", element: <UsersPage /> },
                     { path: "user-groups", element: <UserGroupsPage /> },
                     { path: "login-logs", element: <LoginLogsPage /> },

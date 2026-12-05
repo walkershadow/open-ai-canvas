@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReactMarkdown from "react-markdown";
 import type { Plugin } from "vite";
+import { resolve } from "node:path";
 import { agentSetup, docContent, mcpConfig } from "../src/pages/discover/docs-content";
 
 const origin = "https://frameisle.xprismai.com";
@@ -54,7 +55,7 @@ export const publicPages = [
     },
 ];
 
-export function renderPublicPage(page: (typeof publicPages)[number]) {
+export function renderPublicPage(page: (typeof publicPages)[number], promotionScript = "/src/promotion.ts") {
     const url = origin + (page.path === "/" ? "/" : page.path);
     const schema = {
         "@context": "https://schema.org",
@@ -63,14 +64,23 @@ export function renderPublicPage(page: (typeof publicPages)[number]) {
             { "@type": "SoftwareApplication", name: "FrameIsle", url: `${origin}/`, applicationCategory: "MultimediaApplication", operatingSystem: "Web browser", description, publisher: { "@id": `${origin}/#organization` } },
         ],
     };
-    return `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(page.title)}</title><meta name="description" content="${escape(page.description)}"><link rel="canonical" href="${url}"><link rel="icon" type="image/png" href="/frameisle-logo.png"><meta property="og:type" content="website"><meta property="og:site_name" content="FrameIsle"><meta property="og:locale" content="en_US"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/frameisle-logo.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${escape(page.title)}"><meta name="twitter:description" content="${escape(page.description)}"><meta name="twitter:image" content="${origin}/frameisle-logo.png"><script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><link rel="stylesheet" href="/public-pages.css"></head><body><header><a class="brand" href="/"><img src="/frameisle-logo.png" width="40" height="40" alt="">FrameIsle</a><nav aria-label="Main navigation"><a href="/models">Models</a><a href="/pricing">Pricing</a><a href="/docs/mcp">MCP docs</a><a href="/create">Workspace</a></nav></header><main>${page.body}</main><footer><p>FrameIsle is the upgraded successor to <a href="https://ai-creator.xprismai.com">AI Creator</a>.</p><p><a href="https://xprismai.com/frameisle">FrameIsle at XPrismAI</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p></footer></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(page.title)}</title><meta name="description" content="${escape(page.description)}"><link rel="canonical" href="${url}"><link rel="icon" type="image/png" href="/frameisle-logo.png"><meta property="og:type" content="website"><meta property="og:site_name" content="FrameIsle"><meta property="og:locale" content="en_US"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin}/frameisle-logo.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${escape(page.title)}"><meta name="twitter:description" content="${escape(page.description)}"><meta name="twitter:image" content="${origin}/frameisle-logo.png"><script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script><script type="module" src="${escape(promotionScript)}"></script><link rel="stylesheet" href="/public-pages.css"></head><body><header><a class="brand" href="/"><img src="/frameisle-logo.png" width="40" height="40" alt="">FrameIsle</a><nav aria-label="Main navigation"><a href="/models">Models</a><a href="/pricing">Pricing</a><a href="/docs/mcp">MCP docs</a><a href="/create">Workspace</a></nav></header><main>${page.body}</main><footer><p>FrameIsle is the upgraded successor to <a href="https://ai-creator.xprismai.com">AI Creator</a>.</p><p><a href="https://xprismai.com/frameisle">FrameIsle at XPrismAI</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p></footer></body></html>`;
 }
 
 export function publicPagesPlugin(): Plugin {
+    let root = "";
+    let promotionEntry = "";
     return {
         name: "frameisle-public-pages",
+        configResolved(config) {
+            root = config.root;
+        },
+        buildStart() {
+            promotionEntry = this.emitFile({ type: "chunk", id: resolve(root, "src/promotion.ts"), name: "promotion" });
+        },
         generateBundle() {
-            for (const page of publicPages) this.emitFile({ type: "asset", fileName: page.file, source: renderPublicPage(page) });
+            const script = "/" + this.getFileName(promotionEntry);
+            for (const page of publicPages) this.emitFile({ type: "asset", fileName: page.file, source: renderPublicPage(page, script) });
             this.emitFile({
                 type: "asset",
                 fileName: "sitemap.xml",

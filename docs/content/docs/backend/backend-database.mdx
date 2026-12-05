@@ -11,6 +11,18 @@ description: 影策后端核心持久化表与状态边界
 
 Google / OIDC 已验证邮箱写入已有 `users.email_verified_at`；已有身份再次授权只修复同账号、同邮箱的未验证状态，不按邮箱合并账号、不覆盖改绑邮箱。新完成的 Google 登录在新 `auth_sessions` 写入已有 `reauthenticated_at`，用于五分钟内无密码账号设置初始密码；旧会话不会自动获得证明。设置密码仍复用事务授权检查并撤销全部会话。
 
+## 推广渠道归因（Schema 117，待发布）
+
+- `promotion_links`：code 主键、名称、source/medium/campaign/content、站内落地页、启停和创建时间。维度创建后不可改写；停用保留历史。迁移预置海外版公告和迁移确认来源，重复执行不覆盖管理员配置。
+- `promotion_visitors`：随机 Cookie 的 SHA-256 摘要主键、首次和最近到访 ID、最后活跃时间。不保存原始 Cookie、IP、User-Agent 或完整来源 URL；Cookie 30天，失活访客30天清理。
+- `promotion_visits`：服务端 UUID、访客摘要、链接标识和维度快照、服务端时间。访客行锁串行分配到访；同来源或内部跳转在30分钟内合并，显式新渠道独立记录。
+- `promotion_attributions`：user_id 主键、first_visit_id、signup_visit_id、注册时间。仅匹配注册之前30天内的服务端到访，注册后24小时内允许补绑定；冲突不覆盖，已有用户新点击不冒充注册。邮箱、Google/OIDC、微信、LinuxDO 成功发放会话时绑定，已登录采集请求可补偿一次失败。
+- 到访和注册归因按365个北京时间自然日清理；支付及迁移业务表不受清理影响。上述四表同时登记全模型清单和 SQLite → PostgreSQL 搬库清单。
+
+注册／充值统计采用到访 cohort：选定期间到访带来的新注册账号及其后续累计充值。首次来源和注册前来源二选一；充值读取 `payment_orders.status=credited`、`product_kind=credits` 且入账时间不早于注册，按订单币种汇总最小货币单位，人数按用户去重。不将页面点击、待支付订单、存储扩容、赠送或迁入余额计作充值。
+
+迁移独立读取 `balance_migrations`：按迁移单创建日期筛选、有 ledger_id 且状态为 destination_credited/completed 的实际入账记录，按 source_site 汇总人数、单数和积分。可以统计原有历史迁移，不回填不存在的历史到访归因。
+
 ## 双站余额迁移（Schema 115）
 
 新增 `balance_migrations` 和 `balance_migration_eligibilities`，不改历史余额或生成账单，不发放每日额度。迁移记录以 ID 为主键，保存来源/目标身份、授权版本、不可变快照摘要、USD quota 字符串、目标微积分、原流水 ID、资金状态与独立上游同步状态；授权 state 只存哈希，短期源站票据加密保存且不通过 JSON 输出，入账/取消清除。

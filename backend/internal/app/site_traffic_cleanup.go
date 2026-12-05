@@ -34,6 +34,9 @@ func (s *Service) startSiteTrafficCleanup(ctx context.Context) {
 			if err != nil && ctx.Err() == nil {
 				log.Printf("site traffic cleanup failed: deleted=%d error=%v", deleted, err)
 			}
+			if err := s.cleanupPromotions(ctx); err != nil && ctx.Err() == nil {
+				log.Print("promotion cleanup failed")
+			}
 		}
 		cleanup()
 		ticker := time.NewTicker(time.Hour)
