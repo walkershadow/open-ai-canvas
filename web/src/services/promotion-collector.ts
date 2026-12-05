@@ -7,7 +7,7 @@ export function installPromotionCollector(browser: Window, send: (event: Promoti
         if (browser.document.visibilityState !== "visible") return;
         browser.document.removeEventListener("visibilitychange", capture);
         if (browser.navigator.doNotTrack === "1" || (browser.navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return;
-        if (/^\/(admin|api)(\/|$)/.test(browser.location.pathname)) return;
+        if (/^\/(admin|api|dev)(\/|$)/.test(browser.location.pathname)) return;
         const params = new URLSearchParams(browser.location.search);
         const label = (key: string) => {
             const value = params.get(key) || "";

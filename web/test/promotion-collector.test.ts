@@ -37,6 +37,8 @@ test("internal navigation does not become a referral and privacy preferences dis
     expect(fixture("https://new.test/create", "https://new.test/?promo=reddit").calls[0].referrerHost).toBe("");
     expect(fixture("https://new.test/", "", true).calls).toHaveLength(0);
     expect(fixture("https://new.test/admin/promotions").calls).toHaveLength(0);
+    expect(fixture("https://new.test/dev/previs-repro").calls).toHaveLength(0);
+    expect(fixture("https://new.test/dev").calls).toHaveLength(0);
 });
 test("standard UTM identifiers are accepted and arbitrary query content is omitted", () => {
     const event = fixture("https://new.test/?utm_source=reddit&utm_medium=social&utm_campaign=launch&utm_content=post-1&email=a@example.com").calls[0];
