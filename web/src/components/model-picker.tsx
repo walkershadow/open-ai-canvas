@@ -91,6 +91,7 @@ export function ModelPicker({
     useEffect(() => {
         if (!open || !catalogRelevant || !userId) return;
         const refresh = () => {
+            if (useModelCatalogStore.getState().status !== "ready") return;
             void import("@/lib/user-session").then(({ refreshSystemChannels }) => refreshSystemChannels()).catch(() => {});
         };
         refresh();
