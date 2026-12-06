@@ -66,25 +66,26 @@ type PublicChannelCatalog struct {
 
 // PublicChannelModel 公开的渠道模型信息（脱敏）
 type PublicChannelModel struct {
-	ID               string                        `json:"id"`
-	ModelKey         string                        `json:"modelKey"`
-	ChannelLabel     string                        `json:"channelLabel"`
-	Tags             []model.ChannelModelTag       `json:"tags"`
-	Description      string                        `json:"description"`
-	DisplayName      string                        `json:"displayName"`
-	SortOrder        int                           `json:"sortOrder"`
-	Icon             string                        `json:"icon"`
-	Capability       string                        `json:"capability"`
-	Protocol         model.ChannelInterfaceType    `json:"protocol"`
-	TextWire         string                        `json:"textWire,omitempty"`
-	CapabilityConfig map[string]any                `json:"capabilityConfig,omitempty"`
-	DefaultOptions   map[string]any                `json:"defaultOptions,omitempty"`
-	PriceTiers       []PublicChannelModelPriceTier `json:"priceTiers"`
-	PricingMode      string                        `json:"pricingMode"`
-	DisplayPrice     *int64                        `json:"displayPrice,omitempty"`
-	PriceLabel       string                        `json:"priceLabel"`
-	Available        bool                          `json:"available"`
-	Availability     *PublicModelAvailability      `json:"availability,omitempty"`
+	ID                 string                        `json:"id"`
+	ModelKey           string                        `json:"modelKey"`
+	ChannelLabel       string                        `json:"channelLabel"`
+	Tags               []model.ChannelModelTag       `json:"tags"`
+	Description        string                        `json:"description"`
+	DisplayName        string                        `json:"displayName"`
+	SortOrder          int                           `json:"sortOrder"`
+	Icon               string                        `json:"icon"`
+	Capability         string                        `json:"capability"`
+	Protocol           model.ChannelInterfaceType    `json:"protocol"`
+	TextWire           string                        `json:"textWire,omitempty"`
+	CapabilityConfig   map[string]any                `json:"capabilityConfig,omitempty"`
+	DefaultOptions     map[string]any                `json:"defaultOptions,omitempty"`
+	PriceTiers         []PublicChannelModelPriceTier `json:"priceTiers"`
+	PricingMode        string                        `json:"pricingMode"`
+	DisplayPrice       *int64                        `json:"displayPrice,omitempty"`
+	PriceLabel         string                        `json:"priceLabel"`
+	Available          bool                          `json:"available"`
+	Availability       *PublicModelAvailability      `json:"availability,omitempty"`
+	GatewayReliability *GatewayReliability           `json:"gatewayReliability,omitempty"`
 	// ReferenceVideoBilling 仅视频模型可能为 true：挂参考视频的请求按带参考视频价格另计费。
 	ReferenceVideoBilling bool `json:"referenceVideoBilling"`
 }
@@ -158,6 +159,11 @@ func (s *Service) publicSystemChannelCatalog(access *userGroupAccess, intent *Mo
 		}
 
 		publicModels := make([]PublicChannelModel, 0, len(channelModels))
+		gateway := usesNewAPIGateway(channel.BaseURL)
+		var gatewayRows map[string]GatewayReliability
+		if gateway {
+			gatewayRows = s.newAPIGatewayReliability()
+		}
 		for _, cm := range channelModels {
 			if !cm.Enabled {
 				continue
@@ -187,6 +193,17 @@ func (s *Service) publicSystemChannelCatalog(access *userGroupAccess, intent *Mo
 					slog.Warn("system channel model omitted from catalog", "id", cm.ID, "error", sanitizeErr)
 				}
 				continue
+			}
+			if gateway {
+				upstreamKey := cm.ProviderModelKey
+				if upstreamKey == "" {
+					upstreamKey = cm.ModelKey
+				}
+				row, ok := gatewayRows[upstreamKey]
+				if !ok {
+					row = GatewayReliability{Source: "newapi_gateway", Status: "unavailable", Message: "网关统计暂不可用"}
+				}
+				publicModel.GatewayReliability = &row
 			}
 			publicModels = append(publicModels, publicModel)
 		}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GatewayReliabilitySummary } from "@/components/gateway-reliability";
 import { CopyOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
@@ -14,7 +15,7 @@ export default function ModelsPage() {
     const [capability, setCapability] = useState("all");
     const [search, setSearch] = useState("");
     const [expanded, setExpanded] = useState(false);
-    const catalog = useQuery({ queryKey: ["model-marketplace", userId || "guest"], queryFn: userId ? getModelCatalog : getGuestModelCatalog });
+    const catalog = useQuery({ queryKey: ["model-marketplace", userId || "guest"], queryFn: userId ? getModelCatalog : getGuestModelCatalog, refetchInterval: 30_000 });
     const groups = catalogGroups(catalog.data?.channels || [], capability, search);
     const recommended = recommendedModels(groups);
     const labels: Record<string, string> = zh ? { all: "全部", video: "视频", image: "图片", text: "文本", audio: "音频" } : { all: "All", video: "Video", image: "Images", text: "Text", audio: "Audio" };
@@ -126,6 +127,11 @@ function ModelCard({ model, zh }: { model: PublicChannelModel; zh: boolean }) {
             </header>
             {copyStatus && <p role="status">{copyStatus}</p>}
             <p>{model.displayName}</p>
+            <p>
+                {zh ? "本站成功率（逐次调用）" : "Platform success rate (per request)"}:{" "}
+                {model.availability?.dataState === "ready" && model.availability.rate24h != null ? `${(model.availability.rate24h * 100).toFixed(1)}%` : zh ? "样本不足" : "Insufficient samples"}
+            </p>
+            <GatewayReliabilitySummary value={model.gatewayReliability} zh={zh} />
             <p>
                 API ID: <code>{model.id}</code>
             </p>

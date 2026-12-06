@@ -276,6 +276,7 @@ export function systemChannelModelChannels(channels: PublicChannelCatalog[]): Mo
                     modelKey: model.modelKey,
                     logicalPriceTiers,
                     availability: model.availability,
+                    gatewayReliability: model.gatewayReliability,
                     available: model.available,
                     referenceVideoBilling: model.capability === "video" && model.referenceVideoBilling === true,
                 };

@@ -204,8 +204,31 @@ export type PublicChannelModel = {
     priceLabel: string;
     available: boolean;
     availability?: PublicChannelModelAvailability;
+    gatewayReliability?: GatewayReliability;
     /** 仅视频模型：挂参考视频的请求是否按带参考视频价格另计费。 */
     referenceVideoBilling?: boolean;
+};
+
+export type GatewayReliability = {
+    source: string;
+    status: string;
+    message: string;
+    aggregation: string;
+    bucket_seconds: number;
+    repaired_at: number;
+    window_start: number;
+    window_end: number;
+    requests: number;
+    successes: number;
+    failures: number;
+    pending: number;
+    excluded_upstream_balance: number;
+    success_units: number;
+    failed_units: number;
+    pending_units: number;
+    success_rate: number | null;
+    average_duration_seconds: number | null;
+    duration_samples: number;
 };
 
 export type PublicChannelModelAvailability = {

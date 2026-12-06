@@ -5,6 +5,14 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 网关成功率
+
+模型目录新增可选 `gatewayReliability`，独立于本站逐次调用统计 `availability`，不影响价格与任务准入。仅从已接入 NewAPI 的固定公开目录读取脱敏指标，不携带密钥；请求超时 3 秒，缓存 30 秒，读取失败不续用旧网关指标。
+
+字段沿用上游 snake_case：`aggregation=ten_minute_any_success`、`bucket_seconds=600`；`window_start/window_end/repaired_at` 为 Unix 秒。`requests/successes/failures/pending/excluded_upstream_balance` 是逐次计数，`success_units/failed_units/pending_units` 是窗口计数，`success_rate` 为可空的 0–100 百分数，`average_duration_seconds` 为可空秒数。
+
+窗口聚合由 NewAPI 完成：最近 24 小时按请求开始时间归入 UTC 固定 600 秒桶；任一成功即成功，无成功且有 pending 或桶未关闭则 pending，全失败且桶关闭才 failed，上游余额不足排除。`status=repaired_waiting` 时卡片与选择器展示修复等待提示，隐藏旧网关成功率和耗时；本站统计保持独立，不清空本站历史。
+
 ## 公开价格 HTML
 
 `GET /api/public/model-catalog/html?view=models|pricing` 返回 `text/html; charset=utf-8`，是供公开页面 SSI 使用的非 JSON 投影接口。只读取游客默认组目录，登录 Cookie 不改变报价，不包含成本或密钥；字段统一 HTML 转义。无效视图返回 400，读取失败保持失败状态；成功 Fragment 标记 noindex/no-store。普通业务 JSON API 合同不变。

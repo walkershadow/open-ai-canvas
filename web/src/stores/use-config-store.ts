@@ -9,7 +9,7 @@ import { normalizeVideoDuration, normalizeVideoResolution } from "@/lib/video-ge
 import { type ModelCapabilityConfig } from "@/lib/model-capabilities";
 import { useUserStore } from "@/stores/use-user-store";
 import { workspaceTeamId } from "@/lib/workspace-routes";
-import type { CapabilitySpec, PublicChannelModelAvailability, PublicLogicalModelPriceTier } from "@/services/api/logical-models";
+import type { CapabilitySpec, GatewayReliability, PublicChannelModelAvailability, PublicLogicalModelPriceTier } from "@/services/api/logical-models";
 import { type WorkflowFieldMapping, normalizeRunningHubCapability, normalizeRunningHubWorkflowKind, normalizeSavedWorkflowFields, mergeWorkflowFieldMappings, normalizeWorkflowFieldMappings } from "./config-workflow-fields";
 import {
     decodeChannelModel,
@@ -122,6 +122,7 @@ export type ModelChannel = {
         logicalPriceTiers?: PublicLogicalModelPriceTier[];
         defaultOptions?: Record<string, unknown>;
         availability?: PublicChannelModelAvailability;
+        gatewayReliability?: GatewayReliability;
         available?: boolean;
         /** 仅视频模型：挂参考视频的请求是否另计费；用于报价与费用明细。 */
         referenceVideoBilling?: boolean;

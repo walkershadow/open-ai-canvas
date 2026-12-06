@@ -17,6 +17,8 @@ import { useUserStore } from "@/stores/use-user-store";
 import { useModelCatalogStore } from "@/stores/use-model-catalog-store";
 import { ModelLogo } from "@/components/model-logo";
 import { ModelTags } from "@/components/model-tags";
+import { GatewayReliabilitySummary } from "@/components/gateway-reliability";
+import { useLocaleStore } from "@/stores/use-locale-store";
 import { referenceCapabilityTag } from "@/lib/model-tags";
 import { modelConfigDescription } from "@/lib/model-config-description";
 import { quoteModel, type LogicalModelQuote, type PublicChannelModelAvailability } from "@/services/api/logical-models";
@@ -86,6 +88,15 @@ export function ModelPicker({
     const options = useMemo(() => Array.from(new Set(selectableModelsByCapability(config, capability).filter((model) => Boolean(model) && (!modelFilter || modelFilter(model))))), [capability, config, modelFilter]);
     const usesSystemCatalog = catalogSource === "session" && (!config.channels.length || config.channels.some((channel) => channel.scope === "system"));
     const catalogRelevant = usesSystemCatalog && (!options.length || options.some((model) => resolveModelChannel(config, model).scope === "system"));
+    useEffect(() => {
+        if (!open || !catalogRelevant || !userId) return;
+        const refresh = () => {
+            void import("@/lib/user-session").then(({ refreshSystemChannels }) => refreshSystemChannels()).catch(() => {});
+        };
+        refresh();
+        const timer = window.setInterval(refresh, 30_000);
+        return () => window.clearInterval(timer);
+    }, [open, catalogRelevant, userId]);
     const catalogPending = catalogRelevant && Boolean(userId) && catalogStatus !== "ready";
     const catalogMessage =
         catalogStatus === "loading"
@@ -503,6 +514,7 @@ export function ModelLabel({
     showDescription: boolean;
 }) {
     const meta = modelMenuMeta(model, capability);
+    const zh = useLocaleStore((s) => s.locale === "zh-CN");
     const channel = resolveModelChannel(config, model);
     const logicalCost = channel.modelCosts?.find((item) => item.model === modelOptionName(model));
     const videoProfile = capability === "video" ? modelCapabilityConfigFor(config, model).video : undefined;
@@ -532,12 +544,16 @@ export function ModelLabel({
                             </span>
                         ) : null}
                     </span>
-                    <ModelAvailabilityBadge availability={modelAvailability(config, model)} available={logicalCost?.available ?? true} showAvailability={channel.scope === "system"} />
+                    <span title="FrameIsle · 本站逐次调用统计">
+                        {channel.scope === "system" ? <span className="text-[var(--fs-label)]">{zh ? "本站 " : "Platform "}</span> : null}
+                        <ModelAvailabilityBadge availability={modelAvailability(config, model)} available={logicalCost?.available ?? true} showAvailability={channel.scope === "system"} />
+                    </span>
                 </span>
                 <span title={capabilitySummary} className={cn("canvas-model-picker-description mt-1 block", showDescription && "is-visible")} style={{ color: theme.node.muted }}>
                     {capabilitySummary}
                 </span>
                 <ModelTags tags={modelTags} />
+                <GatewayReliabilitySummary value={logicalCost?.gatewayReliability} zh={zh} />
             </span>
             {!creationVariant && meta.time ? (
                 <span className="shrink-0 rounded-full px-2 py-0.5 text-[var(--fs-tiny)] tabular-nums" style={{ background: theme.toolbar.itemHover, color: theme.node.muted }}>
