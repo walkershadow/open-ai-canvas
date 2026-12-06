@@ -5,6 +5,10 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 公开价格 HTML
+
+`GET /api/public/model-catalog/html?view=models|pricing` 返回 `text/html; charset=utf-8`，是供公开页面 SSI 使用的非 JSON 投影接口。只读取游客默认组目录，登录 Cookie 不改变报价，不包含成本或密钥；字段统一 HTML 转义。无效视图返回 400，读取失败保持失败状态；成功 Fragment 标记 noindex/no-store。普通业务 JSON API 合同不变。
+
 ## 推广渠道与来源统计（待发布）
 
 - `POST /api/promotion/visits`：匿名同源采集，JSON 最多2 KiB，接受 code、source、medium、campaign、content、referrerHost。code 指向启用的后台链接时由服务器读取维度；否则可接受规范 UTM 标识或纯来源域名。不得传完整 URL、intent、授权码或用户 ID。响应 `{recorded:true}`，访客随机标识只通过 HttpOnly / SameSite=Lax / 生产 Secure Cookie 设置。校验明确 Origin/CORS，按固定散列桶限流，DNT/GPC 拒绝采集。

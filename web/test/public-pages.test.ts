@@ -3,6 +3,14 @@ import { Window } from "happy-dom";
 import { publicPages, renderPublicPage } from "../build/public-pages";
 
 describe("crawlable public pages", () => {
+    test("prices are server included from guest projection, not a baked model list", () => {
+        for (const view of ["models", "pricing"]) {
+            const html = renderPublicPage(publicPages.find((page) => page.path === `/${view}`)!);
+            expect(html).toContain(`<!--#include virtual="/api/public/model-catalog/html?view=${view}" -->`);
+            expect(html).toContain("Public prices are temporarily unavailable");
+            expect(html).not.toContain("Seedance 2.5 flash");
+        }
+    });
     for (const page of publicPages) {
         test(`${page.path} contains usable content without JavaScript`, async () => {
             const dom = new Window({ settings: { disableJavaScriptFileLoading: true } });

@@ -5,13 +5,19 @@ description: 英文静态公开内容、抓取文件、应用 noindex 与真实 
 
 # 公开页面与抓取边界
 
-Vite 的 `web/build/public-pages.ts` 在正式构建时生成 `/`、`/docs/mcp`、`/models`、`/pricing` 的完整英文 HTML，以及只包含这些页面的 sitemap。Nginx 按固定路径提供文件，不依赖 JavaScript 渲染。每页独立 title、description、canonical、Open Graph、Twitter 和 Organization/SoftwareApplication JSON-LD；使用现有正式站 Logo 的静态副本。
+Vite 的 `web/build/public-pages.ts` 在正式构建时生成 `/`、`/docs/mcp`、`/models`、`/pricing` 的英文 HTML，以及只包含这些页面的 sitemap。Nginx 按固定路径提供文件；模型与价格页通过 SSI 在请求时插入后端游客目录 HTML，不依赖浏览器 JavaScript。每页独立 title、description、canonical、Open Graph、Twitter 和 Organization/SoftwareApplication JSON-LD；使用现有正式站 Logo 的静态副本。
 
-首页提供 `/create` 工作区入口；公开模型目录展示真实公开目录的模型标签，不承诺模型数量。`/app/models` 保留实时模型广场，账号价格与最终提交报价仍由现有业务接口确定。MCP 正文复用应用接入文档，公开页不读取任何用户 Key。
+首页提供 `/create` 工作区入口。`/models` 按模型分类展示公开规格的最低标准价格，按生成秒数和按次分别比较，带参考视频的特殊费率不混入标准起价。`/pricing` 展示具体模型的全部价格档、规格、Token 输入／输出／缓存价格、条件 Token 规则、图片像素与输入用量价格及参考视频费率。只展示游客默认组能访问的启用模型和售价，不展示内部成本、Key、上游地址或账号私价。
+
+`/app/models` 已加入免登录工作区名单，游客调用独立公开目录 API，登录后仍显示账号分组价格。公开可访问不等于生成或后台操作免鉴权。该交互工作区继续 noindex；搜索入口是各有用途及自引用 canonical 的分类页和详细价格页，避免三份重复索引。MCP 正文复用应用接入文档，公开页不读取用户 Key。
+
+`GET /api/public/model-catalog/html?view=models|pricing` 复用 `ModelCatalogForGuest`，忽略登录 Cookie 与用户身份。动态字段经 HTML 模板转义；Fragment 本身 noindex/no-store。仅 `/models`、`/pricing` 开启 SSI。价格更新后下次页面请求直接取当前游客投影，无需重建前端镜像；目录不可用时显示暂不可用，不输出写死旧价格。发布须同时包含后端新接口和前端 Nginx 配置；不支持 SSI 的静态托管需要等效服务端组合。
+
+报价单位是积分，不当作 USD 写入 Product/Offer 结构化数据；不编造汇率或商品报价。价格获取时间与 sitemap 内容修改时间含义不同。准确、可抓取且单位清晰的价格信息有助于用户理解和搜索提取，但不保证排名或 AI 引用。
 
 公开页默认英文；应用内语言偏好保留。当前没有静态中文版本，所以不声明不存在的 hreflang 地址。未来增加中文公开页时需独立 URL 和互相对应的 hreflang。
 
-`robots.txt`、`llms.txt` 来自 `web/public`；sitemap 的 lastmod 与内容实际更新一起维护，不能用构建或访问时间伪更新。模型快照变化时同步公开目录及 lastmod。三种文件有独立 Nginx 路由，不进入 SPA fallback。
+`robots.txt`、`llms.txt` 来自 `web/public`；sitemap 的 lastmod 随页面内容／模板实际修改维护，不能用构建或访问时间伪更新。价格由请求时动态投影提供。三种文件有独立 Nginx 路由，不进入 SPA fallback。
 
 只有明确的应用路由回退到 `index.html`，响应带 `X-Robots-Tag: noindex`，壳也有 noindex meta。未知路径返回 404 和 noindex 页面；API、MCP、SSE、资源及 WebSocket 的代理边界不变。robots 的禁止抓取不等于鉴权，资源权限仍由后端实施。
 

@@ -6,6 +6,11 @@ import { authDialogLanding, authPageURL, authViewFromPath, resolveLoginMode, saf
 const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
 
 describe("登录入口打开方式", () => {
+    test("live marketplace is a public auth landing, private routes remain protected", () => {
+        expect(authDialogLanding("/app/models?category=video")).toBe("/app/models?category=video");
+        expect(authDialogLanding("/app/models/private")).toBe("/");
+        expect(authDialogLanding("/admin/channels")).toBe("/");
+    });
     test("后台未配置或旧服务端未返回时默认弹窗", () => {
         expect(resolveLoginMode(undefined)).toBe("modal");
         expect(resolveLoginMode(null)).toBe("modal");

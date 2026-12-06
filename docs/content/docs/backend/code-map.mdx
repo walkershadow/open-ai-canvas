@@ -5,6 +5,10 @@ description: 从产品功能快速定位主要代码入口
 
 # 代码功能地图
 
+## 公开模型价格
+
+`web/src/lib/guest-workspace.ts` 管理免登录路径；`web/build/public-pages.ts` 与 `nginx.conf` 组合静态页面和实时游客价格；`backend/internal/app/public_catalog_html.go` 输出转义后的分类起价和明细，复用 `ModelCatalogForGuest` 权限及价格投影；HTTP 入口在 `handler/model_catalog.go`。
+
 ## 推广来源与转化
 
 `web/src/promotion.ts` 为静态公开页和 SPA 共用的独立入口，经 `services/promotion-collector.ts` 只提交来源白名单，使用统一 http；公开页构建插件注入实际生成的脚本路径，不挂载应用。`web/src/pages/admin/traffic/promotions-page.tsx` 是链接管理和转化报表，`services/api/promotions.ts` 使用统一 http。后端 `handler/promotion.go` 处理同源、限流、Cookie 与 HTTP；`app/promotion.go` 校验管理员、链接维度、落地页和查询范围；`repository/promotion.go` 处理到访事务、固定注册归因及真实支付／迁移聚合；`database/promotion_migration.go` 注册 Schema 117 与旧站来源种子。认证 handler 的成功会话出口触发归因，统计失败不改变登录结果；小时维护任务清理过期来源数据。

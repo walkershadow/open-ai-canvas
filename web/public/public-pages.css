@@ -34,6 +34,59 @@ footer {
     margin: auto;
     padding: 2rem clamp(1.25rem, 5vw, 4rem);
 }
+.price-kind,
+.price-note {
+    color: var(--public-muted);
+}
+.price-family h2 {
+    margin-top: 0;
+    font-size: 1.3rem;
+    overflow-wrap: anywhere;
+}
+.price-family {
+    margin-block: 2rem;
+    scroll-margin-top: 2rem;
+}
+.grid .price-family {
+    margin: 0;
+}
+.price-starting {
+    padding-left: 1.2rem;
+}
+.price-model {
+    margin-block: 1.5rem;
+}
+.price-table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--public-border);
+    border-radius: var(--public-radius);
+}
+.price-table-scroll:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+caption,
+th,
+td {
+    padding: 0.8rem 1rem;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+caption,
+th {
+    background: var(--public-panel);
+}
+td {
+    border-top: 1px solid var(--public-border);
+}
+td:first-child {
+    min-width: 10rem;
+}
 header,
 nav,
 .brand {

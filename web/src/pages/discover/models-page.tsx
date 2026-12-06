@@ -22,7 +22,15 @@ export default function ModelsPage() {
         <main className="discover-page">
             <header>
                 <h1>{zh ? "模型广场" : "Model marketplace"}</h1>
-                <p>{zh ? "在线模型与当前账号价格。推荐分类及分类内的具体推荐模型优先。" : "Live models and account pricing. Recommended families and individual models appear first."}</p>
+                <p>
+                    {userId
+                        ? zh
+                            ? "在线模型与当前账号价格。推荐分类及分类内的具体推荐模型优先。"
+                            : "Live models and account pricing. Recommended families and individual models appear first."
+                        : zh
+                          ? "无需登录即可查看公开模型与默认组价格。登录后的账号价格可能不同，最终以提交前报价为准。"
+                          : "Browse public models and default-group prices without signing in. Account prices may differ; confirm the quote before generating."}
+                </p>
                 <p>
                     {zh
                         ? "API 的 model / MCP 的 request.model 可传卡片上的产品模型标识；同类型、账号可见的启用模型重名时，请传 API ID。"

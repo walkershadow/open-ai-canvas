@@ -192,6 +192,23 @@ func TestChannelCostHTTPAuthorizationAndPublicProjection(t *testing.T) {
 			t.Fatalf("guest %s must require login: %d", path, guest.Code)
 		}
 	}
+	for _, view := range []string{"models", "pricing"} {
+		path := "/api/public/model-catalog/html?view=" + view
+		for _, identity := range []string{"", "expired-session", "admin"} {
+			res := call(identity, http.MethodGet, path, nil)
+			if res.Code != http.StatusOK || !strings.Contains(res.Header().Get("Content-Type"), "text/html") || !strings.Contains(res.Body.String(), "text-model") && view == "pricing" {
+				t.Fatalf("public HTML %s %s: %d", view, identity, res.Code)
+			}
+			for _, field := range []string{"costPricing", "123456", "apiKey", "baseUrl"} {
+				if strings.Contains(res.Body.String(), field) {
+					t.Fatalf("HTML leaked %s", field)
+				}
+			}
+		}
+	}
+	if res := call("", http.MethodGet, "/api/public/model-catalog/html?view=private", nil); res.Code != http.StatusBadRequest {
+		t.Fatal("invalid view accepted")
+	}
 	if stale := call("expired-session", http.MethodGet, "/api/model-catalog", nil); stale.Code != http.StatusUnauthorized {
 		t.Fatalf("invalid session must not become guest: %d", stale.Code)
 	}

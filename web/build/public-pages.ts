@@ -7,18 +7,14 @@ import { agentSetup, docContent, mcpConfig } from "../src/pages/discover/docs-co
 
 const origin = "https://frameisle.xprismai.com";
 // Update only when the public content changes, never on each build or crawl.
-const lastmod = "2026-12-01";
+const lastmod = "2026-12-06";
 const description = "FrameIsle is an AI canvas workbench for video, image and text creation, with API and MCP access for agents.";
 const escape = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 const markdown = (value: string) => renderToStaticMarkup(createElement(ReactMarkdown, { children: value }));
 
-// Publicly visible model families checked against /api/model-catalog on lastmod.
-// Account-specific IDs, availability and prices remain in the live marketplace.
-const catalog = {
-    Video: ["Seedance 2.5", "Seedance 2.5 flash", "Seedance 2.0", "Seedance 2.0 fast", "Seedance 2.0 mini", "MiniMax H3", "happyhorse-1.1", "kling3.0-omni", "kling4.0", "muse", "vidu-q4"],
-    Image: ["gpt-image-2", "gpt-image-2.5", "gpt-image-2.6", "kling-image", "midjourney8.2", "muse", "nano-banana-2", "nano-banana-2.1", "nanobanana-pro", "qwen-image", "seedream5.0", "seedream5.5"],
-    Text: ["claude4", "claude5", "deepseek-flash", "deepseek4", "glm5.2", "glm5.3", "gpt5.4", "gpt5.6", "gpt6", "gpt6.1", "gpt6.2", "hunyuan4", "kimi3", "kimi3.1", "qwen3.8"],
-};
+// Nginx SSI resolves this anonymous projection at request time; prices are never
+// baked into an image or fetched using an administrator's credentials.
+export const catalogInclude = (view: "models" | "pricing") => `<!--#config errmsg="Public prices are temporarily unavailable. Please try again later." --><!--#include virtual="/api/public/model-catalog/html?view=${view}" -->`;
 
 export const publicPages = [
     {
@@ -39,19 +35,15 @@ export const publicPages = [
         path: "/models",
         file: "public-pages/models.html",
         title: "FrameIsle Models — Video, Image and Text Catalog",
-        description: "Explore video, image and text model families on FrameIsle. Use the live marketplace or MCP list_models for account availability, model IDs and pricing.",
-        body: `<h1>Models for your creative workflow</h1><p class="lead">Explore video, image and text model families available through FrameIsle.</p><p>This public catalog was reviewed on ${lastmod}. Model names below are platform catalog labels. Availability and pricing depend on your account and can change. <a href="/app/models">Open the live model marketplace</a> or use MCP <code>list_models</code> for current product identifiers and API IDs before submitting a task. Pass the product identifier as <code>model</code> (MCP: <code>request.model</code>); if it matches multiple enabled models of the same type visible to your account, use an API ID.</p>${Object.entries(
-            catalog,
-        )
-            .map(([kind, models]) => `<section><h2>${kind} models</h2><ul class="grid">${models.map((name) => `<li>${escape(name)}</li>`).join("")}</ul></section>`)
-            .join("")}<p><a href="/pricing">How pricing works</a> · <a href="/docs/mcp">Use models through MCP</a></p>`,
+        description: "Compare FrameIsle model families and public starting prices. Per-second and per-request rates are listed separately, with links to all model specifications.",
+        body: `<h1>Models for your creative workflow</h1><p class="lead">Explore current model families and compare public starting prices by billing unit.</p><p><a href="/app/models">Browse and search the live marketplace — no sign-in required</a>. Use <a href="/pricing">the detailed price list</a> to compare individual models and specifications.</p>${catalogInclude("models")}<p><a href="/pricing">All model prices and billing details</a> · <a href="/docs/mcp">Use models through MCP</a></p>`,
     },
     {
         path: "/pricing",
         file: "public-pages/pricing.html",
         title: "FrameIsle Pricing — Model Usage and Credits",
-        description: "Understand FrameIsle usage pricing for video, image and text models. Review account prices, model specifications and the submission quote before generating.",
-        body: `<h1>Pricing that follows your model usage</h1><p class="lead">Review the model and its specifications before you generate.</p><section><h2>Video</h2><p>Video pricing may be per request, per generated second or based on model usage. Duration, resolution and reference inputs can affect the quote.</p><h2>Images</h2><p>Image pricing depends on the model, selected quality and size, and its billing mode.</p><h2>Text</h2><p>Text models can charge by input and output tokens, with model-specific rules for cached usage.</p></section><h2>Your account's price is authoritative</h2><p>Credits are not currency. Your account group determines model access and effective pricing. Check the live marketplace and the final submission quote; this page does not promise a fixed price or free allowance.</p><p><a class="button" href="/app/models">View current model prices</a> <a href="/settings?section=api-keys">Manage API keys</a></p><p>MCP generation consumes credits. Payment tools create pending orders; payment is completed by the user.</p>`,
+        description: "View public FrameIsle prices for individual video, image and text models, including specifications, per-second and per-request charges, and token rates.",
+        body: `<h1>Model prices and specifications</h1><p class="lead">Compare individual models and all published price tiers without signing in.</p><p><a href="/models">Compare model families and starting prices</a> · <a href="/app/models">Search the interactive model marketplace</a></p>${catalogInclude("pricing")}<section><h2>How billing works</h2><p>Video can be billed per request or per generated second. Image charges can depend on output count, pixels and reference inputs. Text prices are quoted per million tokens, separately for input, output and cache usage.</p><p>For a per-second video, multiply the applicable rate by the billable duration. A per-request price covers the specified request rather than each second. Always check the specification and reference-input rules; do not compare these units as if they were the same.</p><p>Public prices use the default visitor group. Signed-in account prices may differ. The final submission quote is authoritative. MCP generation consumes credits; payment tools only create pending orders for user payment.</p></section>`,
     },
 ];
 
