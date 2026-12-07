@@ -158,6 +158,7 @@ export type LogicalModelQuote = {
     };
     /** 仅视频请求挂参考视频时返回的报价构成。 */
     referenceVideo?: {
+        billingMode?: "output_seconds_by_reference";
         count: number;
         /** true：参考视频按带参考视频价格另计费；false：参考视频不计费。 */
         billed: boolean;

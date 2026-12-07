@@ -14,7 +14,7 @@ func TestMigrateDurationBillingPreservesOldOrders(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, migration := range schemaMigrations {
-		if migration.version != 118 {
+		if migration.version != 118 && migration.version != 119 {
 			continue
 		}
 		for range 2 {
@@ -23,11 +23,14 @@ func TestMigrateDurationBillingPreservesOldOrders(t *testing.T) {
 			}
 		}
 	}
-	var row struct{ AmountMicrocredits, Quantity, BilledDurationMillis int64 }
+	var row struct {
+		AmountMicrocredits, Quantity, BilledDurationMillis int64
+		ReferenceVideoBillingMode                          string
+	}
 	if err := db.Table("billing_orders").Where("id = ?", "old").Take(&row).Error; err != nil {
 		t.Fatal(err)
 	}
-	if row.AmountMicrocredits != 12345 || row.Quantity != 13 || row.BilledDurationMillis != 0 {
+	if row.AmountMicrocredits != 12345 || row.Quantity != 13 || row.BilledDurationMillis != 0 || row.ReferenceVideoBillingMode != "" {
 		t.Fatalf("old order changed: %+v", row)
 	}
 }

@@ -733,6 +733,10 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 		return nil, err
 	}
 	exactDuration := capability == "video" && profile != nil && profile.Video != nil && profile.Video.References.BillingPrecision == "millisecond"
+	outputOnly := capability == "video" && profile != nil && profile.Video != nil && profile.Video.References.BillingMode == "output_seconds_by_reference"
+	if outputOnly && tier.BillingMode != "per_second" {
+		return nil, BadAuthRequest("参考视频分档计费只适用于按秒视频模型")
+	}
 	if exactDuration && tier.BillingMode != "per_second" {
 		return nil, BadAuthRequest("毫秒精度计费只适用于按秒视频模型")
 	}
@@ -775,7 +779,9 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 			if referenceSeconds > math.MaxInt64-quantity {
 				return nil, BadAuthRequest("参考视频总时长超出计费范围")
 			}
-			quantity += referenceSeconds
+			if !outputOnly {
+				quantity += referenceSeconds
+			}
 			referenceMillis = millis
 		}
 		if exactDuration {
@@ -783,7 +789,7 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 				return nil, BadAuthRequest("视频总时长超出计费范围")
 			}
 			billedDurationMillis = requestedQuantity * 1000
-			if referenceBilled {
+			if referenceBilled && !outputOnly {
 				if referenceMillis < 0 || referenceMillis > math.MaxInt64-billedDurationMillis {
 					return nil, BadAuthRequest("视频总时长超出计费范围")
 				}
@@ -883,6 +889,9 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 		ReferenceVideoMillis: referenceMillis,
 		ReferenceVideoBilled: referenceBilled,
 		Status:               model.BillingStatusReserved,
+	}
+	if outputOnly {
+		order.ReferenceVideoBillingMode = "output_seconds_by_reference"
 	}
 	if order.TokenPriceRulesJSON, err = model.EncodeBillingTokenPriceRules(tokenRules); err != nil {
 		return nil, err

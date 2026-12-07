@@ -80,6 +80,9 @@ func referenceVideoLedgerNote(order model.BillingOrder) string {
 	if order.ReferenceVideoCount <= 0 {
 		return ""
 	}
+	if order.ReferenceVideoBillingMode == "output_seconds_by_reference" {
+		return fmt.Sprintf("有参考视频，按输出 %d 秒计费", order.Quantity)
+	}
 	status := "未计费"
 	if order.ReferenceVideoBilled {
 		status = "已计费"

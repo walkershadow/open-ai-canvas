@@ -56,7 +56,7 @@ export function modelConfigPriceParts(cost?: NonNullable<ModelChannel["modelCost
                 cost.referenceVideoBilling && "referenceVideoUnitPriceMicrocredits" in tier && tier.billingMode !== "token"
                     ? `; ${t("modelPicker.videoReference", { price: t(tier.billingMode === "per_second" ? "modelPicker.perSecond" : "modelPicker.perRequest", { price: number(tier.referenceVideoUnitPriceMicrocredits) }) })}`
                     : "";
-            return `${selector.join(" / ") || t("modelPicker.all")}: ${price}${reference}`;
+            return `${selector.join(" / ") || t("modelPicker.all")}: ${reference ? t("modelPicker.withoutVideoReference", { price }) : price}${reference}`;
         });
         parts.push(...new Set(prices));
         parts.push(t("modelPicker.configured"));

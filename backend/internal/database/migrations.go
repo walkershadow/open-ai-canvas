@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-const CurrentSchemaVersion int64 = 118
+const CurrentSchemaVersion int64 = 119
 
 const baselineSchemaChecksum = "sha256:open-ai-canvas-schema-v1-20260830"
 const schemaMigrationAppliedAtIndexChecksum = "sha256:schema-migrations-applied-at-index-v2-20260830"
@@ -426,6 +426,12 @@ var schemaMigrations = []migration{
 			return nil
 		}
 		return tx.Migrator().AddColumn(&model.BillingOrder{}, "BilledDurationMillis")
+	}},
+	{version: 119, name: "reference_video_billing_mode", checksum: "sha256:reference-video-billing-mode-v119", apply: func(tx *gorm.DB) error {
+		if tx.Migrator().HasColumn(&model.BillingOrder{}, "ReferenceVideoBillingMode") {
+			return nil
+		}
+		return tx.Migrator().AddColumn(&model.BillingOrder{}, "ReferenceVideoBillingMode")
 	}},
 }
 

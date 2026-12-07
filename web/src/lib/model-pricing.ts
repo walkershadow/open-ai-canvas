@@ -63,6 +63,7 @@ export function priceTierSummaryLabel(tiers: ModelPriceTier[], capability?: Mode
             .filter((value) => Number.isFinite(value) && value >= 0);
     const fixedRequestValues = unitPrices("fixed_request");
     const perSecondValues = unitPrices("per_second");
+    const referenceValues = tiers.filter((tier) => tier.billingMode === "per_second" && (tier.referenceVideoUnitPriceMicrocredits ?? 0) > 0).map((tier) => tier.referenceVideoUnitPriceMicrocredits! / 1_000_000);
     // 分时与上下文规则也计入输出价区间，用户看到的是可能被收取的全部输出单价。
     const tokenTiers = tiers.filter((tier) => tier.billingMode === "token");
     const tokenValues = tokenTiers
@@ -73,7 +74,8 @@ export function priceTierSummaryLabel(tiers: ModelPriceTier[], capability?: Mode
     return (
         [
             fixedRequestValues.length ? formatPriceRange(fixedRequestValues, "积分") : "",
-            perSecondValues.length ? formatPriceRange(perSecondValues, "积分/秒") : "",
+            perSecondValues.length ? `${referenceValues.length ? "无参考视频 " : ""}${formatPriceRange(perSecondValues, "积分/秒")}` : "",
+            referenceValues.length ? `有参考视频 ${formatPriceRange(referenceValues, "积分/秒")}` : "",
             tokenValues.length ? `${capability === "video" ? "" : "输出 "}${formatPriceRange(tokenValues, compactTokenUnit ? "/M Token" : capability === "video" ? "积分/百万视频 Token" : "积分/百万 Token")}${timeBased ? " · 分时" : ""}` : "",
         ]
             .filter(Boolean)
@@ -193,6 +195,7 @@ function formatSeconds(value: number) {
 /** 报价构成，例如“生成 5 秒 + 参考视频 8 秒（参考视频另计费）”。 */
 export function referenceVideoQuoteBreakdown(reference: LogicalModelQuote["referenceVideo"]) {
     if (!reference || reference.count <= 0) return "";
+    if (reference.billingMode === "output_seconds_by_reference") return `有参考视频，按输出 ${formatSeconds(reference.generatedSeconds)} 秒计费`;
     const seconds = reference.billedSeconds > 0 ? reference.billedSeconds : reference.referenceSeconds;
     const referenceText = seconds > 0 ? `参考视频 ${formatSeconds(seconds)} 秒` : `参考视频 ${reference.count} 个`;
     const status = reference.billed ? (reference.estimated ? "参考视频另计费，时长未知按 15 秒预估" : "参考视频另计费") : "参考视频不计费";

@@ -222,6 +222,7 @@ type VideoCapabilityConfig struct {
 }
 
 type VideoReferenceConfig struct {
+	BillingMode                string `json:"billingMode,omitempty"`
 	BillingPrecision           string `json:"billingPrecision,omitempty"`
 	LimitTotalDurationToOutput bool   `json:"limitTotalDurationToOutput,omitempty"`
 	PromptMaxChars             int    `json:"promptMaxChars"`

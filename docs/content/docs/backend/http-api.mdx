@@ -9,9 +9,11 @@ description: 信封、错误码与 OpenAPI
 
 视频能力 `video.references.limitTotalDurationToOutput=true` 时，创建与重试任务必须满足参考视频实际总时长加参考音频实际总时长不超过请求输出时长。服务端读取模型配置并测量当前用户拥有的就绪资源，拒绝仅有远程 URL、归属不符或时长无法核验的素材；不相信客户端 `durationMs`。前端时长提示仅用于提前反馈，不能替代服务端校验。
 
-`video.references.billingPrecision=millisecond` 为按秒视频模型开启毫秒精度金额计算；需同时按模型配置决定是否计入参考视频。报价与真实任务都使用同一金额函数，公式为选定规格单价乘以输出秒数与参考视频实际秒数之和，再应用账户分组倍率，最后仅向上取整到一微积分。音频不增加计费时长。报价无资源实测，客户端提供的参考时长只作预估；真实预扣使用 ffprobe 实测。未开启的旧模型保持整数秒规则。
+`video.references.billingPrecision=millisecond` 为按秒视频模型开启毫秒精度金额计算。默认按输出与参考视频总时长收费；设置 `video.references.billingMode=output_seconds_by_reference` 后，有参考视频选择价格档的 `referenceVideoUnitPriceMicrocredits`，无参考视频选择 `unitPriceMicrocredits`，两者均只乘输出秒数。参考素材时长仍由 ffprobe 实测用于联合时长限制，不加入新模式的用户收费秒数。界面显示两档具体价格，不显示倍率关系。音频不增加计费时长。未开启新模式的模型保持既有规则。
 
 报价新增可选 `billedDurationMillis`，表示精确计费总毫秒数；`referenceVideo.billedSeconds` 可为小数。账单保存同名时长快照，最终按预留金额结算，不按新配置重算。旧 `quantity` 仍为向上取整秒数，精确金额应使用返回的 `amountMicrocredits`，不能以 `quantity` 反算。Schema 118 新增列默认 0，保留旧订单行为。
+
+新分档模式下，`quantity` 为输出秒数，`billedDurationMillis` 仅含输出时长，`referenceVideo.billingMode=output_seconds_by_reference`、`billedSeconds=0`。Schema 119 保存 `reference_video_billing_mode`，默认空值；已受理的旧订单保留原金额、时长与方式快照。
 
 ## 网关成功率
 

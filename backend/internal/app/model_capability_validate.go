@@ -160,6 +160,9 @@ func validateImageCapabilityConfig(value *ImageCapabilityConfig) error {
 }
 
 func validateVideoCapabilityConfig(value *VideoCapabilityConfig) error {
+	if value.References.BillingMode != "" && value.References.BillingMode != "output_seconds_by_reference" {
+		return BadAuthRequest("参考视频计费方式配置无效")
+	}
 	if value.References.BillingPrecision != "" && value.References.BillingPrecision != "millisecond" {
 		return BadAuthRequest("参考视频计费精度配置无效")
 	}

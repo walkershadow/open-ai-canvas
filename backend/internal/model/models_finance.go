@@ -45,7 +45,8 @@ type CreditLedgerEntry struct {
 }
 
 type BillingOrder struct {
-	BilledDurationMillis int64 `json:"billedDurationMillis" gorm:"not null;default:0"`
+	BilledDurationMillis      int64  `json:"billedDurationMillis" gorm:"not null;default:0"`
+	ReferenceVideoBillingMode string `json:"referenceVideoBillingMode" gorm:"not null;default:''"`
 	// Version 1 orders must settle from their immutable funding allocations.
 	FundingVersion       int                `json:"fundingVersion" gorm:"not null;default:0"`
 	ImagePricing         *ImagePricing      `json:"imagePricing,omitempty" gorm:"serializer:json;type:text"`

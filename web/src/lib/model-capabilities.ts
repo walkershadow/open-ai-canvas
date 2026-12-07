@@ -119,6 +119,7 @@ export type VideoCapabilityConfig = {
         maxTotalAudioDurationSeconds?: number;
         limitTotalDurationToOutput?: boolean;
         billingPrecision?: "millisecond";
+        billingMode?: "output_seconds_by_reference";
     };
     duration: {
         selection: "range" | "enum";

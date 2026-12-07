@@ -383,6 +383,7 @@ func (r *Repository) SwitchTaskLogicalRoute(taskID string, expectedRouteID strin
 			updates["reference_video_count"] = replacement.ReferenceVideoCount
 			updates["reference_video_millis"] = replacement.ReferenceVideoMillis
 			updates["reference_video_billed"] = replacement.ReferenceVideoBilled
+			updates["reference_video_billing_mode"] = replacement.ReferenceVideoBillingMode
 			updates["billed_duration_millis"] = replacement.BilledDurationMillis
 		}
 		billingUpdated := tx.Model(&model.BillingOrder{}).

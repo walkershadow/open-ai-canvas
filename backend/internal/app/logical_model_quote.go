@@ -90,7 +90,8 @@ const maxQuoteReferenceVideoMillis int64 = 3_600_000
 
 // QuoteReferenceVideo 是挂参考视频时的报价构成，供创作端写出“生成 5 秒 + 参考视频 8 秒”。
 type QuoteReferenceVideo struct {
-	Count int `json:"count"`
+	BillingMode string `json:"billingMode,omitempty"`
+	Count       int    `json:"count"`
 	// Billed 为 true 表示参考视频按带参考视频价格计入本次费用。
 	Billed           bool    `json:"billed"`
 	GeneratedSeconds int64   `json:"generatedSeconds"`
@@ -132,13 +133,19 @@ func quoteReferenceVideo(order *model.BillingOrder, estimate tokenBillingEstimat
 			}
 		}
 	}
+	if order.ReferenceVideoBillingMode == "output_seconds_by_reference" {
+		detail.BillingMode = order.ReferenceVideoBillingMode
+		detail.GeneratedSeconds = order.Quantity
+		detail.BilledSeconds = 0
+		detail.Estimated = false
+	}
 	return detail
 }
 
 func quoteFromOrder(logicalModelID string, order *model.BillingOrder, estimate tokenBillingEstimate) *LogicalModelQuote {
 	quote := &LogicalModelQuote{LogicalModelID: logicalModelID, BillingMode: order.BillingMode, Quantity: order.Quantity, AmountMicrocredits: order.AmountMicrocredits, Estimated: order.BillingMode == "token"}
 	quote.BilledDurationMillis = order.BilledDurationMillis
-	if order.BilledDurationMillis > 0 && estimate.ReferenceVideos.Count > 0 && estimate.ReferenceVideos.Measure == nil {
+	if order.ReferenceVideoBillingMode != "output_seconds_by_reference" && order.BilledDurationMillis > 0 && estimate.ReferenceVideos.Count > 0 && estimate.ReferenceVideos.Measure == nil {
 		quote.Estimated = true
 	}
 	if order.BillingMode == "image_usage" {
