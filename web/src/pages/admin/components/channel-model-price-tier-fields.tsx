@@ -237,7 +237,13 @@ export function PriceTierFields({
                                     className="admin-price-tier-unit-price mb-0"
                                     name={[index, billingMode === "token" ? "referenceVideoOutputTokenPrice" : "referenceVideoUnitPrice"]}
                                     label={billingMode === "token" ? `带参考视频 ${priceUnit} / 百万视频 Token` : `带参考视频每秒售价（${priceUnit}）`}
-                                    tooltip={billingMode === "token" ? "挂参考视频的请求按含参考视频时长的 Token 用量乘以此价格；不挂参考视频仍用上方价格。" : "挂参考视频的请求按（生成秒数 + 后端实测参考视频秒数）乘以此价格；不挂参考视频仍用上方价格。"}
+                                    tooltip={
+                                        billingMode === "token"
+                                            ? "挂参考视频的请求按含参考视频时长的 Token 用量乘以此价格；不挂参考视频仍用上方价格。"
+                                            : video?.references.billingMode === "output_seconds_by_reference"
+                                              ? "有参考视频时按输出秒数乘以此单价；无参考视频时按输出秒数乘以上方单价。参考素材时长仅用于校验。"
+                                              : "挂参考视频的请求按（生成秒数 + 后端实测参考视频秒数）乘以此价格；不挂参考视频仍用上方价格。"
+                                    }
                                     rules={[{ required: requirePrice, message: "请输入带参考视频的价格" }]}
                                 >
                                     <InputNumber className="w-full" min={0} max={1_000_000} precision={6} step={0.1} />

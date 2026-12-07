@@ -586,7 +586,9 @@ export function ChannelModelEditor({
                                                     valuePropName="checked"
                                                     extra={
                                                         referenceVideoBilling
-                                                            ? "已开启：挂参考视频的请求使用各价格档的「带参考视频」价格。按秒 =（生成秒数 + 参考视频秒数）× 带参考视频每秒价，参考视频时长由后端实测，测不出时拒绝提交；视频 Token 按含参考视频的用量 × 带参考视频 Token 价。不挂参考视频的请求仍用原价。"
+                                                            ? capabilityConfig?.video?.references.billingMode === "output_seconds_by_reference"
+                                                                ? "无参考视频、有参考视频分别使用各价格档配置的具体单价，均只按输出秒数计费。参考视频和音频仍需通过实际总时长校验。"
+                                                                : "已开启：挂参考视频的请求使用各价格档的「带参考视频」价格。按秒 =（生成秒数 + 参考视频秒数）× 带参考视频每秒价，参考视频时长由后端实测，测不出时拒绝提交；视频 Token 按含参考视频的用量 × 带参考视频 Token 价。不挂参考视频的请求仍用原价。"
                                                             : "已关闭：参考视频不计费。按秒只计生成秒数，视频 Token 只按生成时长计算用量。用户侧会显示「参考视频不计费」。"
                                                     }
                                                 >
