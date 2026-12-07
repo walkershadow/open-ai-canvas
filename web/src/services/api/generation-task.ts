@@ -7,7 +7,7 @@ import { getMediaBlob } from "@/services/file-storage";
 import { getImageBlob } from "@/services/image-storage";
 import { resourceIdFromStorageKey, resourceStorageKey, uploadResourceFile } from "@/services/api/resources";
 import { createGenerationTask, waitForGenerationTask, type GenerationTask, type CreateTaskInput } from "@/services/api/task-center";
-import { modelCapabilityConfigFor, referenceMediaLimitError } from "@/lib/model-capabilities";
+import { combinedReferenceDurationError, modelCapabilityConfigFor, referenceMediaLimitError } from "@/lib/model-capabilities";
 import { grokImagePromptLimitError } from "@/lib/grok-image-prompt-limit";
 import { resolveGenerationWorkflowExecution, type GenerationWorkflowExecution } from "@/lib/generation-workflow-execution";
 import { isArkPlanBaseUrl } from "@/lib/seedance-video";
@@ -268,6 +268,13 @@ async function prepareGenerationReferences({
                     referenceAudios.map((audio) => audio.durationMs),
                 );
             if (issue) throw new Error(issue);
+            const combinedError = combinedReferenceDurationError(
+                references,
+                Number(config.videoSeconds),
+                referenceVideos.map((item) => item.durationMs),
+                referenceAudios.map((item) => item.durationMs),
+            );
+            if (combinedError) throw new Error(combinedError);
         }
     }
     // asset:// 仅视频生成可用；Agent Plan Seedream 与 Seedance 共用 /api/plan/v3，不能按 BaseURL 误判。

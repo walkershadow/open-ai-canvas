@@ -161,16 +161,18 @@ type VideoScreenSpecConfig struct {
 }
 
 type VideoReferenceConfig struct {
-	PromptMaxChars        int   `json:"promptMaxChars"`
-	MinImages             int   `json:"minImages"`
-	MaxImages             int   `json:"maxImages"`
-	MaxImageBytes         int64 `json:"maxImageBytes"`
-	MaxVideos             int   `json:"maxVideos"`
-	MaxVideoBytes         int64 `json:"maxVideoBytes"`
-	MaxTotalVideoDuration *int  `json:"maxTotalVideoDurationSeconds,omitempty"`
-	MaxAudios             int   `json:"maxAudios"`
-	MaxAudioBytes         int64 `json:"maxAudioBytes"`
-	MaxTotalAudioDuration *int  `json:"maxTotalAudioDurationSeconds,omitempty"`
+	BillingPrecision           string `json:"billingPrecision,omitempty"`
+	LimitTotalDurationToOutput bool   `json:"limitTotalDurationToOutput,omitempty"`
+	PromptMaxChars             int    `json:"promptMaxChars"`
+	MinImages                  int    `json:"minImages"`
+	MaxImages                  int    `json:"maxImages"`
+	MaxImageBytes              int64  `json:"maxImageBytes"`
+	MaxVideos                  int    `json:"maxVideos"`
+	MaxVideoBytes              int64  `json:"maxVideoBytes"`
+	MaxTotalVideoDuration      *int   `json:"maxTotalVideoDurationSeconds,omitempty"`
+	MaxAudios                  int    `json:"maxAudios"`
+	MaxAudioBytes              int64  `json:"maxAudioBytes"`
+	MaxTotalAudioDuration      *int   `json:"maxTotalAudioDurationSeconds,omitempty"`
 }
 
 // DefaultVideoPromptMaxChars 是普通视频模型提示词字符数的默认上限。

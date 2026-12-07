@@ -341,6 +341,7 @@ export type AdminRedeemCodePage = {
 };
 
 export type BillingOrder = {
+    billedDurationMillis?: number;
     imagePricing?: ImagePricing | null;
     imageUsage?: { inputImages: number; outputs: Array<{ index: number; width: number; height: number }>; source: string } | null;
     imageInputImages?: number;

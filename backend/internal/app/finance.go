@@ -498,6 +498,9 @@ func (s *Service) AdminDisableRedeemCode(actor *model.User, batchID string, code
 }
 
 func (s *Service) taskBillingOrder(userID string, task *model.Task, input map[string]any) (*model.BillingOrder, error) {
+	if err := s.validateTaskReferenceDurationBudget(userID, task, input); err != nil {
+		return nil, err
+	}
 	enabled, err := s.FeatureEnabled(FeatureCredits)
 	if err != nil {
 		return nil, err
@@ -724,6 +727,15 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 	}
 	quantity := int64(1)
 	amount := int64(0)
+	billedDurationMillis := int64(0)
+	profile, err := DecodeModelCapabilityConfig(item.CapabilityConfigJSON)
+	if err != nil {
+		return nil, err
+	}
+	exactDuration := capability == "video" && profile != nil && profile.Video != nil && profile.Video.References.BillingPrecision == "millisecond"
+	if exactDuration && tier.BillingMode != "per_second" {
+		return nil, BadAuthRequest("毫秒精度计费只适用于按秒视频模型")
+	}
 	// 视频 Token 的成本用量按上游公式（含参考视频）计算，不受用户侧参考视频计费开关影响；
 	// 按秒成本数量与售价数量一致（见 snapshotCreditCost）。
 	costEstimate := tokenEstimate
@@ -756,12 +768,27 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 			if measureErr != nil {
 				return nil, measureErr
 			}
+			if millis <= 0 || millis > math.MaxInt64-999 {
+				return nil, BadAuthRequest("参考视频实测时长无效")
+			}
 			referenceSeconds := (millis + 999) / 1000
 			if referenceSeconds > math.MaxInt64-quantity {
 				return nil, BadAuthRequest("参考视频总时长超出计费范围")
 			}
 			quantity += referenceSeconds
 			referenceMillis = millis
+		}
+		if exactDuration {
+			if requestedQuantity > math.MaxInt64/1000 {
+				return nil, BadAuthRequest("视频总时长超出计费范围")
+			}
+			billedDurationMillis = requestedQuantity * 1000
+			if referenceBilled {
+				if referenceMillis < 0 || referenceMillis > math.MaxInt64-billedDurationMillis {
+					return nil, BadAuthRequest("视频总时长超出计费范围")
+				}
+				billedDurationMillis += referenceMillis
+			}
 		}
 	case "token":
 		if tokenEstimate.Err != nil {
@@ -829,6 +856,8 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 			holdPrices = tierCreditPrices{Input: rule.Input, Output: rule.Output, Cached: rule.Cached, CacheWrite: rule.CacheWrite}
 		}
 		amount, err = tokenEstimateAmount(&model.ChannelModel{InputTokenPriceMicrocredits: holdPrices.Input, OutputTokenPriceMicrocredits: holdPrices.Output, CachedTokenPriceMicrocredits: holdPrices.Cached, CacheWriteTokenPriceMicrocredits: holdPrices.CacheWrite}, tokenEstimate, multiplierBPS)
+	} else if billedDurationMillis > 0 {
+		amount, err = durationCreditAmount(prices.Unit, billedDurationMillis, multiplierBPS)
 	} else {
 		amount, err = creditAmount(prices.Unit, quantity, multiplierBPS)
 	}
@@ -840,7 +869,8 @@ func (s *Service) newBillingOrderWithPriceTierAt(pricedAt time.Time, userID stri
 		videoFormulaTokens = tokenEstimate.Video.FormulaTokens
 	}
 	order := &model.BillingOrder{
-		ID: newID(), UserID: userID, IdempotencyKey: idempotencyKey, TaskID: taskID,
+		BilledDurationMillis: billedDurationMillis,
+		ID:                   newID(), UserID: userID, IdempotencyKey: idempotencyKey, TaskID: taskID,
 		ImagePricing: imagePricing, ImageInputImages: imageInputs, ImageMaxOutputImages: imageOutputs,
 		ChannelID: channelID, ChannelModelID: item.ID, PriceTierID: tier.ID, PriceTierVersion: tier.PriceVersion, PriceSelectorJSON: tier.SelectorJSON, Model: modelKey, Capability: capability,
 		Scene: truncateRunes(scene, 80), BillingMode: tier.BillingMode, PriceVersion: item.PriceVersion,

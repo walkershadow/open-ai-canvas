@@ -160,6 +160,9 @@ func validateImageCapabilityConfig(value *ImageCapabilityConfig) error {
 }
 
 func validateVideoCapabilityConfig(value *VideoCapabilityConfig) error {
+	if value.References.BillingPrecision != "" && value.References.BillingPrecision != "millisecond" {
+		return BadAuthRequest("参考视频计费精度配置无效")
+	}
 	if value.References.PromptMaxChars < 1 || value.References.PromptMaxChars > 1000000 {
 		return BadAuthRequest("提示词最大字符数必须在 1-1000000 之间")
 	}

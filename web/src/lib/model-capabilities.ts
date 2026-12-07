@@ -117,6 +117,8 @@ export type VideoCapabilityConfig = {
         maxAudios: number;
         maxAudioBytes: number;
         maxTotalAudioDurationSeconds?: number;
+        limitTotalDurationToOutput?: boolean;
+        billingPrecision?: "millisecond";
     };
     duration: {
         selection: "range" | "enum";
@@ -803,6 +805,13 @@ export function referenceMediaLimitError(kind: "video" | "audio", references: Vi
     if (maxTotalSeconds <= 0) return "";
     const totalMs = durationsMs.reduce<number>((total, duration) => total + Math.max(0, duration || 0), 0);
     return totalMs > maxTotalSeconds * 1000 ? `${label}总时长不能超过 ${maxTotalSeconds} 秒` : "";
+}
+
+// This is an early UI hint only. Task admission measures the owned originals.
+export function combinedReferenceDurationError(references: VideoCapabilityConfig["references"], outputSeconds: number, videoDurations: readonly (number | undefined)[], audioDurations: readonly (number | undefined)[]) {
+    if (!references.limitTotalDurationToOutput || !Number.isFinite(outputSeconds) || outputSeconds <= 0) return "";
+    const knownTotal = [...videoDurations, ...audioDurations].reduce<number>((sum, value) => sum + (value != null && Number.isFinite(value) && value > 0 ? value : 0), 0);
+    return knownTotal > outputSeconds * 1000 ? "参考视频与参考音频的总时长不能超过输出时长" : "";
 }
 
 export function videoDurationAllowed(profile: VideoCapabilityConfig, value: number) {

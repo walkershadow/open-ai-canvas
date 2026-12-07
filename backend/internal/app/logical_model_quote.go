@@ -10,13 +10,14 @@ import (
 // LogicalModelQuote 是创作端当前参数命中的实际供应线路报价。
 // Token 视频在上游返回真实 usage 前只能预估，创建任务仍以账务预留逻辑为准。
 type LogicalModelQuote struct {
-	ImageUsage         *ImageQuote         `json:"imageUsage,omitempty"`
-	LogicalModelID     string              `json:"logicalModelId"`
-	BillingMode        string              `json:"billingMode"`
-	Quantity           int64               `json:"quantity"`
-	AmountMicrocredits int64               `json:"amountMicrocredits"`
-	Estimated          bool                `json:"estimated"`
-	VideoTokenEstimate *VideoTokenEstimate `json:"videoTokenEstimate,omitempty"`
+	BilledDurationMillis int64               `json:"billedDurationMillis,omitempty"`
+	ImageUsage           *ImageQuote         `json:"imageUsage,omitempty"`
+	LogicalModelID       string              `json:"logicalModelId"`
+	BillingMode          string              `json:"billingMode"`
+	Quantity             int64               `json:"quantity"`
+	AmountMicrocredits   int64               `json:"amountMicrocredits"`
+	Estimated            bool                `json:"estimated"`
+	VideoTokenEstimate   *VideoTokenEstimate `json:"videoTokenEstimate,omitempty"`
 	// ReferenceVideo 仅在视频请求挂了参考视频时返回。
 	ReferenceVideo *QuoteReferenceVideo `json:"referenceVideo,omitempty"`
 }
@@ -94,8 +95,8 @@ type QuoteReferenceVideo struct {
 	Billed           bool    `json:"billed"`
 	GeneratedSeconds int64   `json:"generatedSeconds"`
 	ReferenceSeconds float64 `json:"referenceSeconds"`
-	// BilledSeconds 是按秒计费时计入数量的参考视频秒数（向上取整）；Token 计费为 0。
-	BilledSeconds int64 `json:"billedSeconds"`
+	// BilledSeconds 是实际计入的参考秒数；旧模型取整，毫秒精度模型保留小数。
+	BilledSeconds float64 `json:"billedSeconds"`
 	// Estimated 表示参考视频时长未知，按 15 秒上限预估；提交后以后端实测或公式快照为准。
 	Estimated bool `json:"estimated"`
 }
@@ -110,10 +111,18 @@ func quoteReferenceVideo(order *model.BillingOrder, estimate tokenBillingEstimat
 	switch order.BillingMode {
 	case "per_second":
 		if order.ReferenceVideoBilled {
-			detail.BilledSeconds = (order.ReferenceVideoMillis + 999) / 1000
+			detail.BilledSeconds = float64((order.ReferenceVideoMillis + 999) / 1000)
 			detail.Estimated = references.Measure == nil && !references.RecordedKnown
 		}
-		detail.GeneratedSeconds = order.Quantity - detail.BilledSeconds
+		detail.GeneratedSeconds = order.Quantity - int64(detail.BilledSeconds)
+		if order.BilledDurationMillis > 0 {
+			if order.ReferenceVideoBilled {
+				detail.BilledSeconds = float64(order.ReferenceVideoMillis) / 1000
+				detail.GeneratedSeconds = (order.BilledDurationMillis - order.ReferenceVideoMillis) / 1000
+			} else {
+				detail.GeneratedSeconds = order.BilledDurationMillis / 1000
+			}
+		}
 	case "token":
 		if estimate.Video != nil {
 			detail.GeneratedSeconds = estimate.Video.OutputSeconds
@@ -128,6 +137,10 @@ func quoteReferenceVideo(order *model.BillingOrder, estimate tokenBillingEstimat
 
 func quoteFromOrder(logicalModelID string, order *model.BillingOrder, estimate tokenBillingEstimate) *LogicalModelQuote {
 	quote := &LogicalModelQuote{LogicalModelID: logicalModelID, BillingMode: order.BillingMode, Quantity: order.Quantity, AmountMicrocredits: order.AmountMicrocredits, Estimated: order.BillingMode == "token"}
+	quote.BilledDurationMillis = order.BilledDurationMillis
+	if order.BilledDurationMillis > 0 && estimate.ReferenceVideos.Count > 0 && estimate.ReferenceVideos.Measure == nil {
+		quote.Estimated = true
+	}
 	if order.BillingMode == "image_usage" {
 		quote.Estimated = true
 		quote.ImageUsage = &ImageQuote{InputImages: order.ImageInputImages, MaxOutputImages: order.ImageMaxOutputImages}

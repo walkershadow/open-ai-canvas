@@ -88,6 +88,9 @@ func referenceVideoLedgerNote(order model.BillingOrder) string {
 		return fmt.Sprintf("参考视频 %d 个%s", order.ReferenceVideoCount, status)
 	}
 	seconds := fmt.Sprintf("%.1f", float64(order.ReferenceVideoMillis)/1000)
+	if order.BilledDurationMillis > 0 {
+		seconds = strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.3f", float64(order.ReferenceVideoMillis)/1000), "0"), ".")
+	}
 	if order.ReferenceVideoMillis%1000 == 0 {
 		seconds = fmt.Sprintf("%d", order.ReferenceVideoMillis/1000)
 	}

@@ -136,6 +136,8 @@ export type RouteSimulationResult = {
 };
 
 export type LogicalModelQuote = {
+    /** 精确计费总毫秒数；未开启精确计价的模型省略。 */
+    billedDurationMillis?: number;
     imageUsage?: { inputImages: number; maxOutputImages: number };
     logicalModelId: string;
     billingMode: PublicLogicalModel["billingMode"];
@@ -161,7 +163,7 @@ export type LogicalModelQuote = {
         billed: boolean;
         generatedSeconds: number;
         referenceSeconds: number;
-        /** 按秒计费时计入数量的参考视频秒数（向上取整）；Token 计费为 0。 */
+        /** 实际计入的参考秒数；精确计价模型保留小数。 */
         billedSeconds: number;
         estimated: boolean;
     };

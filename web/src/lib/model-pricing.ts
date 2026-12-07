@@ -187,7 +187,7 @@ function referenceVideoQuoteDurations(input: ModelRequirements["input"]) {
 }
 
 function formatSeconds(value: number) {
-    return value.toLocaleString("zh-CN", { maximumFractionDigits: 1 });
+    return value.toLocaleString("zh-CN", { maximumFractionDigits: 3 });
 }
 
 /** 报价构成，例如“生成 5 秒 + 参考视频 8 秒（参考视频另计费）”。 */

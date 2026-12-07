@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-const CurrentSchemaVersion int64 = 117
+const CurrentSchemaVersion int64 = 118
 
 const baselineSchemaChecksum = "sha256:open-ai-canvas-schema-v1-20260830"
 const schemaMigrationAppliedAtIndexChecksum = "sha256:schema-migrations-applied-at-index-v2-20260830"
@@ -421,6 +421,12 @@ var schemaMigrations = []migration{
 		return tx.AutoMigrate(&model.BalanceMigrationHandoff{}, &model.BalanceMigrationPeerNonce{})
 	}},
 	{version: 117, name: "promotion_attribution", checksum: "sha256:promotion-attribution-v117", apply: migratePromotionAttribution},
+	{version: 118, name: "billing_duration_millis", checksum: "sha256:billing-duration-millis-v118", apply: func(tx *gorm.DB) error {
+		if tx.Migrator().HasColumn(&model.BillingOrder{}, "BilledDurationMillis") {
+			return nil
+		}
+		return tx.Migrator().AddColumn(&model.BillingOrder{}, "BilledDurationMillis")
+	}},
 }
 
 func migrateRedeemBatchLimitsAndCapabilityPools(tx *gorm.DB) error {

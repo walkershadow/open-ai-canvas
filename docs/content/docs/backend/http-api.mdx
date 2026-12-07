@@ -5,6 +5,14 @@ description: 信封、错误码与 OpenAPI
 
 # HTTP API 合同
 
+## 视频参考时长契约
+
+视频能力 `video.references.limitTotalDurationToOutput=true` 时，创建与重试任务必须满足参考视频实际总时长加参考音频实际总时长不超过请求输出时长。服务端读取模型配置并测量当前用户拥有的就绪资源，拒绝仅有远程 URL、归属不符或时长无法核验的素材；不相信客户端 `durationMs`。前端时长提示仅用于提前反馈，不能替代服务端校验。
+
+`video.references.billingPrecision=millisecond` 为按秒视频模型开启毫秒精度金额计算；需同时按模型配置决定是否计入参考视频。报价与真实任务都使用同一金额函数，公式为选定规格单价乘以输出秒数与参考视频实际秒数之和，再应用账户分组倍率，最后仅向上取整到一微积分。音频不增加计费时长。报价无资源实测，客户端提供的参考时长只作预估；真实预扣使用 ffprobe 实测。未开启的旧模型保持整数秒规则。
+
+报价新增可选 `billedDurationMillis`，表示精确计费总毫秒数；`referenceVideo.billedSeconds` 可为小数。账单保存同名时长快照，最终按预留金额结算，不按新配置重算。旧 `quantity` 仍为向上取整秒数，精确金额应使用返回的 `amountMicrocredits`，不能以 `quantity` 反算。Schema 118 新增列默认 0，保留旧订单行为。
+
 ## 网关成功率
 
 模型目录新增可选 `gatewayReliability`，独立于本站逐次调用统计 `availability`，不影响价格与任务准入。仅从已接入 NewAPI 的固定公开目录读取脱敏指标，不携带密钥；请求超时 3 秒，缓存 30 秒，读取失败不续用旧网关指标。
