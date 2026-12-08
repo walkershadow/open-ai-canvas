@@ -234,6 +234,7 @@ func (r *Repository) attachChannelModelPriceTiers(items []*model.ChannelModel) e
 	}
 	for _, item := range items {
 		item.PriceTiers = tiersByModelID[item.ID]
+		model.SortPerSecondPriceTiers(item.PriceTiers)
 		// 兼容尚未执行价格档回填的旧数据库；正式迁移会将同一数据持久化为默认档。
 		if len(item.PriceTiers) == 0 && item.PriceConfigured {
 			item.PriceTiers = []model.ChannelModelPriceTier{{

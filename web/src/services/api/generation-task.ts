@@ -253,9 +253,10 @@ async function prepareGenerationReferences({
     referenceAudios = [],
     mask,
 }: Pick<BackendGenerationTaskOptions, "config" | "mode" | "referenceImages" | "referenceVideos" | "referenceAudios" | "mask">): Promise<PreparedGenerationReferences> {
-    if (mode === "video" && (referenceVideos.length > 0 || referenceAudios.length > 0) && !logicalModelIDForConfig(config) && !resolveGenerationWorkflowExecution(config, mode)) {
+    if (mode === "video" && !logicalModelIDForConfig(config) && !resolveGenerationWorkflowExecution(config, mode)) {
         const references = modelCapabilityConfigFor(config, config.model).video?.references;
         if (references) {
+            if (references.maxReferences && referenceImages.length + referenceVideos.length + referenceAudios.length > references.maxReferences) throw new Error(`参考图片、视频和音频合计最多 ${references.maxReferences} 份`);
             const issue =
                 referenceMediaLimitError(
                     "video",

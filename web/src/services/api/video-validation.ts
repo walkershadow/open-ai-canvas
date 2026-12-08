@@ -6,6 +6,7 @@ import type { ReferenceImage } from "@/types/image";
 import type { ResolvedAiConfig } from "./video-contracts";
 
 export function assertVideoCapability(profile: VideoCapabilityConfig, references: ReferenceImage[], videoReferences: ReferenceVideo[], audioReferences: ReferenceAudio[], seconds: string) {
+    if (profile.references.maxReferences && references.length + videoReferences.length + audioReferences.length > profile.references.maxReferences) throw new Error(`参考图片、视频和音频合计最多 ${profile.references.maxReferences} 份`);
     if (references.length > profile.references.maxImages) throw new Error("参考素材数量超过当前模型限制");
     const referenceError =
         referenceMediaLimitError(

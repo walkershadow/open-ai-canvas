@@ -38,15 +38,18 @@ func TestPublicPriceHTMLSeparatesUnitsAndEscapesCatalog(t *testing.T) {
 
 func TestPublicPriceHTMLPreservesUsageAndReferenceUnits(t *testing.T) {
 	token := PublicChannelModelPriceTier{BillingMode: "token", InputTokenPriceMicrocredits: 3_000_000, OutputTokenPriceMicrocredits: 8_000_000}
-	if got := publicTierPrice(token, false); !strings.Contains(got, "input 3 / output 8") || !strings.Contains(got, "million tokens") {
+	if got := publicTierPrice(token, false, false); !strings.Contains(got, "input 3 / output 8") || !strings.Contains(got, "million tokens") {
 		t.Fatal(got)
 	}
 	image := PublicChannelModelPriceTier{BillingMode: "image_usage", ImagePricing: &model.ImagePricing{InputPriceMicrocredits: 500_000, FreeInputImages: 1, OutputTiers: []model.ImagePriceTier{{MaxPixels: 1000000, UnitPriceMicrocredits: 2_000_000}}}}
-	if got := publicTierPrice(image, false); !strings.Contains(got, "1000000 pixels — 2 credits / image") || !strings.Contains(got, "0.5 credits / image") {
+	if got := publicTierPrice(image, false, false); !strings.Contains(got, "1000000 pixels — 2 credits / image") || !strings.Contains(got, "0.5 credits / image") {
 		t.Fatal(got)
 	}
 	video := PublicChannelModelPriceTier{BillingMode: "per_second", UnitPriceMicrocredits: 1_000_000, ReferenceVideoUnitPriceMicrocredits: 2_000_000}
-	if got := publicTierPrice(video, true); !strings.Contains(got, "2 credits / billable second (includes reference-video duration)") {
+	if got := publicTierPrice(video, true, false); !strings.Contains(got, "2 credits / billable second (includes reference-video duration)") {
+		t.Fatal(got)
+	}
+	if got := publicTierPrice(video, true, true); !strings.Contains(got, "Without reference video: 1 credits / generated second") || !strings.Contains(got, "With reference video: 2 credits / generated second") || strings.Contains(got, "includes reference") {
 		t.Fatal(got)
 	}
 	html, err := renderPublicModelCatalog(&ModelCatalogResponse{}, true, time.Now())

@@ -161,6 +161,7 @@ type VideoScreenSpecConfig struct {
 }
 
 type VideoReferenceConfig struct {
+	MaxReferences              int    `json:"maxReferences,omitempty"`
 	BillingMode                string `json:"billingMode,omitempty"`
 	BillingPrecision           string `json:"billingPrecision,omitempty"`
 	LimitTotalDurationToOutput bool   `json:"limitTotalDurationToOutput,omitempty"`
@@ -226,7 +227,11 @@ func normalizedChannelModelCapability(channelModel *model.ChannelModel, registri
 	if err != nil {
 		return nil, fmt.Errorf("解析渠道模型能力配置失败：%w", err)
 	}
-	return NormalizeModelCapabilityConfigForModel(normalizeCapability(channelModel.Capability), string(channelModel.Protocol), firstNonEmpty(channelModel.ProviderModelKey, channelModel.ModelKey), config, registry)
+	normalized, err := NormalizeModelCapabilityConfigForModel(normalizeCapability(channelModel.Capability), string(channelModel.Protocol), firstNonEmpty(channelModel.ProviderModelKey, channelModel.ModelKey), config, registry)
+	if err == nil && normalized != nil && normalized.Video != nil && channelModel.BillingMode == "per_second" {
+		slices.SortStableFunc(normalized.Video.Resolutions, func(a, b string) int { return model.VideoResolutionRank(a) - model.VideoResolutionRank(b) })
+	}
+	return normalized, err
 }
 
 func NormalizeModelCapabilityConfig(capability string, protocol string, input *ModelCapabilityConfig) (*ModelCapabilityConfig, error) {

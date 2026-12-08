@@ -71,7 +71,7 @@ func publicTierSpec(t PublicChannelModelPriceTier) string {
 	return strings.Join(parts, " · ")
 }
 
-func publicTierPrice(t PublicChannelModelPriceTier, reference bool) string {
+func publicTierPrice(t PublicChannelModelPriceTier, reference bool, outputOnly bool) string {
 	var value string
 	switch t.BillingMode {
 	case "per_second":
@@ -103,6 +103,10 @@ func publicTierPrice(t PublicChannelModelPriceTier, reference bool) string {
 		unit := "request"
 		if t.BillingMode == "per_second" {
 			unit = "billable second (includes reference-video duration)"
+			if outputOnly {
+				unit = "generated second"
+				value = "Without reference video: " + value
+			}
 		}
 		value += ". With reference video: " + publicCredits(t.ReferenceVideoUnitPriceMicrocredits) + " credits / " + unit
 	}
@@ -131,8 +135,10 @@ func renderPublicModelCatalog(catalog *ModelCatalogResponse, detailed bool, now 
 				minimums = append(minimums, map[string]int64{})
 			}
 			item := publicPricedModel{ID: m.ModelKey, Name: name, Description: m.Description}
+			video, _ := m.CapabilityConfig["video"].(map[string]any)
+			references, _ := video["references"].(map[string]any)
 			for _, tier := range m.PriceTiers {
-				item.Rows = append(item.Rows, publicPriceRow{Spec: publicTierSpec(tier), Price: publicTierPrice(tier, m.ReferenceVideoBilling)})
+				item.Rows = append(item.Rows, publicPriceRow{Spec: publicTierSpec(tier), Price: publicTierPrice(tier, m.ReferenceVideoBilling, references["billingMode"] == "output_seconds_by_reference")})
 				for _, rule := range tier.TokenPriceRules {
 					if rule.Enabled {
 						upper := strconv.FormatInt(rule.MaxInputTokens, 10)

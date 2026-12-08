@@ -15,6 +15,8 @@ description: 信封、错误码与 OpenAPI
 
 新分档模式下，`quantity` 为输出秒数，`billedDurationMillis` 仅含输出时长，`referenceVideo.billingMode=output_seconds_by_reference`、`billedSeconds=0`。Schema 119 保存 `reference_video_billing_mode`，默认空值；已受理的旧订单保留原金额、时长与方式快照。
 
+`video.references.maxReferences` 为可选的图片、视频、音频合计数量上限，0 表示未设置额外总数限制；它与各媒体类型单独上限同时生效。按秒模型价格档与视频分辨率按数值升序展示，4K 与 2160p 同档，仅改变展示顺序，不改动上游参数值和价格。
+
 ## 网关成功率
 
 模型目录新增可选 `gatewayReliability`，独立于本站逐次调用统计 `availability`，不影响价格与任务准入。仅从已接入 NewAPI 的固定公开目录读取脱敏指标，不携带密钥；请求超时 3 秒，缓存 30 秒，读取失败不续用旧网关指标。

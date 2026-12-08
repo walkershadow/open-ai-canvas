@@ -160,6 +160,9 @@ func validateImageCapabilityConfig(value *ImageCapabilityConfig) error {
 }
 
 func validateVideoCapabilityConfig(value *VideoCapabilityConfig) error {
+	if value.References.MaxReferences < 0 || value.References.MaxReferences > 300 {
+		return BadAuthRequest("参考素材总数限制无效")
+	}
 	if value.References.BillingMode != "" && value.References.BillingMode != "output_seconds_by_reference" {
 		return BadAuthRequest("参考视频计费方式配置无效")
 	}
@@ -436,6 +439,9 @@ func applyFixedVideoResolution(input *canvasGenerationInput, profile *VideoCapab
 func validateVideoTask(profile *VideoCapabilityConfig, input canvasGenerationInput) error {
 	if profile == nil {
 		return BadAuthRequest("当前视频模型能力参数无效")
+	}
+	if profile.References.MaxReferences > 0 && len(input.ReferenceImages)+len(input.ReferenceVideos)+len(input.ReferenceAudios) > profile.References.MaxReferences {
+		return BadAuthRequest(fmt.Sprintf("参考图片、视频和音频合计最多 %d 份", profile.References.MaxReferences))
 	}
 	if err := validateModelPromptLength("视频", input.Prompt, profile.References.PromptMaxChars); err != nil {
 		return err

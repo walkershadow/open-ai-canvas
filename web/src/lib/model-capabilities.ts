@@ -8,6 +8,7 @@ import { seedream55ImagePresets } from "./seedream-image-presets";
 import { type WorkflowVideoFieldLike, workflowImageCapabilityConfig, workflowVideoCapabilityConfig } from "./model-capabilities-workflow";
 import videoModelPresets from "../../../backend/internal/app/video_model_presets.json";
 import { resolveWorkflowVideoScreenSpec } from "./video-screen-specs";
+import { sortVideoResolutions } from "./video-generation-options";
 
 export {
     workflowFieldChoiceValues,
@@ -120,6 +121,7 @@ export type VideoCapabilityConfig = {
         limitTotalDurationToOutput?: boolean;
         billingPrecision?: "millisecond";
         billingMode?: "output_seconds_by_reference";
+        maxReferences?: number;
     };
     duration: {
         selection: "range" | "enum";
@@ -220,7 +222,7 @@ export function normalizeModelCapabilityConfig(config: ModelCapabilityConfig): M
                   ...config.video,
                   ratios: normalizeCapabilityStrings(config.video.ratios),
                   defaultRatio: normalizeCapabilityString(config.video.defaultRatio),
-                  resolutions: normalizeCapabilityStrings(config.video.resolutions),
+                  resolutions: sortVideoResolutions(normalizeCapabilityStrings(config.video.resolutions)),
                   defaultResolution: normalizeCapabilityString(config.video.defaultResolution),
                   operations: normalizeCapabilityStrings(config.video.operations),
                   defaultOperation: normalizeCapabilityString(config.video.defaultOperation),

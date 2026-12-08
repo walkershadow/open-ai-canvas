@@ -24,6 +24,7 @@ export function modelConfigDescriptionParts(profile: ModelCapabilityConfig, kind
     }
     const refs = video?.references || image?.references || (kind === "text" ? profile.text?.references : undefined);
     if (refs) parts.push(t("modelPicker.references", { images: refs.maxImages || 0, audios: "maxAudios" in refs ? refs.maxAudios || 0 : 0, videos: "maxVideos" in refs ? refs.maxVideos || 0 : 0 }));
+    if (video?.references.maxReferences) parts.push(t("modelPicker.totalReferences", { count: video.references.maxReferences }));
     return parts;
 }
 
