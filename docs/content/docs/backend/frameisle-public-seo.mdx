@@ -5,7 +5,7 @@ description: 英文静态公开内容、抓取文件、应用 noindex 与真实 
 
 # 公开页面与抓取边界
 
-Vite 的 `web/build/public-pages.ts` 在正式构建时生成 `/`、`/docs/mcp`、`/models`、`/pricing` 的英文 HTML，以及只包含这些页面的 sitemap。Nginx 按固定路径提供文件；模型与价格页通过 SSI 在请求时插入后端游客目录 HTML，不依赖浏览器 JavaScript。每页独立 title、description、canonical、Open Graph、Twitter 和 Organization/SoftwareApplication JSON-LD；使用现有正式站 Logo 的静态副本。
+Vite 的 `web/build/public-pages.ts` 在正式构建时生成 `/`、`/docs/mcp`、`/models`、`/pricing` 的英文 HTML，以及只包含这些页面的 sitemap。Nginx 按固定路径提供文件；模型与价格页通过 SSI 在请求时插入后端游客目录 HTML，不依赖浏览器 JavaScript。每页独立 title、description、canonical、Open Graph、Twitter 和 Organization/SoftwareApplication JSON-LD；使用现有正式站 Logo 的静态副本。`<head>` 同时声明 `/frameisle-logo.png` 与 `/favicon.ico`。`favicon.ico` 由同一枚深色底渐变 F 导出，放在 `web/public`，按静态图标提供。
 
 首页提供 `/create` 工作区入口。`/models` 按模型分类展示公开规格的最低标准价格，按生成秒数和按次分别比较，带参考视频的特殊费率不混入标准起价。`/pricing` 展示具体模型的全部价格档、规格、Token 输入／输出／缓存价格、条件 Token 规则、图片像素与输入用量价格及参考视频费率。只展示游客默认组能访问的启用模型和售价，不展示内部成本、Key、上游地址或账号私价。
 
@@ -26,6 +26,7 @@ Vite 的 `web/build/public-pages.ts` 在正式构建时生成 `/`、`/docs/mcp`�
 ## 上线验收
 
 - 无 JavaScript 请求公开页能读到标题、正文、链接与结构化数据。
+- `/favicon.ico` 返回 `image/x-icon` 图标，不是带 noindex 的 HTML 404；公开页 head 同时声明该地址和 `/frameisle-logo.png`。
 - robots/llms 返回 text/plain，sitemap 返回 XML；sitemap 只列公开页，lastmod 是实际修改日期。
 - 随机未知路径及未知应用子路径返回 404 + noindex；已知工作区及鉴权入口仍返回 SPA + noindex。
 - 公开首页入口到 `/create`，模型实时入口到 `/app/models`；已有 API、MCP、SSE 代理配置保持不变。
