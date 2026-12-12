@@ -6,7 +6,6 @@ import { ChevronRight, Eye, FolderKanban, Play, RotateCcw } from "lucide-react";
 import { useState, type MouseEvent } from "react";
 
 import { MediaPreview } from "@/components/media-preview";
-import { generationErrorMessage } from "@/lib/generation-error";
 import { formatTaskKind, generationTaskShowsProgress, generationTaskStageLabel } from "@/lib/generation-task-display";
 import type { GenerationTask } from "@/services/api/task-center";
 import type { AiConfig } from "@/stores/use-config-store";
@@ -76,7 +75,7 @@ export function TaskListRow({
                     <p className="task-center-row-note">{stageLabel}</p>
                 ) : null}
                 {failed ? (
-                    <p className="task-center-row-error" title={task.error ? generationErrorMessage(task.error) : undefined}>
+                    <p className="task-center-row-error" title={task.error ? taskAttentionReason(task) : undefined}>
                         {taskAttentionReason(task)}
                     </p>
                 ) : null}

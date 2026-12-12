@@ -158,7 +158,7 @@ export default function OfficialAssetRecommendationsPage() {
             tagsText: (row.assetTags || []).join("，"),
             sourceName: "用户推荐",
             sourceUrl: "",
-            licenseNote: row.consentVersion === "commercial-use-v1" && row.consentAt ? "推荐人已授权出彩及用户使用，包括商业用途；版权归原权利人所有。" : "",
+            licenseNote: row.consentVersion === "commercial-use-v1" && row.consentAt ? "推荐人已授权 FrameIsle（帧屿）及其用户使用，包括商业用途；版权归原权利人所有。" : "",
             usageNote: "",
         });
     };

@@ -1,7 +1,10 @@
+import { enUS } from "./en-US";
 import type { DeepStringRecord } from "../../zh-CN";
 import type { zhCN } from "./zh-CN";
 export const deDE: DeepStringRecord<typeof zhCN> = {
     tasks: {
+        display: enUS.tasks.display,
+        edit: enUS.tasks.edit,
         shared: {
             unboundCanvas: "Kein Canvas verknüpft",
             untitledCanvas: "Unbenannter Canvas",

@@ -1,7 +1,10 @@
+import { enUS } from "./en-US";
 import type { DeepStringRecord } from "../../zh-CN";
 import type { zhCN } from "./zh-CN";
 export const koKR: DeepStringRecord<typeof zhCN> = {
     tasks: {
+        display: enUS.tasks.display,
+        edit: enUS.tasks.edit,
         shared: {
             unboundCanvas: "연결된 캔버스 없음",
             untitledCanvas: "제목 없는 캔버스",

@@ -44,6 +44,10 @@ import { formatModelName, getTaskCanvasContext, isTaskFailed, taskMediaKind } fr
 import { TaskStatusFilterBar, type TaskStatusFilter } from "./task-status-filter";
 import { Select } from "@/components/ui/base/select";
 
+import { taskEditDraft } from "@/lib/canvas/task-edit-draft";
+import { getModelCatalog } from "@/services/api/logical-models";
+import { captureUserSession, assertCurrentUserSession } from "@/lib/user-scope";
+import { workspacePath } from "@/lib/workspace-routes";
 import "./tasks-page.css";
 
 type TaskKindFilter = "all" | "text" | "image" | "video";
@@ -592,6 +596,22 @@ export default function TasksPage() {
                 modelName={detailTask ? formatModelName(effectiveConfig, detailTask) : ""}
                 creditsEnabled={creditsEnabled}
                 onClose={() => setDetailTask(null)}
+                onEdit={async (task) => {
+                    if (actingId) return;
+                    setActingId(task.id);
+                    const session = captureUserSession();
+                    try {
+                        const catalog = await getModelCatalog();
+                        assertCurrentUserSession(session);
+                        const id = useCanvasStore.getState().importProject(taskEditDraft(task, effectiveConfig, catalog));
+                        message.info(t("library.tasks.edit.draftSaved"));
+                        navigate(workspacePath(`/canvas/${id}`));
+                    } catch {
+                        message.error(t("library.tasks.edit.editFailed"));
+                    } finally {
+                        setActingId("");
+                    }
+                }}
                 onRetry={(task) => void runAction(task.id)}
                 onQueryProvider={(task) => void queryProviderTask(task)}
                 onExportDiagnostics={(task) => navigate(`/settings?section=diagnostics&taskId=${encodeURIComponent(task.id)}${task.projectId ? `&projectId=${encodeURIComponent(task.projectId)}` : ""}`)}

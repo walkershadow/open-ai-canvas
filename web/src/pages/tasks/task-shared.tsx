@@ -7,7 +7,7 @@ import { generationTaskStatusLabel, mediaDeliverySummary } from "@/lib/generatio
 import type { GenerationTask } from "@/services/api/task-center";
 import { modelDisplayName, type AiConfig } from "@/stores/use-config-store";
 import { RelativeTime } from "@/components/ui/product/relative-time";
-import { translate } from "@/i18n";
+import { currentLocale, translate } from "@/i18n";
 
 export function getTaskCanvasContext(task: GenerationTask, canvasById: Map<string, { title: string; projectId?: string }>, projectNameById: Map<string, string>) {
     if (!task.projectId) return { canvasName: translate("library.tasks.shared.unboundCanvas"), projectName: "" };
@@ -25,8 +25,8 @@ export function taskAttentionReason(task: GenerationTask) {
     if (task.status === "cancelled") return providerCancelStatusLabel(task);
     if (task.mediaStage) return mediaDeliverySummary(task.status, task.mediaStage);
     if (task.errorCode === CONTENT_MODERATION_ERROR_CODE || isContentModerationError(task.error)) return translate("library.tasks.shared.moderationFailed");
-    if (task.error) return generationErrorMessage(task.error);
-    return task.stage || translate("library.tasks.shared.failedOpenDetail");
+    if (task.error) return /[\u4e00-\u9fff]/.test(task.error) && currentLocale() !== "zh-CN" ? translate("library.tasks.shared.failedOpenDetail") : generationErrorMessage(task.error);
+    return currentLocale() === "zh-CN" && task.stage ? task.stage : translate("library.tasks.shared.failedOpenDetail");
 }
 
 export function providerCancelStatusLabel(task: GenerationTask) {
@@ -111,5 +111,6 @@ export function formatModelName(config: AiConfig, task: GenerationTask) {
     if (model === "workflow-router") return translate("library.tasks.model.workflowRouter");
     if (model === "internal-agent") return translate("library.tasks.model.internalAgent");
     if (model === "openai-compatible") return translate("library.tasks.model.openaiCompatible");
-    return modelDisplayName(config, raw);
+    const label = modelDisplayName(config, raw);
+    return label === "系统模型" ? translate("library.tasks.edit.systemModel") : label;
 }

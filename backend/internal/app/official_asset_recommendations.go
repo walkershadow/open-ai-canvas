@@ -489,7 +489,7 @@ func (s *Service) ReviewOfficialAssetRecommendation(user *model.User, id, action
 				usageNote = strings.TrimSpace(*metadata.UsageNote)
 			}
 		}
-		licenseNote = "推荐人已授权出彩及用户使用，包括商业用途；版权归原权利人所有。"
+		licenseNote = "推荐人已授权 FrameIsle（帧屿）及其用户使用，包括商业用途；版权归原权利人所有。"
 		if title == "" || utf8.RuneCountInString(title) > 240 {
 			return nil, BadAuthRequest("官方素材标题不能为空且不能超过 240 个字符")
 		}

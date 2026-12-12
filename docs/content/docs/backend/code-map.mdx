@@ -5,6 +5,10 @@ description: 从产品功能快速定位主要代码入口
 
 # 代码功能地图
 
+## 从历史任务继续编辑
+
+`app/task_editable.go` 负责只读、非敏感编辑输入投影；`web/src/lib/canvas/task-edit-draft.ts` 负责当前模型匹配、参数恢复和参考节点创建；任务详情页提供新画布入口。状态及计费文案在 `generation-task-display.ts`、`generation-task-billing.ts` 与 library 语言资源。素材推荐审核入口为 `/admin/official-asset-recommendations`。
+
 ## 公开模型价格
 
 `web/src/lib/guest-workspace.ts` 管理免登录路径；`web/build/public-pages.ts` 与 `nginx.conf` 组合静态页面和实时游客价格；`backend/internal/app/public_catalog_html.go` 输出转义后的分类起价和明细，复用 `ModelCatalogForGuest` 权限及价格投影；HTTP 入口在 `handler/model_catalog.go`。

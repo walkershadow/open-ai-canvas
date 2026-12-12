@@ -3,11 +3,21 @@ import { translate } from "@/i18n";
 import { useLocaleStore } from "@/stores/use-locale-store";
 
 export const statusLabel: Record<TaskStatus, string> = {
-    queued: "排队中",
-    running: "生成中",
-    succeeded: "已完成",
-    failed: "失败",
-    cancelled: "已取消",
+    get queued() {
+        return translate("library.tasks.display.queued");
+    },
+    get running() {
+        return translate("library.tasks.display.running");
+    },
+    get succeeded() {
+        return translate("library.tasks.display.succeeded");
+    },
+    get failed() {
+        return translate("library.tasks.display.failed");
+    },
+    get cancelled() {
+        return translate("library.tasks.display.cancelled");
+    },
 };
 
 type GenerationTaskDisplayTarget = Pick<GenerationTask, "status" | "stage" | "mediaStage" | "progress" | "providerRequestId" | "providerCancelStatus">;
@@ -34,6 +44,7 @@ export function canCancelGenerationTask(task: GenerationTaskDisplayTarget) {
 
 export function mediaDeliverySummary(status: TaskStatus | undefined, stage: GenerationTask["mediaStage"]) {
     if (!stage) return "";
+    if (useLocaleStore.getState().locale !== "zh-CN") return translate(`library.tasks.display.${stage === "completed" ? "succeeded" : status === "failed" ? "savingFailed" : status === "cancelled" ? "cancelled" : "saving"}`);
     if (stage === "completed") return "生成成功 · 文件保存成功 · 素材登记成功";
     const prefix = stage === "download" || stage === "checkpoint" ? "生成成功" : stage === "register" ? "生成成功 · 文件保存成功" : "生成成功 · 下载成功";
     const action = { download: "下载", upload: "上传 OSS", local_save: "保存文件", register: "登记素材", checkpoint: "记录恢复信息" }[stage];
@@ -67,13 +78,17 @@ const savingStageLabels: Record<GenerationSavingState, string> = {
 };
 
 export function generationTaskStatusLabel(task: GenerationTaskDisplayTarget) {
-    if (generationTaskSaving(task) && task.status === "failed") return "保存未完成";
-    if (generationTaskSaving(task) && (task.status === "queued" || task.status === "running")) return "保存中";
-    if (isGenerationTaskSubmissionUncertain(task)) return "提交结果待确认";
+    if (generationTaskSaving(task) && task.status === "failed") return translate("library.tasks.display.savingFailed");
+    if (generationTaskSaving(task) && (task.status === "queued" || task.status === "running")) return translate("library.tasks.display.saving");
+    if (isGenerationTaskSubmissionUncertain(task)) return translate("library.tasks.display.uncertain");
     return statusLabel[task.status];
 }
 
 export function generationTaskStageLabel(task: GenerationTaskDisplayTarget) {
+    if (useLocaleStore.getState().locale !== "zh-CN") {
+        if (task.status === "queued" || task.status === "running") return generationPhaseLabel(generationTaskPhase(task), undefined, task.stage);
+        return generationTaskStatusLabel(task);
+    }
     if (isGenerationTaskSubmissionUncertain(task)) return "为避免重复扣费，未自动重试";
     // 状态标签已表达“保存中”，这里补充保存的真实进展（正常保存 / 失败后自动重试 / 等待保存）。
     if (generationTaskSaving(task) && (task.status === "queued" || task.status === "running")) return savingStageLabels[generationTaskSavingState(task.stage)];
@@ -240,34 +255,92 @@ export function generationTaskShowsProgress(task: GenerationTaskDisplayTarget) {
 }
 
 export const operationOptions = [
-    { label: "文生视频", value: "text_to_video" },
-    { label: "图生视频", value: "image_to_video" },
-    { label: "全模态参考", value: "reference_to_video" },
-    { label: "视频续写", value: "extend" },
-    { label: "视频局部修改", value: "inpaint" },
-    { label: "元素替换", value: "replace_element" },
-    { label: "镜头/运镜调整", value: "camera_motion" },
-    { label: "风格迁移", value: "style_transfer" },
-    { label: "参考音频生成视频", value: "audio_to_video" },
-    { label: "结果版本对比", value: "compare_versions" },
+    {
+        get label() {
+            return translate("library.tasks.display.text_to_video");
+        },
+        value: "text_to_video",
+    },
+    {
+        get label() {
+            return translate("library.tasks.display.image_to_video");
+        },
+        value: "image_to_video",
+    },
+    {
+        get label() {
+            return translate("library.tasks.display.reference_to_video");
+        },
+        value: "reference_to_video",
+    },
+    {
+        get label() {
+            return translate("library.tasks.display.extend");
+        },
+        value: "extend",
+    },
+    {
+        get label() {
+            return translate("library.tasks.display.inpaint");
+        },
+        value: "inpaint",
+    },
+    {
+        get label() {
+            return translate("library.tasks.display.replace_element");
+        },
+        value: "replace_element",
+    },
+    {
+        get label() {
+            return translate("library.tasks.display.camera_motion");
+        },
+        value: "camera_motion",
+    },
+    {
+        get label() {
+            return translate("library.tasks.display.style_transfer");
+        },
+        value: "style_transfer",
+    },
+    {
+        get label() {
+            return translate("library.tasks.display.audio_to_video");
+        },
+        value: "audio_to_video",
+    },
+    {
+        get label() {
+            return translate("library.tasks.display.compare_versions");
+        },
+        value: "compare_versions",
+    },
 ];
 
 export const operationLabelByValue = new Map(operationOptions.map((item) => [item.value, item.label]));
 
 export const taskTypeLabel: Record<string, string> = {
-    canvas_image: "画布生图",
-    canvas_video: "画布视频",
-    canvas_audio: "画布音频",
-    canvas_text: "画布文本",
+    get canvas_image() {
+        return translate("library.tasks.display.canvas_image");
+    },
+    get canvas_video() {
+        return translate("library.tasks.display.canvas_video");
+    },
+    get canvas_audio() {
+        return translate("library.tasks.display.canvas_audio");
+    },
+    get canvas_text() {
+        return translate("library.tasks.display.canvas_text");
+    },
 };
 
 export function formatTaskKind(task: GenerationTask) {
     const typeLabel = taskTypeLabel[task.type];
-    const operationLabel = task.operation ? operationLabelByValue.get(task.operation) : "";
+    const operationLabel = task.operation ? operationOptions.find((item) => item.value === task.operation)?.label : "";
 
     if (task.type === "canvas_video" && operationLabel) return `${typeLabel || "画布视频"} · ${operationLabel}`;
     if (typeLabel) return typeLabel;
     if (operationLabel) return operationLabel;
-    if (task.type.startsWith("video_")) return "视频任务";
-    return "生成任务";
+    if (task.type.startsWith("video_")) return translate("library.tasks.display.video");
+    return translate("library.tasks.display.generic");
 }

@@ -63,7 +63,7 @@ export function TaskGridCard({ task, effectiveConfig, actingId, onOpen, onRetry 
             <div className="task-center-card-body">
                 <strong className="task-center-card-title">{task.prompt || t("library.tasks.row.untitled")}</strong>
                 {failed ? (
-                    <p className="task-center-card-error" title={task.error || undefined}>
+                    <p className="task-center-card-error" title={task.error ? taskAttentionReason(task) : undefined}>
                         {taskAttentionReason(task)}
                     </p>
                 ) : active && !showsProgress ? (

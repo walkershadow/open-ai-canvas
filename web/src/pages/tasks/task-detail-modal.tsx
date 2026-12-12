@@ -7,7 +7,6 @@ import { MediaPreview } from "@/components/media-preview";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { RelativeTime } from "@/components/ui/product/relative-time";
 import { currentLocale, translate } from "@/i18n";
-import { generationErrorMessage } from "@/lib/generation-error";
 import { formatTaskKind, generationTaskShowsProgress, generationTaskStageLabel, generationTaskStatusLabel, mediaDeliverySummary } from "@/lib/generation-task-display";
 import { progressFillStyle } from "@/lib/progress-fill";
 import { formatTaskLog, type GenerationTask, type TaskLog } from "@/services/api/task-center";
@@ -23,6 +22,7 @@ type TaskDetailModalProps = {
     modelName: string;
     creditsEnabled: boolean;
     onClose: () => void;
+    onEdit: (task: GenerationTask) => void;
     onRetry: (task: GenerationTask) => void;
     onQueryProvider: (task: GenerationTask) => void;
     onExportDiagnostics: (task: GenerationTask) => void;
@@ -33,7 +33,7 @@ type TaskDetailModalProps = {
  * 任务详情弹窗：左侧是结果、提示词和运行日志，右侧是任务信息、参数和原始结果；操作集中在底栏。
  * 打开时先用列表里的摘要渲染，详情和日志到达后原位替换。
  */
-export function TaskDetailModal({ task, loading, logs, logsLoading, actingId, canvasName, modelName, creditsEnabled, onClose, onRetry, onQueryProvider, onExportDiagnostics, onPreviewMedia }: TaskDetailModalProps) {
+export function TaskDetailModal({ task, loading, logs, logsLoading, actingId, canvasName, modelName, creditsEnabled, onClose, onEdit, onRetry, onQueryProvider, onExportDiagnostics, onPreviewMedia }: TaskDetailModalProps) {
     const { t } = useTranslation();
     const { message } = App.useApp();
     const copyText = async (value: string) => {
@@ -59,6 +59,7 @@ export function TaskDetailModal({ task, loading, logs, logsLoading, actingId, ca
                     modelName={modelName}
                     creditsEnabled={creditsEnabled}
                     onClose={onClose}
+                    onEdit={onEdit}
                     onRetry={() => onRetry(task)}
                     onQueryProvider={() => onQueryProvider(task)}
                     onExportDiagnostics={() => onExportDiagnostics(task)}
@@ -80,6 +81,7 @@ function TaskDetailContent({
     modelName,
     creditsEnabled,
     onClose,
+    onEdit,
     onRetry,
     onQueryProvider,
     onExportDiagnostics,
@@ -144,7 +146,7 @@ function TaskDetailContent({
                             <AlertCircle aria-hidden="true" />
                             <div>
                                 <strong>{t("library.tasks.detail.failedReason")}</strong>
-                                <p>{task.error ? generationErrorMessage(task.error) : taskAttentionReason(task)}</p>
+                                <p>{taskAttentionReason(task)}</p>
                             </div>
                         </div>
                     ) : null}
@@ -258,7 +260,13 @@ function TaskDetailContent({
                     <code>{task.id}</code>
                     <Copy aria-hidden="true" />
                 </button>
+                {["canvas_image", "canvas_video", "canvas_audio"].includes(task.type) ? <p>{t("library.tasks.edit.editHint")}</p> : null}
                 <div className="task-detail-actions">
+                    {["canvas_image", "canvas_video", "canvas_audio"].includes(task.type) ? (
+                        <Button disabled={loading || acting || !task.inputJson} onClick={() => onEdit(task)}>
+                            {t("library.tasks.edit.editCanvas")}
+                        </Button>
+                    ) : null}
                     {failed ? (
                         <Button icon={<Bug className="size-4" />} onClick={onExportDiagnostics}>
                             {t("library.tasks.detail.exportDiagnostics")}
